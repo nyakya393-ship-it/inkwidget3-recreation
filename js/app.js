@@ -1,7 +1,11 @@
 const $ = (s, r=document) => r.querySelector(s);
 const DB='inkwidget3-local', STORE='records';
 const titles={player:'プレイヤー',battle:'バトル',salmon:'サーモンラン',analysis:'分析'};
-let db, tab=localStorage.getItem('iw3-tab')||'player', detail=null, settingsOpen=false, analysisMode='battle', listScroll=0, filters={};
+let db, tab='player', detail=null, settingsOpen=false, analysisMode='battle', listScroll=0, filters={};
+const memoryStore=new Map();
+const prefGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const prefSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+tab=prefGet('iw3-tab')||'player';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
 const DEMO_DATA={
@@ -58,20 +62,20 @@ const openDB=()=>new Promise((ok,no)=>{
  }catch(error){no(error)}
 }).catch(error=>{
  try{const test='__iw3_storage_test__';localStorage.setItem(test,'1');localStorage.removeItem(test);storageMode='localstorage';db=null;return null}
- catch(fallbackError){throw new Error('IndexedDB and localStorage unavailable: '+(fallbackError?.message||error?.message||'storage unavailable'))}
+ catch(fallbackError){storageMode='memory';db=null;return null}
 });
 const localKey=k=>'iw3-data:'+k;
-const get=k=>storageMode==='localstorage'?Promise.resolve().then(()=>{const v=localStorage.getItem(localKey(k));return v===null?undefined:JSON.parse(v)}):new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-const put=(k,v)=>storageMode==='localstorage'?Promise.resolve().then(()=>localStorage.setItem(localKey(k),JSON.stringify(v))):new Promise((ok,no)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)});
-const allKeys=()=>storageMode==='localstorage'?Promise.resolve(Object.keys(localStorage).filter(k=>k.startsWith('iw3-data:')).map(k=>k.slice(9))):new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).getAllKeys();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-const clearStore=()=>storageMode==='localstorage'?Promise.resolve().then(()=>allKeys()).then(keys=>keys.forEach(k=>localStorage.removeItem(localKey(k)))):new Promise((ok,no)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)});
+const get=k=>storageMode==='memory'?Promise.resolve(memoryStore.get(k)):storageMode==='localstorage'?Promise.resolve().then(()=>{const v=localStorage.getItem(localKey(k));return v===null?undefined:JSON.parse(v)}):new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const put=(k,v)=>storageMode==='memory'?Promise.resolve().then(()=>memoryStore.set(k,v)):storageMode==='localstorage'?Promise.resolve().then(()=>localStorage.setItem(localKey(k),JSON.stringify(v))):new Promise((ok,no)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)});
+const allKeys=()=>storageMode==='memory'?Promise.resolve([...memoryStore.keys()]):storageMode==='localstorage'?Promise.resolve(Object.keys(localStorage).filter(k=>k.startsWith('iw3-data:')).map(k=>k.slice(9))):new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).getAllKeys();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const clearStore=()=>storageMode==='memory'?Promise.resolve().then(()=>memoryStore.clear()):storageMode==='localstorage'?Promise.resolve().then(()=>allKeys()).then(keys=>keys.forEach(k=>localStorage.removeItem(localKey(k)))):new Promise((ok,no)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)});
 const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)};
-function setTheme(v){localStorage.setItem('iw3-theme',v);const dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark',dark)}
+function setTheme(v){prefSet('iw3-theme',v);const dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark',dark)}
 function head(){ $('#page-title').textContent=settingsOpen?'設定':detail?.title||titles[tab];$('#updated-at').textContent='';document.querySelectorAll('.tab-button').forEach(b=>b.classList.toggle('is-active',!settingsOpen&&!detail&&b.dataset.tab===tab));}
 function show(html){$('#main-content').innerHTML=html;head()}
 function empty(title,desc=''){return '<section class="card empty"><strong>'+title+'</strong><span>'+desc+'</span></section>'}
 function cardTitle(t,sub=''){return '<div class="row section-heading"><span class="section-title">'+t+'</span><span class="small muted">'+sub+'</span></div>'}
-function setTab(t){if(!titles[t])return;tab=t;detail=null;settingsOpen=false;localStorage.setItem('iw3-tab',t);render()}
+function setTab(t){if(!titles[t])return;tab=t;detail=null;settingsOpen=false;prefSet('iw3-tab',t);render()}
 async function render(){head();if(settingsOpen)return renderSettings();if(detail)return renderDetail();if(tab==='player')return renderPlayer();if(tab==='battle')return renderList('battle');if(tab==='salmon')return renderList('salmon');if(tab==='analysis')return renderAnalysis()}
 async function renderPlayer(){
  const p=await get('profile')||{}, friends=await get('friends')||[];
@@ -138,7 +142,7 @@ async function renderAnalysis(){
 function avg(rows,k){const a=rows.map(x=>Number(x[k])).filter(Number.isFinite);return a.length?(a.reduce((s,n)=>s+n,0)/a.length).toFixed(1):'—'}
 function avgNested(rows,k){const a=rows.flatMap(x=>(x.waves||[]).flatMap(w=>(w.players||[]).map(p=>Number(p[k])))).filter(Number.isFinite);return a.length?(a.reduce((s,n)=>s+n,0)/a.length).toFixed(1):'—'}
 async function renderSettings(){
- const theme=localStorage.getItem('iw3-theme')||'system',last=localStorage.getItem('iw3-updated')||'未取得';
+ const theme=prefGet('iw3-theme')||'system',last=prefGet('iw3-updated')||'未取得';
  show('<button class="btn secondary settings-back-top" type="button" data-action="close-settings">← 戻る</button><section class="settings-group"><h3>アカウント</h3><div class="card"><div class="settings-line"><span>Nintendo Account連携</span><span class="pill">準備中</span></div><div class="notice">外部サービスへの送信内容・目的・リスクの説明と同意、利用許可の確認が完了するまで連携は開始しません。</div><div class="settings-line"><span>ログアウト</span><span class="muted small">未連携</span></div></div></section><section class="settings-group"><h3>データ</h3><div class="card"><div class="settings-line"><span>最終更新日時</span><span class="muted small">'+fmt(last)+'</span></div><div class="settings-line"><button class="btn secondary" id="export">バックアップを書き出す</button><button class="btn secondary" id="import">バックアップを復元</button><input id="backup-file" type="file" accept=".json,application/json" class="hidden"></div><div class="settings-line"><button class="btn secondary" id="clear">保存データを削除</button></div></div></section><section class="settings-group"><h3>表示</h3><div class="card settings-line"><span>テーマ</span><select class="select" id="theme"><option value="system">端末設定に従う</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div></section><section class="settings-group"><h3>アプリ情報</h3><div class="card"><div class="settings-line"><span>アプリバージョン</span><span class="muted small">0.3.0</span></div><div class="settings-line"><span>認証・データ取得</span><span class="pill">未接続</span></div></div></section>');
  $('#theme').value=theme;$('#theme').onchange=e=>{setTheme(e.target.value);toast('テーマを変更しました')};
  $('#export').onclick=exportBackup;$('#import').onclick=()=>$('#backup-file').click();$('#backup-file').onchange=importBackup;
@@ -154,4 +158,4 @@ document.addEventListener('click',e=>{
 $('#settings-button').addEventListener('click',()=>{settingsOpen=true;detail=null;render()});
 $('#refresh-button').addEventListener('click',()=>toast('Nintendo連携の準備が完了するまで更新できません'));
 document.querySelectorAll('.tab-button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-(async()=>{try{db=await openDB();await seedDemoData();setTheme(localStorage.getItem('iw3-theme')||'system');await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}catch(e){show(empty('保存領域を開けません','端末内ストレージを利用できません。ブラウザーの設定やプライベートモードをご確認ください。'))}})();
+(async()=>{try{db=await openDB();await seedDemoData();setTheme(prefGet('iw3-theme')||'system');await render();if(storageMode==='memory')toast('一時表示モード：この環境ではデータを保存できません。ブラウザーのサイトデータ利用を許可してください。');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}catch(e){show(empty('保存領域を開けません','端末内ストレージを利用できません。ブラウザーの設定やプライベートモードをご確認ください。'))}})();
