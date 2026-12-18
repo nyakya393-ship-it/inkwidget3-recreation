@@ -1,12 +1,16 @@
 # イカウィジェット3再現アプリ
 
-Splatoon 3のプレイヤー情報・バトル・サーモンラン・分析を確認するPWAです。
+Splatoon 3のプレイヤー情報・バトル・サーモンラン・分析画面を備えたPWAの試作です。
 
-## 現在の状態
-これはアプリ本体の初期実装です。Nintendo Account認証・外部API連携・実データ取得は未実装です。画面の空状態は実データがないことを示し、架空の戦績は表示しません。
+## 現在の実装状態
+- プレイヤー／バトル／サーモンラン／分析の画面を実装しています。
+- Nintendo連携前の画面確認用として、架空のサンプルデータを初回起動時に登録します。実際のプレイ記録ではありません。
+- Nintendo Account認証、外部API連携、実データの自動取得は未実装です。
+- 保存はIndexedDBを使用します。旧バージョンの `kv` 保存領域から新しい `records` 保存領域へ移行します。
+- IndexedDBが利用できない場合はlocalStorage、さらに利用できない場合はメモリ上の一時表示へ切り替えます。一時表示のデータは再読み込みで消えます。
 
 ## 技術
-HTML / CSS / JavaScript Modules / IndexedDB / Service Worker / GitHub Pages
+HTML / CSS / JavaScript / IndexedDB / localStorage fallback / Service Worker / GitHub Pages
 
 ## ローカル確認
 ES ModulesとService Workerを使用するため、ローカルHTTPサーバーで開いてください。file URLでの直接起動は対象外です。
@@ -15,7 +19,7 @@ ES ModulesとService Workerを使用するため、ローカルHTTPサーバー�
 Repository Settings → Pages → Deploy from a branch → main / root を選択します。
 
 ## セキュリティと費用
-Nintendoパスワード・秘密鍵・トークンを公開リポジトリへ保存しないでください。認証連携は外部送信内容の説明と明示的同意、利用許可、無料枠の検証が完了するまで無効です。有料サービスや自動課金は導入しません。ゲームデータはIndexedDBに保存します。
+Nintendoパスワード・秘密鍵・トークンを公開リポジトリへ保存しません。認証連携は外部送信内容の説明と明示的同意、利用許可、安全性の確認が完了するまで無効です。有料サービスや自動課金は導入しません。
 
-## 未実装
-実データ取得、Nintendo認証、詳細画面、履歴フィルターの実処理、統計グラフ、ZIPバックアップ・復元、アカウント分離の完成実装は今後の作業です。
+## 未実装・開発中
+Nintendo認証と実データ取得、アカウント別データ領域、すべての詳細項目、分析フィルター・グラフ、ZIPバックアップ、実機でのオフライン動作確認は未完成です。
