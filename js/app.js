@@ -185,6 +185,22 @@ title('プレイヤー成績','4人')+
 bossSection;
 }function avg(rows,k){const a=rows.map(x=>x[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'—';}
 function totalRatio(rows,numerator,denominator){let n=0,d=0,count=0;for(const r of rows){const x=r[numerator],y=r[denominator];if(x===null||x===undefined||x===''||y===null||y===undefined||y===''||!Number.isFinite(Number(x))||!Number.isFinite(Number(y)))continue;n+=Number(x);d+=Number(y);count++;}return count&&d>0?(n/d).toFixed(2):'—';}
+function salmonOwnPlayer(r){
+ const ownName=String(data.profile?.name||'');
+ const candidates=[];
+ if(Array.isArray(r.players))candidates.push(...r.players);
+ for(const w of r.waves||[])if(Array.isArray(w.players))candidates.push(...w.players);
+ const objects=candidates.filter(p=>p&&typeof p==='object'&&!Array.isArray(p));
+ return objects.find(p=>(ownName&&String(p.name||p.playerName||p.nickname||'')===ownName)||p.isSelf===true||p.isMe===true||p.isMyself===true||p.isMyPlayer===true)||null;
+}
+function salmonPersonalValue(r,keys){
+ const own=salmonOwnPlayer(r);
+ if(own){for(const k of keys)if(own[k]!==undefined&&own[k]!==null&&own[k]!==''&&Number.isFinite(Number(own[k])))return Number(own[k]);return null;}
+ const hasPlayerObjects=(Array.isArray(r.players)&&r.players.some(p=>p&&typeof p==='object'))||(r.waves||[]).some(w=>(w.players||[]).some(p=>p&&typeof p==='object'));
+ if(hasPlayerObjects)return null;
+ for(const k of keys)if(r[k]!==undefined&&r[k]!==null&&r[k]!==''&&Number.isFinite(Number(r[k])))return Number(r[k]);
+ return null;
+}
 function analysisPage(){
 header('分析');
 const battle=analysisMode==='battle';
@@ -209,8 +225,8 @@ if(!battle){
  const filtered=source;
  const ok=r=>/成功|クリア|clear|success/i.test(String(r.result||'')),ng=r=>/失敗|failed|failure/i.test(String(r.result||''));
  const wins=filtered.filter(ok).length,losses=filtered.filter(ng).length,decided=wins+losses,rate=decided?wins/decided*100:0;
- const avgV=(rows,keys)=>{const vals=rows.map(r=>{for(const k of keys)if(validNumber(r[k]))return Number(r[k]);return null;}).filter(v=>v!==null);return vals.length?(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(1):'—';};
- const sumV=(rows,keys)=>{let n=0,found=false;rows.forEach(r=>{for(const k of keys)if(validNumber(r[k])){n+=Number(r[k]);found=true;break;}});return found?Math.round(n).toLocaleString('ja-JP'):'—';};
+ const avgV=(rows,keys)=>{const vals=rows.map(r=>salmonPersonalValue(r,keys)).filter(v=>v!==null);return vals.length?(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(1):'—';};
+ const sumV=(rows,keys)=>{const vals=rows.map(r=>salmonPersonalValue(r,keys)).filter(v=>v!==null);return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)).toLocaleString('ja-JP'):'—';};
  const fields=[['平均金イクラ',['gold','goldEggs'],'egg'],['平均赤イクラ',['red','redEggs'],'water_drop'],['平均救助',['rescue','revives'],'favorite'],['平均デス',['death','deaths'],'close']];
  const metrics=fields.map(([label,keys,ic])=>'<div class="metric"><span>'+icon(ic)+'</span><small>'+label+'</small><b>'+avgV(filtered,keys)+'</b></div>').join('');
  const dimsSR=[['period','期間'],['type','バイトの種類'],['stage','ステージ'],['special','スペシャル'],['wave','特殊WAVE']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'period';
