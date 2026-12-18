@@ -106,7 +106,19 @@ function options(records,key,label){const vals=[...new Set(records.map(r=>r[key]
 function dateValue(r){return r.date||r.startTime||r.playedAt||''}
 function sortRecords(records){return [...records].sort((a,b)=>String(dateValue(b)).localeCompare(String(dateValue(a))))}
 function filterMarkup(type,records){const isB=type==='battle';return '<div class="toolbar"><select class="select" id="f-mode"><option value="">'+(isB?'すべてのバトル種類':'すべてのバイト種類')+'</option>'+((isB?['レギュラーマッチ','バンカラマッチ(オープン)','バンカラマッチ(チャレンジ)','Xマッチ','イベントマッチ','フェスマッチ']:['通常','ビッグラン','バイトチームコンテスト']).map(x=>'<option>'+x+'</option>').join(''))+'</select><select class="select" id="f-rule"><option value="">すべてのルール</option>'+options(records,'rule','すべてのルール').replace('<option value="">すべてのルール</option>','')+'</select><select class="select" id="f-stage">'+options(records,'stage','すべてのステージ')+'</select><select class="select" id="f-weapon">'+options(records,'weapon','すべてのブキ')+'</select>'+(isB?'':'<select class="select" id="f-special">'+options(records,'special','すべてのスペシャル')+'</select>')+'</div>'}
-function recordCard(r,i,type){const result=r.result||r.resultName||'—';const won=/win|勝ち|成功|クリア/i.test(String(result));const lost=/lose|負け|失敗/i.test(String(result));const symbol=type==='battle'?(won?'check':lost?'close':'sports_esports'):(won?'done':'warning');const meta=[dateValue(r),r.rule||r.mode||r.jobType||r.type].filter(Boolean).map(esc).join(' ・ ');const score=type==='battle'?(r.myCount!==undefined?(r.myCount+' - '+(r.opponentCount??'—')):(r.kill!==undefined?'K '+r.kill+' / D '+(r.death??'—'))):(r.dangerLevel!==undefined?'危険度 '+r.dangerLevel:'');return '<button class="list-row record-row" data-index="'+i+'"><span class="result-mark '+(won?'win':lost?'lose':'')+'"><span class="material-symbols-rounded">'+symbol+'</span></span><span class="grow"><strong>'+fmt(r.stage||r.name||'ステージ未取得')+'</strong><small>'+ (meta||'日時・ルール未取得')+(score?' ・ '+esc(score):'')+'</small></span><span class="pill">'+fmt(result)+'</span></button>'}
+function recordCard(r,i,type){
+ const result=r.result||r.resultName||'—';
+ const won=/win|勝ち|成功|クリア/i.test(String(result));
+ const lost=/lose|負け|失敗/i.test(String(result));
+ const symbol=type==='battle'?(won?'check':lost?'close':'sports_esports'):(won?'done':'warning');
+ const meta=[dateValue(r),r.rule||r.mode||r.jobType||r.type].filter(Boolean).map(esc).join(' ・ ');
+ let score='';
+ if(type==='battle'){
+  if(r.myCount!==undefined)score=String(r.myCount)+' - '+String(r.opponentCount??'—');
+  else if(r.kill!==undefined)score='K '+r.kill+' / D '+(r.death??'—');
+ }else if(r.dangerLevel!==undefined)score='危険度 '+r.dangerLevel;
+ return '<button class="list-row record-row" data-index="'+i+'"><span class="result-mark '+(won?'win':lost?'lose':'')+'"><span class="material-symbols-rounded">'+symbol+'</span></span><span class="grow"><strong>'+fmt(r.stage||r.name||'ステージ未取得')+'</strong><small>'+(meta||'日時・ルール未取得')+(score?' ・ '+esc(score):'')+'</small></span><span class="pill">'+fmt(result)+'</span></button>';
+}
 async function renderList(type){
  const key=type==='battle'?'battles':'salmon', records=sortRecords(await get(key)||[]);
  const filtersHtml=filterMarkup(type,records);
