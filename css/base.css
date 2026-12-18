@@ -53,3 +53,30 @@ main{padding:15px 15px 26px}
 .wide-button{padding:11px;border-radius:8px}
 @media(min-width:650px){main{padding:20px 24px 34px}.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:380px){main{padding:13px 11px 25px}.card{padding:13px}}
+
+/* Analysis calendar and award comparison */
+.calendar-card{padding:14px 16px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.calendar-head>div{display:flex;align-items:baseline;gap:9px}
+.calendar-head small{font-size:10px;color:var(--muted)}
+.calendar-head strong{font-size:25px;font-weight:850}
+.calendar-head em{font-size:10px;font-style:normal;color:var(--muted);margin-left:3px}
+.calendar-head>b{font-size:10px;color:var(--muted)}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-week{margin-bottom:5px}
+.calendar-week span{text-align:center;color:var(--muted);font-size:9px;padding:3px}
+.calendar-day{min-height:29px;border-radius:5px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--muted);font-size:9px}
+.calendar-day i{font-style:normal}
+.calendar-day.has-record{background:#ffe8f2;color:#d92f7c;font-weight:750}
+.calendar-day b{font-size:8px;line-height:1}
+body.dark .calendar-day.has-record{background:#54263d;color:#ff86ba}
+.award-analysis-card{background:var(--paper);border-radius:11px;padding:14px 15px;margin:0 0 9px;box-shadow:0 1px 4px rgba(20,20,30,.035)}
+.award-analysis-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.award-analysis-head>span{color:var(--yellow)}
+.award-analysis-head b{font-size:12px;flex:1}
+.award-analysis-head small{font-size:9px;color:var(--muted)}
+.award-analysis-body{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.award-analysis-body>strong{font-size:23px;font-weight:850;text-align:center}
+.award-analysis-body>div{display:grid;gap:5px}
+.award-analysis-body small{font-size:9px;color:var(--muted)}
+@media(min-width:650px){.calendar-day{min-height:34px}}
