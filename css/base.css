@@ -348,3 +348,5 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 @media(min-width:600px){.ikaring-wave-grid{gap:8px}.ikaring-result-player{padding:12px 14px;grid-template-columns:minmax(110px,1fr) minmax(120px,1fr) minmax(150px,1fr)}}
 
 .salmon-wave-analysis-card .iw-breakdown-win,.salmon-wave-analysis-card .iw-average{min-width:0}
+
+.salmon-wave-analysis-note{display:block;padding:0 12px 10px;color:var(--muted);font-size:10px}
