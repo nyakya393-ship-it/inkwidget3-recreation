@@ -305,3 +305,44 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .salmon-analysis-averages>span{font-size:12px;font-weight:850;white-space:nowrap}
 .salmon-analysis-averages small{font-size:8px;color:var(--muted);font-weight:600}
 @media(max-width:390px){.salmon-analysis-overview .metric{padding:8px 5px}.salmon-analysis-overview .metric b{font-size:14px}.salmon-analysis-averages{gap:7px 3px}.salmon-analysis-averages>span{font-size:10px}}
+
+
+/* Ikaring 3 Salmon Run result layout */
+.ikaring-wave-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:2px 0 14px}
+.ikaring-wave-column{min-width:0;overflow:hidden;border-radius:10px;background:#d9e98c;color:#252b20;text-align:center;padding:0 5px 9px;border:1px solid #b6ca69}
+.ikaring-wave-heading{height:28px;display:flex;align-items:center;justify-content:center;gap:5px;background:#c5dd68;font-size:11px;font-weight:900}
+.ikaring-wave-heading span{font-size:8px;color:#fff;background:#269a77;border-radius:4px;padding:2px 4px}
+.ikaring-wave-score{padding:5px 0 3px;border-bottom:1px solid #a8be61}
+.ikaring-wave-score strong{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.ikaring-wave-score small{font-size:10px;font-weight:800}
+.ikaring-wave-tide{font-size:10px;font-weight:800;padding:5px 0 3px}
+.ikaring-wave-eggs{display:flex;justify-content:center;align-items:center;gap:4px;font-size:10px}
+.ikaring-wave-eggs .material-symbols-rounded{font-size:13px}
+.ikaring-wave-special{font-size:8px;font-weight:800;margin-top:5px;color:#5a3b9b;overflow-wrap:anywhere}
+.ikaring-top-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px 12px;background:var(--soft);border-top:1px solid var(--line)}
+.ikaring-top-metrics>div{display:grid;gap:3px;min-width:0;text-align:center}
+.ikaring-top-metrics small{font-size:8px;color:var(--muted)}
+.ikaring-top-metrics b{font-size:12px;overflow-wrap:anywhere}
+.ikaring-job-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:13px 14px}
+.ikaring-job-summary>div:first-child{min-width:0}
+.ikaring-job-summary small{font-size:9px;color:var(--muted)}
+.ikaring-job-summary h2{font-size:16px;margin:3px 0 0;font-weight:900}
+.ikaring-danger{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:7px}
+.ikaring-danger b{font-size:13px}
+.ikaring-result-player-list{display:grid;gap:5px}
+.ikaring-result-player{width:100%;min-width:0;display:grid;grid-template-columns:minmax(76px,1fr) minmax(65px,.9fr) minmax(105px,1.1fr);gap:6px;align-items:center;text-align:left;padding:9px 8px;border:0;border-radius:9px;background:linear-gradient(100deg,#d96555,#c94d45);color:#fff}
+.ikaring-result-player-main{display:grid;gap:3px;min-width:0}
+.ikaring-result-player-main>b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ikaring-result-player-main small{font-size:8px;color:#ffe1d8}
+.ikaring-result-equipment{display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0}
+.ikaring-player-tag{display:inline-block;max-width:100%;padding:3px 4px;border-radius:4px;background:#272b32;color:#fff;font-size:7px;line-height:1.2;overflow-wrap:anywhere}
+.ikaring-player-tag.special{background:#553b9b}
+.ikaring-result-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px;min-width:0}
+.ikaring-result-stats>span{display:flex;align-items:center;justify-content:flex-end;gap:3px;white-space:nowrap}
+.ikaring-result-stats i{font-size:11px;font-style:normal}
+.ikaring-result-stats b{font-size:9px;font-variant-numeric:tabular-nums}
+.ikaring-boss-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.ikaring-boss-item{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:10px}
+.ikaring-boss-item b{font-size:11px}
+@media(max-width:380px){.ikaring-wave-grid{gap:3px}.ikaring-wave-column{padding-inline:2px}.ikaring-wave-score strong{font-size:15px}.ikaring-result-player{grid-template-columns:minmax(66px,.9fr) minmax(48px,.65fr) minmax(94px,1.1fr);gap:4px;padding:8px 6px}.ikaring-result-player-main>b{font-size:9px}.ikaring-player-tag{font-size:6px;padding:3px}.ikaring-result-stats b{font-size:8px}}
+@media(min-width:600px){.ikaring-wave-grid{gap:8px}.ikaring-result-player{padding:12px 14px;grid-template-columns:minmax(110px,1fr) minmax(120px,1fr) minmax(150px,1fr)}}
