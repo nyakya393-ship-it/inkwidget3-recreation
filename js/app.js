@@ -59,7 +59,35 @@ card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+
 title('フレンド','オンライン '+on+' / '+friends.length+'人')+
 card(friendRows||'<div class="empty">フレンドがいません</div>');
 }
-function salmonSpecials(r){const own=String(data.profile?.name||''),out=[];if(typeof r.special==='string'&&r.special)out.push(r.special);if(typeof r.playerSpecial==='string'&&r.playerSpecial)out.push(r.playerSpecial);for(const w of r.waves||[])for(const p of w.players||[])if(p&&typeof p==='object'&&((own&&p.name===own)||p.isSelf===true||p.isMe===true)&&typeof p.special==='string'&&p.special)out.push(p.special);return [...new Set(out)];}
+function salmonOwnPlayer(r){
+ const profile=data.profile||{};
+ const ownName=String(profile.name||profile.nickname||profile.playerName||'').trim();
+ const candidates=[];
+ if(Array.isArray(r.players))candidates.push(...r.players);
+ for(const w of r.waves||[])if(Array.isArray(w.players))candidates.push(...w.players);
+ const objects=candidates.filter(p=>p&&typeof p==='object'&&!Array.isArray(p));
+ return objects.find(p=>{
+  const name=String(p.name||p.playerName||p.nickname||'').trim();
+  return (ownName&&name===ownName)||p.isSelf===true||p.isMe===true||p.isMyself===true;
+ })||null;
+}
+function salmonPersonalValue(r,keys){
+ const own=salmonOwnPlayer(r);
+ if(!own)return null;
+ for(const k of keys){
+  const v=own[k]??own.stats?.[k]??own.result?.[k];
+  if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);
+ }
+ return null;
+}
+function salmonSpecials(r){
+ const own=salmonOwnPlayer(r),values=[];
+ if(own){
+  const v=own.special??own.specialWeapon??own.assignedSpecial;
+  if(typeof v==='string'&&v)values.push(v);
+ }
+ return [...new Set(values)];
+}
 function filterBar(kind){const rows=kind==='battle'?data.battles:data.jobs,defs=kind==='battle'?[['battleType','バトルの種類'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ']]:[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']];return '<div class="filters">'+defs.map(([k,l])=>{const vals=[...new Set(k==='special'?rows.flatMap(salmonSpecials):rows.map(x=>x[k]).filter(Boolean))];return '<select class="filter-select" data-filter="'+k+'"><option value="">'+l+'</option>'+vals.map(v=>'<option value="'+esc(v)+'" '+(filter[k]===v?'selected':'')+'>'+fmt(v)+'</option>').join('')+'</select>';}).join('')+'<button class="filter-clear" data-action="clear-filter">リセット</button></div>';}
 function recordRow(r,k){
 const win=/WIN|勝ち|成功/i.test(r.result);
@@ -185,22 +213,6 @@ title('プレイヤー成績','4人')+
 bossSection;
 }function avg(rows,k){const a=rows.map(x=>x[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'—';}
 function totalRatio(rows,numerator,denominator){let n=0,d=0,count=0;for(const r of rows){const x=r[numerator],y=r[denominator];if(x===null||x===undefined||x===''||y===null||y===undefined||y===''||!Number.isFinite(Number(x))||!Number.isFinite(Number(y)))continue;n+=Number(x);d+=Number(y);count++;}return count&&d>0?(n/d).toFixed(2):'—';}
-function salmonOwnPlayer(r){
- const ownName=String(data.profile?.name||'');
- const candidates=[];
- if(Array.isArray(r.players))candidates.push(...r.players);
- for(const w of r.waves||[])if(Array.isArray(w.players))candidates.push(...w.players);
- const objects=candidates.filter(p=>p&&typeof p==='object'&&!Array.isArray(p));
- return objects.find(p=>(ownName&&String(p.name||p.playerName||p.nickname||'')===ownName)||p.isSelf===true||p.isMe===true||p.isMyself===true||p.isMyPlayer===true)||null;
-}
-function salmonPersonalValue(r,keys){
- const own=salmonOwnPlayer(r);
- if(own){for(const k of keys)if(own[k]!==undefined&&own[k]!==null&&own[k]!==''&&Number.isFinite(Number(own[k])))return Number(own[k]);return null;}
- const hasPlayerObjects=(Array.isArray(r.players)&&r.players.some(p=>p&&typeof p==='object'))||(r.waves||[]).some(w=>(w.players||[]).some(p=>p&&typeof p==='object'));
- if(hasPlayerObjects)return null;
- for(const k of keys)if(r[k]!==undefined&&r[k]!==null&&r[k]!==''&&Number.isFinite(Number(r[k])))return Number(r[k]);
- return null;
-}
 function analysisPage(){
 header('分析');
 const battle=analysisMode==='battle';
