@@ -1,4 +1,4 @@
-const CACHE="inkwidget3-shell-v8";
+const CACHE="inkwidget3-shell-v9";
 const FILES=["./","./index.html","./manifest.webmanifest","./css/base.css","./js/app.js","./assets/icon.svg"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
