@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "inkwidget3-recreation",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "inkwidget3-auth",
+      "database_id": "20a4fc11-6dae-4729-a64c-1fc74dc1f000"
+    }
+  ]
+}
