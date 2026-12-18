@@ -188,3 +188,7 @@ body.dark .friend-state.on{background:#203b2c;color:#83d9a1}
 
 /* Data provenance notice */
 .data-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.65}.data-notice button{flex:none;border:0;border-radius:8px;padding:7px 10px;background:var(--paper);color:var(--ink);font-weight:700;font-size:11px}
+
+
+/* Analysis and Salmon Run player details */
+.analysis-undecided{display:block;margin-top:8px;color:var(--muted);font-size:9px;line-height:1.5}.wave-player-chip{display:flex;align-items:center;gap:7px;text-align:left}.wave-player-copy{display:flex;flex-direction:column;min-width:0}.wave-player-copy b{font-size:10px}.wave-player-copy small{font-size:8px;color:var(--muted);white-space:normal}.wave-player-special{font-size:8px;color:var(--pink);font-weight:700}.player-wave-weapons{display:block;margin-top:3px;color:var(--muted)}
