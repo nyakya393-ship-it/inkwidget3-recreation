@@ -40,8 +40,6 @@ const DEMO_DATA={
 };
 
 async function seedDemoData(){
- const existing=await get('demo-seeded');
- if(existing)return;
  for(const key of ['profile','friends','battles','salmon']){
   const value=await get(key);
   if(value===undefined||(Array.isArray(value)&&value.length===0)||(key==='profile'&&!value?.name))await put(key,DEMO_DATA[key]);
