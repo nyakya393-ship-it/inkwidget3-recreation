@@ -154,4 +154,4 @@ document.addEventListener('click',e=>{
 $('#settings-button').addEventListener('click',()=>{settingsOpen=true;detail=null;render()});
 $('#refresh-button').addEventListener('click',()=>toast('Nintendo連携の準備が完了するまで更新できません'));
 document.querySelectorAll('.tab-button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-(async()=>{try{db=await openDB();await seedDemoData();setTheme(localStorage.getItem('iw3-theme')||'system');await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){show(empty('保存領域を開けません','端末内ストレージを利用できません。ブラウザーの設定やプライベートモードをご確認ください。'))}})();
+(async()=>{try{db=await openDB();await seedDemoData();setTheme(localStorage.getItem('iw3-theme')||'system');await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{})}catch(e){show(empty('保存領域を開けません','端末内ストレージを利用できません。ブラウザーの設定やプライベートモードをご確認ください。'))}})();
