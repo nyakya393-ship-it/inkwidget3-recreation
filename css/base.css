@@ -80,3 +80,38 @@ body.dark .calendar-day.has-record{background:#54263d;color:#ff86ba}
 .award-analysis-body>div{display:grid;gap:5px}
 .award-analysis-body small{font-size:9px;color:var(--muted)}
 @media(min-width:650px){.calendar-day{min-height:34px}}
+
+/* Battle participant and Salmon Run detail hierarchy */
+.player-cosmetics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.player-cosmetics>div{background:var(--soft);border-radius:8px;padding:10px;display:grid;gap:4px;min-width:0}
+.player-cosmetics small,.weapon-detail small,.gear-slot small{font-size:9px;color:var(--muted)}
+.player-cosmetics b{font-size:11px;overflow-wrap:anywhere}
+.weapon-detail{display:grid;grid-template-columns:40px 1fr;gap:9px 11px;align-items:center}
+.weapon-mark{grid-row:span 2;width:40px;height:40px;border-radius:10px;background:var(--soft);display:grid;place-items:center;color:var(--pink)}
+.weapon-detail>div:not(.weapon-mark){display:grid;gap:3px}
+.weapon-detail b{font-size:11px}
+.gear-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gear-slot{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:9px 5px;background:var(--soft);border-radius:9px}
+.gear-image{width:48px;height:48px;border-radius:10px;background:var(--paper);display:grid;place-items:center;color:var(--muted)}
+.gear-image .material-symbols-rounded{font-size:25px}
+.gear-slot b{font-size:10px;overflow-wrap:anywhere}
+.gear-slot span{font-size:8px;color:var(--muted);overflow-wrap:anywhere}
+.job-result{display:inline-flex;margin-top:7px;padding:4px 9px;border-radius:5px;font-size:10px;font-weight:800}
+.job-result.success{background:#e9f7df;color:#4b9c26}
+.job-result.failed{background:#fce7ed;color:#d83b65}
+.danger-track{width:76px;height:5px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:5px}
+.danger-track i{display:block;height:100%;background:var(--green);border-radius:8px}
+.wave-quota-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin:12px 0 8px}
+.wave-quota-row>div{display:grid;gap:2px}
+.wave-quota-row small{font-size:9px;color:var(--muted)}
+.wave-quota-row b{font-size:21px;font-weight:850}
+.wave-delivered b{color:var(--green)}
+.wave-ratio{font-size:14px;font-weight:800}
+.wave-players-title{font-size:9px;color:var(--muted);margin:12px 0 6px}
+.wave-card{padding:14px 15px}
+.wave-card .quota-track{height:6px;border-radius:8px;background:var(--soft);overflow:hidden}
+.wave-card .quota-track i{display:block;height:100%;background:var(--green);border-radius:8px}
+.player-chip{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border:0;border-radius:7px;padding:5px 7px;font-size:9px}
+.player-chip .avatar{width:22px;height:22px}
+.player-chip .avatar .material-symbols-rounded{font-size:14px}
+@media(max-width:360px){.gear-grid{gap:5px}.gear-slot{padding:7px 3px}}
