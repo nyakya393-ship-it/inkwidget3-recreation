@@ -46,9 +46,25 @@ async function seedDemoData(){
  }
  await put('demo-seeded',true);
 }
-const openDB=()=>new Promise((ok,no)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-const get=k=>new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
-const put=(k,v)=>new Promise((ok,no)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)});
+let storageMode='indexeddb';
+const openDB=()=>new Promise((ok,no)=>{
+ try{
+  if(!('indexedDB'in window)||!window.indexedDB)throw new Error('IndexedDB unavailable');
+  const q=indexedDB.open(DB,1);
+  q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STORE))q.result.createObjectStore(STORE)};
+  q.onsuccess=()=>{db=q.result;storageMode='indexeddb';ok(db)};
+  q.onerror=()=>no(q.error||new Error('IndexedDB open failed'));
+  q.onblocked=()=>no(new Error('IndexedDB open blocked'));
+ }catch(error){no(error)}
+}).catch(error=>{
+ try{const test='__iw3_storage_test__';localStorage.setItem(test,'1');localStorage.removeItem(test);storageMode='localstorage';db=null;return null}
+ catch(fallbackError){throw new Error('IndexedDB and localStorage unavailable: '+(fallbackError?.message||error?.message||'storage unavailable'))}
+});
+const localKey=k=>'iw3-data:'+k;
+const get=k=>storageMode==='localstorage'?Promise.resolve().then(()=>{const v=localStorage.getItem(localKey(k));return v===null?undefined:JSON.parse(v)}):new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const put=(k,v)=>storageMode==='localstorage'?Promise.resolve().then(()=>localStorage.setItem(localKey(k),JSON.stringify(v))):new Promise((ok,no)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)});
+const allKeys=()=>storageMode==='localstorage'?Promise.resolve(Object.keys(localStorage).filter(k=>k.startsWith('iw3-data:')).map(k=>k.slice(9))):new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).getAllKeys();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const clearStore=()=>storageMode==='localstorage'?Promise.resolve().then(()=>allKeys()).then(keys=>keys.forEach(k=>localStorage.removeItem(localKey(k)))):new Promise((ok,no)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error)});
 const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)};
 function setTheme(v){localStorage.setItem('iw3-theme',v);const dark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark',dark)}
 function head(){ $('#page-title').textContent=settingsOpen?'設定':detail?.title||titles[tab];$('#updated-at').textContent='';document.querySelectorAll('.tab-button').forEach(b=>b.classList.toggle('is-active',!settingsOpen&&!detail&&b.dataset.tab===tab));}
@@ -128,9 +144,9 @@ async function renderSettings(){
  $('#export').onclick=exportBackup;$('#import').onclick=()=>$('#backup-file').click();$('#backup-file').onchange=importBackup;
  $('#clear').onclick=clearData;
 }
-async function exportBackup(){const keys=await new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).getAllKeys();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});const data={};for(const k of keys){if(!/token|secret|password/i.test(k))data[k]=await get(k)}const blob=new Blob([JSON.stringify({app:'InkWidget3',format:'inkwidget3-backup',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='InkWidget3_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('バックアップを作成しました')}
+async function exportBackup(){const keys=await allKeys();const data={};for(const k of keys){if(!/token|secret|password/i.test(k))data[k]=await get(k)}const blob=new Blob([JSON.stringify({app:'InkWidget3',format:'inkwidget3-backup',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='InkWidget3_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('バックアップを作成しました')}
 async function importBackup(e){const f=e.target.files?.[0];if(!f)return;try{const o=JSON.parse(await f.text()),data=o.data;if(!data||typeof data!=='object'||(!['InkWidget3','inkwidget3-backup'].includes(o.app)&&o.format!=='inkwidget3-backup'))throw Error('対応していないバックアップ形式です');if(!confirm('既存データに統合して復元しますか？'))return;for(const [k,v] of Object.entries(data)){if(/token|secret|password/i.test(k))continue;if(['battles','salmon','friends'].includes(k)){const old=await get(k)||[],incoming=Array.isArray(v)?v:[],m=new Map([...old,...incoming].map(x=>[x.id||JSON.stringify(x),x]));await put(k,[...m.values()])}else if(await get(k)===undefined)await put(k,v)}toast('復元しました');}catch(err){alert('復元できません：'+err.message)}finally{e.target.value=''}}
-async function clearData(){if(!confirm('プロフィール・フレンド・バトル・サーモンランの保存データをすべて削除しますか？'))return;const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>{toast('保存データを削除しました');render()};}
+async function clearData(){if(!confirm('プロフィール・フレンド・バトル・サーモンランの保存データをすべて削除しますか？'))return;await clearStore();toast('保存データを削除しました');render();}
 document.addEventListener('click',e=>{
  const action=e.target.closest('[data-action]')?.dataset.action;
  if(action==='close-settings'){settingsOpen=false;detail=null;render();return}
@@ -138,4 +154,4 @@ document.addEventListener('click',e=>{
 $('#settings-button').addEventListener('click',()=>{settingsOpen=true;detail=null;render()});
 $('#refresh-button').addEventListener('click',()=>toast('Nintendo連携の準備が完了するまで更新できません'));
 document.querySelectorAll('.tab-button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
-(async()=>{try{db=await openDB();await seedDemoData();setTheme(localStorage.getItem('iw3-theme')||'system');await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){show(empty('保存領域を開けません','このブラウザーではIndexedDBを利用できません。'))}})();
+(async()=>{try{db=await openDB();await seedDemoData();setTheme(localStorage.getItem('iw3-theme')||'system');await render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){show(empty('保存領域を開けません','端末内ストレージを利用できません。ブラウザーの設定やプライベートモードをご確認ください。'))}})();
