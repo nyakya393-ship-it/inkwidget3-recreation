@@ -3,7 +3,8 @@ const DB='inkwidget3-local', STORE='records';
 const titles={player:'プレイヤー',battle:'バトル',salmon:'サーモンラン',analysis:'分析'};
 let db, tab=localStorage.getItem('iw3-tab')||'player', detail=null, settingsOpen=false, analysisMode='battle', listScroll=0, filters={};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=v=>v===undefined||v===null||v===''?'—':esc(v);\nconst DEMO_DATA={
+const fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
+const DEMO_DATA={
  profile:{name:'かなと',title:'海の向こうのイカ',updatedAt:'サンプルデータ',plate:'ネオン・プレート',badges:['バトル好き','サーモンラン好き']},
  friends:[
  {id:'f1',name:'イカすフレンド',online:true,status:'バンカラマッチ中'},
