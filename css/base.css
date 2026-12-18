@@ -346,3 +346,5 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .ikaring-boss-item b{font-size:11px}
 @media(max-width:380px){.ikaring-wave-grid{gap:3px}.ikaring-wave-column{padding-inline:2px}.ikaring-wave-score strong{font-size:15px}.ikaring-result-player{grid-template-columns:minmax(66px,.9fr) minmax(48px,.65fr) minmax(94px,1.1fr);gap:4px;padding:8px 6px}.ikaring-result-player-main>b{font-size:9px}.ikaring-player-tag{font-size:6px;padding:3px}.ikaring-result-stats b{font-size:8px}}
 @media(min-width:600px){.ikaring-wave-grid{gap:8px}.ikaring-result-player{padding:12px 14px;grid-template-columns:minmax(110px,1fr) minmax(120px,1fr) minmax(150px,1fr)}}
+
+.salmon-wave-analysis-card .iw-breakdown-win,.salmon-wave-analysis-card .iw-average{min-width:0}
