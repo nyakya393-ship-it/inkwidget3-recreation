@@ -124,7 +124,7 @@ function applyFilters(records,type){
 function bindRecordRows(records,type){document.querySelectorAll('.record-row').forEach(el=>el.onclick=()=>{listScroll=$('#main-content').scrollTop;detail={kind:type,title:type==='battle'?'バトル詳細':'バイト詳細',record:records[Number(el.dataset.index)],index:Number(el.dataset.index)};render()})}
 function playerButton(p,source){return '<button class="player-chip" data-player="'+esc(p.id||p.name||'')+'" data-source="'+source+'">'+fmt(p.name||'プレイヤー')+'</button>'}
 function bindPlayerButtons(players,source){document.querySelectorAll('.player-chip').forEach(el=>el.onclick=()=>{const p=players.find(x=>String(x.id||x.name||'')===el.dataset.player)||{};detail={kind:'player',title:p.name||'プレイヤー詳細',record:p,source};render()})}
-function renderDetail(){
+async function renderDetail(){
  const r=detail.record||{};let html='<div class="detail-head"><button class="back" id="back">← 戻る</button><strong>'+fmt(detail.title)+'</strong></div>';
  if(detail.kind==='profile'||detail.kind==='player'){
   const stats=detail.source==='battle'?[['キル',r.kill??r.kills],['デス',r.death??r.deaths],['スペシャル',r.specialCount??r.specials],['塗りポイント',r.paint??r.paintPoint]]: [['金イクラ',r.goldEggs],['赤イクラ',r.powerEggs],['救助',r.rescues],['デス',r.deaths],['オオモノ撃破',r.bosses]];
@@ -141,7 +141,7 @@ function renderDetail(){
   html+=waves.length?waves.map((w,i)=>{const ps=w.players||[];return '<section class="card wave"><div class="row"><strong>WAVE '+(i+1)+'</strong><span class="pill">'+fmt(w.tide||w.tideLevel)+'</span></div><div class="stat-grid"><div class="stat"><span class="small muted">ノルマ</span><b>'+fmt(w.quota)+'</b></div><div class="stat"><span class="small muted">納品数</span><b>'+fmt(w.delivered??w.deliveredCount)+'</b></div></div><div class="small muted">'+fmt(w.specialWave||w.eventType)+'</div><div class="player-list">'+ps.slice(0,4).map(p=>playerButton(p,'salmon')).join('')+'</div></section>'}).join(''):empty('WAVE情報がありません','取得したWAVEごとの情報を表示します。最大5WAVE。');
  }else{html+=empty('詳細情報がありません')}
  show(html);$('#back').onclick=()=>{detail=null;render().then(()=>{$('#main-content').scrollTop=listScroll})};
- if(detail.kind==='battle'){$('#prev').disabled=detail.index>=((window._battleRecords||[]).length-1);$('#next').disabled=detail.index<=0;$('#prev').onclick=()=>moveBattle(1);$('#next').onclick=()=>moveBattle(-1)}
+ if(detail.kind==='battle'){const orderedBattles=sortRecords(await get('battles')||[]);$('#prev').disabled=detail.index>=orderedBattles.length-1;$('#next').disabled=detail.index<=0;$('#prev').onclick=()=>moveBattle(1);$('#next').onclick=()=>moveBattle(-1)}
  if(detail.kind==='battle')bindPlayerButtons(r.players||r.participants||[],'battle');
  if(detail.kind==='salmon'){const ps=(r.waves||[]).flatMap(w=>w.players||[]);bindPlayerButtons(ps,'salmon')}
 }
