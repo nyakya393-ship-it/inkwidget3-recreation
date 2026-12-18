@@ -1,0 +1,12 @@
+{
+  "name":"イカウィジェット3",
+  "short_name":"イカウィジェット3",
+  "description":"Splatoon 3 プレイヤー・バトル・サーモンラン記録ビューアー",
+  "lang":"ja",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#f6f6f7",
+  "theme_color":"#f6f6f7",
+  "icons":[{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

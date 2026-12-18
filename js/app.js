@@ -25,10 +25,43 @@ function header(t){$('#page-title').textContent=t;$('#updated-at').textContent=d
 function title(t,r=''){return '<div class="section-heading"><h2>'+t+'</h2><span>'+r+'</span></div>';}
 function card(x,c=''){return '<section class="card '+c+'">'+x+'</section>';}
 function avatar(n,small=false){return '<span class="avatar '+(small?'avatar-sm':'')+'">'+(icon('person'))+'</span>';}
-function playerPage(){header('プレイヤー');const p=data.profile||{},on=data.friends.filter(x=>x.online).length;return '<div class="profile-cover">'+avatar(p.name)+'<div class="profile-main"><div class="eyebrow">PLAYER PROFILE</div><h2>'+fmt(p.name)+'</h2><p>'+fmt(p.title)+'</p><div class="badge-row">'+(p.badges||[]).map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join('')+'</div></div><button class="round-action" data-action="profile">'+icon('chevron_right')+'</button></div>'+card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>レベル</span><b>'+fmt(p.level)+'</b></div><div><span>最終更新</span><b>'+fmt(p.updatedAt)+'</b></div></div>')+title('フレンド','オンライン '+on+' / '+data.friends.length+'人')+card(data.friends.slice().sort((a,b)=>Number(b.online)-Number(a.online)).map(f=>'<div class="friend-row">'+avatar(f.name,true)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+fmt(f.status)+'</small></div><span class="presence '+(f.online?'on':'')+'"></span></div>').join('')||'<div class="empty">フレンドがいません</div>');}
+function playerPage(){
+header('プレイヤー');
+const p=data.profile||{};
+const friends=data.friends||[];
+const playing=f=>f.online&&/マッチ|バイト|プレイ中|フェス/i.test(f.status||'');
+const online=f=>!!f.online;
+const sorted=friends.map((f,i)=>({...f,_order:i})).sort((a,b)=>{
+const rank=f=>playing(f)?0:online(f)?1:2;
+return rank(a)-rank(b)||a._order-b._order;
+});
+const on=friends.filter(online).length;
+const playingCount=friends.filter(playing).length;
+const friendRows=sorted.map(f=>'<div class="friend-row friend-row-rich">'+avatar(f.name,true)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+fmt(f.status|| (f.online?'オンライン':'オフライン'))+'</small></div><span class="friend-state '+(playing(f)?'playing':online(f)?'on':'off')+'">'+(playing(f)?'プレイ中':online(f)?'オンライン':'オフライン')+'</span></div>').join('');
+return '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+icon('person')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(p.badges||[]).map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join('')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
+card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>レベル</span><b>'+fmt(p.level)+'</b></div><div><span>最終更新</span><b>'+fmt(p.updatedAt)+'</b></div></div>')+
+'<div class="friend-summary"><div><strong>'+friends.length+'</strong><span>フレンド</span></div><div><strong>'+on+'</strong><span>オンライン</span></div><div><strong>'+playingCount+'</strong><span>プレイ中</span></div></div>'+
+title('フレンド','オンライン '+on+' / '+friends.length+'人')+
+card(friendRows||'<div class="empty">フレンドがいません</div>');
+}
 function filterBar(kind){const rows=kind==='battle'?data.battles:data.jobs,defs=kind==='battle'?[['battleType','バトルの種類'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ']]:[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']];return '<div class="filters">'+defs.map(([k,l])=>{const vals=[...new Set(rows.map(x=>x[k]).filter(Boolean))];return '<select class="filter-select" data-filter="'+k+'"><option value="">'+l+'</option>'+vals.map(v=>'<option '+(filter[k]===v?'selected':'')+'>'+fmt(v)+'</option>').join('')+'</select>';}).join('')+'<button class="filter-clear" data-action="clear-filter">リセット</button></div>';}
-function recordRow(r,k){const win=/WIN|勝ち|成功/i.test(r.result),label=k==='battle'?(r.rule||r.battleType):(r.type+' ・ 危険度 '+r.danger),score=k==='battle'?(r.myPercent!==undefined?r.myPercent+'% : '+r.opponentPercent+'%':(r.myCount!==undefined?r.myCount+' - '+r.opponentCount:'K '+r.kill+' / D '+r.death)):(r.gold+' 金イクラ');return '<button class="record" data-open="'+k+'" data-id="'+r.id+'"><span class="result-symbol '+(win?'win':'lose')+'">'+icon(win?'check':'close')+'</span><span class="record-copy"><b>'+fmt(r.stage)+'</b><small>'+fmt(r.date)+'　·　'+fmt(label)+'</small><small>'+fmt(score)+'</small></span><span class="result-pill '+(win?'win':'lose')+'">'+fmt(r.result)+'</span>'+icon('chevron_right')+'</button>';}
-function listPage(k){header(k==='battle'?'バトル':'サーモンラン');const source=k==='battle'?data.battles:data.jobs,rows=source.filter(r=>Object.entries(filter).every(([a,v])=>!v||String(r[a]||'')===v)).sort((a,b)=>b.date.localeCompare(a.date));let html=filterBar(k),last='';for(const r of rows){const day=r.date.slice(0,10);if(day!==last){html+=title(day);last=day;}html+=card(recordRow(r,k),'record-card');}return html||'<div class="empty">条件に一致する記録がありません</div>';}
+function recordRow(r,k){
+const win=/WIN|勝ち|成功/i.test(r.result);
+const label=k==='battle'?(r.battleType+' ・ '+r.rule):(r.type+' ・ 危険度 '+r.danger+'%');
+const score=k==='battle'?(r.myPercent!==undefined?r.myPercent+'% : '+r.opponentPercent+'%':(r.myCount!==undefined?r.myCount+' - '+r.opponentCount:(r.kill+' K / '+r.death+' D'))):(r.gold+' 金イクラ');
+const secondary=k==='battle'?'K '+fmt(r.kill)+'　D '+fmt(r.death)+'　SP '+fmt(r.specials):'WAVE '+(r.waves||[]).length+'　赤イクラ '+fmt(r.red);
+const ink=k==='battle'?'<span class="record-ink"><i style="background:'+esc(r.myInkColor||'#ed3989')+'"></i><i style="background:'+esc(r.opponentInkColor||'#25b9d4')+'"></i></span>':'';
+return '<button class="record record-rich" data-open="'+k+'" data-id="'+r.id+'"><span class="result-symbol '+(win?'win':'lose')+'">'+icon(win?'check':'close')+'</span><span class="record-copy"><b>'+fmt(r.stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span><small>'+fmt(secondary)+'</small></span><span class="record-trailing">'+ink+'<span class="result-pill '+(win?'win':'lose')+'">'+fmt(r.result)+'</span>'+icon('chevron_right')+'</span></button>';
+}
+function listPage(k){
+header(k==='battle'?'バトル':'サーモンラン');
+const source=k==='battle'?data.battles:data.jobs;
+const rows=source.filter(r=>Object.entries(filter).every(([a,v])=>!v||String(r[a]||'')===v)).sort((a,b)=>b.date.localeCompare(a.date));
+let html='<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件の記録</span></div><span>'+ (k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>'+filterBar(k);
+let last='';
+for(const r of rows){const day=String(r.date||'').slice(0,10);if(day!==last){html+=title(day);last=day;}html+=card(recordRow(r,k),'record-card');}
+return html||'<div class="empty">条件に一致する記録がありません</div>';
+}
 function battleDetail(r){header('バトル詳細');const idx=data.battles.findIndex(x=>x.id===r.id),percent=r.myPercent!==undefined,left=percent?r.myPercent:r.myCount,right=percent?r.opponentPercent:r.opponentCount,ko=!percent&&Number(right)===0;return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(r.date)+'</b><div><button class="mini-icon" data-action="prev" '+(idx===data.battles.length-1?'disabled':'')+'>'+icon('chevron_left')+'</button><button class="mini-icon" data-action="next" '+(idx===0?'disabled':'')+'>'+icon('chevron_right')+'</button></div></div><div class="stage-visual"><div class="stage-top"><span>'+fmt(r.battleType)+'</span><span>'+fmt(r.rule)+'</span></div><div class="stage-name">'+fmt(r.stage)+'</div><div class="stage-bottom">'+fmt(r.result)+'</div></div>'+card('<div class="score-head"><span>自分のチーム</span><span>相手チーム</span></div><div class="score-values"><b>'+fmt(left)+(percent?'%':'')+'</b><b>'+fmt(right)+(percent?'%':'')+'</b></div><div class="scorebar"><i style="width:'+Math.max(0,Math.min(100,Number(left)||0))+'%"></i><span style="width:'+Math.max(0,Math.min(100,Number(right)||0))+'%"></span></div>'+(ko?'<div class="ko-label">ノックアウト!!</div>':''))+title('参加プレイヤー','8人')+card((r.players||[]).map((p,i)=>'<button class="battle-player '+(i===0?'self':'')+'" data-player="'+i+'"><span class="player-rank">'+(i+1)+'</span>'+avatar(p.name,true)+'<span class="player-info"><b>'+fmt(p.name)+'</b><small>'+fmt(p.weapon)+'</small></span><span class="player-stats">K '+fmt(p.kill)+'　D '+fmt(p.death)+'<small>SP '+fmt(p.specials)+'　'+fmt(p.paint)+'p</small></span>'+icon('chevron_right')+'</button>').join('')||'<div class="empty">参加者情報がありません</div>')+(r.awards?.length?title('表彰','自分の表彰')+card(r.awards.map(x=>'<div class="award-row">'+icon('military_tech')+fmt(x)+'</div>').join('')):'');}
 function playerDetail(p){
 header(p.name);
