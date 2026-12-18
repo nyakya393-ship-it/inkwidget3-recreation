@@ -150,3 +150,32 @@ body.dark .friend-state.on{background:#203b2c;color:#83d9a1}
 .record-card{padding:0;overflow:hidden}
 .record-card .record{border:0;background:transparent}
 @media(max-width:390px){.profile-avatar-large{width:56px;height:56px}.record-ink{display:none}.record-rich{gap:8px;padding:12px 9px}.record-trailing{gap:4px}}
+
+/* Match detail, team ink colors, and gear/boss hierarchy */
+.battle-stage-hero{position:relative;overflow:hidden;min-height:156px;border-radius:16px;padding:17px 18px;margin:4px 0 13px;background:linear-gradient(120deg,color-mix(in srgb,var(--my-ink) 84%,#24202b),#282633 56%,color-mix(in srgb,var(--enemy-ink) 70%,#24202b));color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 7px 20px rgba(20,20,35,.12)}
+.battle-stage-hero:before,.battle-stage-hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(1px);opacity:.35}
+.battle-stage-hero:before{width:190px;height:190px;right:-40px;top:-95px;background:var(--enemy-ink)}
+.battle-stage-hero:after{width:150px;height:150px;left:-45px;bottom:-100px;background:var(--my-ink)}
+.stage-labels,.stage-hero-name,.stage-hero-result{position:relative;z-index:1}
+.stage-labels{display:flex;gap:7px;align-items:center;font-size:9px;font-weight:700;opacity:.9}
+.stage-hero-name{font-size:25px;font-weight:900;letter-spacing:.02em;text-shadow:0 2px 8px #0005;margin:18px 0}
+.stage-hero-result{align-self:flex-start;border-radius:6px;background:#ffffff22;border:1px solid #ffffff55;padding:4px 10px;font-size:10px;font-weight:850}
+.battle-score-card{padding:16px}
+.battle-ratio-label{display:flex;justify-content:space-between;align-items:center;margin:13px 0 7px;font-size:10px;color:var(--muted)}
+.battle-ratio-label b{font-size:17px;color:var(--ink);font-weight:850;font-variant-numeric:tabular-nums}
+.battle-ratio{height:9px;display:flex;overflow:hidden;border-radius:9px;background:var(--soft);gap:2px}
+.battle-ratio i{display:block;height:100%;min-width:0}
+.battle-team{margin-bottom:12px;border-radius:12px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
+.battle-team-heading{height:35px;display:flex;align-items:center;gap:7px;padding:0 12px;background:var(--soft);font-size:10px}
+.battle-team-heading i{width:8px;height:8px;border-radius:50%;background:var(--team-color)}
+.battle-team-heading b{flex:1}
+.battle-team-heading small{color:var(--muted)}
+.battle-team .battle-player{border-radius:0;border:0;border-bottom:1px solid var(--line);width:100%;min-height:63px}
+.battle-team .battle-player:last-child{border-bottom:0}
+.battle-team .battle-player.self{background:color-mix(in srgb,var(--team-color) 10%,var(--paper));box-shadow:inset 3px 0 var(--team-color)}
+.player-title{display:block;font-size:8px;color:var(--muted);font-weight:500;margin-bottom:2px}
+.player-info>b{display:flex;flex-direction:column;align-items:flex-start}
+.boss-stat{display:flex;align-items:center;justify-content:space-between;padding:9px 3px;border-bottom:1px solid var(--line);font-size:11px}
+.boss-stat:last-child{border-bottom:0}
+.boss-stat b{font-size:13px;font-weight:850}
+@media(max-width:390px){.stage-hero-name{font-size:21px}.battle-team .battle-player{gap:6px;padding:9px 7px}.player-stats{font-size:9px}}
