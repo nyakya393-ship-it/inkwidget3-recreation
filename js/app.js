@@ -53,16 +53,32 @@ async function seedDemoData(){
 let storageMode='indexeddb';
 const openDB=()=>new Promise((ok,no)=>{
  try{
-  if(!('indexedDB'in window)||!window.indexedDB)throw new Error('IndexedDB unavailable');
-  const q=indexedDB.open(DB,1);
-  q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STORE))q.result.createObjectStore(STORE)};
-  q.onsuccess=()=>{db=q.result;storageMode='indexeddb';ok(db)};
+  if(!window.indexedDB)throw new Error('IndexedDB unavailable');
+  // v2: kv/records の保存領域名不一致を解消し、旧 kv の内容を records へ移行する。
+  const q=indexedDB.open(DB,2);
+  q.onupgradeneeded=event=>{
+   const d=q.result,tx=q.transaction;
+   if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE);
+   if(d.objectStoreNames.contains('kv')){
+    const source=tx.objectStore('kv');
+    const target=tx.objectStore(STORE);
+    const cursorRequest=source.openCursor();
+    cursorRequest.onsuccess=()=>{
+     const cursor=cursorRequest.result;
+     if(cursor){target.put(cursor.value,cursor.key);cursor.continue();}
+    };
+   }
+  };
+  q.onsuccess=()=>{db=q.result;storageMode='indexeddb';db.onversionchange=()=>db.close();ok(db)};
   q.onerror=()=>no(q.error||new Error('IndexedDB open failed'));
-  q.onblocked=()=>no(new Error('IndexedDB open blocked'));
+  q.onblocked=()=>no(new Error('IndexedDB upgrade blocked by another open tab'));
  }catch(error){no(error)}
 }).catch(error=>{
- try{const test='__iw3_storage_test__';localStorage.setItem(test,'1');localStorage.removeItem(test);storageMode='localstorage';db=null;return null}
- catch(fallbackError){storageMode='memory';db=null;return null}
+ try{
+  const test='__iw3_storage_test__';
+  localStorage.setItem(test,'1');localStorage.removeItem(test);
+  storageMode='localstorage';db=null;return null;
+ }catch(fallbackError){storageMode='memory';db=null;return null;}
 });
 const localKey=k=>'iw3-data:'+k;
 const get=k=>storageMode==='memory'?Promise.resolve(memoryStore.get(k)):storageMode==='localstorage'?Promise.resolve().then(()=>{const v=localStorage.getItem(localKey(k));return v===null?undefined:JSON.parse(v)}):new Promise((ok,no)=>{const q=db.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
