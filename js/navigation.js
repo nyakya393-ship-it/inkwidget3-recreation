@@ -1,1 +1,0 @@
-const titles={player:"プレイヤー",battle:"バトル",salmon:"サーモンラン",analysis:"分析",settings:"設定"};export function setActiveTab(tab){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("is-active",b.dataset.tab===tab));document.getElementById("page-title").textContent=titles[tab]||"設定"}

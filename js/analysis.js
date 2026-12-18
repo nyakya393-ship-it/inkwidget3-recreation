@@ -1,1 +1,0 @@
-export function renderAnalysis(){return '<div class="filter-row"><button class="primary-button" data-analysis="battle">バトル</button><button class="secondary-button" data-analysis="salmon">サーモンラン</button></div><section class="card"><h2 class="section-title">分析データ</h2><div class="empty-state"><strong>分析できる記録がありません</strong>履歴を取得すると勝率や平均成績を集計します。</div></section>'}
