@@ -350,3 +350,6 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .salmon-wave-analysis-card .iw-breakdown-win,.salmon-wave-analysis-card .iw-average{min-width:0}
 
 .salmon-wave-analysis-note{display:block;padding:0 12px 10px;color:var(--muted);font-size:10px}
+
+/* v1.4 display preferences */
+.settings-toggle{cursor:pointer}.settings-toggle input{width:20px;height:20px;accent-color:var(--pink);flex:none}.settings-toggle span{display:block}.compact .card{padding:11px;border-radius:12px}.compact .record{padding-top:9px;padding-bottom:9px}.compact .section-heading{margin-top:16px;margin-bottom:8px}.compact .friend-row{padding-top:7px;padding-bottom:7px}.no-motion *, .no-motion *::before, .no-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
