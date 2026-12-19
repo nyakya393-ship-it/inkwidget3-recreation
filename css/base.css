@@ -361,3 +361,20 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .ikaring-wave-players{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.ikaring-wave-players button{border:1px solid var(--border);border-radius:999px;padding:5px 9px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;cursor:pointer}.ikaring-result-stats>span{display:inline-flex;align-items:center;gap:3px}
 
 .kd-indicator{display:inline-block!important;width:11px;height:11px;border-radius:50%;border:3px solid #45d978;border-right-color:#d9e5dc;margin-right:3px;vertical-align:-1px;font-size:0!important}
+
+/* Salmon Run detail refinements */
+.ikaring-wave-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.ikaring-wave-column{display:flex;flex-direction:column;gap:3px}
+.ikaring-wave-score{display:grid;gap:1px}
+.ikaring-wave-caption,.ikaring-wave-tide small,.ikaring-wave-special small{display:block;font-size:7px;font-weight:650;opacity:.72}
+.ikaring-wave-tide{display:grid;gap:1px}
+.ikaring-wave-tide b{font-size:10px}
+.ikaring-wave-special{display:grid;gap:2px}
+.ikaring-wave-special b{font-size:9px}
+.ikaring-wave-players{margin-top:auto;padding-top:7px;display:grid;gap:4px}
+.ikaring-wave-players button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;padding:5px 3px}
+.salmon-suit-card{display:flex;align-items:center;gap:12px;padding:5px 2px}
+.salmon-suit-card>.material-symbols-rounded{font-size:28px}
+.salmon-suit-card>div{display:grid;gap:3px}
+.salmon-suit-card small{font-size:9px;color:var(--muted)}
+.salmon-suit-card b{font-size:13px}
