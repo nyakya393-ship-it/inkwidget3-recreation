@@ -441,4 +441,4 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(
 document.addEventListener('click',e=>{const d=e.target.closest('[data-analysis-dimension]');if(d){analysisDimension=d.dataset.analysisDimension;render();return;}const b=e.target.closest('[data-analysis]');if(b){analysisMode=b.dataset.analysis;analysisDimension='all';render();}});
 $('#settings-button').addEventListener('click',()=>{settings=!settings;detail=null;render();});
 $('#refresh-button').addEventListener('click',()=>toast('実データ更新はNintendo連携の準備完了後に利用できます'));
-(async()=>{await load();render();})();
+render();let startupLoaded=false;const startupTimer=setTimeout(()=>{if(!startupLoaded){toast('端末データの読み込みに時間がかかっています。画面はそのまま操作できます。');render();}},6000);load().then(()=>{startupLoaded=true;clearTimeout(startupTimer);render();}).catch(()=>{startupLoaded=true;clearTimeout(startupTimer);render();});
