@@ -195,7 +195,7 @@ function battleDetail(r){
 function playerDetail(p){
  const name=p.name||p.playerName||p.nickname||'プレイヤー詳細';
  header(name);
- const isSalmon=!!(detail?.parent?.kind==='salmon'||p._waveIndex!==undefined);
+ const isSalmon=detail?.parent?.kind==='salmon';
  const pick=(obj,keys)=>{for(const k of keys){const v=obj?.[k];if(v!==undefined&&v!==null&&v!=='')return v;}return null;};
  const label=x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.label||x.title||x.type||'—'):'—');
  const image=x=>{const u=typeof x==='string'?x:pick(x,['imageUrl','image_url','image','url','iconUrl']);return typeof u==='string'&&/^https?:\/\//i.test(u)?u:null;};
@@ -210,7 +210,7 @@ function playerDetail(p){
   '<div class="player-cosmetics"><div><small>プレート</small><div class="player-plate">'+imageOrIcon(plateImage,'style')+'<b>'+fmt(plateName)+'</b></div></div><div><small>バッジ</small><div class="player-badges">'+(badgeRows||'<span class="player-unknown">—</span>')+'</div></div></div>');
  const battleFields=[['キル',pick(p,['kill','kills']),'swords'],['デス',pick(p,['death','deaths']),'close'],['スペシャル',pick(p,['specials','specialCount','specialsUsed']),'bolt'],['塗りポイント',pick(p,['paint','paintPoint','paintPoints','inked']),'format_paint']];
  const battleValues=battleFields.filter(x=>x[1]!==null);
- const battleSection=battleValues.length?title('このバトルの成績')+card('<div class="metric-grid">'+battleValues.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
+ const battleSection=!isSalmon&&battleValues.length?title('このバトルの成績')+card('<div class="metric-grid">'+battleValues.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
  const mainWeapon=pick(p,['weapon','mainWeapon','main_weapon']);
  const subWeapon=pick(p,['sub','subWeapon','sub_weapon']);
  const specialWeapon=pick(p,['specialWeapon','special_weapon','special']);
