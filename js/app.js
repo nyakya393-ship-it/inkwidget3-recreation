@@ -276,7 +276,7 @@ const average=(rows,keys)=>{const a=[];rows.forEach(r=>{for(const k of keys){if(
 const isWin=r=>/WIN|勝ち|勝利/i.test(r.result||'');
 const isLose=r=>/LOSE|負け|敗北/i.test(r.result||'');
 const wins=source.filter(isWin).length,losses=source.filter(isLose).length,decided=wins+losses;
-const rate=decided?Math.round(wins/decided*100):0;
+const rate=decided?Math.round(wins/decided*100):null;
 const total=source.length;
 const months=[...new Set(source.map(x=>String(x.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
 const month=months[0]||'';
@@ -289,7 +289,7 @@ const barTotal=Math.max(1,wins+losses),winWidth=wins/barTotal*100,loseWidth=loss
 if(!battle){
  const filtered=source;
  const ok=r=>/成功|クリア|clear|success/i.test(String(r.result||'')),ng=r=>/失敗|failed|failure/i.test(String(r.result||''));
- const wins=filtered.filter(ok).length,losses=filtered.filter(ng).length,decided=wins+losses,rate=decided?wins/decided*100:0;
+ const wins=filtered.filter(ok).length,losses=filtered.filter(ng).length,decided=wins+losses,rate=decided?wins/decided*100:null;
  const avgV=(rows,keys)=>{const vals=rows.map(r=>salmonPersonalValue(r,keys)).filter(v=>v!==null);return vals.length?(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(1):'—';};
  const sumV=(rows,keys)=>{const vals=rows.map(r=>salmonPersonalValue(r,keys)).filter(v=>v!==null);return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)).toLocaleString('ja-JP'):'—';};
  const fields=[['平均金イクラ',['gold','goldEggs'],'egg'],['平均赤イクラ',['red','redEggs'],'water_drop'],['平均救助',['rescue','revives'],'favorite'],['平均デス',['death','deaths'],'close']];
@@ -315,7 +315,15 @@ if(dimension==='all'){groups=[];}else if(dimension==='award'){
  const map=new Map();source.forEach(r=>{for(const c of [r.myInkColor,r.opponentInkColor].filter(Boolean)){if(!map.has(c))map.set(c,[]);map.get(c).push(r);}});groups=[...map.entries()].map(([name,rows])=>({name,rows}));
 }else{
  const key=dimension;
- const map=new Map();source.forEach(r=>{const name=key==='period'?String(r.date||'').slice(0,7):(r[key]||'未分類');if(!map.has(name))map.set(name,[]);map.get(name).push(r);});
+ const map=new Map();source.forEach(r=>{
+  let values=[];
+  if(key==='period')values=[String(r.date||'').slice(0,7)||'未分類'];
+  else if(key==='battleType')values=[r.battleType||r.mode||'未分類'];
+  else if(key==='weapon')values=battleWeaponNames(r);
+  else values=[r[key]||'未分類'];
+  values=[...new Set(values.filter(Boolean))];if(!values.length)values=['未分類'];
+  values.forEach(name=>{if(!map.has(name))map.set(name,[]);map.get(name).push(r);});
+ });
  groups=[...map.entries()].map(([name,rows])=>({name,rows}));
 }
 groups.sort((a,b)=>b.rows.length-a.rows.length);
