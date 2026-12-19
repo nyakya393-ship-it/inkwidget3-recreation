@@ -378,3 +378,13 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .salmon-suit-card>div{display:grid;gap:3px}
 .salmon-suit-card small{font-size:9px;color:var(--muted)}
 .salmon-suit-card b{font-size:13px}
+
+/* Player tab: compact friend rows and profile metadata */
+.friend-row-rich{gap:11px;min-height:66px;padding:11px 2px}
+.friend-row-rich .friend-info{display:grid;gap:4px}
+.friend-row-rich .friend-info b{font-size:12px;font-weight:750;overflow-wrap:anywhere}
+.friend-row-rich .friend-info small{font-size:9px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.friend-state.off{background:var(--soft);color:var(--muted)}
+.profile-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.profile-meta b{line-height:1.45}
+@media(max-width:380px){.friend-row-rich{gap:8px;min-height:60px}.friend-state{padding:5px 6px;font-size:8px}.friend-row-rich .friend-info small{font-size:8px}}
