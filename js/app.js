@@ -89,22 +89,64 @@ function salmonSpecials(r){
  }
  return [...new Set(values)];
 }
-function filterBar(kind){const rows=kind==='battle'?data.battles:data.jobs,defs=kind==='battle'?[['battleType','バトルの種類'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ']]:[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']];return '<div class="filters">'+defs.map(([k,l])=>{const vals=[...new Set(k==='special'?rows.flatMap(salmonSpecials):rows.map(x=>x[k]).filter(Boolean))];return '<select class="filter-select" data-filter="'+k+'"><option value="">'+l+'</option>'+vals.map(v=>'<option value="'+esc(v)+'" '+(filter[k]===v?'selected':'')+'>'+fmt(v)+'</option>').join('')+'</select>';}).join('')+'<button class="filter-clear" data-action="clear-filter">リセット</button></div>';}
+function weaponLabel(value){
+ if(value===null||value===undefined||value==='')return '';
+ if(typeof value==='string')return value;
+ if(typeof value==='object')return String(value.name||value.weaponName||value.label||value.id||'');
+ return '';
+}
+function battleWeaponNames(r){
+ const values=[];
+ const ownName=String(data.profile?.name||data.profile?.nickname||'').trim();
+ if(Array.isArray(r.players)){
+  const own=r.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(ownName&&String(p.name||p.playerName||'').trim()===ownName)));
+  const candidates=own?[own.weapon,own.mainWeapon,own.weaponName]:[r.weapon,r.mainWeapon,r.weaponName];
+  candidates.forEach(v=>{const name=weaponLabel(v);if(name)values.push(name);});
+ }
+ [r.weapon,r.mainWeapon,r.weaponName].forEach(v=>{const name=weaponLabel(v);if(name)values.push(name);});
+ return [...new Set(values)];
+}
+function filterValues(kind,key,rows){
+ const values=[];
+ for(const r of rows){
+  const found=kind==='battle'?(key==='weapon'?battleWeaponNames(r):[r[key]]):(key==='special'?salmonSpecials(r):[r[key]]);
+  for(const raw of found){const value=weaponLabel(raw)||String(raw??'').trim();if(value&&!values.includes(value))values.push(value);}
+ }
+ return values.sort((a,b)=>a.localeCompare(b,'ja'));
+}
+function filterBar(kind){
+ const rows=kind==='battle'?data.battles:data.jobs;
+ const defs=kind==='battle'?[['battleType','バトルの種類'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ']]:[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']];
+ return '<div class="filters" aria-label="記録の絞り込み">'+defs.map(([key,label])=>{
+  const values=filterValues(kind,key,rows),selected=filter[key]||'';
+  return '<label class="filter-control"><span>'+label+'</span><select class="filter-select" data-filter="'+key+'" aria-label="'+label+'"><option value="">すべて</option>'+values.map(value=>'<option value="'+esc(value)+'" '+(selected===value?'selected':'')+'>'+fmt(value)+'</option>').join('')+'</select></label>';
+ }).join('')+'<button class="filter-clear" data-action="clear-filter" '+(Object.values(filter).some(Boolean)?'':'disabled')+'>リセット</button></div>';
+}
 function recordRow(r,k){
-const win=/WIN|勝ち|成功/i.test(r.result);
-const label=k==='battle'?(r.battleType+' ・ '+r.rule):(r.type+' ・ 危険度 '+r.danger+'%');
-const score=k==='battle'?(r.myPercent!==undefined?r.myPercent+'% : '+r.opponentPercent+'%':(r.myCount!==undefined?r.myCount+' - '+r.opponentCount:(r.kill+' K / '+r.death+' D'))):(r.gold+' 金イクラ');
-const secondary=k==='battle'?'K '+fmt(r.kill)+'　D '+fmt(r.death)+'　SP '+fmt(r.specials):'WAVE '+(r.waves||[]).length+'　赤イクラ '+fmt(r.red);
-const ink=k==='battle'?'<span class="record-ink"><i style="background:'+esc(r.myInkColor||'#ed3989')+'"></i><i style="background:'+esc(r.opponentInkColor||'#25b9d4')+'"></i></span>':'';
-return '<button class="record record-rich" data-open="'+k+'" data-id="'+r.id+'"><span class="result-symbol '+(win?'win':'lose')+'">'+icon(win?'check':'close')+'</span><span class="record-copy"><b>'+fmt(r.stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span><small>'+fmt(secondary)+'</small></span><span class="record-trailing">'+ink+'<span class="result-pill '+(win?'win':'lose')+'">'+fmt(r.result)+'</span>'+icon('chevron_right')+'</span></button>';
+ const result=String(r.result||'');
+ const win=/WIN|勝ち|成功/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result);
+ const label=k==='battle'?[r.battleType,r.rule].filter(Boolean).join(' ・ '):[r.type,r.danger!==undefined&&r.danger!==null?'危険度 '+r.danger+'%':null].filter(Boolean).join(' ・ ');
+ const score=k==='battle'?(r.myPercent!==undefined&&r.myPercent!==null?fmt(r.myPercent)+'% : '+fmt(r.opponentPercent)+'%':(r.myCount!==undefined&&r.myCount!==null?fmt(r.myCount)+' - '+fmt(r.opponentCount):(r.kill!==undefined&&r.kill!==null?'K '+fmt(r.kill)+' / D '+fmt(r.death):'—'))):(r.gold!==undefined&&r.gold!==null?fmt(r.gold)+' 金イクラ':'—');
+ const secondary=k==='battle'?'K '+fmt(r.kill)+'　D '+fmt(r.death)+'　SP '+fmt(r.specials):'WAVE '+(Array.isArray(r.waves)?r.waves.length:'—')+'　赤イクラ '+fmt(r.red);
+ const ink=k==='battle'?'<span class="record-ink"><i style="background:'+esc(r.myInkColor||'#ed3989')+'"></i><i style="background:'+esc(r.opponentInkColor||'#25b9d4')+'"></i></span>':'';
+ return '<button class="record record-rich" data-open="'+k+'" data-id="'+esc(r.id)+'"><span class="result-symbol '+(win?'win':lose?'lose':'')+'">'+icon(win?'check':lose?'close':'sports_esports')+'</span><span class="record-copy"><b>'+fmt(r.stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span><small>'+fmt(secondary)+'</small></span><span class="record-trailing">'+ink+(result?'<span class="result-pill '+(win?'win':lose?'lose':'')+'">'+fmt(result)+'</span>':'')+icon('chevron_right')+'</span></button>';
 }
 function listPage(k){
  header(k==='battle'?'バトル':'サーモンラン');
  const source=k==='battle'?data.battles:data.jobs;
- const rows=source.filter(r=>Object.entries(filter).every(([a,v])=>!v||(a==='special'?salmonSpecials(r).includes(v):String(r[a]||'')===v))).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const activeKeys=k==='battle'?['battleType','rule','stage','weapon']:['type','stage','special'];
+ const rows=source.filter(r=>activeKeys.every(key=>{
+  const selected=filter[key];if(!selected)return true;
+  const values=k==='battle'?(key==='weapon'?battleWeaponNames(r):[r[key]]):(key==='special'?salmonSpecials(r):[r[key]]);
+  return values.some(value=>(weaponLabel(value)||String(value??''))===selected);
+ })).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.id||'').localeCompare(String(a.id||'')));
  let html=dataNotice()+'<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件の記録</span></div><span>'+(k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>'+filterBar(k);
- let last='';
- for(const r of rows){const day=String(r.date||'').slice(0,10);if(day!==last){html+=title(day);last=day;}html+=card(recordRow(r,k),'record-card');}
+ let last=null;
+ for(const r of rows){
+  const day=String(r.date||'').slice(0,10)||'日付不明';
+  if(day!==last){html+=title(day);last=day;}
+  html+=card(recordRow(r,k),'record-card');
+ }
  if(!rows.length)html+=card(source.length?'条件に一致する記録がありません':(k==='battle'?'バトルデータがありません':'サーモンランのデータがありません')+'。Nintendo Account連携後、取得できた記録がここに表示されます。','empty-state-card');
  return html;
 }
