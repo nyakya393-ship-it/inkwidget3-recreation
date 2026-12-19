@@ -45,7 +45,7 @@ function playerPage(){
  });
  const onlineCount=friends.filter(online).length;
  const profileCard=p.name?
-  '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+icon('person')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(Array.isArray(p.badges)?p.badges.map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join(''):'')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
+  '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+avatar(p.name,false,p.icon||p.playerIcon||p.avatar).replace('class="avatar "','class="avatar profile-avatar-inner"')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(Array.isArray(p.badges)?p.badges.map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join(''):'')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
   card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>最終更新日時</span><b>'+fmt(p.updatedAt)+'</b></div></div>'):
   card('<div class="profile-empty"><span class="profile-avatar-large">'+icon('person')+'</span><div><b>プロフィールデータがありません</b><small>Nintendo連携が未設定のため、プロフィール情報はまだ取得できません。</small></div><button class="wide-button" data-action="auth-info">連携について</button></div>');
  const friendRows=sorted.map(f=>{
