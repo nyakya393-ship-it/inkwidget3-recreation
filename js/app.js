@@ -227,7 +227,7 @@ groups.sort((a,b)=>b.rows.length-a.rows.length);
 const averageScore=(rows)=>{
  const kill=average(rows,['kill','kills']),assist=average(rows,['assist','assists']),death=average(rows,['death','deaths']),sp=average(rows,['specials','special']),paint=average(rows,['paint','paintPoint','paintPoints']);
  const kd=totalRatio(rows,'kill','death'),spd=totalRatio(rows,'specials','death'),ptd=totalRatio(rows,'paint','death');
- return '<div class="iw-average"><div class="iw-average-title">平均スコア</div><div class="iw-average-main"><span>'+kill+' <small>&lt;'+assist+'&gt;</small> <i>k</i></span><span>'+death+' <i>d</i></span><span>'+sp+' <i>sp.</i></span><span>'+paint+' <i>pt.</i></span></div><div class="iw-average-sub"><span>'+kd+' <i>k / d</i></span><span>'+spd+' <i>sp. / d</i></span><span>'+ptd+' <i>pt. / d</i></span></div></div>';
+ return '<div class="iw-average"><div class="iw-average-title">平均スコア</div><div class="iw-average-main"><span>'+kill+' <small>&lt;'+assist+'&gt;</small> <i>k</i></span><span>'+death+' <i>d</i></span><span>'+sp+' <i>sp.</i></span><span>'+paint+' <i>pt.</i></span></div><div class="iw-average-sub"><span><i class="kd-indicator"></i>'+kd+' <i>k / d</i></span><span>'+spd+' <i>sp. / d</i></span><span>'+ptd+' <i>pt. / d</i></span></div></div>';
 };
 const groupCards=groups.map(g=>{
  const rows=g.rows,w=rows.filter(isWin).length,l=rows.filter(isLose).length,d=w+l,wr=d?Math.round(w/d*100):0;
