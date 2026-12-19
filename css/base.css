@@ -448,3 +448,15 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .result-symbol:not(.win):not(.lose){background:var(--soft);color:var(--muted)}
 .result-pill:not(.win):not(.lose){background:var(--soft);color:var(--muted)}
 @media(max-width:390px){.filter-select{min-width:100px;max-width:135px}.record-rich{gap:8px;padding:12px 9px}.record-trailing{gap:4px}.record-ink{width:21px;height:21px}.result-pill{padding:4px 5px;min-width:0}}
+
+/* Analysis K/D visualization */
+.iw-average-sub{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.iw-kd-visual{display:flex;align-items:center;gap:8px;margin-right:auto}
+.iw-kd-donut{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;background:conic-gradient(var(--pink) 0 var(--kd-share),var(--blue) var(--kd-share) 100%)}
+.iw-kd-donut:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--paper)}
+.iw-kd-donut b{position:relative;font-size:12px;font-weight:850;color:var(--ink)}
+.iw-kd-legend{display:grid;gap:5px;font-size:9px;color:var(--muted);font-style:normal}
+.iw-kd-legend i{display:flex;align-items:center;gap:5px;font-style:normal}
+.iw-kd-legend em{width:7px;height:7px;border-radius:50%;background:var(--pink);display:inline-block}
+.iw-kd-legend i+ i em{background:var(--blue)}
+@media(max-width:390px){.iw-kd-donut{width:54px;height:54px}.iw-average-sub{gap:10px}}
