@@ -34,23 +34,19 @@ function title(t,r=''){return '<div class="section-heading"><h2>'+t+'</h2><span>
 function card(x,c=''){return '<section class="card '+c+'">'+x+'</section>';}
 function avatar(n,small=false){return '<span class="avatar '+(small?'avatar-sm':'')+'">'+(icon('person'))+'</span>';}
 function playerPage(){
-header('プレイヤー');
-const p=data.profile||{};
-const friends=data.friends||[];
-const playing=f=>f.online&&/マッチ|バイト|プレイ中|フェス/i.test(f.status||'');
-const online=f=>!!f.online;
-const sorted=friends.map((f,i)=>({...f,_order:i})).sort((a,b)=>{
-const rank=f=>playing(f)?0:online(f)?1:2;
-return rank(a)-rank(b)||a._order-b._order;
-});
-const on=friends.filter(online).length;
-const playingCount=friends.filter(playing).length;
-const friendRows=sorted.map(f=>'<div class="friend-row friend-row-rich">'+avatar(f.name,true)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+fmt(f.status|| (f.online?'オンライン':'オフライン'))+'</small></div><span class="friend-state '+(playing(f)?'playing':online(f)?'on':'off')+'">'+(playing(f)?'プレイ中':online(f)?'オンライン':'オフライン')+'</span></div>').join('');
-return dataNotice()+'<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+icon('person')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(p.badges||[]).map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join('')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
-card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>レベル</span><b>'+fmt(p.level)+'</b></div><div><span>最終更新</span><b>'+fmt(p.updatedAt)+'</b></div></div>')+
-'<div class="friend-summary"><div><strong>'+friends.length+'</strong><span>フレンド</span></div><div><strong>'+on+'</strong><span>オンライン</span></div><div><strong>'+playingCount+'</strong><span>プレイ中</span></div></div>'+
-title('フレンド','オンライン '+on+' / '+friends.length+'人')+
-card(friendRows||'<div class="empty">フレンドがいません</div>');
+ header('プレイヤー');
+ const p=data.profile||{},friends=data.friends||[];
+ const playing=f=>!!f.online&&/マッチ|バイト|プレイ中|フェス/i.test(f.status||'');
+ const online=f=>!!f.online;
+ const sorted=friends.map((f,i)=>({...f,_order:i})).sort((a,b)=>{const rank=f=>playing(f)?0:online(f)?1:2;return rank(a)-rank(b)||a._order-b._order;});
+ const on=friends.filter(online).length,playingCount=friends.filter(playing).length;
+ const profileCard=p.name?
+ '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+icon('person')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(p.badges||[]).map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join('')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
+ card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>最終更新</span><b>'+fmt(p.updatedAt)+'</b></div></div>'):
+ card('<div class="profile-empty"><span class="profile-avatar-large">'+icon('person')+'</span><div><b>プロフィールデータがありません</b><small>Nintendo Accountを連携すると、取得できたプロフィール情報がここに表示されます。</small></div><button class="wide-button" data-action="auth-info">連携について</button></div>');
+ const friendRows=sorted.map(f=>'<div class="friend-row friend-row-rich">'+avatar(f.name,true)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+fmt(f.status||(f.online?'オンライン':'オフライン'))+'</small></div><span class="friend-state '+(playing(f)?'playing':online(f)?'on':'off')+'">'+(playing(f)?'プレイ中':online(f)?'オンライン':'オフライン')+'</span></div>').join('');
+ const summary=friends.length?'<div class="friend-summary"><div><strong>'+friends.length+'</strong><span>フレンド</span></div><div><strong>'+on+'</strong><span>オンライン</span></div><div><strong>'+playingCount+'</strong><span>プレイ中</span></div></div>':'';
+ return dataNotice()+profileCard+summary+title('フレンド',friends.length?'オンライン '+on+' / '+friends.length+'人':'')+card(friendRows||'<div class="empty">フレンドがいません</div>');
 }
 function salmonOwnPlayer(r){
  const profile=data.profile||{};
@@ -91,13 +87,14 @@ const ink=k==='battle'?'<span class="record-ink"><i style="background:'+esc(r.my
 return '<button class="record record-rich" data-open="'+k+'" data-id="'+r.id+'"><span class="result-symbol '+(win?'win':'lose')+'">'+icon(win?'check':'close')+'</span><span class="record-copy"><b>'+fmt(r.stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span><small>'+fmt(secondary)+'</small></span><span class="record-trailing">'+ink+'<span class="result-pill '+(win?'win':'lose')+'">'+fmt(r.result)+'</span>'+icon('chevron_right')+'</span></button>';
 }
 function listPage(k){
-header(k==='battle'?'バトル':'サーモンラン');
-const source=k==='battle'?data.battles:data.jobs;
-const rows=source.filter(r=>Object.entries(filter).every(([a,v])=>!v||(a==='special'?salmonSpecials(r).includes(v):String(r[a]||'')===v))).sort((a,b)=>b.date.localeCompare(a.date));
-let html=dataNotice()+'<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件の記録</span></div><span>'+ (k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>'+filterBar(k);
-let last='';
-for(const r of rows){const day=String(r.date||'').slice(0,10);if(day!==last){html+=title(day);last=day;}html+=card(recordRow(r,k),'record-card');}
-return html+(rows.length?'':'<div class="empty">条件に一致する記録がありません</div>');
+ header(k==='battle'?'バトル':'サーモンラン');
+ const source=k==='battle'?data.battles:data.jobs;
+ const rows=source.filter(r=>Object.entries(filter).every(([a,v])=>!v||(a==='special'?salmonSpecials(r).includes(v):String(r[a]||'')===v))).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ let html=dataNotice()+'<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件の記録</span></div><span>'+(k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>'+filterBar(k);
+ let last='';
+ for(const r of rows){const day=String(r.date||'').slice(0,10);if(day!==last){html+=title(day);last=day;}html+=card(recordRow(r,k),'record-card');}
+ if(!rows.length)html+=card(source.length?'条件に一致する記録がありません':(k==='battle'?'バトルデータがありません':'サーモンランのデータがありません')+'。Nintendo Account連携後、取得できた記録がここに表示されます。','empty-state-card');
+ return html;
 }
 function battleDetail(r){
 header('バトル詳細');
