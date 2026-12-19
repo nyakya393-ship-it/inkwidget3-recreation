@@ -350,3 +350,116 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .salmon-wave-analysis-card .iw-breakdown-win,.salmon-wave-analysis-card .iw-average{min-width:0}
 
 .salmon-wave-analysis-note{display:block;padding:0 12px 10px;color:var(--muted);font-size:10px}
+
+/* v1.4 display preferences */
+.settings-toggle{cursor:pointer}.settings-toggle input{width:20px;height:20px;accent-color:var(--pink);flex:none}.settings-toggle span{display:block}.compact .card{padding:11px;border-radius:12px}.compact .record{padding-top:9px;padding-bottom:9px}.compact .section-heading{margin-top:16px;margin-bottom:8px}.compact .friend-row{padding-top:7px;padding-bottom:7px}.no-motion *, .no-motion *::before, .no-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* Honest empty states: show only data actually available */
+.profile-empty{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.profile-empty>div{flex:1;min-width:170px;display:grid;gap:5px}.profile-empty small{color:var(--muted);line-height:1.5}.profile-empty .wide-button{width:100%;margin-top:4px}.empty-state-card{color:var(--muted);line-height:1.6}
+
+/* Salmon Run wave participant links */
+.ikaring-wave-players{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.ikaring-wave-players button{border:1px solid var(--border);border-radius:999px;padding:5px 9px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;cursor:pointer}.ikaring-result-stats>span{display:inline-flex;align-items:center;gap:3px}
+
+.kd-indicator{display:inline-block!important;width:11px;height:11px;border-radius:50%;border:3px solid #45d978;border-right-color:#d9e5dc;margin-right:3px;vertical-align:-1px;font-size:0!important}
+
+/* Salmon Run detail refinements */
+.ikaring-wave-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.ikaring-wave-column{display:flex;flex-direction:column;gap:3px}
+.ikaring-wave-score{display:grid;gap:1px}
+.ikaring-wave-caption,.ikaring-wave-tide small,.ikaring-wave-special small{display:block;font-size:7px;font-weight:650;opacity:.72}
+.ikaring-wave-tide{display:grid;gap:1px}
+.ikaring-wave-tide b{font-size:10px}
+.ikaring-wave-special{display:grid;gap:2px}
+.ikaring-wave-special b{font-size:9px}
+.ikaring-wave-players{margin-top:auto;padding-top:7px;display:grid;gap:4px}
+.ikaring-wave-players button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;padding:5px 3px}
+.salmon-suit-card{display:flex;align-items:center;gap:12px;padding:5px 2px}
+.salmon-suit-card>.material-symbols-rounded{font-size:28px}
+.salmon-suit-card>div{display:grid;gap:3px}
+.salmon-suit-card small{font-size:9px;color:var(--muted)}
+.salmon-suit-card b{font-size:13px}
+
+/* Player tab: compact friend rows and profile metadata */
+.friend-row-rich{gap:11px;min-height:66px;padding:11px 2px}
+.friend-row-rich .friend-info{display:grid;gap:4px}
+.friend-row-rich .friend-info b{font-size:12px;font-weight:750;overflow-wrap:anywhere}
+.friend-row-rich .friend-info small{font-size:9px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.friend-state.off{background:var(--soft);color:var(--muted)}
+.profile-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.profile-meta b{line-height:1.45}
+@media(max-width:380px){.friend-row-rich{gap:8px;min-height:60px}.friend-state{padding:5px 6px;font-size:8px}.friend-row-rich .friend-info small{font-size:8px}}
+
+/* Shared player detail */
+.player-profile-expanded{align-items:center;gap:14px;margin-bottom:14px}
+.player-item-image,.player-item-fallback{width:48px;height:48px;flex:none;object-fit:contain;border-radius:10px;background:var(--soft);display:grid;place-items:center;color:var(--muted)}
+.player-item-image[hidden],.player-item-fallback[hidden]{display:none}
+.player-item-fallback .material-symbols-rounded{font-size:25px}
+.player-cosmetics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:13px}
+.player-cosmetics>div{min-width:0}
+.player-cosmetics small{display:block;color:var(--muted);font-size:9px;margin-bottom:7px}
+.player-plate,.player-badges{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.player-plate b{font-size:10px;overflow-wrap:anywhere}
+.player-plate .player-item-image,.player-plate .player-item-fallback{width:38px;height:28px}
+.player-badge{display:flex;align-items:center;gap:4px;max-width:100%;padding:4px 6px;background:var(--soft);border-radius:8px}
+.player-badge .player-item-image,.player-badge .player-item-fallback{width:22px;height:22px;border-radius:5px}
+.player-badge .material-symbols-rounded{font-size:15px}
+.player-badge b{font-size:8px;overflow-wrap:anywhere}
+.player-unknown{font-size:9px;color:var(--muted)}
+.weapon-detail-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.weapon-tile{display:flex;align-items:center;gap:10px;min-width:0}
+.weapon-tile>div:last-child{display:grid;gap:4px;min-width:0}
+.weapon-tile small{font-size:9px;color:var(--muted)}
+.weapon-tile b{font-size:11px;overflow-wrap:anywhere}
+.weapon-tile .player-item-image,.weapon-tile .player-item-fallback{width:42px;height:42px}
+.gear-grid{align-items:stretch}
+.gear-slot{min-width:0}
+.gear-slot>.player-item-image,.gear-slot>.player-item-fallback{width:58px;height:58px}
+.gear-slot>.player-item-fallback .material-symbols-rounded{font-size:27px}
+.gear-slot>b{line-height:1.4}
+.gear-powers{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.gear-power{font-size:8px;color:var(--muted);background:var(--paper);border-radius:5px;padding:3px 5px;overflow-wrap:anywhere}
+.salmon-weapon-list{display:grid;gap:10px}
+.salmon-suit-card{display:flex;align-items:center;gap:12px}
+.salmon-suit-card>div:last-child{display:grid;gap:4px}
+.salmon-suit-card small{font-size:9px;color:var(--muted)}
+.salmon-suit-card b{font-size:12px}
+@media(min-width:560px){.weapon-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.salmon-weapon-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.player-cosmetics{gap:7px}.player-badge b{font-size:7px}.gear-slot>.player-item-image,.gear-slot>.player-item-fallback{width:46px;height:46px}}
+
+/* Battle and Salmon Run list filter refinements */
+.filters{align-items:end;gap:8px;padding:3px 0 11px;overscroll-behavior-x:contain}
+.filter-control{display:grid;gap:4px;flex:0 0 auto}
+.filter-control>span{font-size:9px;color:var(--muted);font-weight:700;padding-left:2px}
+.filter-select{min-width:112px;max-width:165px;min-height:37px;padding:8px 27px 8px 10px;border-radius:9px;font-size:10px;background-color:var(--paper)}
+.filter-clear{min-height:37px;align-self:end;padding:8px 12px;font-weight:700}
+.filter-clear:disabled{opacity:.42;cursor:default}
+.list-intro{margin-bottom:9px}
+.list-intro>div{display:flex;align-items:baseline;gap:5px}
+.list-intro strong{font-size:22px;font-weight:850;letter-spacing:-.04em}
+.list-intro>div span{font-size:10px;color:var(--muted)}
+.list-intro>span{font-size:9px;letter-spacing:.08em;font-weight:750;color:var(--muted)}
+.record-rich{min-height:78px}
+.record-copy{overflow:hidden}
+.record-copy .record-score{display:block;font-size:12px;font-weight:800;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-trailing{display:flex;align-items:center;gap:7px;flex:none}
+.record-trailing>.material-symbols-rounded{font-size:17px;color:var(--muted)}
+.record-ink{display:flex;width:25px;height:25px;border-radius:50%;overflow:hidden;transform:rotate(-30deg);flex:none}
+.record-ink i{display:block;flex:1}
+.result-symbol:not(.win):not(.lose){background:var(--soft);color:var(--muted)}
+.result-pill:not(.win):not(.lose){background:var(--soft);color:var(--muted)}
+@media(max-width:390px){.filter-select{min-width:100px;max-width:135px}.record-rich{gap:8px;padding:12px 9px}.record-trailing{gap:4px}.record-ink{width:21px;height:21px}.result-pill{padding:4px 5px;min-width:0}}
+
+/* Analysis K/D visualization */
+.iw-average-sub{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.iw-kd-visual{display:flex;align-items:center;gap:8px;margin-right:auto}
+.iw-kd-donut{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;background:conic-gradient(var(--pink) 0 var(--kd-share),var(--blue) var(--kd-share) 100%)}
+.iw-kd-donut:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--paper)}
+.iw-kd-donut b{position:relative;font-size:12px;font-weight:850;color:var(--ink)}
+.iw-kd-legend{display:grid;gap:5px;font-size:9px;color:var(--muted);font-style:normal}
+.iw-kd-legend i{display:flex;align-items:center;gap:5px;font-style:normal}
+.iw-kd-legend em{width:7px;height:7px;border-radius:50%;background:var(--pink);display:inline-block}
+.iw-kd-legend i+ i em{background:var(--blue)}
+@media(max-width:390px){.iw-kd-donut{width:54px;height:54px}.iw-average-sub{gap:10px}}
+
+/* Cached player avatar images */
+.avatar{overflow:hidden;position:relative}.avatar>img{width:100%;height:100%;object-fit:cover;display:block}.avatar-fallback{position:absolute;inset:0;display:grid;place-items:center}
