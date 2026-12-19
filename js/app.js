@@ -118,89 +118,42 @@ title('参加プレイヤー','8人')+(playerRows||'<div class="empty">参加者
 (r.awards?.length?title('表彰','自分の表彰')+card(r.awards.map(x=>'<div class="award-row">'+icon('military_tech')+fmt(x)+'</div>').join('')):'');
 }
 function playerDetail(p){
-header(p.name||'プレイヤー詳細');
-const gear=p.gear||p.gears||{};
-const slots=[['頭','head'],['服','clothes'],['靴','shoes']];
-const stats=[['キル',p.kill,'swords'],['デス',p.death,'close'],['スペシャル',p.specials,'bolt'],['塗りポイント',p.paint,'format_paint']];
-const hasStats=['kill','death','specials','paint'].some(k=>p[k]!==undefined);
-const salmonStats=[['金イクラ',p.gold??p.goldEggs,'egg'],['赤イクラ',p.red??p.redEggs,'water_drop'],['救助',p.rescue??p.revives,'favorite'],['デス',p.death??p.deaths,'close']];
-const hasSalmonStats=salmonStats.some(x=>x[1]!==undefined)||!!p.bosses;
-const bossStats=p.bosses&&typeof p.bosses==='object'?Object.entries(p.bosses).map(([name,value])=>'<div class="boss-stat"><span>'+fmt(name)+'</span><b>'+fmt(value)+'</b></div>').join(''):'';
-const waveWeapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]);
-const gearCard=slots.map(([label,key])=>{const g=gear[key]||{};const powers=g.powers||g.abilities||[];return '<div class="gear-slot"><div class="gear-image">'+icon('checkroom')+'</div><small>'+label+'</small><b>'+fmt(g.name||'未取得')+'</b><span>'+ (powers.length?powers.map(x=>typeof x==='string'?fmt(x):fmt(x.name||x)).join(' ・ '):'ギアパワー未取得')+'</span></div>';}).join('');
-return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>プレイヤー詳細</b></div>'+
-card('<div class="player-profile">'+avatar(p.name)+'<div><div class="eyebrow">PLAYER</div><h2>'+fmt(p.name)+'</h2><p>'+fmt(p.title||'二つ名未取得')+'</p><small>'+fmt(p.special?'支給スペシャル：'+p.special:'')+'</small>'+(waveWeapons.length?'<small class="player-wave-weapons">'+waveWeapons.map(fmt).join(' ・ ')+'</small>':'')+'</div></div><div class="player-cosmetics"><div><small>プレート</small><b>'+fmt(p.plate||'未取得')+'</b></div><div><small>バッジ</small><b>'+((p.badges||[]).length?(p.badges||[]).map(fmt).join(' ・ '):'未取得')+'</b></div></div>')+
-(hasStats?title('このバトルの成績')+card('<div class="metric-grid">'+stats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'')+
-(hasSalmonStats?title('サーモンランの成績')+card('<div class="metric-grid">'+salmonStats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>')+(bossStats?title('オオモノシャケ撃破数')+card(bossStats):''):'')+
-title('ブキ構成')+card('<div class="weapon-detail"><div class="weapon-mark">'+icon('sports_esports')+'</div><div><small>メインウェポン</small><b>'+fmt(p.weapon)+'</b></div><div><small>サブ・スペシャル</small><b>'+fmt(p.sub||'未取得')+' / '+fmt(p.special||'未取得')+'</b></div></div>')+
-title('ギア')+card('<div class="gear-grid">'+gearCard+'</div>');
+ header(p.name||'プレイヤー詳細');
+ const isSalmon=!!(detail?.parent?.kind==='salmon'||p._waveIndex!==undefined);
+ const gear=p.gear||p.gears||{},slots=[['頭','head'],['服','clothes'],['靴','shoes']];
+ const battleStats=[['キル',p.kill,'swords'],['デス',p.death,'close'],['スペシャル',p.specials,'bolt'],['塗りポイント',p.paint,'format_paint']];
+ const hasBattleStats=battleStats.some(x=>x[1]!==undefined&&x[1]!==null);
+ const salmonStats=[['金イクラ',p.gold??p.goldEggs??p.goldenEggs,'egg'],['赤イクラ',p.red??p.redEggs??p.powerEggs,'water_drop'],['救助',p.rescue??p.rescues??p.revives,'favorite'],['デス',p.death??p.deaths,'close']];
+ const hasSalmonStats=salmonStats.some(x=>x[1]!==undefined&&x[1]!==null)||!!p.bosses;
+ const boss=p.bosses||p.bossCounts||{};
+ const bossStats=Object.keys(boss).length?Object.entries(boss).map(([name,value])=>'<div class="boss-stat"><span>'+fmt(name)+'</span><b>'+fmt(value?.count??value?.defeated??value)+'</b></div>').join(''):'';
+ const weapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]);
+ const gearCard=slots.map(([label,key])=>{const g=gear[key]||{},powers=g.powers||g.abilities||[];return '<div class="gear-slot"><div class="gear-image">'+icon('checkroom')+'</div><small>'+label+'</small><b>'+fmt(g.name)+'</b><span>'+(powers.length?powers.map(x=>typeof x==='string'?fmt(x):fmt(x.name||x)).join(' ・ '):'')+'</span></div>';}).join('');
+ const common=card('<div class="player-profile">'+avatar(p.name)+'<div><div class="eyebrow">PLAYER</div><h2>'+fmt(p.name||p.playerName)+'</h2><p>'+fmt(p.title)+'</p><small>'+fmt(p.special?'支給スペシャル：'+p.special:'')+'</small></div></div><div class="player-cosmetics"><div><small>プレート</small><b>'+fmt(p.plate)+'</b></div><div><small>バッジ</small><b>'+((p.badges||[]).length?(p.badges||[]).map(fmt).join(' ・ '):'—')+'</b></div></div>');
+ const salmonSection=hasSalmonStats?title('サーモンランの成績')+card('<div class="metric-grid">'+salmonStats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>')+(bossStats?title('オオモノシャケ撃破数')+card(bossStats):''):'';
+ const battleSection=hasBattleStats?title('このバトルの成績')+card('<div class="metric-grid">'+battleStats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
+ const gearSection=!isSalmon?(title('ブキ構成')+card('<div class="weapon-detail"><div class="weapon-mark">'+icon('sports_esports')+'</div><div><small>メインウェポン</small><b>'+fmt(p.weapon)+'</b></div><div><small>サブ・スペシャル</small><b>'+fmt(p.sub)+' / '+fmt(p.special)+'</b></div></div>')+title('ギア')+card('<div class="gear-grid">'+gearCard+'</div>')):'';
+ const salmonWeapons=isSalmon&&weapons.length?title('今回のブキ')+card(weapons.map(x=>'<span class="ikaring-player-tag">'+fmt(x)+'</span>').join('')):'';
+ return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(p.name||p.playerName)+'</b></div>'+common+salmonSection+battleSection+gearSection+salmonWeapons;
 }
 function listSalmonPlayers(r){const map=new Map(),add=p=>{if(!p)return;const x=typeof p==='string'?{name:p}:p;if(!x||typeof x!=='object')return;const n=String(x.name||x.playerName||x.nickname||'');if(n)map.set(n,{...(map.get(n)||{}),...x,name:n});};if(Array.isArray(r.players)&&r.players.length)r.players.forEach(add);else (r.waves||[]).forEach(w=>(w.players||[]).forEach(add));return [...map.values()].slice(0,4);}
 function salmonDetail(r){
-header('バイト詳細');
-const waves=Array.isArray(r.waves)?r.waves:[];
-const success=/成功|クリア/i.test(r.result||'');
-const num=(...values)=>{for(const v of values)if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);return null;};
-const first=(obj,keys)=>{for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=='')return obj[k];return null;};
-const list=Array.isArray(r.players)?r.players:[];
-const playerMap=new Map();
-const addPlayer=(p,wi,pi)=>{
- if(p===null||p===undefined)return;
- const obj=typeof p==='string'?{name:p}:p;
- if(!obj||typeof obj!=='object')return;
- const name=String(obj.name||obj.playerName||obj.nickname||'');
- if(!name)return;
- const old=playerMap.get(name)||{...obj,name,_waveIndex:wi,_playerIndex:pi};
- playerMap.set(name,{...old,...obj,name,_waveIndex:old._waveIndex??wi,_playerIndex:old._playerIndex??pi});
-};
-if(list.length)list.forEach((p,i)=>addPlayer(p,0,i));
-else waves.forEach((w,wi)=>(w.players||[]).forEach((p,pi)=>addPlayer(p,wi,pi)));
-const players=[...playerMap.values()].slice(0,4);
-const getStat=(p,keys)=>first(p,keys);
-const bossTotal=p=>{
- const direct=num(p.bossCount,p.bossKills,p.defeatedBosses,p.totalBosses);
- if(direct!==null)return direct;
- const b=p.bosses||p.bossCounts;
- if(b&&typeof b==='object')return Object.values(b).reduce((s,v)=>s+(num(v?.count,v?.defeated,v)||0),0);
- return null;
-};
-const playerRows=players.map((p,i)=>{
- const weapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]);
- const special=first(p,['special','specialWeapon','assignedSpecial']);
- const gold=getStat(p,['gold','goldEggs','goldenEggs','golden_eggs']);
- const red=getStat(p,['red','redEggs','powerEggs','red_eggs']);
- const rescue=getStat(p,['rescue','rescues','revive','revives']);
- const death=getStat(p,['death','deaths']);
- const boss=bossTotal(p);
- const equipment=[...weapons.map(x=>'<span class="ikaring-player-tag">'+fmt(x)+'</span>'),...(special?['<span class="ikaring-player-tag special">'+fmt(special)+'</span>']:[])].join('');
- return '<button class="ikaring-result-player" data-job-player-index="'+i+'"><span class="ikaring-result-player-main"><b>'+fmt(p.name)+'</b><small>'+(boss!==null?'オオモノシャケ x'+fmt(boss):'プレイヤー成績')+'</small></span><span class="ikaring-result-equipment">'+(equipment||'<span class="ikaring-player-tag">ブキ情報なし</span>')+'</span><span class="ikaring-result-stats"><span><i class="material-symbols-rounded">egg</i><b>'+fmt(gold)+'</b></span><span><i class="material-symbols-rounded">water_drop</i><b>'+fmt(red)+'</b></span><span><i class="material-symbols-rounded">favorite</i><b>'+fmt(rescue)+'</b></span><span><i class="material-symbols-rounded">close</i><b>'+fmt(death)+'</b></span></span></button>';
-}).join('');
-const topMetrics=[
- ['バイトスコア',first(r,['score','jobScore','job_score'])],
- ['評価レート',first(r,['evaluation','rating','grade'])],
- ['クリアボーナス',first(r,['clearBonus','clear_bonus','bonus'])]
-].filter(x=>x[1]!==null);
-const top=topMetrics.length?'<div class="ikaring-top-metrics">'+topMetrics.map(x=>'<div><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>':'';
-const waveCards=waves.map((w,i)=>{
- const quota=num(w.quota,w.norm),delivered=num(w.delivered,w.deliveries,w.goldEggs,w.gold);
- const rate=quota&&delivered!==null?Math.max(0,Math.min(100,delivered/quota*100)):0;
- const tide=first(w,['tide','waterLevel','water_level']);
- const waveEggs=num(w.gold,w.goldEggs,w.goldenEggs);
- const special=first(w,['special','specialWave','special_wave']);
- const cleared=!!(w.cleared||w.isClear||w.success)||(quota!==null&&delivered!==null&&delivered>=quota);
- return '<section class="ikaring-wave-column"><div class="ikaring-wave-heading"><b>WAVE '+(i+1)+'</b>'+(cleared?'<span>GJ!</span>':'')+'</div><div class="ikaring-wave-score"><strong>'+fmt(delivered)+'<small>/'+fmt(quota)+'</small></strong></div><div class="ikaring-wave-tide">'+fmt(tide)+'</div><div class="ikaring-wave-eggs">'+icon('egg')+' <b>'+fmt(waveEggs)+'</b></div>'+(special?'<div class="ikaring-wave-special">'+fmt(special)+'</div>':'')+'</section>';
-}).join('');
-const bossObj=r.bosses&&typeof r.bosses==='object'?r.bosses:{};
-const bossNames=['バクダン','ヘビ','テッキュウ','ダイバー','ナベブタ','モグラ','ハシラ','コウモリ','タワー','カタパッド','ドスコイ','キンシャケ'];
-const bossValues=bossNames.filter(k=>bossObj[k]!==undefined).map(k=>'<div class="ikaring-boss-item"><span>'+fmt(k)+'</span><b>'+fmt(bossObj[k])+'</b></div>');
-const bossSection=Object.keys(bossObj).length?title('倒したオオモノシャケ')+card('<div class="ikaring-boss-grid">'+(bossValues.length?bossValues.join(''):Object.entries(bossObj).map(([k,v])=>'<div class="ikaring-boss-item"><span>'+fmt(k)+'</span><b>'+fmt(v)+'</b></div>').join(''))+'</div>'):'';
-const summary='<div class="ikaring-job-summary"><div><small>'+fmt(r.type)+' ・ '+fmt(r.date)+'</small><h2>'+fmt(r.stage)+'</h2></div><span class="job-result '+(success?'success':'failed')+'">'+fmt(r.result)+'</span><div class="ikaring-danger"><small>危険度</small><b>'+fmt(r.danger)+'%</b></div></div>';
-return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>いつものバイト</b></div>'+
-card(summary+top,'salmon-detail-overview')+
-'<div class="ikaring-wave-grid">'+(waveCards||'<div class="empty">WAVE情報がありません</div>')+'</div>'+
-title('プレイヤー成績','4人')+
-'<section class="ikaring-result-player-list">'+(playerRows||'<div class="empty">プレイヤー情報がありません</div>')+'</section>'+
-bossSection;
+ header('バイト詳細');
+ const waves=Array.isArray(r.waves)?r.waves:[];
+ const success=/成功|クリア/i.test(String(r.result||''));
+ const num=(...values)=>{for(const v of values)if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);return null;};
+ const first=(obj,keys)=>{for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=='')return obj[k];return null;};
+ const players=listSalmonPlayers(r);
+ const playerRow=(p,wi,pi)=>{const weapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]),special=first(p,['special','specialWeapon','assignedSpecial']),boss=num(p.bossCount,p.bossKills,p.defeatedBosses,p.totalBosses),stats=[['egg',first(p,['gold','goldEggs','goldenEggs','golden_eggs'])],['water_drop',first(p,['red','redEggs','powerEggs','red_eggs'])],['favorite',first(p,['rescue','rescues','revive','revives'])],['close',first(p,['death','deaths'])]],tags=[...weapons.map(x=>'<span class="ikaring-player-tag">'+fmt(x)+'</span>'),...(special?['<span class="ikaring-player-tag special">'+fmt(special)+'</span>']:[])].join('');return '<button class="ikaring-result-player" data-job-wave-player="'+wi+':'+pi+'"><span class="ikaring-result-player-main"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b><small>'+(boss!==null?'オオモノシャケ x'+fmt(boss):'プレイヤー成績')+'</small></span><span class="ikaring-result-equipment">'+(tags||'<span class="ikaring-player-tag">ブキ情報なし</span>')+'</span><span class="ikaring-result-stats">'+stats.map(([ic,v])=>'<span>'+icon(ic)+'<b>'+fmt(v)+'</b></span>').join('')+'</span></button>';};
+ const topMetrics=[['バイトスコア',first(r,['score','jobScore','job_score'])],['評価レート',first(r,['evaluation','rating','grade'])],['クリアボーナス',first(r,['clearBonus','clear_bonus','bonus'])]].filter(x=>x[1]!==null);
+ const top=topMetrics.length?'<div class="ikaring-top-metrics">'+topMetrics.map(x=>'<div><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>':'';
+ const waveCards=waves.map((w,i)=>{const quota=num(w.quota,w.norm),delivered=num(w.delivered,w.deliveries,w.goldEggs,w.gold),tide=first(w,['tide','waterLevel','water_level']),waveEggs=num(w.gold,w.goldEggs,w.goldenEggs),special=first(w,['special','specialWave','special_wave']),cleared=!!(w.cleared||w.isClear||w.success)||(quota!==null&&delivered!==null&&delivered>=quota),wavePlayers=Array.isArray(w.players)?w.players.slice(0,4):[];return '<section class="ikaring-wave-column"><div class="ikaring-wave-heading"><b>WAVE '+(i+1)+'</b>'+(cleared?'<span>GJ!</span>':'')+'</div><div class="ikaring-wave-score"><strong>'+fmt(delivered)+'<small>/'+fmt(quota)+'</small></strong></div><div class="ikaring-wave-tide">'+fmt(tide)+'</div><div class="ikaring-wave-eggs">'+icon('egg')+' <b>'+fmt(waveEggs)+'</b></div>'+(special?'<div class="ikaring-wave-special">'+fmt(special)+'</div>':'')+(wavePlayers.length?'<div class="ikaring-wave-players">'+wavePlayers.map((p,pi)=>{const x=typeof p==='string'?{name:p}:p;return '<button data-job-wave-player="'+i+':'+pi+'">'+fmt(x.name||x.playerName||x.nickname)+'</button>';}).join('')+'</div>':'')+'</section>';}).join('');
+ const bossObj=r.bosses&&typeof r.bosses==='object'?r.bosses:{};
+ const bossNames=['バクダン','ヘビ','テッキュウ','ダイバー','ナベブタ','モグラ','ハシラ','コウモリ','タワー','カタパッド','ドスコイ','キンシャケ'];
+ const bossValues=bossNames.filter(k=>bossObj[k]!==undefined).map(k=>'<div class="ikaring-boss-item"><span>'+fmt(k)+'</span><b>'+fmt(bossObj[k])+'</b></div>');
+ const bossSection=Object.keys(bossObj).length?title('倒したオオモノシャケ')+card('<div class="ikaring-boss-grid">'+(bossValues.length?bossValues.join(''):Object.entries(bossObj).map(([k,v])=>'<div class="ikaring-boss-item"><span>'+fmt(k)+'</span><b>'+fmt(v)+'</b></div>').join(''))+'</div>'):'';
+ const summary='<div class="ikaring-job-summary"><div><small>'+fmt(r.type)+' ・ '+fmt(r.date)+'</small><h2>'+fmt(r.stage)+'</h2></div><span class="job-result '+(success?'success':'failed')+'">'+fmt(r.result)+'</span><div class="ikaring-danger"><small>危険度</small><b>'+fmt(r.danger)+'%</b></div></div>';
+ return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>バイト詳細</b></div>'+card(summary+top,'salmon-detail-overview')+'<div class="ikaring-wave-grid">'+(waveCards||'<div class="empty">WAVE情報がありません</div>')+'</div>'+title('プレイヤー成績','4人')+'<section class="ikaring-result-player-list">'+(players.length?players.map((p,i)=>playerRow(p,-1,i)).join(''):'<div class="empty">プレイヤー情報がありません</div>')+'</section>'+bossSection;
 }function avg(rows,k){const a=rows.map(x=>x[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'—';}
 function totalRatio(rows,numerator,denominator){let n=0,d=0,count=0;for(const r of rows){const x=r[numerator],y=r[denominator];if(x===null||x===undefined||x===''||y===null||y===undefined||y===''||!Number.isFinite(Number(x))||!Number.isFinite(Number(y)))continue;n+=Number(x);d+=Number(y);count++;}return count&&d>0?(n/d).toFixed(2):'—';}
 function analysisPage(){
@@ -345,7 +298,7 @@ document.addEventListener('change',e=>{
  if(e.target.matches('[data-backup-all]'))$$('[data-backup-key]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-backup-key]')){const all=$('[data-backup-all]');if(all)all.checked=$$('[data-backup-key]').every(x=>x.checked);}
  if(e.target.id==='account-select'){switchAccount(e.target.value);return;}if(e.target.matches('[data-filter]')){filter[e.target.dataset.filter]=e.target.value;render();}if(e.target.id==='theme-select'){theme=e.target.value;localStorage.setItem('iw3-theme',theme);render();}if(e.target.id==='compact-select'){compact=e.target.checked;localStorage.setItem('iw3-compact',String(compact));render();}if(e.target.id==='animation-select'){animations=e.target.checked;localStorage.setItem('iw3-animations',String(animations));render();}if(e.target.id==='restore-file'&&e.target.files[0]){restore(e.target.files[0]);e.target.value='';}
 });
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){mode=t.dataset.tab;settings=false;detail=null;filter={};localStorage.setItem('iw3-tab',mode);render();return;}const o=e.target.closest('[data-open]');if(o){listScrollTop=window.scrollY;const k=o.dataset.open,arr=k==='battle'?data.battles:data.jobs;detail={kind:k,item:arr.find(x=>x.id===o.dataset.id)};render();return;}const a=e.target.closest('[data-action]')?.dataset.action;if(a){if(a==='back')back();if(a==='profile'){detail={kind:'player',item:{...data.profile}};render();}if(a==='clear-filter'){filter={};render();}if(a==='prev'||a==='next'){const ordered=[...data.battles].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))),i=ordered.findIndex(x=>x.id===detail.item.id),n=i+(a==='prev'?1:-1);if(ordered[n]){detail.item=ordered[n];render();}}if(a==='export'){backupDialogOpen=true;render();}if(a==='cancel-backup'){backupDialogOpen=false;render();}if(a==='create-backup'){createBackup();}if(a==='restore')$('#restore-file').click();if(a==='add-account')createLocalAccount();if(a==='auth-info')authInfo();if(a==='delete'){deleteDialogOpen=true;render();}if(a==='cancel-delete'){deleteDialogOpen=false;render();}if(a==='confirm-delete'){const all=$('[data-delete-all]')?.checked;const selected=all?['profile','friends','battles','jobs']:$$('[data-delete-key]:checked').map(x=>x.dataset.deleteKey);if(!selected.length){toast('削除するデータを選択してください');return;}if(!confirm('選択したデータを削除しますか？この操作は元に戻せません。'))return;const before=data;const next={...data};for(const k of selected)next[k]=k==='profile'?{}:[];data=next;saveAll().then(ok=>{if(!ok){data=before;render();return;}deleteDialogOpen=false;toast('選択したデータを削除しました');render();});}return;}const p=e.target.closest('[data-player]');if(p&&detail?.kind==='battle'){detail={kind:'player',item:detail.item.players[Number(p.dataset.player)],parent:detail};render();return;}const jobPlayer=e.target.closest('[data-job-player-index]');if(jobPlayer&&detail?.kind==='salmon'){const p=listSalmonPlayers(detail.item)[Number(jobPlayer.dataset.jobPlayerIndex)];if(p){detail={kind:'player',item:{...p},parent:detail};render();return;}}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){mode=t.dataset.tab;settings=false;detail=null;filter={};localStorage.setItem('iw3-tab',mode);render();return;}const o=e.target.closest('[data-open]');if(o){listScrollTop=window.scrollY;const k=o.dataset.open,arr=k==='battle'?data.battles:data.jobs;detail={kind:k,item:arr.find(x=>x.id===o.dataset.id)};render();return;}const a=e.target.closest('[data-action]')?.dataset.action;if(a){if(a==='back')back();if(a==='profile'){detail={kind:'player',item:{...data.profile}};render();}if(a==='clear-filter'){filter={};render();}if(a==='prev'||a==='next'){const ordered=[...data.battles].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))),i=ordered.findIndex(x=>x.id===detail.item.id),n=i+(a==='prev'?1:-1);if(ordered[n]){detail.item=ordered[n];render();}}if(a==='export'){backupDialogOpen=true;render();}if(a==='cancel-backup'){backupDialogOpen=false;render();}if(a==='create-backup'){createBackup();}if(a==='restore')$('#restore-file').click();if(a==='add-account')createLocalAccount();if(a==='auth-info')authInfo();if(a==='delete'){deleteDialogOpen=true;render();}if(a==='cancel-delete'){deleteDialogOpen=false;render();}if(a==='confirm-delete'){const all=$('[data-delete-all]')?.checked;const selected=all?['profile','friends','battles','jobs']:$$('[data-delete-key]:checked').map(x=>x.dataset.deleteKey);if(!selected.length){toast('削除するデータを選択してください');return;}if(!confirm('選択したデータを削除しますか？この操作は元に戻せません。'))return;const before=data;const next={...data};for(const k of selected)next[k]=k==='profile'?{}:[];data=next;saveAll().then(ok=>{if(!ok){data=before;render();return;}deleteDialogOpen=false;toast('選択したデータを削除しました');render();});}return;}const p=e.target.closest('[data-player]');if(p&&detail?.kind==='battle'){detail={kind:'player',item:detail.item.players[Number(p.dataset.player)],parent:detail};render();return;}const wavePlayer=e.target.closest('[data-job-wave-player]');if(wavePlayer&&detail?.kind==='salmon'){const [wi,pi]=wavePlayer.dataset.jobWavePlayer.split(':').map(Number);const p=wi>=0?detail.item.waves?.[wi]?.players?.[pi]:listSalmonPlayers(detail.item)[pi];if(p){const item=typeof p==='string'?{name:p}:{...p};detail={kind:'player',item,parent:detail};render();return;}}});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-analysis-dimension]');if(d){analysisDimension=d.dataset.analysisDimension;render();return;}const b=e.target.closest('[data-analysis]');if(b){analysisMode=b.dataset.analysis;analysisDimension='period';filter={};render();}});
 $('#settings-button').addEventListener('click',()=>{settings=!settings;detail=null;render();});
 $('#refresh-button').addEventListener('click',()=>toast('実データ更新はNintendo連携の準備完了後に利用できます'));

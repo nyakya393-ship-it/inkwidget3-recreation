@@ -356,3 +356,6 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 
 /* Honest empty states: show only data actually available */
 .profile-empty{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.profile-empty>div{flex:1;min-width:170px;display:grid;gap:5px}.profile-empty small{color:var(--muted);line-height:1.5}.profile-empty .wide-button{width:100%;margin-top:4px}.empty-state-card{color:var(--muted);line-height:1.6}
+
+/* Salmon Run wave participant links */
+.ikaring-wave-players{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.ikaring-wave-players button{border:1px solid var(--border);border-radius:999px;padding:5px 9px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;cursor:pointer}.ikaring-result-stats>span{display:inline-flex;align-items:center;gap:3px}
