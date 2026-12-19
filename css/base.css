@@ -359,3 +359,14 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 
 /* Salmon Run wave participant links */
 .ikaring-wave-players{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.ikaring-wave-players button{border:1px solid var(--border);border-radius:999px;padding:5px 9px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;cursor:pointer}.ikaring-result-stats>span{display:inline-flex;align-items:center;gap:3px}
+
+/* Analysis filters */
+
+.analysis-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 5px}
+.analysis-filter{display:grid;gap:5px;min-width:0}
+.analysis-filter>span{font-size:9px;font-weight:750;color:var(--muted)}
+.analysis-filter select{width:100%;min-width:0;max-width:none;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;font-size:10px}
+.analysis-filter-actions{display:flex;justify-content:space-between;align-items:center;min-height:25px;margin:0 1px 10px}
+.analysis-filter-actions small{font-size:9px;color:var(--muted)}
+.analysis-filter-actions button{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline;padding:4px}
+@media(min-width:720px){.analysis-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
