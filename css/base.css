@@ -370,3 +370,5 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .analysis-filter-actions small{font-size:9px;color:var(--muted)}
 .analysis-filter-actions button{border:0;background:transparent;color:var(--muted);font-size:9px;text-decoration:underline;padding:4px}
 @media(min-width:720px){.analysis-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.kd-indicator{display:inline-block!important;width:11px;height:11px;border-radius:50%;border:3px solid #45d978;border-right-color:#d9e5dc;margin-right:3px;vertical-align:-1px;font-size:0!important}
