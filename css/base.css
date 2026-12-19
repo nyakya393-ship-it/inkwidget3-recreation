@@ -388,3 +388,40 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .profile-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .profile-meta b{line-height:1.45}
 @media(max-width:380px){.friend-row-rich{gap:8px;min-height:60px}.friend-state{padding:5px 6px;font-size:8px}.friend-row-rich .friend-info small{font-size:8px}}
+
+/* Shared player detail */
+.player-profile-expanded{align-items:center;gap:14px;margin-bottom:14px}
+.player-item-image,.player-item-fallback{width:48px;height:48px;flex:none;object-fit:contain;border-radius:10px;background:var(--soft);display:grid;place-items:center;color:var(--muted)}
+.player-item-image[hidden],.player-item-fallback[hidden]{display:none}
+.player-item-fallback .material-symbols-rounded{font-size:25px}
+.player-cosmetics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:13px}
+.player-cosmetics>div{min-width:0}
+.player-cosmetics small{display:block;color:var(--muted);font-size:9px;margin-bottom:7px}
+.player-plate,.player-badges{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.player-plate b{font-size:10px;overflow-wrap:anywhere}
+.player-plate .player-item-image,.player-plate .player-item-fallback{width:38px;height:28px}
+.player-badge{display:flex;align-items:center;gap:4px;max-width:100%;padding:4px 6px;background:var(--soft);border-radius:8px}
+.player-badge .player-item-image,.player-badge .player-item-fallback{width:22px;height:22px;border-radius:5px}
+.player-badge .material-symbols-rounded{font-size:15px}
+.player-badge b{font-size:8px;overflow-wrap:anywhere}
+.player-unknown{font-size:9px;color:var(--muted)}
+.weapon-detail-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.weapon-tile{display:flex;align-items:center;gap:10px;min-width:0}
+.weapon-tile>div:last-child{display:grid;gap:4px;min-width:0}
+.weapon-tile small{font-size:9px;color:var(--muted)}
+.weapon-tile b{font-size:11px;overflow-wrap:anywhere}
+.weapon-tile .player-item-image,.weapon-tile .player-item-fallback{width:42px;height:42px}
+.gear-grid{align-items:stretch}
+.gear-slot{min-width:0}
+.gear-slot>.player-item-image,.gear-slot>.player-item-fallback{width:58px;height:58px}
+.gear-slot>.player-item-fallback .material-symbols-rounded{font-size:27px}
+.gear-slot>b{line-height:1.4}
+.gear-powers{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.gear-power{font-size:8px;color:var(--muted);background:var(--paper);border-radius:5px;padding:3px 5px;overflow-wrap:anywhere}
+.salmon-weapon-list{display:grid;gap:10px}
+.salmon-suit-card{display:flex;align-items:center;gap:12px}
+.salmon-suit-card>div:last-child{display:grid;gap:4px}
+.salmon-suit-card small{font-size:9px;color:var(--muted)}
+.salmon-suit-card b{font-size:12px}
+@media(min-width:560px){.weapon-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.salmon-weapon-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.player-cosmetics{gap:7px}.player-badge b{font-size:7px}.gear-slot>.player-item-image,.gear-slot>.player-item-fallback{width:46px;height:46px}}
