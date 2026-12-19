@@ -251,10 +251,21 @@ function playerDetail(p){
  const salmonEquipment=isSalmon?(salmonWeapons.length?title('今回のブキ')+card('<div class="salmon-weapon-list">'+salmonWeapons.map(x=>'<div class="weapon-tile">'+imageOrIcon(image(x),'sports_esports')+'<div><small>支給ブキ</small><b>'+fmt(label(x))+'</b></div></div>').join('')+'</div>'):'')+(salmonSpecial?title('支給スペシャル')+card('<div class="weapon-tile">'+imageOrIcon(image(salmonSpecial),'bolt')+'<div><small>スペシャルウェポン</small><b>'+fmt(label(salmonSpecial))+'</b></div></div>'):''):'';
  return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(name)+'</b></div>'+profile+salmonSection+bossSection+battleSection+weaponSection+gearSection+suitSection+salmonEquipment;
 }
-function listSalmonPlayers(r){const map=new Map(),add=p=>{if(!p)return;const x=typeof p==='string'?{name:p}:p;if(!x||typeof x!=='object')return;const n=String(x.name||x.playerName||x.nickname||'');if(n)map.set(n,{...(map.get(n)||{}),...x,name:n});};if(Array.isArray(r.players)&&r.players.length)r.players.forEach(add);else (r.waves||[]).forEach(w=>(w.players||[]).forEach(add));return [...map.values()].slice(0,4);}
+function listSalmonPlayers(r){
+ const map=new Map(),add=p=>{
+  if(!p)return;
+  const x=typeof p==='string'?{name:p}:p;
+  if(!x||typeof x!=='object')return;
+  const n=String(x.name||x.playerName||x.nickname||'');
+  if(n)map.set(n,{...(map.get(n)||{}),...x,name:n});
+ };
+ if(Array.isArray(r.players))r.players.forEach(add);
+ (r.waves||[]).forEach(w=>(Array.isArray(w.players)?w.players:[]).forEach(add));
+ return [...map.values()].slice(0,4);
+}
 function salmonDetail(r){
  header('バイト詳細');
- const rawWaves=Array.isArray(r.waves)?r.waves:[]; const jobType=String(r.type||r.jobType||r.mode||''); const specialJob=/BIG[_\s-]*RUN|ビッグラン|バチコン|バイトチームコンテスト/i.test(jobType+' '+String(r.eventType||'')); const waves=rawWaves.slice(0,specialJob?5:3);
+ const rawWaves=Array.isArray(r.waves)?r.waves:[]; const jobType=String(r.type||r.jobType||r.mode||''); const specialJob=!!(r.isBigRun||r.isTeamContest)||/BIG[_\\s-]*RUN|BIGRUN|TEAM[_\\s-]*CONTEST|ビッグラン|バチコン|バイトチームコンテスト/i.test(jobType+' '+String(r.eventType||'')); const waves=rawWaves.slice(0,specialJob?5:3);
  const success=/成功|クリア/i.test(String(r.result||''));
  const num=(...values)=>{for(const v of values)if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);return null;};
  const first=(obj,keys)=>{for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=='')return obj[k];return null;};
