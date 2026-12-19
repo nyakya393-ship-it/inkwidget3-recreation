@@ -292,7 +292,7 @@ const average=(rows,keys)=>{const a=[];rows.forEach(r=>{for(const k of keys){if(
 const isWin=r=>/WIN|勝ち|勝利/i.test(r.result||'');
 const isLose=r=>/LOSE|負け|敗北/i.test(r.result||'');
 const wins=source.filter(isWin).length,losses=source.filter(isLose).length,decided=wins+losses;
-const rate=decided?Math.round(wins/decided*100):null;
+const rate=decided?wins/decided*100:null;
 const total=source.length;
 const months=[...new Set(source.map(x=>String(x.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
 const month=months[0]||'';
@@ -311,7 +311,7 @@ if(!battle){
  const metrics=fields.map(([label,keys,ic])=>'<div class="metric"><span>'+icon(ic)+'</span><small>'+label+'</small><b>'+avgV(filtered,keys)+'</b></div>').join('');
  const dimsSR=[['period','期間'],['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'period';
  let groups=[];
- {const map=new Map();filtered.forEach(r=>{const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(r[dim]||'未分類')];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
+ {const map=new Map();filtered.forEach(r=>{const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(dim==='type'?(r.type||r.jobType||r.mode||'未分類'):(r[dim]||'未分類'))];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
  groups.sort((x,y)=>y.rows.length-x.rows.length);
  const cards=groups.map(g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length,d=w+l,wr=d?w/d*100:0,share=filtered.length?Math.round(g.rows.length/filtered.length*100):0;const avgs=fields.map(([label,keys])=>'<span>'+avgV(g.rows,keys)+' <small>'+label.replace('平均','')+'</small></span>').join('');return '<section class="iw-breakdown-card salmon-analysis-card"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+icon(dim==='special'?'bolt':dim==='stage'?'landscape':dim==='period'?'calendar_month':'sailing')+'</span><b>'+fmt(g.name)+'</b><small>'+g.rows.length+'件・'+share+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>成功率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+' 成功</b><b>'+l+' 失敗</b></div></div><div class="iw-average"><div class="iw-average-title">平均成績</div><div class="salmon-analysis-averages">'+avgs+'</div></div></div></section>';}).join('');
  const mth=months[0]||'',mr=filtered.filter(x=>String(x.date||'').slice(0,7)===mth),counts={};mr.forEach(x=>{const d=Number(String(x.date||'').slice(8,10));if(d)counts[d]=(counts[d]||0)+1;});
@@ -325,7 +325,7 @@ const dimension=dims.some(x=>x[0]===analysisDimension)?analysisDimension:'all';
 const dimensionLabel=(key)=>({period:'期間',battleType:'モード',rule:'ルール',stage:'ステージ',weapon:'ブキ',award:'表彰',inkColor:'チーム色'})[key]||key;
 let groups=[];
 if(dimension==='all'){groups=[];}else if(dimension==='award'){
- const map=new Map();source.forEach(r=>(r.awards||[]).forEach(a=>{if(!map.has(a))map.set(a,[]);map.get(a).push(r);}));groups=[...map.entries()].map(([name,rows])=>({name,rows}));
+ const map=new Map();source.forEach(r=>{const awards=Array.isArray(r.myAwards)?r.myAwards:Array.isArray(r.selfAwards)?r.selfAwards:Array.isArray(r.awards)?r.awards:[];awards.map(a=>typeof a==='string'?a:(a?.name||a?.title||a?.label||'')).filter(Boolean).forEach(a=>{if(!map.has(a))map.set(a,[]);map.get(a).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));
 }else if(dimension==='inkColor'){
  const map=new Map();source.forEach(r=>{for(const c of [r.myInkColor,r.opponentInkColor].filter(Boolean)){if(!map.has(c))map.set(c,[]);map.get(c).push(r);}});groups=[...map.entries()].map(([name,rows])=>({name,rows}));
 }else{
@@ -350,7 +350,7 @@ const averageScore=(rows)=>{
  return '<div class="iw-average"><div class="iw-average-title">平均スコア</div><div class="iw-average-main"><span>'+kill+' <small>&lt;'+assist+'&gt;</small> <i>k</i></span><span>'+death+' <i>d</i></span><span>'+sp+' <i>sp.</i></span><span>'+paint+' <i>pt.</i></span></div><div class="iw-average-sub">'+donut+'<span>'+spd+' <i>sp. / d</i></span><span>'+ptd+' <i>pt. / d</i></span></div></div>';
 };
 const groupCards=groups.map(g=>{
- const rows=g.rows,w=rows.filter(isWin).length,l=rows.filter(isLose).length,d=w+l,wr=d?Math.round(w/d*100):0;
+ const rows=g.rows,w=rows.filter(isWin).length,l=rows.filter(isLose).length,d=w+l,wr=d?w/d*100:0;
  const percent=total?Math.round(rows.length/total*100):0;
  return '<section class="iw-breakdown-card"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+icon(dimension==='award'?'workspace_premium':dimension==='inkColor'?'palette':'sports_esports')+'</span><b>'+fmt(g.name)+'</b><small>'+rows.length+'件・'+percent+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>勝率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+'</b><b>'+l+'</b></div></div>'+averageScore(rows)+'</div></section>';
 }).join('');
