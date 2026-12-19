@@ -241,7 +241,7 @@ if(!battle){
  const sumV=(rows,keys)=>{const vals=rows.map(r=>salmonPersonalValue(r,keys)).filter(v=>v!==null);return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)).toLocaleString('ja-JP'):'—';};
  const fields=[['平均金イクラ',['gold','goldEggs'],'egg'],['平均赤イクラ',['red','redEggs'],'water_drop'],['平均救助',['rescue','revives'],'favorite'],['平均デス',['death','deaths'],'close']];
  const metrics=fields.map(([label,keys,ic])=>'<div class="metric"><span>'+icon(ic)+'</span><small>'+label+'</small><b>'+avgV(filtered,keys)+'</b></div>').join('');
- const dimsSR=[['period','期間'],['type','バイトの種類'],['stage','ステージ'],['special','スペシャル'],['wave','特殊WAVE']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'period';
+ const dimsSR=[['period','期間'],['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'period';
  let groups=[];
  {const map=new Map();filtered.forEach(r=>{if(dim==='wave'){(r.waves||[]).forEach((w,i)=>{const name=String(w.special||w.specialWave||w.special_wave||'通常WAVE');if(!map.has(name))map.set(name,[]);map.get(name).push({job:r,wave:w,index:i});});return;}const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(r[dim]||'未分類')];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
  groups.sort((x,y)=>y.rows.length-x.rows.length);
