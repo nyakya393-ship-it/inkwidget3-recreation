@@ -145,41 +145,64 @@ function battleDetail(r){
  (awardRows?title('表彰','自分の表彰')+card(awardRows):'');
 }
 function playerDetail(p){
- header(p.name||p.playerName||'プレイヤー詳細');
+ const name=p.name||p.playerName||p.nickname||'プレイヤー詳細';
+ header(name);
  const isSalmon=!!(detail?.parent?.kind==='salmon'||p._waveIndex!==undefined);
- const gear=p.gear||p.gears||{},slots=[['頭','head'],['服','clothes'],['靴','shoes']];
- const battleStats=[['キル',p.kill,'swords'],['デス',p.death,'close'],['スペシャル',p.specials,'bolt'],['塗りポイント',p.paint,'format_paint']];
- const hasBattleStats=battleStats.some(x=>x[1]!==undefined&&x[1]!==null);
- const salmonStats=[['金イクラ',p.gold??p.goldEggs??p.goldenEggs,'egg'],['赤イクラ',p.red??p.redEggs??p.powerEggs,'water_drop'],['救助',p.rescue??p.rescues??p.revives,'favorite'],['デス',p.death??p.deaths,'close']];
- const boss=p.bosses||p.bossCounts||{};
- const bossEntries=boss&&typeof boss==='object'&&!Array.isArray(boss)?Object.entries(boss):[];
- const personalBossCount=p.bossCount??p.bossKills??p.defeatedBosses;
- if(personalBossCount!==undefined&&personalBossCount!==null)salmonStats.push(['オオモノシャケ',personalBossCount,'target']);
- const hasSalmonStats=salmonStats.some(x=>x[1]!==undefined&&x[1]!==null)||bossEntries.length>0;
- const bossStats=bossEntries.map(([name,value])=>{
-  let label=value&&typeof value==='object'?(value.count??value.defeated??value.total??'—'):'';
-  if(value&&typeof value==='object'&&value.self!==undefined&&value.total!==undefined)label=String(value.count??value.total)+'<'+String(value.self)+' >/'+String(value.total);
-  else if(value&&typeof value==='object')label=value.count??value.defeated??value.total??'—';
-  else label=value;
-  return '<div class="boss-stat"><span>'+fmt(name)+'</span><b>'+fmt(label)+'</b></div>';
- }).join('');
- const weapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]);
- const weaponLabel=x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.weaponName||x.label||'—'):'—');
+ const pick=(obj,keys)=>{for(const k of keys){const v=obj?.[k];if(v!==undefined&&v!==null&&v!=='')return v;}return null;};
+ const label=x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.label||x.title||x.type||'—'):'—');
+ const image=x=>{const u=typeof x==='string'?x:pick(x,['imageUrl','image_url','image','url','iconUrl']);return typeof u==='string'&&/^https?:\/\//i.test(u)?u:null;};
+ const imageOrIcon=(src,ic)=>src?'<img class="player-item-image" src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="player-item-fallback" hidden>'+icon(ic)+'</span>':'<span class="player-item-fallback">'+icon(ic)+'</span>';
  const badgeList=Array.isArray(p.badges)?p.badges:[];
- const suit=p.suit||p.workSuit||p.uniform||p.salmonSuit||null;
- const suitName=typeof suit==='string'?suit:(suit&&typeof suit==='object'?(suit.name||suit.type||suit.label||null):null);
- const gearCard=slots.map(([label,key])=>{
-  const g=gear[key]&&typeof gear[key]==='object'?gear[key]:{};
-  const raw=g.powers||g.abilities||[];
-  const powers=Array.isArray(raw)?raw:(typeof raw==='string'?[raw]:[]);
-  return '<div class="gear-slot"><div class="gear-image">'+icon('checkroom')+'</div><small>'+label+'</small><b>'+fmt(g.name||g.gearName)+'</b><span>'+(powers.length?powers.map(x=>typeof x==='string'?fmt(x):fmt(x?.name||x?.ability||x)).join(' ・ '):'')+'</span></div>';
+ const plate=p.plate&&typeof p.plate==='object'?p.plate:null;
+ const plateName=plate?label(plate):p.plate;
+ const plateImage=image(plate)||image(p.plateImage)||image(p.nameplate);
+ const badgeRows=badgeList.map(x=>'<span class="player-badge">'+imageOrIcon(image(x),'military_tech')+'<b>'+fmt(label(x))+'</b></span>').join('');
+ const titleText=pick(p,['title','epithet']);
+ const profile=card('<div class="player-profile player-profile-expanded">'+imageOrIcon(image(p.icon)||image(p.playerIcon)||image(p.avatar),'person')+'<div><div class="eyebrow">PLAYER</div><h2>'+fmt(name)+'</h2>'+(titleText?'<p>'+fmt(titleText)+'</p>':'')+'</div></div>'+
+  '<div class="player-cosmetics"><div><small>プレート</small><div class="player-plate">'+imageOrIcon(plateImage,'style')+'<b>'+fmt(plateName)+'</b></div></div><div><small>バッジ</small><div class="player-badges">'+(badgeRows||'<span class="player-unknown">—</span>')+'</div></div></div>');
+ const battleFields=[['キル',pick(p,['kill','kills']),'swords'],['デス',pick(p,['death','deaths']),'close'],['スペシャル',pick(p,['specials','specialCount','specialsUsed']),'bolt'],['塗りポイント',pick(p,['paint','paintPoint','paintPoints','inked']),'format_paint']];
+ const battleValues=battleFields.filter(x=>x[1]!==null);
+ const battleSection=battleValues.length?title('このバトルの成績')+card('<div class="metric-grid">'+battleValues.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
+ const mainWeapon=pick(p,['weapon','mainWeapon','main_weapon']);
+ const subWeapon=pick(p,['sub','subWeapon','sub_weapon']);
+ const specialWeapon=pick(p,['specialWeapon','special_weapon','special']);
+ const weaponTile=(caption,value,ic)=>value?'<div class="weapon-tile">'+imageOrIcon(image(value),ic)+'<div><small>'+caption+'</small><b>'+fmt(label(value))+'</b></div></div>':'';
+ const weaponSection=!isSalmon?(title('ブキ構成')+card('<div class="weapon-detail-grid">'+(weaponTile('メインウェポン',mainWeapon,'sports_esports')||'')+(weaponTile('サブウェポン',subWeapon,'radio_button_checked')||'')+(weaponTile('スペシャルウェポン',specialWeapon,'bolt')||'')+(!mainWeapon&&!subWeapon&&!specialWeapon?'<div class="empty">ブキ情報がありません</div>':'')+'</div>')):'';
+ const gear=p.gear||p.gears||{};
+ const gearSlots=[{name:'頭',keys:['head','headgear','headGear']},{name:'服',keys:['clothes','clothing','cloth']},{name:'靴',keys:['shoes','footwear']}];
+ const gearCards=gearSlots.map(slot=>{
+  const g=pick(gear,slot.keys),item=g&&typeof g==='object'?g:{};
+  if(!g)return '';
+  const powers=pick(item,['powers','abilities','gearPowers','additionalAbilities']);
+  const powerList=Array.isArray(powers)?powers:(powers?[powers]:[]);
+  const powerHtml=powerList.map(x=>'<span class="gear-power">'+fmt(label(x))+'</span>').join('');
+  return '<div class="gear-slot">'+imageOrIcon(image(item),'checkroom')+'<small>'+slot.name+'</small><b>'+fmt(label(g))+'</b><div class="gear-powers">'+(powerHtml||'<span class="player-unknown">ギアパワー情報なし</span>')+'</div></div>';
  }).join('');
- const common=card('<div class="player-profile">'+avatar(p.name||p.playerName)+'<div><div class="eyebrow">PLAYER</div><h2>'+fmt(p.name||p.playerName||p.nickname)+'</h2><p>'+fmt(p.title)+'</p><small>'+fmt(p.special?'支給スペシャル：'+weaponLabel(p.special):'')+'</small></div></div><div class="player-cosmetics"><div><small>プレート</small><b>'+fmt(p.plate)+'</b></div><div><small>バッジ</small><b>'+(badgeList.length?badgeList.map(x=>fmt(typeof x==='string'?x:(x?.name||x?.label))).join(' ・ '):'—')+'</b></div></div>');
- const salmonSection=hasSalmonStats?title('サーモンランの成績')+card('<div class="metric-grid">'+salmonStats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>')+(bossStats?title('オオモノシャケ撃破数')+card(bossStats):''):'';
- const battleSection=hasBattleStats?title('このバトルの成績')+card('<div class="metric-grid">'+battleStats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
- const gearSection=!isSalmon?(title('ブキ構成')+card('<div class="weapon-detail"><div class="weapon-mark">'+icon('sports_esports')+'</div><div><small>メインウェポン</small><b>'+fmt(weaponLabel(p.weapon))+'</b></div><div><small>サブ・スペシャル</small><b>'+fmt(weaponLabel(p.sub))+' / '+fmt(weaponLabel(p.special))+'</b></div></div>')+title('ギア')+card('<div class="gear-grid">'+gearCard+'</div>')):'';
- const salmonWeapons=isSalmon?((suitName?title('今回のつなぎ')+card('<div class="salmon-suit-card">'+icon('checkroom')+'<div><small>支給つなぎ</small><b>'+fmt(suitName)+'</b></div></div>'):'')+(weapons.length?title('今回のブキ')+card(weapons.map(x=>'<span class="ikaring-player-tag">'+fmt(weaponLabel(x))+'</span>').join('')):'')):'';
- return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(p.name||p.playerName||'プレイヤー詳細')+'</b></div>'+common+salmonSection+battleSection+gearSection+salmonWeapons;
+ const gearSection=!isSalmon?(title('ギア')+card('<div class="gear-grid">'+(gearCards||'<div class="empty">ギア情報がありません</div>')+'</div>')):'';
+ const salmonFields=[['金イクラ',pick(p,['gold','goldEggs','goldenEggs','golden_eggs']),'egg'],['赤イクラ',pick(p,['red','redEggs','powerEggs','red_eggs']),'water_drop'],['救助数',pick(p,['rescue','rescues','revive','revives']),'favorite'],['デス数',pick(p,['death','deaths']),'close']];
+ const boss=p.bosses||p.bossCounts||p.bossDefeats||{};
+ const bossEntries=boss&&typeof boss==='object'&&!Array.isArray(boss)?Object.entries(boss):[];
+ const personalBoss=pick(p,['bossCount','bossKills','defeatedBosses']);
+ const salmonFieldsWithBoss=personalBoss!==null?[...salmonFields,['オオモノシャケ撃破数',personalBoss,'target']]:salmonFields;
+ const salmonValues=salmonFieldsWithBoss.filter(x=>x[1]!==null);
+ const salmonSection=isSalmon&&salmonValues.length?title('今回のバイト成績')+card('<div class="metric-grid">'+salmonValues.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
+ const bossRows=bossEntries.map(([n,v])=>{
+  let display=v;
+  if(v&&typeof v==='object'){
+   const total=pick(v,['total','count','defeated']),self=pick(v,['self','personal','myCount']);
+   display=self!==null&&total!==null?String(self)+' / '+String(total):pick(v,['count','defeated','total']);
+  }
+  return '<div class="boss-stat"><span>'+fmt(n)+'</span><b>'+fmt(display)+'</b></div>';
+ }).join('');
+ const bossSection=isSalmon&&bossRows?title('オオモノシャケ撃破数')+card('<div class="ikaring-boss-grid">'+bossRows+'</div>'):'';
+ const suit=pick(p,['suit','workSuit','uniform','salmonSuit']);
+ const suitImage=image(suit)||image(p.suitImage);
+ const suitName=label(suit);
+ const suitSection=isSalmon&&suit?title('今回のつなぎ')+card('<div class="salmon-suit-card">'+imageOrIcon(suitImage,'checkroom')+'<div><small>支給つなぎ</small><b>'+fmt(suitName)+'</b></div></div>'):'';
+ const salmonWeapons=Array.isArray(p.weapons)?p.weapons:(mainWeapon?[mainWeapon]:[]);
+ const salmonSpecial=pick(p,['assignedSpecial','special','specialWeapon']);
+ const salmonEquipment=isSalmon?(salmonWeapons.length?title('今回のブキ')+card('<div class="salmon-weapon-list">'+salmonWeapons.map(x=>'<div class="weapon-tile">'+imageOrIcon(image(x),'sports_esports')+'<div><small>支給ブキ</small><b>'+fmt(label(x))+'</b></div></div>').join('')+'</div>'):'')+(salmonSpecial?title('支給スペシャル')+card('<div class="weapon-tile">'+imageOrIcon(image(salmonSpecial),'bolt')+'<div><small>スペシャルウェポン</small><b>'+fmt(label(salmonSpecial))+'</b></div></div>'):''):'';
+ return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(name)+'</b></div>'+profile+salmonSection+bossSection+battleSection+weaponSection+gearSection+suitSection+salmonEquipment;
 }
 function listSalmonPlayers(r){const map=new Map(),add=p=>{if(!p)return;const x=typeof p==='string'?{name:p}:p;if(!x||typeof x!=='object')return;const n=String(x.name||x.playerName||x.nickname||'');if(n)map.set(n,{...(map.get(n)||{}),...x,name:n});};if(Array.isArray(r.players)&&r.players.length)r.players.forEach(add);else (r.waves||[]).forEach(w=>(w.players||[]).forEach(add));return [...map.values()].slice(0,4);}
 function salmonDetail(r){
