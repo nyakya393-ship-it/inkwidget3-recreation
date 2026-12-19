@@ -154,6 +154,8 @@ function playerDetail(p){
  const weapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]);
  const weaponLabel=x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.weaponName||x.label||'—'):'—');
  const badgeList=Array.isArray(p.badges)?p.badges:[];
+ const suit=p.suit||p.workSuit||p.uniform||p.salmonSuit||null;
+ const suitName=typeof suit==='string'?suit:(suit&&typeof suit==='object'?(suit.name||suit.type||suit.label||null):null);
  const gearCard=slots.map(([label,key])=>{
   const g=gear[key]&&typeof gear[key]==='object'?gear[key]:{};
   const raw=g.powers||g.abilities||[];
@@ -164,7 +166,7 @@ function playerDetail(p){
  const salmonSection=hasSalmonStats?title('サーモンランの成績')+card('<div class="metric-grid">'+salmonStats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>')+(bossStats?title('オオモノシャケ撃破数')+card(bossStats):''):'';
  const battleSection=hasBattleStats?title('このバトルの成績')+card('<div class="metric-grid">'+battleStats.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
  const gearSection=!isSalmon?(title('ブキ構成')+card('<div class="weapon-detail"><div class="weapon-mark">'+icon('sports_esports')+'</div><div><small>メインウェポン</small><b>'+fmt(weaponLabel(p.weapon))+'</b></div><div><small>サブ・スペシャル</small><b>'+fmt(weaponLabel(p.sub))+' / '+fmt(weaponLabel(p.special))+'</b></div></div>')+title('ギア')+card('<div class="gear-grid">'+gearCard+'</div>')):'';
- const salmonWeapons=isSalmon&&weapons.length?title('今回のブキ')+card(weapons.map(x=>'<span class="ikaring-player-tag">'+fmt(weaponLabel(x))+'</span>').join('')):'';
+ const salmonWeapons=isSalmon?((suitName?title('今回のつなぎ')+card('<div class="salmon-suit-card">'+icon('checkroom')+'<div><small>支給つなぎ</small><b>'+fmt(suitName)+'</b></div></div>'):'')+(weapons.length?title('今回のブキ')+card(weapons.map(x=>'<span class="ikaring-player-tag">'+fmt(weaponLabel(x))+'</span>').join('')):'')):'';
  return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(p.name||p.playerName||'プレイヤー詳細')+'</b></div>'+common+salmonSection+battleSection+gearSection+salmonWeapons;
 }
 function listSalmonPlayers(r){const map=new Map(),add=p=>{if(!p)return;const x=typeof p==='string'?{name:p}:p;if(!x||typeof x!=='object')return;const n=String(x.name||x.playerName||x.nickname||'');if(n)map.set(n,{...(map.get(n)||{}),...x,name:n});};if(Array.isArray(r.players)&&r.players.length)r.players.forEach(add);else (r.waves||[]).forEach(w=>(w.players||[]).forEach(add));return [...map.values()].slice(0,4);}
