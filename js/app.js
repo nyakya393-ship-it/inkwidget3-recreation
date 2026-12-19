@@ -172,7 +172,7 @@ function playerDetail(p){
 function listSalmonPlayers(r){const map=new Map(),add=p=>{if(!p)return;const x=typeof p==='string'?{name:p}:p;if(!x||typeof x!=='object')return;const n=String(x.name||x.playerName||x.nickname||'');if(n)map.set(n,{...(map.get(n)||{}),...x,name:n});};if(Array.isArray(r.players)&&r.players.length)r.players.forEach(add);else (r.waves||[]).forEach(w=>(w.players||[]).forEach(add));return [...map.values()].slice(0,4);}
 function salmonDetail(r){
  header('バイト詳細');
- const rawWaves=Array.isArray(r.waves)?r.waves:[]; const jobType=String(r.type||r.jobType||r.mode||''); const specialJob=/BIG\s*RUN|ビッグラン|バチコン|バイトチームコンテスト/i.test(jobType+' '+String(r.eventType||'')); const waves=rawWaves.slice(0,specialJob?5:3);
+ const rawWaves=Array.isArray(r.waves)?r.waves:[]; const jobType=String(r.type||r.jobType||r.mode||''); const specialJob=/BIG[_\s-]*RUN|ビッグラン|バチコン|バイトチームコンテスト/i.test(jobType+' '+String(r.eventType||'')); const waves=rawWaves.slice(0,specialJob?5:3);
  const success=/成功|クリア/i.test(String(r.result||''));
  const num=(...values)=>{for(const v of values)if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);return null;};
  const first=(obj,keys)=>{for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=='')return obj[k];return null;};
