@@ -35,18 +35,30 @@ function card(x,c=''){return '<section class="card '+c+'">'+x+'</section>';}
 function avatar(n,small=false){return '<span class="avatar '+(small?'avatar-sm':'')+'">'+(icon('person'))+'</span>';}
 function playerPage(){
  header('プレイヤー');
- const p=data.profile||{},friends=data.friends||[];
- const playing=f=>!!f.online&&/マッチ|バイト|プレイ中|フェス/i.test(f.status||'');
- const online=f=>!!f.online;
- const sorted=friends.map((f,i)=>({...f,_order:i})).sort((a,b)=>{const rank=f=>playing(f)?0:online(f)?1:2;return rank(a)-rank(b)||a._order-b._order;});
- const on=friends.filter(online).length,playingCount=friends.filter(playing).length;
+ const p=data.profile||{},friends=Array.isArray(data.friends)?data.friends:[];
+ const playing=f=>!!f.online&&/マッチ|バイト|プレイ中|フェス/i.test(String(f.status||''));
+ const online=f=>f.online===true;
+ const sorted=friends.map((f,i)=>({...f,_order:i})).sort((a,b)=>{
+  const rank=f=>playing(f)?0:online(f)?1:2;
+  return rank(a)-rank(b)||a._order-b._order;
+ });
+ const onlineCount=friends.filter(online).length;
  const profileCard=p.name?
- '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+icon('person')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(p.badges||[]).map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join('')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
- card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>最終更新</span><b>'+fmt(p.updatedAt)+'</b></div></div>'):
- card('<div class="profile-empty"><span class="profile-avatar-large">'+icon('person')+'</span><div><b>プロフィールデータがありません</b><small>Nintendo Accountを連携すると、取得できたプロフィール情報がここに表示されます。</small></div><button class="wide-button" data-action="auth-info">連携について</button></div>');
- const friendRows=sorted.map(f=>'<div class="friend-row friend-row-rich">'+avatar(f.name,true)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+fmt(f.status||(f.online?'オンライン':'オフライン'))+'</small></div><span class="friend-state '+(playing(f)?'playing':online(f)?'on':'off')+'">'+(playing(f)?'プレイ中':online(f)?'オンライン':'オフライン')+'</span></div>').join('');
- const summary=friends.length?'<div class="friend-summary"><div><strong>'+friends.length+'</strong><span>フレンド</span></div><div><strong>'+on+'</strong><span>オンライン</span></div><div><strong>'+playingCount+'</strong><span>プレイ中</span></div></div>':'';
- return dataNotice()+profileCard+summary+title('フレンド',friends.length?'オンライン '+on+' / '+friends.length+'人':'')+card(friendRows||'<div class="empty">フレンドがいません</div>');
+  '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+icon('person')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(Array.isArray(p.badges)?p.badges.map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join(''):'')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
+  card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>最終更新日時</span><b>'+fmt(p.updatedAt)+'</b></div></div>'):
+  card('<div class="profile-empty"><span class="profile-avatar-large">'+icon('person')+'</span><div><b>プロフィールデータがありません</b><small>Nintendo連携が未設定のため、プロフィール情報はまだ取得できません。</small></div><button class="wide-button" data-action="auth-info">連携について</button></div>');
+ const friendRows=sorted.map(f=>{
+  const state=playing(f)?'プレイ中':online(f)?'オンライン':'オフライン';
+  const detailParts=[];
+  if(playing(f)){
+   for(const key of ['mode','rule','stage'])if(f[key]!==undefined&&f[key]!==null&&f[key]!=='')detailParts.push(fmt(f[key]));
+  }else if(!online(f)&&f.lastOnline)detailParts.push('最終オンライン '+fmt(f.lastOnline));
+  if(f.faction)detailParts.push('陣営 '+fmt(f.faction));
+  const secondary=detailParts.length?detailParts.join(' · '):(f.status?fmt(f.status):state);
+  return '<div class="friend-row friend-row-rich">'+avatar(f.name,true)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+secondary+'</small></div><span class="friend-state '+(playing(f)?'playing':online(f)?'on':'off')+'">'+state+'</span></div>';
+ }).join('');
+ const friendHeading=title('フレンド','オンライン '+onlineCount+' / '+friends.length+'人');
+ return dataNotice()+profileCard+friendHeading+card(friendRows||'<div class="empty">フレンドがいません</div>');
 }
 function salmonOwnPlayer(r){
  const profile=data.profile||{};
