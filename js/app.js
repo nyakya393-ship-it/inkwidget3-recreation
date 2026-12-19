@@ -175,7 +175,14 @@ function analysisPage(){
 header('分析');
 const battle=analysisMode==='battle';
 const source=battle?data.battles:data.jobs;
-
+const validNumber=(v)=>v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v));
+const sum=(rows,keys)=>{let n=0,found=false;rows.forEach(r=>{let v;for(const k of keys){if(validNumber(r[k])){v=Number(r[k]);break;}}if(v!==undefined){n+=v;found=true;}});return found?Math.round(n).toLocaleString('ja-JP'):'—';};
+const average=(rows,keys)=>{const a=[];rows.forEach(r=>{for(const k of keys){if(validNumber(r[k])){a.push(Number(r[k]));break;}}});return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'—';};
+const isWin=r=>/WIN|勝ち|勝利/i.test(r.result||'');
+const isLose=r=>/LOSE|負け|敗北/i.test(r.result||'');
+const wins=source.filter(isWin).length,losses=source.filter(isLose).length,decided=wins+losses;
+const rate=decided?Math.round(wins/decided*100):0;
+const total=source.length;
 const months=[...new Set(source.map(x=>String(x.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
 const month=months[0]||'';
 const monthRows=source.filter(x=>String(x.date||'').slice(0,7)===month);
