@@ -1,16 +1,18 @@
 # Nintendo Account 認証の初期設定
 
-このブランチでは、Nintendo AccountのPKCEログイン、Coral認証、SplatNet 3のWebサービス認証とBullet Token取得までを実装しています。プロフィール・バトル・サーモンランのデータ取得はまだ含みません。
+このブランチでは、Nintendo AccountのPKCEログイン、Coral認証、SplatNet 3のWebサービス認証、Bullet Token取得、プロフィール・バトル・サーモンラン履歴の同期を実装しています。
 
 ## 1. D1マイグレーション
 
-Cloudflare Dashboard の D1 から `inkwidget3-auth` を開き、Console で `migrations/0002_auth_sessions.sql` のSQLを実行してください。
+Cloudflare Dashboard の D1 から `inkwidget3-auth` を開き、Consoleで `migrations/0002_auth_sessions.sql` から `0005_splatnet_sync.sql` までを番号順にすべて実行してください。既に適用済みのマイグレーションは再実行しないでください。
 
-Wranglerを利用する場合:
+Wranglerを利用する場合（`wrangler.jsonc` の migrations_dir 設定を確認してから実行）:
 
 ```sh
 npx wrangler d1 migrations apply inkwidget3-auth --remote
 ```
+
+このリポジトリの `migrations` フォルダーには `0002`〜`0005` が含まれます。`0001` は既存の初期スキーマを前提とします。
 
 ## 2. 暗号化キーの登録
 

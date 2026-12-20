@@ -88,7 +88,7 @@ async function databaseReady(env) {
   if (!env.DB) return false;
   try {
     await env.DB.prepare("SELECT flow_id_hash FROM auth_flows LIMIT 1").first();
-    await env.DB.prepare("SELECT session_id_hash, coral_access_token_ciphertext, splatnet_bullet_token_ciphertext FROM auth_sessions LIMIT 1").first();
+    await env.DB.prepare("SELECT session_id_hash, coral_access_token_ciphertext, splatnet_bullet_token_ciphertext, splatnet_cookies_ciphertext, nintendo_nickname, nintendo_icon_uri FROM auth_sessions LIMIT 1").first();
     return true;
   } catch { return false; }
 }
@@ -116,7 +116,7 @@ async function authStatus(request, env) {
     } catch { authenticated = false; coralAuthenticated = false; splatnetAuthenticated = false; }
   }
   const nxapiConfigured = typeof env.NXAPI_AUTH_CLIENT_ID === "string" && typeof env.NXAPI_AUTH_CLIENT_SECRET === "string" && env.NXAPI_AUTH_CLIENT_SECRET.length > 10;
-  return response({ok:true,provider:"Nintendo Account",authenticated,coralAuthenticated,splatnetAuthenticated,nxapiConfigured,coralCanStart:authenticated&&nxapiConfigured&&dbReady&&keyReady,splatnetCanStart:coralAuthenticated&&nxapiConfigured&&dbReady&&keyReady,canStart:keyReady&&dbReady,reason:!keyReady?"encryption_key_missing":!dbReady?"auth_database_not_migrated":authenticated?"authenticated":"ready",gameDataAvailable:false});
+  return response({ok:true,provider:"Nintendo Account",authenticated,coralAuthenticated,splatnetAuthenticated,nxapiConfigured,coralCanStart:authenticated&&nxapiConfigured&&dbReady&&keyReady,splatnetCanStart:coralAuthenticated&&nxapiConfigured&&dbReady&&keyReady,canStart:keyReady&&dbReady,reason:!keyReady?"encryption_key_missing":!dbReady?"auth_database_not_migrated":authenticated?"authenticated":"ready",gameDataAvailable:splatnetAuthenticated});
 }
 async function startAuth(request, env, url) {
   if (!sameOriginPost(request, url)) return response({ ok: false, error: "same_origin_post_required" }, 403);
