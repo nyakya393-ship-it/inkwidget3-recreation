@@ -56,6 +56,7 @@ async function getBulletToken(webserviceToken,user,config){
  url.search=new URLSearchParams({lang:user.language,na_country:user.country,na_lang:user.language}).toString();
  const page=await fetch(url.toString(),{headers:{"Upgrade-Insecure-Requests":"1","User-Agent":"Mozilla/5.0 (Linux; Android 8.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/58.0.3029.125 Mobile Safari/537.36","x-appplatform":"android","x-appcolorscheme":"DARK","x-gamewebtoken":webserviceToken.accessToken,"dnt":"1","Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8","Accept-Language":"en-GB,en-US;q=0.8","X-Requested-With":"com.nintendo.znca"},signal:AbortSignal.timeout(15000)});
  if(!page.ok)throw Error("splatnet_webservice_page_failed");
+ await page.text();
  const r=await fetch("https://api.lp1.av5ja.srv.nintendo.net/api/bullet_tokens",{method:"POST",headers:{"User-Agent":"Mozilla/5.0 (Linux; Android 8.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/58.0.3029.125 Mobile Safari/537.36","Accept":"*/*","Referrer":"https://api.lp1.av5ja.srv.nintendo.net/","X-Requested-With":"XMLHttpRequest","Content-Type":"application/json","X-Web-View-Ver":version,"X-NACOUNTRY":user.country,"Accept-Language":language,"X-GameWebToken":webserviceToken.accessToken},body:"",signal:AbortSignal.timeout(15000)});
  const token=await readJson(r);if(r.status!==201||typeof token?.bulletToken!=="string")throw Error(r.status===401?"splatnet_webservice_token_invalid":r.status===429?"splatnet_rate_limited":"splatnet_bullet_token_failed");
  return{bulletToken:token.bulletToken,language:token.lang||language,country:user.country,version,expiresAt:Date.now()+2*60*60*1000};
@@ -66,7 +67,7 @@ export async function loginSplatNet3WithSession(env,key,sessionToken,coralToken,
  try{
   const user=await getNintendoUser(na.access_token),zncaVersion=await getZncaVersion(env,key);
   const webservice=await getSplatnetWebServiceToken(env,key,coralToken,coralUserId,naId,zncaVersion);
-  const config=await getSplatnetConfig(),bullet=await getBulletToken(webservice,user,config);
-  webservice.accessToken="";return bullet;
+  try{const config=await getSplatnetConfig();return await getBulletToken(webservice,user,config);}
+  finally{webservice.accessToken="";}
  }finally{na.id_token="";na.access_token="";}
 }

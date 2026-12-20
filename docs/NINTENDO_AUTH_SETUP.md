@@ -1,6 +1,6 @@
 # Nintendo Account 認証の初期設定
 
-このブランチでは、Nintendo AccountのPKCEログイン、セッショントークン交換、nxapi-znca-api経由のCoral認証、Coralアクセストークンの暗号化保存までを実装しています。SplatNet 3のWebサービス認証とBullet Token取得までを含みます。プロフィール・バトル・サーモンランのデータ取得はまだ含みません。
+このブランチでは、Nintendo AccountのPKCEログイン、Coral認証、SplatNet 3のWebサービス認証とBullet Token取得までを実装しています。プロフィール・バトル・サーモンランのデータ取得はまだ含みません。
 
 ## 1. D1マイグレーション
 
@@ -35,7 +35,7 @@ nxapi-znca-apiの公開APIを利用するには、[nxapi-authのOAuthクライ�
 
 Cloudflare Worker `inkwidget3-recreation` の Variables and Secrets に設定します。
 
-- `NXAPI_AUTH_CLIENT_ID`: 登録したクライアントID（`wrangler.jsonc` の値は仮設定。登録したIDに合わせる）
+- `NXAPI_AUTH_CLIENT_ID`: 登録したクライアントID（`wrangler.jsonc` の値が登録済みconfidential clientのIDと一致していることを確認する）
 - `NXAPI_AUTH_CLIENT_SECRET`: 発行されたシークレット（Secretとして登録し、GitHubやチャットに貼らない）
 
 API認証トークンと更新トークンは短期のWorkerメモリ内だけで扱い、D1やブラウザーには保存しません。ユーザーごとに別のAPI認証トークンを使います。
