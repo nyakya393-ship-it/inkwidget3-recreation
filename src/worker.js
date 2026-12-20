@@ -62,6 +62,8 @@ async function checkNxapiOAuth(env) {
 
     if (!response.ok) {
       let providerError = "unknown_error";
+      let providerDescription = null;
+      let providerDetail = null;
       try {
         const contentType = response.headers.get("Content-Type") || "";
         if (contentType.toLowerCase().includes("application/json")) {
@@ -70,16 +72,24 @@ async function checkNxapiOAuth(env) {
               /^[A-Za-z0-9_.-]{1,64}$/.test(details.error)) {
             providerError = details.error;
           }
+          if (details && typeof details.error_description === "string") {
+            providerDescription = details.error_description.replace(/[\\r\\n\\t]/g, " ").slice(0, 240);
+          }
+          if (details && typeof details.error_detail === "string") {
+            providerDetail = details.error_detail.replace(/[\\r\\n\\t]/g, " ").slice(0, 240);
+          }
         }
       } catch {
-        // Keep the generic code when the provider response is not valid JSON.
+        // Keep generic diagnostics when the provider response is not valid JSON.
       }
       diagnostics.push({
         scope,
         ok: false,
         error: "oauth_provider_rejected",
         providerStatus: response.status,
-        providerError
+        providerError,
+        providerDescription,
+        providerDetail
       });
       continue;
     }
