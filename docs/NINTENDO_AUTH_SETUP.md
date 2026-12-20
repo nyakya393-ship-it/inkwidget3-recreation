@@ -57,7 +57,7 @@ API認証トークンと更新トークンは短期のWorkerメモリ内だけ�
 5. 受け取ったセッショントークンはAES-GCMで暗号化され、D1へ保存されます。
 6. アプリ内でCoral認証を開始すると、Nintendo公式APIから `id_token` を取得し、nxapi-znca-apiへ送信してCoralのログイン要求を処理します。
 7. CoralのアクセストークンもAES-GCMで暗号化してD1へ保存します。
-8. SplatNet 3認証ではCoralトークンを使ってWebサービス用トークンを取得し、NintendoのSplatNet 3からBullet Tokenを取得します。Bullet Tokenは期限付きで暗号化してD1へ保存します。ゲームデータ本体は端末内へ保存します。
+8. SplatNet 3認証ではCoralトークンを使ってWebサービス用トークンを取得し、NintendoのSplatNet 3からBullet Tokenを取得します。Bullet Tokenは期限付きで暗号化してD1へ保存します。ゲームデータ本体は取得時にCloudflare Workerを経由しますが、Workerには保存せず、端末内へ保存します。
 
 Nintendoパスワードと認証後URLは保存しません。セッショントークンはWorkerのSecretを鍵として暗号化し、ブラウザーへ返しません。
 
