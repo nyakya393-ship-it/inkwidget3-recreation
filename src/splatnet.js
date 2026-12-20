@@ -35,10 +35,25 @@ function battleSummary(group,item){
 }
 function mapBattleDetail(summary,d){
  const x=d?.vsHistoryDetail;if(!x)return summary;
- const my=x.myTeam||{},other=x.otherTeam||{};
- const players=[...(Array.isArray(my.players)?my.players.map(p=>({...p,team:"my"})):[]),...(Array.isArray(other.players)?other.players.map(p=>({...p,team:"opponent"})):[])].map(p=>({name:p.name||"",title:p.byname||"",isMyself:!!p.isMyself,team:p.team,weapon:p.weapon?.name||"",weaponImage:p.weapon?.image?.url||"",icon:p.nameplate?.background?.image?.url||"",kill:p.result?.kill??null,assist:p.result?.assist??null,death:p.result?.death??null,specials:p.result?.special??null,paint:p.paint??null}));
+ const my=x.myTeam||{},others=Array.isArray(x.otherTeams)?x.otherTeams:(x.otherTeam?[x.otherTeam]:[]);
+ const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...(g.additionalGearPowers||[]).map(v=>v?.name)].filter(Boolean)}:null;
+ const mapPlayer=(p,team)=>({
+  name:p.name||"",title:p.byname||"",isMyself:!!p.isMyself,team,
+  weapon:p.weapon?{name:p.weapon.name||"",image:p.weapon.image?.url||"",subWeapon:p.weapon.subWeapon?{name:p.weapon.subWeapon.name||"",image:p.weapon.subWeapon.image?.url||""}:null,specialWeapon:p.weapon.specialWeapon?{name:p.weapon.specialWeapon.name||"",image:p.weapon.specialWeapon.image?.url||""}:null}:null,
+  icon:p.nameplate?.background?.image?.url||"",plate:p.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,
+  badges:(p.nameplate?.badges||[]).map(b=>({name:b.id||"",image:b.image?.url||""})),
+  gear:{head:gearItem(p.headGear),clothes:gearItem(p.clothingGear),shoes:gearItem(p.shoesGear)},
+  kill:p.result?.kill??null,assist:p.result?.assist??null,death:p.result?.death??null,specials:p.result?.special??null,paint:p.paint??null
+ });
+ const players=[...(Array.isArray(my.players)?my.players.map(p=>mapPlayer(p,"my")):[]),...others.flatMap(t=>(t.players||[]).map(p=>mapPlayer(p,"opponent")))];
  const own=players.find(p=>p.isMyself)||null;
- return{...summary,date:date(x.playedTime||summary.date),mode:x.vsMode?.mode||summary.mode,battleType:battleTypeName(x.vsMode?.mode||summary.mode),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,result:String(x.judgement||summary.result).toUpperCase(),knockout:!!x.knockout,myCount:my.result?.score??summary.myCount,opponentCount:other.result?.score??null,myPercent:my.result?.paintRatio??summary.myPercent,opponentPercent:other.result?.paintRatio??null,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:color(other.color),players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null};
+ const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].filter(v=>v!==null&&v!==undefined).map(Number);
+ const teamColors=[color(my.color),...others.map(t=>color(t.color))];
+ const opponentScores=others.map(t=>t.result?.score).filter(v=>v!==null&&v!==undefined).map(Number);
+ const opponentRatios=others.map(t=>t.result?.paintRatio).filter(v=>v!==null&&v!==undefined).map(Number);
+ const opponentScore=opponentScores.length?opponentScores.reduce((a,b)=>a+b,0):null;
+ const opponentPercent=opponentRatios.length?opponentRatios.reduce((a,b)=>a+b,0):null;
+ return{...summary,date:date(x.playedTime||summary.date),mode:x.vsMode?.mode||summary.mode,battleType:battleTypeName(x.vsMode?.mode||summary.mode),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,result:String(x.judgement||summary.result).toUpperCase(),knockout:!!x.knockout,myCount:my.result?.score??summary.myCount,opponentCount:opponentScore,myPercent:my.result?.paintRatio??summary.myPercent,opponentPercent,teamPaint,teamColors,tricolor:others.length>1,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null};
 }
 function salmonSummary(group,item){
  return{id:item.id,date:date(group.startTime||item.playedTime),type:group.rule||group.mode||"REGULAR",jobType:group.rule||group.mode||"REGULAR",mode:group.mode||"",rule:group.rule||"",stage:item.coopStage?.name||"",result:"",danger:null,dangerLevel:null,score:null,waves:[],players:[]};

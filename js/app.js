@@ -181,8 +181,9 @@ function battleDetail(r){
  const leftValue=left===undefined||left===null?(ko?0:'—'):left,rightValue=right===undefined||right===null?(ko?0:'—'):right;
  const leftWidth=percent?Number(left)||0:(Number(left)||0)/Math.max(1,(Number(left)||0)+(Number(right)||0))*100;
  const rightWidth=percent?Number(right)||0:(Number(right)||0)/Math.max(1,(Number(left)||0)+(Number(right)||0))*100;
- const ratio=percent?'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'%</b><span>割合</span><b>'+fmt(rightValue)+'%</b></div>':'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'</b><span>カウント</span><b>'+fmt(rightValue)+'</b></div>';
- const ratioBar='<div class="battle-ratio"><i style="width:'+Math.max(0,Math.min(100,leftWidth))+'%;background:'+myColor+'"></i><i style="width:'+Math.max(0,Math.min(100,rightWidth))+'%;background:'+enemyColor+'"></i></div>';
+ const tricolor=percent&&Array.isArray(r.teamPaint)&&r.teamPaint.length>=3&&r.teamPaint.every(v=>Number.isFinite(Number(v)));
+ const ratio=tricolor?'<div class="battle-ratio-label">'+r.teamPaint.map((v,i)=>'<b>'+fmt(v)+'%</b>').join('')+'</div>':percent?'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'%</b><span>割合</span><b>'+fmt(rightValue)+'%</b></div>':'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'</b><span>カウント</span><b>'+fmt(rightValue)+'</b></div>';
+ const ratioBar=tricolor?'<div class="battle-ratio">'+r.teamPaint.map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"></i>').join('')+'</div>':'<div class="battle-ratio"><i style="width:'+Math.max(0,Math.min(100,leftWidth))+'%;background:'+myColor+'"></i><i style="width:'+Math.max(0,Math.min(100,rightWidth))+'%;background:'+enemyColor+'"></i></div>';
  const awards=Array.isArray(r.myAwards)?r.myAwards:(Array.isArray(r.selfAwards)?r.selfAwards:(Array.isArray(r.awards)?r.awards:[]));
  const awardRows=awards.map(x=>{const name=typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.title||x.label||''):'');return name?'<div class="award-row">'+icon('military_tech')+fmt(name)+'</div>':'';}).join('');
  const battleType=r.battleType||r.mode||'バトル';
