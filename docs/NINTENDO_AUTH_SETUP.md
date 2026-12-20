@@ -32,7 +32,7 @@ Cloudflare Dashboard の Worker `inkwidget3-recreation` → Settings → Variabl
 ## 3. 認証フロー
 
 1. アプリの設定からNintendo連携を開き、送信先・保存情報・リスクを確認して同意します。
-2. Nintendo公式ログインを開き、認証後に表示される `npf...://auth` URLをコピーします。
+2. Nintendo公式ログインを開き、Nintendoの「Linking an External Account」画面で「Select this person」のリンク先をコピーします。nxapiの方式では `npf...://auth#state=...&session_token_code=...` のように、認証パラメーターがURLの `#`（フラグメント）に入ります。
 3. アプリへURLを貼り付けます。
 4. 送信内容を確認する追加ダイアログで続行すると、一時コードがNintendo公式セッション交換APIへ送信されます。
 5. 受け取ったセッショントークンはAES-GCMで暗号化され、D1へ保存されます。

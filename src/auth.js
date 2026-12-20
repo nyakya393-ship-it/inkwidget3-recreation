@@ -159,13 +159,19 @@ async function completeAuth(request, env, url) {
     await env.DB.prepare("DELETE FROM auth_flows WHERE flow_id_hash = ?").bind(flowIdHash).run();
     return response({ ok: false, error: "auth_flow_expired" }, 400, { "Set-Cookie": cookie(FLOW_COOKIE, "", 0) });
   }
-  const returnedState = callback.searchParams.get("state");
+  // nxapi's Nintendo callback flow places parameters in the URL fragment
+  // (the copied "Select this person" link), not in the query string.
+  // Accept query parameters only as a compatibility fallback for callback variants.
+  const callbackParams = new URLSearchParams(
+    callback.hash.length > 1 ? callback.hash.slice(1) : callback.search.slice(1)
+  );
+  const returnedState = callbackParams.get("state");
   if (!returnedState || await digest(returnedState) !== flow.state_hash) return response({ ok: false, error: "auth_state_mismatch" }, 400);
-  if (callback.searchParams.has("error")) {
+  if (callbackParams.has("error")) {
     await env.DB.prepare("DELETE FROM auth_flows WHERE flow_id_hash = ?").bind(flowIdHash).run();
     return response({ ok: false, error: "nintendo_login_cancelled" }, 400, { "Set-Cookie": cookie(FLOW_COOKIE, "", 0) });
   }
-  const code = callback.searchParams.get("session_token_code");
+  const code = callbackParams.get("session_token_code");
   if (!code || code.length > 4096) return response({ ok: false, error: "session_token_code_missing" }, 400);
   let verifier;
   try { verifier = await decryptSecret(env, flow.verifier_ciphertext, "pkce:" + flowIdHash); }
