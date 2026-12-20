@@ -56,12 +56,26 @@ async function checkNxapiOAuth(env) {
   }
 
   if (!response.ok) {
-    // Do not forward the provider's response body; it may contain diagnostics
-    // or implementation details that should not be exposed to app visitors.
+    // Expose only the HTTP status and a strictly validated OAuth error code.
+    // Never forward error_description, response bodies, tokens, or raw diagnostics.
+    let providerError = "unknown_error";
+    try {
+      const contentType = response.headers.get("Content-Type") || "";
+      if (contentType.toLowerCase().includes("application/json")) {
+        const details = await response.json();
+        if (details && typeof details.error === "string" &&
+            /^[A-Za-z0-9_.-]{1,64}$/.test(details.error)) {
+          providerError = details.error;
+        }
+      }
+    } catch {
+      // Keep the generic code when the provider response is not valid JSON.
+    }
     return json({
       ok: false,
       error: "oauth_provider_rejected",
-      providerStatus: response.status
+      providerStatus: response.status,
+      providerError
     }, 502);
   }
 
