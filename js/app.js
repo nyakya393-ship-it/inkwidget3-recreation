@@ -442,7 +442,7 @@ async function startSplatnetAuth(){
  if(!authConsentChecked||authSplatnetBusy||!authStatus.splatnetCanStart)return;
  if(!confirm('CoralトークンとCoral APIの認証用データをnxapi-znca-apiへ送信してSplatNet 3用トークンを取得します。その後、SplatNet 3へ直接接続します。続行しますか？'))return;
  authSplatnetBusy=true;render();
- try{const r=await fetch('./api/auth/splatnet',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||'splatnet_auth_failed');authConsentChecked=false;await refreshAuthStatus();toast('SplatNet 3認証が完了しました。ゲームデータ取得は次の段階です。');}
+ try{const r=await fetch('./api/auth/splatnet',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||'splatnet_auth_failed');authConsentChecked=false;await refreshAuthStatus();const synced=await syncGameData(true);toast(synced?'SplatNet 3認証と初回データ同期が完了しました。':'SplatNet 3認証が完了しました。更新ボタンからデータを同期できます。');}
  catch(e){toast('SplatNet 3認証に失敗しました：'+fmt(e.message||'network_error'));}
  finally{authSplatnetBusy=false;if(authDialogOpen)render();}
 }
