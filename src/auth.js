@@ -252,7 +252,7 @@ async function startSplatnetAuth(request,env,url){
   sessionToken=await decryptSecret(env,row.token_ciphertext,"session:"+hash);
   coralToken=await decryptSecret(env,row.coral_access_token_ciphertext,"coral:"+hash);
   bullet=await loginSplatNet3WithSession(env,hash,sessionToken,coralToken,String(row.coral_user_id||""),String(row.nintendo_user_id||""));
-  const encrypted=await encryptSecret(env,bullet.bulletToken,"splatnet:"+hash),encryptedCookies=await encryptSecret(env,bullet.cookies||"","splatnet-cookie:"+hash);
+  const encrypted=await encryptSecret(env,bullet.bulletToken,"splatnet:"+hash);
   await env.DB.prepare("UPDATE auth_sessions SET splatnet_bullet_token_ciphertext=?,splatnet_expires_at=?,splatnet_version=?,splatnet_language=?,splatnet_country=?,updated_at=? WHERE session_id_hash=?").bind(encrypted,bullet.expiresAt,bullet.version,bullet.language,bullet.country,Date.now(),hash).run();
   return response({ok:true,splatnetAuthenticated:true});
  }catch(error){
