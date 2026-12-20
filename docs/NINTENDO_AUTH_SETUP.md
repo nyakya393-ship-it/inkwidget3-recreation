@@ -1,6 +1,6 @@
 # Nintendo Account 認証の初期設定
 
-このブランチでは、Nintendo AccountのPKCEログイン、セッショントークン交換、nxapi-znca-api経由のCoral認証、Coralアクセストークンの暗号化保存までを実装しています。SplatNet 3データ取得はまだ含みません。
+このブランチでは、Nintendo AccountのPKCEログイン、セッショントークン交換、nxapi-znca-api経由のCoral認証、Coralアクセストークンの暗号化保存までを実装しています。SplatNet 3のWebサービス認証とBullet Token取得までを含みます。プロフィール・バトル・サーモンランのデータ取得はまだ含みません。
 
 ## 1. D1マイグレーション
 
@@ -44,7 +44,11 @@ API認証トークンと更新トークンは短期のWorkerメモリ内だけ�
 
 `migrations/0003_coral_auth.sql` を `inkwidget3-auth` のD1 Consoleで実行してください。
 
-## 5. 認証フロー
+## 5. SplatNet 3用D1マイグレーション
+
+`migrations/0004_splatnet_auth.sql` を適用してください。これによりSplatNet 3のBullet Tokenを期限付きで暗号化保存します。
+
+## 6. 認証フロー
 
 1. アプリの設定からNintendo連携を開き、送信先・保存情報・リスクを確認して同意します。
 2. Nintendo公式ログインを開き、Nintendoの「Linking an External Account」画面で「Select this person」のリンク先をコピーします。nxapiの方式では `npf...://auth#state=...&session_token_code=...` のように、認証パラメーターがURLの `#`（フラグメント）に入ります。
@@ -52,14 +56,16 @@ API認証トークンと更新トークンは短期のWorkerメモリ内だけ�
 4. 送信内容を確認する追加ダイアログで続行すると、一時コードがNintendo公式セッション交換APIへ送信されます。
 5. 受け取ったセッショントークンはAES-GCMで暗号化され、D1へ保存されます。
 6. アプリ内でCoral認証を開始すると、Nintendo公式APIから `id_token` を取得し、nxapi-znca-apiへ送信してCoralのログイン要求を処理します。
-7. CoralのアクセストークンもAES-GCMで暗号化してD1へ保存します。ゲームデータ本体は端末内へ保存します。
+7. CoralのアクセストークンもAES-GCMで暗号化してD1へ保存します。
+8. SplatNet 3認証ではCoralトークンを使ってWebサービス用トークンを取得し、NintendoのSplatNet 3からBullet Tokenを取得します。Bullet Tokenは期限付きで暗号化してD1へ保存します。ゲームデータ本体は端末内へ保存します。
 
 Nintendoパスワードと認証後URLは保存しません。セッショントークンはWorkerのSecretを鍵として暗号化し、ブラウザーへ返しません。
 
 ## 現在の未実装範囲
 
-- SplatNet 3のWebサービス認証とプロフィール・バトル・サーモンランデータ取得
-- Coralアクセストークンの更新処理と、認証期限切れ時の再認証UI
+- SplatNet 3 GraphQLデータの取得と解析
+- プロフィール・バトル・サーモンランデータのIndexedDB保存と更新
+- Coral / SplatNet 3のトークン期限切れ時の更新処理
 - アカウント単位の複数Nintendoユーザー管理
 
 本番のNintendoログインを試す前に、D1マイグレーションとWorker Secretの設定が必要です。このブランチは自動デプロイしません。
