@@ -1,3 +1,5 @@
+import { handleAuthRequest } from "./auth.js";
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -112,6 +114,8 @@ async function checkNxapiOAuth(env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const authResponse = await handleAuthRequest(request, env, url);
+    if (authResponse) return authResponse;
 
     if (url.pathname === "/api/health") {
       if (request.method !== "GET") {
