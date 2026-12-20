@@ -4,7 +4,7 @@
 
 ## 1. D1マイグレーション
 
-Cloudflare Dashboard の D1 から `inkwidget3-auth` を開き、Consoleで `migrations/0002_auth_sessions.sql` から `0005_splatnet_sync.sql` までを番号順にすべて実行してください。既に適用済みのマイグレーションは再実行しないでください。
+Cloudflare Dashboard の D1 から `inkwidget3-auth` を開き、Consoleで `migrations/0002_auth_sessions.sql` から `0004_splatnet_auth.sql` までを番号順にすべて実行してください。既に適用済みのマイグレーションは再実行しないでください。
 
 Wranglerを利用する場合（`wrangler.jsonc` の migrations_dir 設定を確認してから実行）:
 
@@ -12,7 +12,7 @@ Wranglerを利用する場合（`wrangler.jsonc` の migrations_dir 設定を確
 npx wrangler d1 migrations apply inkwidget3-auth --remote
 ```
 
-このリポジトリの `migrations` フォルダーには `0002`〜`0005` が含まれます。`0001` は既存の初期スキーマを前提とします。
+このリポジトリの `migrations` フォルダーには `0002`〜`0004` が含まれます。`0001` は既存の初期スキーマを前提とします。
 
 ## 2. 暗号化キーの登録
 
@@ -71,7 +71,7 @@ Nintendoパスワードと認証後URLは保存しません。セッショント
 
 ## ゲームデータ同期
 
-`migrations/0005_splatnet_sync.sql` を適用してください。これによりSplatNet 3のセッションCookieを暗号化して扱います。プレイヤー名とアイコンはCoral認証時に取得し、端末内だけに保存します。
+SplatNet 3のセッションCookieは保存しません。Bullet Tokenのみを期限付きで暗号化保存します。プレイヤー名とアイコンはCoral認証時に取得し、端末内だけに保存します。
 
 認証済みの場合、アプリ起動時と更新ボタンから `/api/auth/sync` を呼び出します。WorkerはSplatNet 3 GraphQLからプロフィールの基礎情報、最新バトル履歴、サーモンラン履歴と各履歴詳細を取得し、ゲームデータ本体はD1へ保存せずレスポンスで端末へ返します。端末側はIndexedDBへ保存します。各履歴の詳細取得に失敗した場合は取得できた一覧情報を残し、次回同期で再取得します。
 

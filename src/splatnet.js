@@ -15,7 +15,6 @@ const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperC
 const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",FEST:"フェスマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||String(v||"バトル"));
 async function query(id,variables,ctx){
  const headers={"Accept":"application/json","Content-Type":"application/json","User-Agent":UA,"X-Requested-With":"com.nintendo.znca","X-Web-View-Ver":ctx.version,"X-NACOUNTRY":ctx.country,"Accept-Language":ctx.language,"Authorization":"Bearer "+ctx.bulletToken,"Referer":"https://api.lp1.av5ja.srv.nintendo.net/"};
- if(ctx.cookies)headers.Cookie=ctx.cookies;
  const r=await fetch(API,{method:"POST",headers,body:JSON.stringify({variables,extensions:{persistedQuery:{version:1,sha256Hash:id}}}),signal:AbortSignal.timeout(18000)});
  if(r.status===401)throw Error("splatnet_token_invalid");
  if(r.status===429)throw Error("splatnet_rate_limited");
