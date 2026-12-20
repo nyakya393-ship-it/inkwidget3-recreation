@@ -88,7 +88,7 @@ async function databaseReady(env) {
   if (!env.DB) return false;
   try {
     await env.DB.prepare("SELECT flow_id_hash FROM auth_flows LIMIT 1").first();
-    await env.DB.prepare("SELECT session_id_hash, coral_access_token_ciphertext, splatnet_bullet_token_ciphertext, splatnet_cookies_ciphertext, nintendo_nickname, nintendo_icon_uri FROM auth_sessions LIMIT 1").first();
+    await env.DB.prepare("SELECT session_id_hash, coral_access_token_ciphertext, splatnet_bullet_token_ciphertext, splatnet_cookies_ciphertext FROM auth_sessions LIMIT 1").first();
     return true;
   } catch { return false; }
 }
@@ -233,7 +233,7 @@ async function startCoralAuth(request,env,url){
   sessionToken=await decryptSecret(env,row.token_ciphertext,"session:"+sessionHash);
   coral=await loginCoralWithSessionToken(env,sessionHash,sessionToken);
   const encrypted=await encryptSecret(env,coral.accessToken,"coral:"+sessionHash);
-  await env.DB.prepare("UPDATE auth_sessions SET coral_access_token_ciphertext=?,coral_expires_at=?,coral_user_id=?,nintendo_user_id=?,nintendo_nickname=?,nintendo_icon_uri=?,updated_at=? WHERE session_id_hash=?").bind(encrypted,Date.now()+Math.max(60,coral.expiresIn)*1000,coral.coralUserId,coral.naUserId,coral.nickname,coral.iconUri,Date.now(),sessionHash).run();
+  await env.DB.prepare("UPDATE auth_sessions SET coral_access_token_ciphertext=?,coral_expires_at=?,coral_user_id=?,nintendo_user_id=?,updated_at=? WHERE session_id_hash=?").bind(encrypted,Date.now()+Math.max(60,coral.expiresIn)*1000,coral.coralUserId,coral.naUserId,Date.now(),sessionHash).run();
   return response({ok:true,coralAuthenticated:true,player:{name:coral.nickname,icon:coral.iconUri}});
  }catch(error){
   const allowed=new Set(["nxapi_client_credentials_not_configured","nxapi_client_credentials_rejected","nxapi_service_unavailable","nxapi_rate_limited","nxapi_version_unsupported","nxapi_scope_missing","nxapi_api_request_failed","nxapi_auth_unavailable","nxapi_refresh_invalid_grant","nxapi_version_unavailable","nxapi_f_generation_failed","nxapi_request_encryption_failed","nintendo_account_token_exchange_failed","nintendo_account_profile_failed","coral_account_login_failed","coral_response_decryption_failed","coral_account_login_rejected"]);
@@ -264,7 +264,7 @@ async function syncSplatnet(request,env,url){
  if(request.method!=="POST"||!sameOriginPost(request,url))return response({ok:false,error:"same_origin_post_required"},403);
  if(!await databaseReady(env)||!await encryptionKey(env))return response({ok:false,error:"auth_storage_not_configured"},503);
  const sessionId=readCookie(request,SESSION_COOKIE);if(!sessionId||!/^[a-f0-9]{64}$/.test(sessionId))return response({ok:false,error:"nintendo_session_missing"},401);
- const hash=await digest(sessionId),row=await env.DB.prepare("SELECT token_ciphertext,expires_at,coral_access_token_ciphertext,coral_expires_at,coral_user_id,nintendo_user_id,nintendo_nickname,nintendo_icon_uri,splatnet_bullet_token_ciphertext,splatnet_cookies_ciphertext,splatnet_expires_at,splatnet_version,splatnet_language,splatnet_country FROM auth_sessions WHERE session_id_hash=?").bind(hash).first();
+ const hash=await digest(sessionId),row=await env.DB.prepare("SELECT token_ciphertext,expires_at,coral_access_token_ciphertext,coral_expires_at,coral_user_id,nintendo_user_id,splatnet_bullet_token_ciphertext,splatnet_cookies_ciphertext,splatnet_expires_at,splatnet_version,splatnet_language,splatnet_country FROM auth_sessions WHERE session_id_hash=?").bind(hash).first();
  if(!row||Number(row.expires_at)<=Date.now())return response({ok:false,error:"nintendo_session_expired"},401);
  if(!row.coral_access_token_ciphertext||Number(row.coral_expires_at)<=Date.now())return response({ok:false,error:"coral_auth_required"},401);
  let sessionToken="",coralToken="",bulletToken="",cookies="";
@@ -280,7 +280,7 @@ async function syncSplatnet(request,env,url){
    const enc=await encryptSecret(env,bulletToken,"splatnet:"+hash),encCookies=await encryptSecret(env,cookies,"splatnet-cookie:"+hash);
    await env.DB.prepare("UPDATE auth_sessions SET splatnet_bullet_token_ciphertext=?,splatnet_cookies_ciphertext=?,splatnet_expires_at=?,splatnet_version=?,splatnet_language=?,splatnet_country=?,updated_at=? WHERE session_id_hash=?").bind(enc,encCookies,fresh.expiresAt,fresh.version,fresh.language,fresh.country,Date.now(),hash).run();
   }
-  const data=await fetchSplatnetData({bulletToken,cookies,version:row.splatnet_version||"8.0.0",language:row.splatnet_language||"ja-JP",country:row.splatnet_country||"JP",nickname:row.nintendo_nickname||"",icon:row.nintendo_icon_uri||""});
+  const data=await fetchSplatnetData({bulletToken,cookies,version:row.splatnet_version||"8.0.0",language:row.splatnet_language||"ja-JP",country:row.splatnet_country||"JP",nickname:"",icon:""});
   return response({ok:true,data,syncedAt:new Date().toISOString()});
  }catch(error){
   const allowed=new Set(["splatnet_token_invalid","splatnet_rate_limited","splatnet_query_failed","splatnet_query_rejected","splatnet_data_unavailable","splatnet_auth_refresh_failed","nintendo_session_expired","coral_auth_required","nxapi_client_credentials_not_configured","nxapi_client_credentials_rejected","nxapi_service_unavailable","nxapi_rate_limited","nxapi_version_unsupported","nxapi_scope_missing","nxapi_api_request_failed","nxapi_auth_unavailable","nxapi_refresh_invalid_grant","nxapi_version_unavailable","nxapi_webservice_f_failed","nxapi_webservice_encrypt_failed","coral_webservice_token_failed","coral_webservice_response_decryption_failed","coral_webservice_token_rejected","splatnet_config_unavailable","splatnet_webservice_page_failed","splatnet_webservice_token_invalid","splatnet_bullet_token_failed","nintendo_account_token_exchange_failed","nintendo_account_profile_failed"]);

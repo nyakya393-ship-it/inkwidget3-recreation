@@ -402,7 +402,7 @@ async function syncGameData(silent=false){
   const r=await fetch('./api/auth/sync',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
   const v=await r.json().catch(()=>null);if(!r.ok||!v?.ok||!v.data)throw Error(v?.error||'sync_failed');
   const previous=data;
-  data={profile:v.data.profile||previous.profile,friends:Array.isArray(v.data.friends)?v.data.friends:previous.friends,battles:Array.isArray(v.data.battles)?v.data.battles:previous.battles,jobs:Array.isArray(v.data.jobs)?v.data.jobs:previous.jobs};
+  data={profile:v.data.profile?.name?{...previous.profile,...v.data.profile}:previous.profile,friends:Array.isArray(v.data.friends)?v.data.friends:previous.friends,battles:Array.isArray(v.data.battles)?v.data.battles:previous.battles,jobs:Array.isArray(v.data.jobs)?v.data.jobs:previous.jobs};
   if(!await saveAll()){data=previous;return false;}
   render();
   if(!silent){const counts=v.data.counts||{};toast('同期完了：バトル '+(counts.battles??data.battles.length)+'件・サーモンラン '+(counts.jobs??data.jobs.length)+'件');}
@@ -433,7 +433,7 @@ async function startCoralAuth(){
  if(!authConsentChecked||authCoralBusy||!authStatus.coralCanStart)return;
  if(!confirm('Nintendoのid_tokenをnxapi-znca-apiへ送信し、Coral APIのリクエストデータとレスポンスデータも同サービスで処理します。続行しますか？'))return;
  authCoralBusy=true;render();
- try{const r=await fetch('./api/auth/coral',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||'coral_auth_failed');authConsentChecked=false;await refreshAuthStatus();toast('Coral認証が完了しました。ゲームデータ取得は次の段階です。');}
+ try{const r=await fetch('./api/auth/coral',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||'coral_auth_failed');if(v.player?.name){const previous=data.profile||{};data.profile={...previous,name:v.player.name,icon:v.player.icon||previous.icon||'',updatedAt:new Date().toLocaleString('ja-JP')};await saveAll();}authConsentChecked=false;await refreshAuthStatus();toast('Coral認証が完了しました。次にSplatNet 3認証を行います。');}
  catch(e){toast('Coral認証に失敗しました：'+fmt(e.message||'network_error'));}
  finally{authCoralBusy=false;if(authDialogOpen)render();}
 }
