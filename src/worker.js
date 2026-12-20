@@ -135,7 +135,7 @@ export default {
         provider: "nxapi",
         oauthClientConfigured: clientConfigured,
         providerCheckAvailable: clientConfigured,
-        reason: "nintendo_auth_not_implemented",
+        reason: clientConfigured ? "nintendo_auth_not_implemented" : "provider_not_configured",
         requirements: [
           "successful nxapi-auth OAuth client check",
           "AGPL-3.0-or-later and dependency license review",
