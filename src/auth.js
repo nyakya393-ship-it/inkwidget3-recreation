@@ -1,4 +1,4 @@
-import { loginCoralWithSessionToken } from "./znca.js";
+import { clearZncaClientToken, loginCoralWithSessionToken } from "./znca.js";
 const NA_CLIENT_ID = "71b963c1b7b6d119";
 const NA_REDIRECT_URI = "npf71b963c1b7b6d119://auth";
 const NA_SCOPE = "openid user user.birthday user.screenName";
@@ -239,7 +239,9 @@ async function logout(request, env, url) {
   if (!sameOriginPost(request, url)) return response({ ok: false, error: "same_origin_post_required" }, 403);
   const sessionId = readCookie(request, SESSION_COOKIE);
   if (sessionId && /^[a-f0-9]{64}$/.test(sessionId) && env.DB) {
-    await env.DB.prepare("DELETE FROM auth_sessions WHERE session_id_hash = ?").bind(await digest(sessionId)).run();
+    const sessionHash = await digest(sessionId);
+    clearZncaClientToken(sessionHash);
+    await env.DB.prepare("DELETE FROM auth_sessions WHERE session_id_hash = ?").bind(sessionHash).run();
   }
   return response({ ok: true }, 200, { "Set-Cookie": cookie(SESSION_COOKIE, "", 0) });
 }
