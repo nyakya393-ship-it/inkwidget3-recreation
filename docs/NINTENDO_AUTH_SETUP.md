@@ -1,6 +1,6 @@
 # Nintendo Account 認証の初期設定
 
-このブランチでは、Nintendo Account の PKCE ログイン開始、認証後URLの貼り付け、Nintendo公式APIでのセッショントークン交換、D1への暗号化保存までを実装しています。Coral / SplatNet 3 のデータ取得はまだ含みません。
+このブランチでは、Nintendo AccountのPKCEログイン、セッショントークン交換、nxapi-znca-api経由のCoral認証、Coralアクセストークンの暗号化保存までを実装しています。SplatNet 3データ取得はまだ含みません。
 
 ## 1. D1マイグレーション
 
@@ -29,13 +29,30 @@ Cloudflare Dashboard の Worker `inkwidget3-recreation` → Settings → Variabl
 
 この値はGitHub、`wrangler.jsonc`、アプリ画面へ絶対に記載しないでください。紛失するとD1に保存した認証トークンを復号できません。キーを変更すると既存セッションは利用できなくなります。
 
-## 3. 認証フロー
+## 3. nxapi-znca-api のクライアント登録
+
+nxapi-znca-apiの公開APIを利用するには、[nxapi-authのOAuthクライアント登録](https://nxapi-auth.fancy.org.uk/oauth/clients)が必要です。Workerから利用するため、confidential clientとして登録し、client IDとclient secretを発行してください。登録時の説明・連絡先も設定します。
+
+Cloudflare Worker `inkwidget3-recreation` の Variables and Secrets に設定します。
+
+- `NXAPI_AUTH_CLIENT_ID`: 登録したクライアントID（`wrangler.jsonc` の値は仮設定。登録したIDに合わせる）
+- `NXAPI_AUTH_CLIENT_SECRET`: 発行されたシークレット（Secretとして登録し、GitHubやチャットに貼らない）
+
+API認証トークンと更新トークンは短期のWorkerメモリ内だけで扱い、D1やブラウザーには保存しません。ユーザーごとに別のAPI認証トークンを使います。
+
+## 4. Coral用D1マイグレーション
+
+`migrations/0003_coral_auth.sql` を `inkwidget3-auth` のD1 Consoleで実行してください。
+
+## 5. 認証フロー
 
 1. アプリの設定からNintendo連携を開き、送信先・保存情報・リスクを確認して同意します。
 2. Nintendo公式ログインを開き、Nintendoの「Linking an External Account」画面で「Select this person」のリンク先をコピーします。nxapiの方式では `npf...://auth#state=...&session_token_code=...` のように、認証パラメーターがURLの `#`（フラグメント）に入ります。
 3. アプリへURLを貼り付けます。
 4. 送信内容を確認する追加ダイアログで続行すると、一時コードがNintendo公式セッション交換APIへ送信されます。
 5. 受け取ったセッショントークンはAES-GCMで暗号化され、D1へ保存されます。
+6. アプリ内でCoral認証を開始すると、Nintendo公式APIから `id_token` を取得し、nxapi-znca-apiへ送信してCoralのログイン要求を処理します。
+7. CoralのアクセストークンもAES-GCMで暗号化してD1へ保存します。ゲームデータ本体は端末内へ保存します。
 
 Nintendoパスワードと認証後URLは保存しません。セッショントークンはWorkerのSecretを鍵として暗号化し、ブラウザーへ返しません。
 
