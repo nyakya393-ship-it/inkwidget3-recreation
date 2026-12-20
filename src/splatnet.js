@@ -71,11 +71,12 @@ export async function fetchSplatnetData(ctx){
   query(Q.battles,{},ctx),
   query(Q.coop,{},ctx)
  ]);
+ if(!battles.latestBattleHistories||!coop.coopResult)throw Error("splatnet_data_unavailable");
  const battleGroups=nodes(battles.latestBattleHistories?.historyGroups),battleItems=battleGroups.flatMap(g=>nodes(g.historyDetails).map(item=>({group:g,item}))).slice(0,40);
  const coopGroups=nodes(coop.coopResult?.historyGroups),coopItems=coopGroups.flatMap(g=>nodes(g.historyDetails).map(item=>({group:g,item}))).slice(0,40);
  const [battleDetails,coopDetails]=await Promise.all([
-  mapLimit(battleItems,3,async v=>{const summary=battleSummary(v.group,v.item);try{return mapBattleDetail(summary,await query(Q.battleDetail,{vsResultId:v.item.id},ctx));}catch{return summary;}}),
-  mapLimit(coopItems,3,async v=>{const summary=salmonSummary(v.group,v.item);try{return mapSalmonDetail(summary,await query(Q.coopDetail,{coopHistoryDetailId:v.item.id},ctx));}catch{return summary;}})
+  mapLimit(battleItems,2,async v=>{const summary=battleSummary(v.group,v.item);try{return mapBattleDetail(summary,await query(Q.battleDetail,{vsResultId:v.item.id},ctx));}catch{return summary;}}),
+  mapLimit(coopItems,2,async v=>{const summary=salmonSummary(v.group,v.item);try{return mapSalmonDetail(summary,await query(Q.coopDetail,{coopHistoryDetailId:v.item.id},ctx));}catch{return summary;}})
  ]);
  const player=home.currentPlayer||{};
  const battlesOut=battleDetails.filter(x=>x&&x.id),jobsOut=coopDetails.filter(x=>x&&x.id);
