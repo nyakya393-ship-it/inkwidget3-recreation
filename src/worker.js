@@ -80,7 +80,7 @@ async function checkNxapiOAuth(env) {
 
   const expiresIn = Number(token.expires_in);
   const grantedScopes = typeof token.scope === "string"
-    ? token.scope.split(/\\s+/).filter(Boolean)
+    ? token.scope.split(/\s+/).filter(Boolean)
     : [];
   const requiredScopes = NXAPI_SCOPE.split(" ");
   if (grantedScopes.length && requiredScopes.some(scope => !grantedScopes.includes(scope))) {
