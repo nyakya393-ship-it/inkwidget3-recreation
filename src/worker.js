@@ -78,6 +78,7 @@ async function checkNxapiOAuth(env) {
     return json({ ok: false, error: "oauth_invalid_response" }, 502);
   }
 
+  const expiresIn = Number(token.expires_in);
   const grantedScopes = typeof token.scope === "string"
     ? token.scope.split(/\\s+/).filter(Boolean)
     : [];
@@ -96,7 +97,7 @@ async function checkNxapiOAuth(env) {
     provider: "nxapi-auth",
     oauth: "connected",
     scope: NXAPI_SCOPE,
-    expiresIn: Number(token?.expires_in) || null
+    expiresIn
   });
 }
 
