@@ -25,101 +25,88 @@ async function checkNxapiOAuth(env) {
     return json({ ok: false, error: "oauth_client_not_configured" }, 503);
   }
 
-  // One diagnostic run tests each documented public scope independently.
-  // Tokens are validated and discarded immediately; none are returned or stored.
+  // Match the official nxapi client-credentials request: request all three
+  // documented scopes together. The short-lived token is discarded here.
   const now = Date.now();
   if (now - lastOAuthCheckAt < 10000) {
     return json({ ok: false, error: "temporarily_rate_limited" }, 429);
   }
   lastOAuthCheckAt = now;
 
-  const scopes = ["ca:gf", "ca:er", "ca:dr"];
-  const diagnostics = [];
+  const body = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: env.NXAPI_AUTH_CLIENT_ID,
+    scope: NXAPI_SCOPE
+  });
 
-  for (const scope of scopes) {
-    const body = new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: env.NXAPI_AUTH_CLIENT_ID,
-      scope
+  let response;
+  try {
+    response = await fetch(NXAPI_TOKEN_URL, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": "InkWidget3-Recreation/1.0 (+https://github.com/nyakya393-ship-it/inkwidget3-recreation)"
+      },
+      body,
+      signal: AbortSignal.timeout(10000)
     });
-
-    let response;
-    try {
-      response = await fetch(NXAPI_TOKEN_URL, {
-        method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": "InkWidget3-Recreation/1.0 (+https://github.com/nyakya393-ship-it/inkwidget3-recreation)"
-        },
-        body,
-        signal: AbortSignal.timeout(10000)
-      });
-    } catch {
-      diagnostics.push({ scope, ok: false, error: "oauth_provider_unreachable" });
-      continue;
-    }
-
-    if (!response.ok) {
-      let providerError = "unknown_error";
-      let providerDescription = null;
-      let providerDetail = null;
-      try {
-        const contentType = response.headers.get("Content-Type") || "";
-        if (contentType.toLowerCase().includes("application/json")) {
-          const details = await response.json();
-          if (details && typeof details.error === "string" &&
-              /^[A-Za-z0-9_.-]{1,64}$/.test(details.error)) {
-            providerError = details.error;
-          }
-          if (details && typeof details.error_description === "string") {
-            providerDescription = details.error_description.replace(/[\\r\\n\\t]/g, " ").slice(0, 240);
-          }
-          if (details && typeof details.error_detail === "string") {
-            providerDetail = details.error_detail.replace(/[\\r\\n\\t]/g, " ").slice(0, 240);
-          }
-        }
-      } catch {
-        // Keep generic diagnostics when the provider response is not valid JSON.
-      }
-      diagnostics.push({
-        scope,
-        ok: false,
-        error: "oauth_provider_rejected",
-        providerStatus: response.status,
-        providerError,
-        providerDescription,
-        providerDetail
-      });
-      continue;
-    }
-
-    let token;
-    try {
-      token = await response.json();
-    } catch {
-      diagnostics.push({ scope, ok: false, error: "oauth_invalid_response" });
-      continue;
-    }
-
-    const validToken = token && typeof token.access_token === "string" &&
-      token.token_type === "Bearer" &&
-      Number.isFinite(Number(token.expires_in)) &&
-      Number(token.expires_in) > 0;
-
-    // Discard the short-lived access token immediately.
-    if (token && typeof token === "object") token.access_token = "";
-    token = null;
-
-    diagnostics.push(validToken
-      ? { scope, ok: true }
-      : { scope, ok: false, error: "oauth_invalid_response" });
+  } catch {
+    return json({ ok: false, error: "oauth_provider_unreachable" }, 502);
   }
 
-  return json({
-    ok: diagnostics.every(item => item.ok),
-    diagnostic: diagnostics
-  });
+  if (!response.ok) {
+    let providerError = "unknown_error";
+    let providerDescription = null;
+    let providerDetail = null;
+    try {
+      const contentType = response.headers.get("Content-Type") || "";
+      if (contentType.toLowerCase().includes("application/json")) {
+        const details = await response.json();
+        if (details && typeof details.error === "string" &&
+            /^[A-Za-z0-9_.-]{1,64}$/.test(details.error)) {
+          providerError = details.error;
+        }
+        if (details && typeof details.error_description === "string") {
+          providerDescription = details.error_description.replace(/[\\r\\n\\t]/g, " ").slice(0, 240);
+        }
+        if (details && typeof details.error_detail === "string") {
+          providerDetail = details.error_detail.replace(/[\\r\\n\\t]/g, " ").slice(0, 240);
+        }
+      }
+    } catch {
+      // Keep generic diagnostics when the provider response is not valid JSON.
+    }
+    return json({
+      ok: false,
+      error: "oauth_provider_rejected",
+      providerStatus: response.status,
+      providerError,
+      providerDescription,
+      providerDetail
+    }, 200);
+  }
+
+  let token;
+  try {
+    token = await response.json();
+  } catch {
+    return json({ ok: false, error: "oauth_invalid_response" }, 502);
+  }
+
+  const validToken = token && typeof token.access_token === "string" &&
+    token.token_type === "Bearer" &&
+    Number.isFinite(Number(token.expires_in)) &&
+    Number(token.expires_in) > 0;
+  const expiresIn = validToken ? Number(token.expires_in) : null;
+
+  // Discard the short-lived access token immediately; never return or persist it.
+  if (token && typeof token === "object") token.access_token = "";
+  token = null;
+
+  return validToken
+    ? json({ ok: true, scope: NXAPI_SCOPE, expiresIn })
+    : json({ ok: false, error: "oauth_invalid_response" }, 502);
 }
 
 export default {
