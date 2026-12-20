@@ -11,6 +11,7 @@ const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.m
 const text=v=>typeof v==="string"?v:"";
 const date=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toISOString();};
 const color=v=>v&&Number.isFinite(v.r)?("rgba("+[v.r,v.g,v.b].join(",")+",1)"):"";
+const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
 const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",FEST:"フェスマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||String(v||"バトル"));
 async function query(id,variables,ctx){
  const headers={"Accept":"application/json","Content-Type":"application/json","User-Agent":UA,"X-Requested-With":"com.nintendo.znca","X-Web-View-Ver":ctx.version,"X-NACOUNTRY":ctx.country,"Accept-Language":ctx.language,"Authorization":"Bearer "+ctx.bulletToken,"Referer":"https://api.lp1.av5ja.srv.nintendo.net/"};
@@ -31,7 +32,7 @@ async function mapLimit(items,limit,fn){
 function battleSummary(group,item){
  const mode=item.vsMode?.mode||item.vsMode?.name||"",rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"";
  const judgement=String(item.judgement||"").toUpperCase();
- return{id:item.id,date:date(group.startTime||item.playedTime),mode,battleType:battleTypeName(mode),rule,stage,result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:!!item.knockout,myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[]};
+ return{id:item.id,date:date(group.startTime||item.playedTime),mode,battleType:battleTypeName(mode),rule,stage,result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[]};
 }
 function mapBattleDetail(summary,d){
  const x=d?.vsHistoryDetail;if(!x)return summary;
@@ -53,7 +54,7 @@ function mapBattleDetail(summary,d){
  const opponentRatios=others.map(t=>t.result?.paintRatio).filter(v=>v!==null&&v!==undefined).map(Number);
  const opponentScore=opponentScores.length?opponentScores.reduce((a,b)=>a+b,0):null;
  const opponentPercent=opponentRatios.length?opponentRatios.reduce((a,b)=>a+b,0):null;
- return{...summary,date:date(x.playedTime||summary.date),mode:x.vsMode?.mode||summary.mode,battleType:battleTypeName(x.vsMode?.mode||summary.mode),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,result:String(x.judgement||summary.result).toUpperCase(),knockout:!!x.knockout,myCount:my.result?.score??summary.myCount,opponentCount:opponentScore,myPercent:my.result?.paintRatio??summary.myPercent,opponentPercent,teamPaint,teamColors,tricolor:others.length>1,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null};
+ return{...summary,date:date(x.playedTime||summary.date),mode:x.vsMode?.mode||summary.mode,battleType:battleTypeName(x.vsMode?.mode||summary.mode),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:opponentScore,myPercent:my.result?.paintRatio??summary.myPercent,opponentPercent,teamPaint,teamColors,tricolor:others.length>1,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null};
 }
 function salmonSummary(group,item){
  return{id:item.id,date:date(group.startTime||item.playedTime),type:group.rule||group.mode||"REGULAR",jobType:group.rule||group.mode||"REGULAR",mode:group.mode||"",rule:group.rule||"",stage:item.coopStage?.name||"",result:"",danger:null,dangerLevel:null,score:null,waves:[],players:[]};
