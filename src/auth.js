@@ -1,3 +1,4 @@
+import { loginCoralWithSessionToken } from "./znca.js";
 const NA_CLIENT_ID = "71b963c1b7b6d119";
 const NA_REDIRECT_URI = "npf71b963c1b7b6d119://auth";
 const NA_SCOPE = "openid user user.birthday user.screenName";
@@ -86,7 +87,7 @@ async function databaseReady(env) {
   if (!env.DB) return false;
   try {
     await env.DB.prepare("SELECT flow_id_hash FROM auth_flows LIMIT 1").first();
-    await env.DB.prepare("SELECT session_id_hash FROM auth_sessions LIMIT 1").first();
+    await env.DB.prepare("SELECT session_id_hash, coral_access_token_ciphertext FROM auth_sessions LIMIT 1").first();
     return true;
   } catch { return false; }
 }
@@ -94,25 +95,23 @@ async function authStatus(request, env) {
   const keyReady = !!(await encryptionKey(env));
   const dbReady = await databaseReady(env);
   const sessionId = readCookie(request, SESSION_COOKIE);
-  let authenticated = false;
+  let authenticated = false, coralAuthenticated = false;
   if (sessionId && dbReady && keyReady && /^[a-f0-9]{64}$/.test(sessionId)) {
     try {
       const idHash = await digest(sessionId);
-      const row = await env.DB.prepare("SELECT token_ciphertext, expires_at FROM auth_sessions WHERE session_id_hash = ?")
-        .bind(idHash).first();
+      const row = await env.DB.prepare("SELECT token_ciphertext, expires_at, coral_access_token_ciphertext, coral_expires_at FROM auth_sessions WHERE session_id_hash = ?").bind(idHash).first();
       if (row && Number(row.expires_at) > Date.now()) {
         let storedToken = await decryptSecret(env, row.token_ciphertext, "session:" + idHash);
-        authenticated = typeof storedToken === "string" && storedToken.length > 20;
-        storedToken = "";
+        authenticated = typeof storedToken === "string" && storedToken.length > 20; storedToken = "";
+        if (authenticated && row.coral_access_token_ciphertext && Number(row.coral_expires_at) > Date.now()) {
+          let coralToken = await decryptSecret(env, row.coral_access_token_ciphertext, "coral:" + idHash);
+          coralAuthenticated = typeof coralToken === "string" && coralToken.length > 20; coralToken = "";
+        }
       }
-    } catch { authenticated = false; }
+    } catch { authenticated = false; coralAuthenticated = false; }
   }
-  return response({
-    ok: true, provider: "Nintendo Account", authenticated,
-    canStart: keyReady && dbReady,
-    reason: !keyReady ? "encryption_key_missing" : !dbReady ? "auth_database_not_migrated" : authenticated ? "authenticated" : "ready",
-    gameDataAvailable: false
-  });
+  const nxapiConfigured = typeof env.NXAPI_AUTH_CLIENT_ID === "string" && typeof env.NXAPI_AUTH_CLIENT_SECRET === "string" && env.NXAPI_AUTH_CLIENT_SECRET.length > 10;
+  return response({ok:true,provider:"Nintendo Account",authenticated,coralAuthenticated,nxapiConfigured,coralCanStart:authenticated&&nxapiConfigured&&dbReady&&keyReady,canStart:keyReady&&dbReady,reason:!keyReady?"encryption_key_missing":!dbReady?"auth_database_not_migrated":authenticated?"authenticated":"ready",gameDataAvailable:false});
 }
 async function startAuth(request, env, url) {
   if (!sameOriginPost(request, url)) return response({ ok: false, error: "same_origin_post_required" }, 403);
@@ -217,6 +216,25 @@ async function completeAuth(request, env, url) {
     message: "Nintendo Account認証が完了しました。ゲームデータ取得は次の実装段階です。"
   }, 200, { "Set-Cookie": cookie(SESSION_COOKIE, flowId, 60 * 60 * 24 * 30) });
 }
+async function startCoralAuth(request,env,url){
+ if(!sameOriginPost(request,url))return response({ok:false,error:"same_origin_post_required"},403);
+ if(!await databaseReady(env)||!await encryptionKey(env))return response({ok:false,error:"auth_storage_not_configured"},503);
+ const sessionId=readCookie(request,SESSION_COOKIE);
+ if(!sessionId||!/^[a-f0-9]{64}$/.test(sessionId))return response({ok:false,error:"nintendo_session_missing"},401);
+ const sessionHash=await digest(sessionId),row=await env.DB.prepare("SELECT token_ciphertext,expires_at FROM auth_sessions WHERE session_id_hash = ?").bind(sessionHash).first();
+ if(!row||Number(row.expires_at)<=Date.now())return response({ok:false,error:"nintendo_session_expired"},401);
+ let sessionToken="",coral=null;
+ try{
+  sessionToken=await decryptSecret(env,row.token_ciphertext,"session:"+sessionHash);
+  coral=await loginCoralWithSessionToken(env,sessionHash,sessionToken);
+  const encrypted=await encryptSecret(env,coral.accessToken,"coral:"+sessionHash);
+  await env.DB.prepare("UPDATE auth_sessions SET coral_access_token_ciphertext=?,coral_expires_at=?,coral_user_id=?,nintendo_user_id=?,updated_at=? WHERE session_id_hash=?").bind(encrypted,Date.now()+Math.max(60,coral.expiresIn)*1000,coral.coralUserId,coral.naUserId,Date.now(),sessionHash).run();
+  return response({ok:true,coralAuthenticated:true,player:{name:coral.nickname,icon:coral.iconUri}});
+ }catch(error){
+  const allowed=new Set(["nxapi_client_credentials_not_configured","nxapi_client_credentials_rejected","nxapi_service_unavailable","nxapi_rate_limited","nxapi_version_unsupported","nxapi_scope_missing","nxapi_api_request_failed","nxapi_auth_unavailable","nxapi_refresh_invalid_grant","nxapi_version_unavailable","nxapi_f_generation_failed","nxapi_request_encryption_failed","nintendo_account_token_exchange_failed","nintendo_account_profile_failed","coral_account_login_failed","coral_response_decryption_failed","coral_account_login_rejected"]);
+  return response({ok:false,error:allowed.has(error?.message)?error.message:"coral_auth_failed"},502);
+ }finally{sessionToken="";if(coral)coral.accessToken="";}
+}
 async function logout(request, env, url) {
   if (!sameOriginPost(request, url)) return response({ ok: false, error: "same_origin_post_required" }, 403);
   const sessionId = readCookie(request, SESSION_COOKIE);
@@ -230,6 +248,7 @@ export async function handleAuthRequest(request, env, url) {
   if (url.pathname === "/api/auth/status" && request.method === "GET") return authStatus(request, env);
   if (url.pathname === "/api/auth/start" && request.method === "POST") return startAuth(request, env, url);
   if (url.pathname === "/api/auth/complete" && request.method === "POST") return completeAuth(request, env, url);
+  if (url.pathname === "/api/auth/coral" && request.method === "POST") return startCoralAuth(request, env, url);
   if (url.pathname === "/api/auth/logout" && request.method === "POST") return logout(request, env, url);
   return response({ ok: false, error: "not_found" }, 404);
 }
