@@ -33,12 +33,12 @@ Cloudflare Dashboard の Worker `inkwidget3-recreation` → Settings → Variabl
 
 ## 3. nxapi-znca-api のクライアント登録
 
-nxapi-znca-apiの公開APIを利用するには、[nxapi-authのOAuthクライアント登録](https://nxapi-auth.fancy.org.uk/oauth/clients)が必要です。Workerから利用するため、confidential clientとして登録し、client IDとclient secretを発行してください。登録時の説明・連絡先も設定します。
+nxapi-znca-apiの公開APIを利用するには、[nxapi-authのOAuthクライアント登録](https://nxapi-auth.fancy.org.uk/oauth/clients)が必要です。公式nxapiドキュメントのPublic Client方式を使用します。Public ClientはClient IDだけで認証し、Client Secretや共有シークレットは使用しません。
 
 Cloudflare Worker `inkwidget3-recreation` の Variables and Secrets に設定します。
 
-- `NXAPI_AUTH_CLIENT_ID`: 登録したクライアントID（`wrangler.jsonc` の値が登録済みconfidential clientのIDと一致していることを確認する）
-- `NXAPI_AUTH_CLIENT_SECRET`: 発行されたシークレット（Secretとして登録し、GitHubやチャットに貼らない）
+- `NXAPI_AUTH_CLIENT_ID`: 登録したPublic ClientのClient ID。現在の `wrangler.jsonc` に設定済みです。Cloudflare側に同名の変数が既にある場合は、登録したPublic ClientのIDと一致させてください。
+- `NXAPI_AUTH_CLIENT_SECRET`: 不要です。作成・登録しないでください。
 
 API認証トークンと更新トークンは短期のWorkerメモリ内だけで扱い、D1やブラウザーには保存しません。ユーザーごとに別のAPI認証トークンを使います。
 
