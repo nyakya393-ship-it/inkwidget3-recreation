@@ -4,7 +4,36 @@ function decodeBase64(v){const s=String(v).replace(/-/g,"+").replace(/_/g,"/"),b
 function encodeBase64(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);}
 async function readJson(r){try{return await r.json();}catch{return null;}}
 function apiHeaders(token,version){const h=new Headers({"Accept":"application/json","User-Agent":PROJECT_AGENT,"X-znca-Client-Version":CLIENT_COMPAT_VERSION});if(token)h.set("Authorization","Bearer "+token);if(version){h.set("X-znca-Platform",PLATFORM);h.set("X-znca-Version",version);}return h;}
-async function requestClientToken(env,refreshToken=null){if(!env.NXAPI_AUTH_CLIENT_ID)throw Error("nxapi_client_credentials_not_configured");const body=new URLSearchParams();body.set("client_id",env.NXAPI_AUTH_CLIENT_ID);if(refreshToken){body.set("grant_type","refresh_token");body.set("refresh_token",refreshToken);}else{body.set("grant_type","client_credentials");body.set("scope",API_SCOPE);}const r=await fetch(AUTH_TOKEN_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/x-www-form-urlencoded","User-Agent":PROJECT_AGENT},body,signal:AbortSignal.timeout(12000)});const d=await readJson(r);if(!r.ok||typeof d?.access_token!=="string")throw Error(d?.error==="invalid_grant"?"nxapi_refresh_invalid_grant":d?.error==="invalid_client"?"nxapi_client_credentials_rejected":"nxapi_auth_unavailable");return{accessToken:d.access_token,refreshToken:typeof d.refresh_token==="string"?d.refresh_token:refreshToken,expiresAt:Date.now()+Math.max(30,Number(d.expires_in)||300)*1000};}
+async function requestClientToken(env,refreshToken=null){
+ if(!env.NXAPI_AUTH_CLIENT_ID)throw Error("nxapi_client_credentials_not_configured");
+ const body=new URLSearchParams();body.set("client_id",env.NXAPI_AUTH_CLIENT_ID);
+ if(refreshToken){body.set("grant_type","refresh_token");body.set("refresh_token",refreshToken);}
+ else{body.set("grant_type","client_credentials");body.set("scope",API_SCOPE);}
+ let r;
+ try{
+  r=await fetch(AUTH_TOKEN_URL,{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/x-www-form-urlencoded","User-Agent":PROJECT_AGENT},body,signal:AbortSignal.timeout(12000)});
+ }catch(error){
+  console.error("[nxapi-auth] token request failed",{
+   stage:refreshToken?"refresh_token":"client_credentials",
+   failure:error?.name==="TimeoutError"||error?.name==="AbortError"?"timeout":"network_error"
+  });
+  throw Error("nxapi_auth_unavailable");
+ }
+ const d=await readJson(r);
+ if(!r.ok||typeof d?.access_token!=="string"){
+  const safeProviderError=new Set(["invalid_grant","invalid_client","invalid_request","unauthorized_client","unsupported_grant_type","invalid_scope","temporarily_unavailable","server_error"]).has(d?.error)?d.error:"unrecognized";
+  console.error("[nxapi-auth] token response rejected",{
+   stage:refreshToken?"refresh_token":"client_credentials",
+   httpStatus:r.status,
+   contentType:r.headers.get("Content-Type")||"unknown",
+   jsonParsed:d!==null,
+   providerError:safeProviderError,
+   accessTokenPresent:typeof d?.access_token==="string"
+  });
+  throw Error(d?.error==="invalid_grant"?"nxapi_refresh_invalid_grant":d?.error==="invalid_client"?"nxapi_client_credentials_rejected":"nxapi_auth_unavailable");
+ }
+ return{accessToken:d.access_token,refreshToken:typeof d.refresh_token==="string"?d.refresh_token:refreshToken,expiresAt:Date.now()+Math.max(30,Number(d.expires_in)||300)*1000};
+}
 async function getClientToken(env,key,force=false){const cached=providerTokens.get(key);if(!force&&cached&&cached.expiresAt>Date.now()+15000)return cached;const lock=providerLocks.get(key);if(lock)return lock;const pending=(async()=>{let next;if(cached?.refreshToken){try{next=await requestClientToken(env,cached.refreshToken);}catch(e){if(e.message!=="nxapi_refresh_invalid_grant")throw e;}}if(!next)next=await requestClientToken(env);providerTokens.set(key,next);return next;})();providerLocks.set(key,pending);try{return await pending;}finally{providerLocks.delete(key);}}
 async function apiFetch(env,key,path,init,version=null){let t=await getClientToken(env,key);const send=x=>{const h=apiHeaders(x.accessToken,version);new Headers(init.headers||{}).forEach((v,k)=>h.set(k,v));return fetch(new URL(path,API_BASE),{...init,headers:h,signal:init.signal||AbortSignal.timeout(15000)});};let r=await send(t);if(r.status===401){const d=await readJson(r.clone());if(d?.error==="invalid_token"){t=await getClientToken(env,key,true);r=await send(t);}}if(!r.ok){const d=await readJson(r.clone());throw Error(d?.error==="service_unavailable"?"nxapi_service_unavailable":d?.error==="rate_limit"?"nxapi_rate_limited":d?.error==="unsupported_version"?"nxapi_version_unsupported":d?.error==="insufficient_scope"?"nxapi_scope_missing":"nxapi_api_request_failed");}return r;}
 async function getNintendoToken(sessionToken){const r=await fetch("https://accounts.nintendo.com/connect/1.0.0/api/token",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","User-Agent":"Dalvik/2.1.0 (Linux; U; Android 8.0.0)"},body:JSON.stringify({client_id:NA_CLIENT_ID,session_token:sessionToken,grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer-session-token"}),signal:AbortSignal.timeout(15000)});const d=await readJson(r);if(!r.ok||typeof d?.id_token!=="string"||typeof d?.access_token!=="string")throw Error("nintendo_account_token_exchange_failed");return d;}
