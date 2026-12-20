@@ -37,7 +37,7 @@ nxapi-znca-apiの公開APIを利用するには、[nxapi-authのOAuthクライ�
 
 Cloudflare Worker `inkwidget3-recreation` の Variables and Secrets に設定します。
 
-- `NXAPI_AUTH_CLIENT_ID`: 登録したPublic ClientのClient ID。現在の `wrangler.jsonc` に設定済みです。Cloudflare側に同名の変数が既にある場合は、登録したPublic ClientのIDと一致させてください。
+- `NXAPI_AUTH_CLIENT_ID`: 登録したPublic ClientのClient IDを通常の環境変数として登録します。Cloudflare側に同名の変数が既にある場合は、登録したPublic ClientのIDに置き換えてください。
 - `NXAPI_AUTH_CLIENT_SECRET`: 不要です。作成・登録しないでください。
 
 API認証トークンと更新トークンは短期のWorkerメモリ内だけで扱い、D1やブラウザーには保存しません。ユーザーごとに別のAPI認証トークンを使います。
