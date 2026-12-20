@@ -13,9 +13,10 @@ const NXAPI_SCOPE = "ca:gf ca:er ca:dr";
 let lastOAuthCheckAt = 0;
 
 function sameOriginPost(request, url) {
+  const fetchSite = request.headers.get("Sec-Fetch-Site");
   return request.method === "POST" &&
     request.headers.get("Origin") === url.origin &&
-    request.headers.get("Sec-Fetch-Site") === "same-origin";
+    (!fetchSite || fetchSite === "same-origin");
 }
 
 async function checkNxapiOAuth(env) {
