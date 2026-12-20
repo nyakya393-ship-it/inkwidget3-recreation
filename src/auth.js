@@ -115,7 +115,7 @@ async function authStatus(request, env) {
       }
     } catch { authenticated = false; coralAuthenticated = false; splatnetAuthenticated = false; }
   }
-  const nxapiConfigured = typeof env.NXAPI_AUTH_CLIENT_ID === "string" && typeof env.NXAPI_AUTH_CLIENT_SECRET === "string" && env.NXAPI_AUTH_CLIENT_SECRET.length > 10;
+  const nxapiConfigured = typeof env.NXAPI_AUTH_CLIENT_ID === "string" && env.NXAPI_AUTH_CLIENT_ID.length > 0;
   return response({ok:true,provider:"Nintendo Account",authenticated,coralAuthenticated,splatnetAuthenticated,nxapiConfigured,coralCanStart:authenticated&&nxapiConfigured&&dbReady&&keyReady,splatnetCanStart:coralAuthenticated&&nxapiConfigured&&dbReady&&keyReady,canStart:keyReady&&dbReady,reason:!keyReady?"encryption_key_missing":!dbReady?"auth_database_not_migrated":authenticated?"authenticated":"ready",gameDataAvailable:splatnetAuthenticated});
 }
 async function startAuth(request, env, url) {
