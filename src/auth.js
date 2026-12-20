@@ -97,9 +97,14 @@ async function authStatus(request, env) {
   let authenticated = false;
   if (sessionId && dbReady && keyReady && /^[a-f0-9]{64}$/.test(sessionId)) {
     try {
-      const row = await env.DB.prepare("SELECT expires_at FROM auth_sessions WHERE session_id_hash = ?")
-        .bind(await digest(sessionId)).first();
-      authenticated = !!row && Number(row.expires_at) > Date.now();
+      const idHash = await digest(sessionId);
+      const row = await env.DB.prepare("SELECT token_ciphertext, expires_at FROM auth_sessions WHERE session_id_hash = ?")
+        .bind(idHash).first();
+      if (row && Number(row.expires_at) > Date.now()) {
+        let storedToken = await decryptSecret(env, row.token_ciphertext, "session:" + idHash);
+        authenticated = typeof storedToken === "string" && storedToken.length > 20;
+        storedToken = "";
+      }
     } catch { authenticated = false; }
   }
   return response({
@@ -197,7 +202,8 @@ async function completeAuth(request, env, url) {
     await env.DB.prepare("DELETE FROM auth_flows WHERE flow_id_hash = ?").bind(flowIdHash).run();
   } catch {
     sessionToken = "";
-    return response({ ok: false, error: "session_storage_failed" }, 503);
+    await env.DB.prepare("DELETE FROM auth_flows WHERE flow_id_hash = ?").bind(flowIdHash).run().catch(() => {});
+    return response({ ok: false, error: "session_storage_failed" }, 503, { "Set-Cookie": cookie(FLOW_COOKIE, "", 0) });
   }
   sessionToken = "";
   return response({
