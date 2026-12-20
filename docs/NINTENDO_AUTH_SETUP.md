@@ -33,12 +33,25 @@ Cloudflare Dashboard の Worker `inkwidget3-recreation` → Settings → Variabl
 
 ## 3. nxapi-znca-api のクライアント登録
 
-nxapi-znca-apiの公開APIを利用するには、[nxapi-authのOAuthクライアント登録](https://nxapi-auth.fancy.org.uk/oauth/clients)が必要です。公式nxapiドキュメントのPublic Client方式を使用します。Public ClientはClient IDだけで認証し、Client Secretや共有シークレットは使用しません。
+nxapi-znca-apiの公開APIを利用するには、[nxapi-authのOAuthクライアント登録](https://nxapi-auth.fancy.org.uk/oauth/clients)が必要です。**Public Client**を登録します。
 
-Cloudflare Worker `inkwidget3-recreation` の Variables and Secrets に設定します。
+### nxapi-authの画面で入力するもの
 
-- `NXAPI_AUTH_CLIENT_ID`: 登録したPublic ClientのClient IDを通常の環境変数として登録します。Cloudflare側に同名の変数が既にある場合は、登録したPublic ClientのIDに置き換えてください。
+- Client type: Public Client
+- Client information: アプリ名・説明・連絡先など、画面に表示される必須項目を入力
+- Client Secret / 共有シークレット: 使用しません
+- Scope: **登録画面では設定しません。Scope欄を探す必要はありません。**
+
+### Scopeはどこで設定する？
+
+Scopeはクライアント登録画面ではなく、Workerがnxapi-authのトークン発行APIへリクエストするときに指定します。公式のnxapi-znca-api認証ドキュメントでは、トークンリクエストの `scope` に `ca:gf ca:er ca:dr` を送る例が示されています。現在の `src/znca.js` には `API_SCOPE="ca:gf ca:er ca:dr"` が定義され、トークン発行リクエストへ自動的に送信する実装になっています。
+
+Cloudflare Worker `inkwidget3-recreation` の Variables and Secrets には次を設定します。
+
+- `NXAPI_AUTH_CLIENT_ID`: 登録したPublic ClientのClient IDを通常の環境変数として登録します。
 - `NXAPI_AUTH_CLIENT_SECRET`: 不要です。作成・登録しないでください。
+
+`ca:gf` は f-generation、`ca:er` は encrypt-request、`ca:dr` は decrypt-response の利用権限です。この3つはすべてのクライアントが要求できます。`ca:da` は今回不要です。
 
 API認証トークンと更新トークンは短期のWorkerメモリ内だけで扱い、D1やブラウザーには保存しません。ユーザーごとに別のAPI認証トークンを使います。
 
