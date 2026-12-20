@@ -184,13 +184,15 @@ function battleDetail(r){
  const tricolor=percent&&Array.isArray(r.teamPaint)&&r.teamPaint.length>=3&&r.teamPaint.every(v=>Number.isFinite(Number(v)));
  const ratio=tricolor?'<div class="battle-ratio-label">'+r.teamPaint.map((v,i)=>'<b>'+fmt(v)+'%</b>').join('')+'</div>':percent?'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'%</b><span>割合</span><b>'+fmt(rightValue)+'%</b></div>':'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'</b><span>カウント</span><b>'+fmt(rightValue)+'</b></div>';
  const ratioBar=tricolor?'<div class="battle-ratio">'+r.teamPaint.map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"></i>').join('')+'</div>':'<div class="battle-ratio"><i style="width:'+Math.max(0,Math.min(100,leftWidth))+'%;background:'+myColor+'"></i><i style="width:'+Math.max(0,Math.min(100,rightWidth))+'%;background:'+enemyColor+'"></i></div>';
+ const scoreHeader=tricolor?'<div class="score-head">'+r.teamPaint.map((v,i)=>'<span>'+(i===0?'自分のチーム':'相手チーム '+i)+'</span>').join('')+'</div>':'<div class="score-head"><span>自分のチーム</span><span>相手チーム</span></div>';
+ const scoreNumbers=tricolor?'<div class="score-values">'+r.teamPaint.map((v,i)=>'<b style="color:'+(r.teamColors?.[i]||'#888')+'">'+fmt(v)+'%</b>').join('')+'</div>':'<div class="score-values"><b style="color:'+myColor+'">'+fmt(leftValue)+(percent?'%':'')+'</b><b style="color:'+enemyColor+'">'+fmt(rightValue)+(percent?'%':'')+'</b></div>';
  const awards=Array.isArray(r.myAwards)?r.myAwards:(Array.isArray(r.selfAwards)?r.selfAwards:(Array.isArray(r.awards)?r.awards:[]));
  const awardRows=awards.map(x=>{const name=typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.title||x.label||''):'');return name?'<div class="award-row">'+icon('military_tech')+fmt(name)+'</div>':'';}).join('');
  const battleType=r.battleType||r.mode||'バトル';
  const rule=r.rule||r.ruleName||'';
  return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(r.date)+'</b><div><button class="mini-icon" data-action="prev" '+(idx===ordered.length-1?'disabled':'')+' aria-label="古いバトル">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="next" '+(idx===0?'disabled':'')+' aria-label="新しいバトル">'+icon('chevron_right')+'</button></div></div>'+
  '<section class="battle-stage-hero" style="--my-ink:'+myColor+';--enemy-ink:'+enemyColor+'"><div class="stage-labels"><span>'+fmt(battleType)+'</span>'+(rule?'<span>／</span><span>'+fmt(rule)+'</span>':'')+'</div><div class="stage-hero-name">'+fmt(r.stage)+'</div><div class="stage-hero-result">'+fmt(r.result)+'</div></section>'+
- card('<div class="score-head"><span>自分のチーム</span><span>相手チーム</span></div><div class="score-values"><b style="color:'+myColor+'">'+fmt(leftValue)+(percent?'%':'')+'</b><b style="color:'+enemyColor+'">'+fmt(rightValue)+(percent?'%':'')+'</b></div>'+ratio+ratioBar+(ko?'<div class="ko-label">ノックアウト!!</div>':''),'battle-score-card')+
+ card(scoreHeader+scoreNumbers+ratio+ratioBar+(ko?'<div class="ko-label">ノックアウト!!</div>':''),'battle-score-card')+
  title('参加プレイヤー',players.length+'人')+playerRows+
  (awardRows?title('表彰','自分の表彰')+card(awardRows):'');
 }
