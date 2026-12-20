@@ -8,6 +8,98 @@ function json(data, status = 200) {
   });
 }
 
+const NXAPI_TOKEN_URL = "https://nxapi-auth.fancy.org.uk/api/oauth/token";
+const NXAPI_SCOPE = "ca:gf ca:er ca:dr";
+let lastOAuthCheckAt = 0;
+
+function sameOriginPost(request, url) {
+  return request.method === "POST" &&
+    request.headers.get("Origin") === url.origin &&
+    request.headers.get("Sec-Fetch-Site") === "same-origin";
+}
+
+async function checkNxapiOAuth(env) {
+  if (typeof env.NXAPI_AUTH_CLIENT_ID !== "string" ||
+      !/^[A-Za-z0-9_-]{10,200}$/.test(env.NXAPI_AUTH_CLIENT_ID)) {
+    return json({ ok: false, error: "oauth_client_not_configured" }, 503);
+  }
+
+  // Best-effort per-isolate throttle; this is a diagnostic endpoint, not an
+  // authentication endpoint. The OAuth token is never returned or persisted.
+  const now = Date.now();
+  if (now - lastOAuthCheckAt < 10000) {
+    return json({ ok: false, error: "temporarily_rate_limited" }, 429);
+  }
+  lastOAuthCheckAt = now;
+
+  const body = new URLSearchParams({
+    grant_type: "client_credentials",
+    client_id: env.NXAPI_AUTH_CLIENT_ID,
+    scope: NXAPI_SCOPE
+  });
+
+  let response;
+  try {
+    response = await fetch(NXAPI_TOKEN_URL, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": "InkWidget3-Recreation/1.0 (+https://github.com/nyakya393-ship-it/inkwidget3-recreation)"
+      },
+      body,
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    return json({ ok: false, error: "oauth_provider_unreachable" }, 502);
+  }
+
+  if (!response.ok) {
+    // Do not forward the provider's response body; it may contain diagnostics
+    // or implementation details that should not be exposed to app visitors.
+    return json({
+      ok: false,
+      error: "oauth_provider_rejected",
+      providerStatus: response.status
+    }, 502);
+  }
+
+  let token;
+  try {
+    token = await response.json();
+  } catch {
+    return json({ ok: false, error: "oauth_invalid_response" }, 502);
+  }
+
+  if (!token || typeof token.access_token !== "string" ||
+      token.token_type !== "Bearer" ||
+      !Number.isFinite(Number(token.expires_in)) ||
+      Number(token.expires_in) <= 0) {
+    return json({ ok: false, error: "oauth_invalid_response" }, 502);
+  }
+
+  const grantedScopes = typeof token.scope === "string"
+    ? token.scope.split(/\\s+/).filter(Boolean)
+    : [];
+  const requiredScopes = NXAPI_SCOPE.split(" ");
+  if (grantedScopes.length && requiredScopes.some(scope => !grantedScopes.includes(scope))) {
+    return json({ ok: false, error: "oauth_scope_mismatch" }, 502);
+  }
+
+  // Discard the short-lived access token immediately. Never log, return,
+  // cache, or persist it.
+  token.access_token = "";
+  token = null;
+
+  return json({
+    ok: true,
+    provider: "nxapi-auth",
+    oauth: "connected",
+    scope: NXAPI_SCOPE,
+    expiresIn: Number(token?.expires_in) || null
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -30,29 +122,39 @@ export default {
       }
     }
 
-    // This endpoint is intentionally local-only. It reports readiness and
-    // never contacts Nintendo or a third-party authentication provider.
     if (url.pathname === "/api/auth/status") {
       if (request.method !== "GET") {
         return json({ ok: false, error: "method_not_allowed" }, 405);
       }
+      const clientConfigured = typeof env.NXAPI_AUTH_CLIENT_ID === "string" &&
+        /^[A-Za-z0-9_-]{10,200}$/.test(env.NXAPI_AUTH_CLIENT_ID);
       return json({
         ok: true,
         available: false,
         provider: "nxapi",
-        reason: "provider_not_configured",
+        oauthClientConfigured: clientConfigured,
+        providerCheckAvailable: clientConfigured,
+        reason: "nintendo_auth_not_implemented",
         requirements: [
-          "nxapi public authentication service usage conditions and registration",
-          "OAuth client registration and client configuration",
+          "successful nxapi-auth OAuth client check",
           "AGPL-3.0-or-later and dependency license review",
-          "Cloudflare Workers-compatible authentication implementation",
-          "explicit user consent before any credential is sent"
+          "Cloudflare Workers-compatible Nintendo authentication implementation",
+          "explicit user consent before any Nintendo credential is sent"
         ]
       });
     }
 
-    // Fail closed: no credentials are accepted or forwarded until the
-    // provider has been reviewed and a complete auth implementation exists.
+    // Diagnostic only: requests a short-lived nxapi-auth client token, then
+    // discards it. No Nintendo Account or Coral credentials are accepted.
+    if (url.pathname === "/api/auth/provider-check") {
+      if (!sameOriginPost(request, url)) {
+        return json({ ok: false, error: "same_origin_post_required" }, 403);
+      }
+      return checkNxapiOAuth(env);
+    }
+
+    // Fail closed: Nintendo credentials are not accepted or forwarded until
+    // the complete authentication flow has been reviewed and implemented.
     if (url.pathname === "/api/auth/start") {
       return json({ ok: false, error: "authentication_not_available" }, 503);
     }
