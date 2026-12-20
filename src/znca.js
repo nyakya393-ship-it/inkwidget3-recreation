@@ -18,3 +18,55 @@ export async function loginCoralWithSessionToken(env,key,sessionToken){
  try{const user=await getNintendoUser(na.access_token),version=await getZncaVersion(env,key);return await coralLogin(env,key,na.id_token,user,version);}
  finally{na.id_token="";na.access_token="";}
 }
+
+let splatnetConfigCache=null,splatnetConfigExpiresAt=0;
+async function getSplatnetConfig(){
+ if(splatnetConfigCache&&splatnetConfigExpiresAt>Date.now())return splatnetConfigCache;
+ const r=await fetch("https://raw.githubusercontent.com/samuelthomas2774/nxapi/main/resources/common/remote-config.json",{headers:{"Accept":"application/json","User-Agent":PROJECT_AGENT},signal:AbortSignal.timeout(12000)});
+ const d=await readJson(r);if(!r.ok||typeof d?.coral_gws_splatnet3?.app_ver!=="string")throw Error("splatnet_config_unavailable");
+ splatnetConfigCache=d.coral_gws_splatnet3;splatnetConfigExpiresAt=Date.now()+3600000;return splatnetConfigCache;
+}
+async function getSplatnetWebServiceToken(env,key,coralToken,coralUserId,naId,zncaVersion){
+ const endpoint=ZNC_URL+"/v4/Game/GetWebServiceToken",parameter={id:4834290508791808,registrationToken:"",timestamp:0,requestId:"",f:""};
+ const fRes=await apiFetch(env,key,"f",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({hash_method:"2",token:coralToken,na_id:naId,coral_user_id:coralUserId,encrypt_token_request:{url:endpoint,parameter}})},zncaVersion);
+ const f=await readJson(fRes);if(typeof f?.f!=="string")throw Error("nxapi_webservice_f_failed");
+ let encrypted;
+ if(typeof f.encrypted_token_request==="string")encrypted=decodeBase64(f.encrypted_token_request);
+ else{
+  parameter.timestamp=f.timestamp;parameter.requestId=f.request_id;parameter.f=f.f;
+  const e=await apiFetch(env,key,"encrypt-request",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({url:endpoint,token:coralToken,data:JSON.stringify({parameter})})},zncaVersion);
+  const d=await readJson(e);if(typeof d?.data!=="string")throw Error("nxapi_webservice_encrypt_failed");encrypted=decodeBase64(d.data);
+ }
+ const r=await fetch(endpoint,{method:"POST",headers:{"X-Platform":PLATFORM,"X-ProductVersion":zncaVersion,"Content-Type":"application/octet-stream","Accept":"application/octet-stream,application/json","User-Agent":"com.nintendo.znca/"+zncaVersion+"("+PLATFORM+"/"+PLATFORM_VERSION+")","Authorization":"Bearer "+coralToken},body:encrypted,signal:AbortSignal.timeout(20000)});
+ if(!r.ok)throw Error("coral_webservice_token_failed");
+ let data;const type=r.headers.get("Content-Type")||"";
+ if(type.includes("application/json"))data=await readJson(r);
+ else{
+  const binary=new Uint8Array(await r.arrayBuffer());
+  const dec=await apiFetch(env,key,"decrypt-response",{method:"POST",headers:{"Content-Type":"application/json","Accept":"text/plain"},body:JSON.stringify({data:encodeBase64(binary)})},zncaVersion);
+  try{data=JSON.parse(await dec.text());}catch{throw Error("coral_webservice_response_decryption_failed");}
+ }
+ if(data?.status!==0||typeof data?.result?.accessToken!=="string")throw Error("coral_webservice_token_rejected");
+ return data.result;
+}
+async function getBulletToken(webserviceToken,user,config){
+ const version=config.app_ver||config.version+"-"+String(config.revision||"").slice(0,8);
+ const language=["de-DE","en-GB","en-US","es-ES","es-MX","fr-CA","fr-FR","it-IT","ja-JP","ko-KR","nl-NL","ru-RU","zh-CN","zh-TW"].includes(user.language)?user.language:"en-GB";
+ const url=new URL("https://api.lp1.av5ja.srv.nintendo.net");
+ url.search=new URLSearchParams({lang:user.language,na_country:user.country,na_lang:user.language}).toString();
+ const page=await fetch(url.toString(),{headers:{"Upgrade-Insecure-Requests":"1","User-Agent":"Mozilla/5.0 (Linux; Android 8.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/58.0.3029.125 Mobile Safari/537.36","x-appplatform":"android","x-appcolorscheme":"DARK","x-gamewebtoken":webserviceToken.accessToken,"dnt":"1","Accept":"text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8","Accept-Language":"en-GB,en-US;q=0.8","X-Requested-With":"com.nintendo.znca"},signal:AbortSignal.timeout(15000)});
+ if(!page.ok)throw Error("splatnet_webservice_page_failed");
+ const r=await fetch("https://api.lp1.av5ja.srv.nintendo.net/api/bullet_tokens",{method:"POST",headers:{"User-Agent":"Mozilla/5.0 (Linux; Android 8.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/58.0.3029.125 Mobile Safari/537.36","Accept":"*/*","Referrer":"https://api.lp1.av5ja.srv.nintendo.net/","X-Requested-With":"XMLHttpRequest","Content-Type":"application/json","X-Web-View-Ver":version,"X-NACOUNTRY":user.country,"Accept-Language":language,"X-GameWebToken":webserviceToken.accessToken},body:"",signal:AbortSignal.timeout(15000)});
+ const token=await readJson(r);if(r.status!==201||typeof token?.bulletToken!=="string")throw Error(r.status===401?"splatnet_webservice_token_invalid":r.status===429?"splatnet_rate_limited":"splatnet_bullet_token_failed");
+ return{bulletToken:token.bulletToken,language:token.lang||language,country:user.country,version,expiresAt:Date.now()+2*60*60*1000};
+}
+export async function loginSplatNet3WithSession(env,key,sessionToken,coralToken,coralUserId,naId){
+ if(!coralToken||!coralUserId||!naId)throw Error("coral_auth_required");
+ const na=await getNintendoToken(sessionToken);
+ try{
+  const user=await getNintendoUser(na.access_token),zncaVersion=await getZncaVersion(env,key);
+  const webservice=await getSplatnetWebServiceToken(env,key,coralToken,coralUserId,naId,zncaVersion);
+  const config=await getSplatnetConfig(),bullet=await getBulletToken(webservice,user,config);
+  webservice.accessToken="";return bullet;
+ }finally{na.id_token="";na.access_token="";}
+}
