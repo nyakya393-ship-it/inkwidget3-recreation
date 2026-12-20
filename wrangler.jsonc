@@ -16,13 +16,5 @@
       "database_name": "inkwidget3-auth",
       "database_id": "20a4fc11-6dae-4729-a64c-1fc74dc1f000"
     }
-  ],
-  "previews": {
-    "d1_databases": [
-      {
-        "binding": "DB",
-        "database_id": "a3c0c54e-c57c-4a14-bd42-f47da8b418be"
-      }
-    ]
-  }
+  ]
 }
