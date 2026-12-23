@@ -16,16 +16,19 @@ const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカ�
 async function query(id,variables,ctx){
  if(!ctx?.webServiceToken||!ctx?.bulletToken)throw Error("splatnet_tokens_missing");
  const language=ctx.language||"ja-JP",country=ctx.country||"JP";
+ const origin="https://api.lp1.av5ja.srv.nintendo.net";
+ const referer=origin+"/?"+new URLSearchParams({lang:language,na_country:country,na_lang:language}).toString();
  const headers={
   "Accept":"*/*","Content-Type":"application/json","User-Agent":UA,
   "X-Requested-With":"com.nintendo.znca","X-Web-View-Ver":ctx.version,
   "X-NACOUNTRY":country,"Accept-Language":language,
   "Authorization":"Bearer "+ctx.bulletToken,
   "Cookie":"_gtoken="+ctx.webServiceToken+"; _dnt=1",
-  "Origin":"https://api.lp1.av5ja.srv.nintendo.net",
-  "Referer":"https://api.lp1.av5ja.srv.nintendo.net/?lang="+encodeURIComponent(language)+"&na_country="+encodeURIComponent(country)+"&na_lang="+encodeURIComponent(language)
+  "Origin":origin,"Referer":referer,
+  "Sec-Fetch-Dest":"empty","Sec-Fetch-Mode":"cors","Sec-Fetch-Site":"same-origin"
  };
- const r=await fetch(API,{method:"POST",headers,body:JSON.stringify({variables:variables||{},extensions:{persistedQuery:{version:1,sha256Hash:id}}}),signal:AbortSignal.timeout(18000)});
+ const body={variables:variables||{},extensions:{persistedQuery:{version:1,sha256Hash:id}}};
+ const r=await fetch(API,{method:"POST",headers,body:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
  const raw=await r.text();
  const d=(()=>{try{return JSON.parse(raw);}catch{return null;}})();
  if(r.status===401)throw Error("splatnet_token_invalid");
@@ -33,7 +36,10 @@ async function query(id,variables,ctx){
  if(!r.ok){
   const apiCode=d?.errors?.[0]?.extensions?.code;
   const apiMessage=d?.errors?.[0]?.message;
-  const detail=typeof apiCode==="string"&&/^[A-Z0-9_]{1,40}$/.test(apiCode)?apiCode:typeof apiMessage==="string"&&/^[A-Za-z0-9 _.-]{1,60}$/.test(apiMessage)?apiMessage.trim().replace(/[ .-]+/g,"_").toUpperCase():"UNKNOWN";
+  const trimmed=raw.trimStart();
+  const bodyClass=!raw.trim()?"EMPTY":/^</.test(trimmed)&&/<html[\\s>]/i.test(trimmed.slice(0,300))?"HTML":d?"JSON_OTHER":/^[\\[{]/.test(trimmed)?"JSON_INVALID":"TEXT_OR_BINARY";
+  const detail=typeof apiCode==="string"&&/^[A-Z0-9_]{1,40}$/.test(apiCode)?apiCode:typeof apiMessage==="string"&&/^[A-Za-z0-9 _.-]{1,60}$/.test(apiMessage)?apiMessage.trim().replace(/[ .-]+/g,"_").toUpperCase():bodyClass;
+  console.error("[splatnet] GraphQL request rejected",{httpStatus:r.status,queryId:id,contentType:r.headers.get("Content-Type")||"unknown",bodyLength:raw.length,bodyClass,server:r.headers.get("Server")||"unknown",cfRayPresent:!!r.headers.get("CF-Ray")});
   throw Error("splatnet_query_http_"+r.status+"_"+detail);
  }
  if(!d||d.errors?.length||!d.data)throw Error("splatnet_query_rejected");
