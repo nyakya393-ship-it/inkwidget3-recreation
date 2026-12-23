@@ -420,7 +420,7 @@ function canonicalBattleRecord(item){
  try{
   const decode=value=>{const s=String(value).replace(/-/g,"+").replace(/_/g,"/");return atob(s+"=".repeat((4-s.length%4)%4));};
   const raw=decode(item.id);if(!raw.includes("RECENT"))return item;
-  const modeRaw=decode(item.modeId),number=Number(/VsMode-(\\d+)/.exec(modeRaw)?.[1]);
+  const modeRaw=decode(item.modeId),number=modeRaw.startsWith("VsMode-")?Number(modeRaw.slice(7)):NaN;
   const mode=({1:"REGULAR",6:"REGULAR",7:"REGULAR",8:"REGULAR",2:"BANKARA",51:"BANKARA",3:"XMATCH",4:"LEAGUE",5:"PRIVATE"})[number];
   return mode?{...item,id:btoa(raw.replace("RECENT",mode))}:item;
  }catch{return item;}
