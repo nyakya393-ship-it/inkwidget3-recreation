@@ -434,7 +434,7 @@ function needsCoopDetail(item){
  return item?.detailStatus!=="complete"&&!(Array.isArray(item?.players)&&item.players.length>=4&&Array.isArray(item?.waves)&&item.waves.length>0);
 }
 async function syncGameData(silent=false){
- if(syncBusy){if(!silent){const alreadyRequested=syncRequested;syncRequested=true;if(!alreadyRequested)toast('同期中です。完了後に更新を実行します。');}return false;}
+ if(syncBusy){if(!silent)toast('現在データを同期しています。完了するまでお待ちください。');return false;}
  syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=false;button.setAttribute('aria-busy','true');}updateSyncProgress(3,'データを同期しています','SplatNet 3に接続しています');
  try{
   if(!authStatus.splatnetAuthenticated)await refreshAuthStatus();
