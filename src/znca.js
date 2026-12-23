@@ -136,10 +136,26 @@ export async function loginCoralWithSessionToken(env,key,sessionToken){
 let splatnetConfigCache=null,splatnetConfigExpiresAt=0;
 async function getSplatnetConfig(){
  if(splatnetConfigCache&&splatnetConfigExpiresAt>Date.now())return splatnetConfigCache;
- const r=await fetch("https://cdn.jsdelivr.net/gh/nintendoapis/nintendo-app-versions/data/splatnet3-app.json",{headers:{"Accept":"application/json","User-Agent":PROJECT_AGENT},signal:AbortSignal.timeout(12000)});
- const d=await readJson(r);
- if(!r.ok||typeof d?.web_app_ver!=="string"||!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(d.web_app_ver))throw Error("splatnet_config_unavailable");
- splatnetConfigCache={app_ver:d.web_app_ver};splatnetConfigExpiresAt=Date.now()+3600000;return splatnetConfigCache;
+ let appVer=null,lastStatus=0;
+ try{
+  const r=await fetch("https://cdn.jsdelivr.net/gh/nintendoapis/nintendo-app-versions/data/splatnet3-app.json",{headers:{"Accept":"application/json","User-Agent":PROJECT_AGENT},signal:AbortSignal.timeout(12000)});
+  lastStatus=r.status;
+  const d=await readJson(r);
+  if(r.ok&&typeof d?.web_app_ver==="string"&&d.web_app_ver.trim())appVer=d.web_app_ver.trim();
+ }catch{}
+ if(!appVer){
+  try{
+   const r=await fetch("https://raw.githubusercontent.com/samuelthomas2774/nxapi/main/resources/common/remote-config.json",{headers:{"Accept":"application/json","User-Agent":PROJECT_AGENT},signal:AbortSignal.timeout(12000)});
+   lastStatus=r.status;
+   const d=await readJson(r);
+   if(r.ok&&typeof d?.coral_gws_splatnet3?.app_ver==="string"&&d.coral_gws_splatnet3.app_ver.trim())appVer=d.coral_gws_splatnet3.app_ver.trim();
+  }catch{}
+ }
+ if(!appVer){
+  console.error("[splatnet] app version lookup failed",{httpStatus:lastStatus});
+  throw Error("splatnet_config_unavailable");
+ }
+ splatnetConfigCache={app_ver:appVer};splatnetConfigExpiresAt=Date.now()+3600000;return splatnetConfigCache;
 }
 async function getSplatnetWebServiceToken(env,key,coralToken,coralUserId,naId,zncaVersion){
  const endpoint=ZNC_URL+"/v4/Game/GetWebServiceToken",parameter={id:4834290508791808,registrationToken:"",timestamp:0,requestId:"",f:""};
