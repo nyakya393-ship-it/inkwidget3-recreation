@@ -469,3 +469,14 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .auth-modal{width:min(100%,520px);max-height:min(90dvh,820px);overflow:auto}.auth-lead{font-weight:650;color:var(--ink)!important}.auth-detail{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--soft);max-height:38dvh;overflow:auto}.auth-detail b{display:block;font-size:12px;margin:8px 0 3px}.auth-detail b:first-child{margin-top:0}.auth-detail p{margin:0 0 8px!important;font-size:11px!important;line-height:1.7}.auth-consent{display:flex;align-items:flex-start;gap:9px;margin:14px 0;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:11px;line-height:1.6}.auth-consent input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--pink)}.auth-status-box{padding:11px;border-radius:10px;background:var(--soft);margin:0 0 14px}.auth-status-box b{font-size:12px}.auth-status-box p{margin:5px 0 0!important;font-size:11px!important}.auth-modal .modal-actions button:disabled{opacity:.48;cursor:not-allowed}
 
 .auth-return-step{display:grid;gap:9px;margin:14px 0}.auth-return-url{width:100%;min-height:84px;padding:11px;border:1px solid var(--line,#d7d7dc);border-radius:10px;background:var(--surface,#fff);color:inherit;font:13px/1.5 ui-monospace,monospace;resize:vertical;overflow-wrap:anywhere}.auth-return-step small{color:var(--muted,#777);line-height:1.5}.auth-return-step .wide-button{display:block;text-align:center;text-decoration:none}
+
+/* Bottom sync progress */
+.sync-progress{position:fixed;z-index:25;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),520px);padding:11px 14px 10px;border:1px solid var(--line);border-radius:13px;background:var(--paper);box-shadow:0 5px 24px #0002;color:var(--ink)}
+.sync-progress[hidden]{display:none}
+.sync-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sync-progress-head b{font-size:11px;font-weight:750}
+.sync-progress-head strong{font-size:11px;font-variant-numeric:tabular-nums;color:var(--pink)}
+.sync-progress-track{height:6px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.sync-progress-fill{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width .25s ease}
+.sync-progress small{display:block;margin-top:7px;color:var(--muted);font-size:9px}
+#toast{bottom:calc(150px + env(safe-area-inset-bottom))}
