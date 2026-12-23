@@ -3,6 +3,7 @@ const DB='inkwidget3-local',STORE='records';
 const ACCOUNT_KEY='iw3-active-account';
 let ACCOUNT=localStorage.getItem(ACCOUNT_KEY)||'demo-local';let accountList=[];
 let deleteDialogOpen=false,backupDialogOpen=false,listScrollTop=0;
+let syncProgress={visible:false,percent:0,title:'同期を準備しています',detail:'通信を開始しています'};
 let syncBusy=false,syncRequested=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=false,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
 let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=false,analysisMode='battle',analysisDimension='all',filter={},theme=localStorage.getItem('iw3-theme')||'system',compact=localStorage.getItem('iw3-compact')==='true',animations=localStorage.getItem('iw3-animations')!=='false';
 let data={profile:null,friends:[],battles:[],jobs:[]};
