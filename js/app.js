@@ -451,6 +451,7 @@ async function syncGameData(silent=false){
   updateSyncProgress(8,'データを同期しています','バトル・サーモンランの履歴を取得しています');
   const initial=await send({phase:'start'});
   if(!initial.data)throw Error('sync_data_missing');
+  const failedHistoryQueries=Number(initial.partial?.failedQueries||0);
   const previous=data;
   data={
    profile:initial.data.profile?.name?{...previous.profile,...initial.data.profile}:previous.profile,
@@ -490,7 +491,7 @@ async function syncGameData(silent=false){
   const incomplete=pendingBattles+pendingJobs;
   updateSyncProgress(100,'同期が完了しました','バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件');
   if(!silent){
-   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(incomplete?'（詳細未取得 '+incomplete+'件）':''));
+   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
    if(detailFailures||incomplete)toast('一部の詳細情報は次回の更新時に再取得します。');
   }
   return true;
