@@ -63,7 +63,8 @@ async function mapLimit(items,limit,fn){
 function battleSummary(group,item,fallbackMode=""){
  const mode=battleModeCode(item)||fallbackMode,rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"";
  const judgement=String(item.judgement||"").toUpperCase();
- return{id:item.id,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode,battleType:battleTypeName(mode),rule,stage,result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
+ let normalizedId=String(item.id||"");try{normalizedId=convertBattleDetailId(normalizedId,String(item.vsMode?.id||""));}catch{}
+ return{id:normalizedId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode,battleType:battleTypeName(mode),rule,stage,result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
 }
 function salmonSummary(group,item){
  const type=salmonTypeName(group.rule||group.mode||item.rule||"REGULAR");
