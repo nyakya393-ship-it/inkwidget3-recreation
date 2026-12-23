@@ -393,26 +393,88 @@ async function refreshAuthStatus(){
  try{const r=await fetch('./api/auth/status',{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw Error('status');authStatus=await r.json();}
  catch{authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,coralCanStart:false,splatnetCanStart:false,nxapiConfigured:false,canStart:false,reason:'status_unavailable'};}
 }
+function mergeSyncRecord(previous,next){
+ const merged={...previous,...next};
+ for(const [key,value] of Object.entries(next)){
+  const empty=value===null||value===undefined||value===""||(Array.isArray(value)&&value.length===0);
+  const old=previous?.[key];
+  if(empty&&old!==null&&old!==undefined&&old!==""&&(!Array.isArray(old)||old.length))merged[key]=old;
+ }
+ if(previous?.detailStatus==="complete"&&next?.detailStatus!=="complete")merged.detailStatus="complete";
+ return merged;
+}
+function mergeSyncRecords(previous,next){
+ const records=new Map();
+ for(const item of Array.isArray(previous)?previous:[])if(item?.id)records.set(String(item.id),item);
+ for(const item of Array.isArray(next)?next:[])if(item?.id){
+  const id=String(item.id);records.set(id,mergeSyncRecord(records.get(id)||{},item));
+ }
+ return [...records.values()].sort((a,b)=>{
+  const left=Date.parse(a.date||"");const right=Date.parse(b.date||"");
+  return (Number.isFinite(right)?right:0)-(Number.isFinite(left)?left:0);
+ });
+}
+function needsBattleDetail(item){
+ return item?.detailStatus!=="complete"&&!(Array.isArray(item?.players)&&item.players.length>0);
+}
+function needsCoopDetail(item){
+ return item?.detailStatus!=="complete"&&!(Array.isArray(item?.players)&&item.players.length>=4&&Array.isArray(item?.waves)&&item.waves.length>0);
+}
 async function syncGameData(silent=false){
  if(syncBusy)return false;
  syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  try{
   if(!authStatus.splatnetAuthenticated)await refreshAuthStatus();
   if(!authStatus.splatnetAuthenticated){
-   if(!silent){authDialogOpen=true;render();toast(authStatus.coralAuthenticated?'SplatNet 3認証を完了してください。':'Nintendo Account連携を完了してください。');}
+   if(!silent){authDialogOpen=true;render();toast(authStatus.authenticated?'SplatNet 3認証を完了してください。':'Nintendo Account連携を完了してください。');}
    return false;
   }
-  const r=await fetch('./api/auth/sync',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
-  const v=await r.json().catch(()=>null);if(!r.ok||!v?.ok||!v.data)throw Error(v?.error||'sync_failed');
+  const send=async body=>{
+   const response=await fetch('./api/auth/sync',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(body)});
+   const result=await response.json().catch(()=>null);
+   if(!response.ok||!result?.ok)throw Error(result?.error||'sync_failed');
+   return result;
+  };
+  const initial=await send({phase:'start'});
+  if(!initial.data)throw Error('sync_data_missing');
   const previous=data;
-  data={profile:v.data.profile?.name?{...previous.profile,...v.data.profile}:previous.profile,friends:Array.isArray(v.data.friends)?v.data.friends:previous.friends,battles:Array.isArray(v.data.battles)?v.data.battles:previous.battles,jobs:Array.isArray(v.data.jobs)?v.data.jobs:previous.jobs};
+  data={
+   profile:initial.data.profile?.name?{...previous.profile,...initial.data.profile}:previous.profile,
+   friends:Array.isArray(initial.data.friends)&&initial.data.friends.length?mergeSyncRecords(previous.friends,initial.data.friends):previous.friends,
+   battles:mergeSyncRecords(previous.battles,initial.data.battles),
+   jobs:mergeSyncRecords(previous.jobs,initial.data.jobs)
+  };
   if(!await saveAll()){data=previous;return false;}
+  let detailFailures=0,stopDetails=false;
+  for(const kind of ['battle','coop']){
+   if(stopDetails)break;
+   const key=kind==='battle'?'battles':'jobs';
+   const pending=data[key].filter(kind==='battle'?needsBattleDetail:needsCoopDetail).slice(0,40);
+   for(let offset=0;offset<pending.length;offset+=10){
+    const batch=pending.slice(offset,offset+10);
+    try{
+     const result=await send({phase:'details',kind,items:batch.map(item=>({id:String(item.id),modeId:String(item.modeId||'')}))});
+     const before=data;
+     data={...data,[key]:mergeSyncRecords(data[key],result.details)};
+     if(!await saveAll()){data=before;throw Error('local_save_failed');}
+    }catch(error){
+     detailFailures+=batch.length;
+     stopDetails=true;
+     break;
+    }
+   }
+  }
   render();
-  if(!silent){const counts=v.data.counts||{};toast('同期完了：バトル '+(counts.battles??data.battles.length)+'件・サーモンラン '+(counts.jobs??data.jobs.length)+'件');}
-  if(v.data.partial&&(v.data.partial.battleDetails||v.data.partial.salmonDetails)){if(!silent)toast('一部の詳細情報を取得できませんでした。次回更新時に再取得します。');}
+  const pendingBattles=data.battles.filter(needsBattleDetail).length;
+  const pendingJobs=data.jobs.filter(needsCoopDetail).length;
+  const incomplete=pendingBattles+pendingJobs;
+  if(!silent){
+   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(incomplete?'（詳細未取得 '+incomplete+'件）':''));
+   if(detailFailures||incomplete)toast('一部の詳細情報は次回の更新時に再取得します。');
+  }
   return true;
- }catch(e){
-  if(!silent)toast('データを更新できませんでした：'+fmt(e.message||'network_error'));
+ }catch(error){
+  if(!silent)toast('データを更新できませんでした：'+fmt(error.message||'network_error'));
   return false;
  }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}}
 }
