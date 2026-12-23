@@ -440,11 +440,18 @@ function updateSyncProgress(percent,title,detail){
 function hideSyncProgress(){
  syncProgress.visible=false;const panel=$('#sync-progress');if(panel)panel.hidden=true;
 }
+function hasValidRecordDate(item){
+ return !!item?.date&&Number.isFinite(Date.parse(String(item.date)));
+}
 function needsBattleDetail(item){
- return item?.detailStatus!=="complete";
+ if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
+ const players=Array.isArray(item.players)?item.players:[];
+ return !players.length||players.some(player=>!weaponLabel(player?.weapon));
 }
 function needsCoopDetail(item){
- return item?.detailStatus!=="complete";
+ if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
+ const players=Array.isArray(item.players)?item.players:[];
+ return !players.length||players.some(player=>!Array.isArray(player?.weapons)||!player.weapons.length);
 }
 async function syncGameData(silent=false){
  if(syncBusy){if(!silent)toast('現在データを同期しています。完了するまでお待ちください。');return false;}
