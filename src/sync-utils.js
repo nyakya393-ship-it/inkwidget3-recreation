@@ -14,7 +14,8 @@ export function convertBattleDetailId(id,modeId){
  return btoa(decoded.replace("RECENT",mode));
 }
 export function isSalmonWaveCleared(resultWave,waveNumber){
+ if(resultWave===null||resultWave===undefined||resultWave===""||waveNumber===null||waveNumber===undefined||waveNumber==="")return null;
  const result=Number(resultWave),wave=Number(waveNumber);
- if(!Number.isFinite(result)||!Number.isFinite(wave))return false;
+ if(!Number.isFinite(result)||!Number.isFinite(wave))return null;
  return result===0||result>wave;
 }
