@@ -74,13 +74,28 @@ async function apiFetch(env,key,path,init,version=null,options={}){
  if(!r||!r.ok){
   const d=r?await readJson(r.clone()):null;
   const providerError=new Set(["service_unavailable","rate_limit","unsupported_version","insufficient_scope","invalid_token","invalid_request","unauthorized"]).has(d?.error)?d.error:"unrecognized";
+  const retryAfterRaw=r?.headers.get("Retry-After")||null;
+  let retryAfterSeconds=null,retryAt=null;
+  if(retryAfterRaw){
+   const seconds=Number(retryAfterRaw);
+   const retryTime=Number.isFinite(seconds)&&retryAfterRaw.trim()!==""?Date.now()+Math.max(0,seconds)*1000:Date.parse(retryAfterRaw);
+   if(Number.isFinite(retryTime)){
+    retryAt=new Date(retryTime).toISOString();
+    retryAfterSeconds=Math.max(0,Math.ceil((retryTime-Date.now())/1000));
+   }
+  }
   console.error("[nxapi-auth] API response rejected",{
    stage:path,
    attempts:attemptsUsed,
    httpStatus:r?.status??0,
    contentType:r?.headers.get("Content-Type")||"unknown",
    jsonParsed:d!==null,
-   providerError
+   providerError,
+   retryAfter:retryAfterRaw,
+   retryAfterSeconds,
+   retryAt,
+   rateLimitRemaining:r?.headers.get("X-RateLimit-Remaining")||null,
+   rateLimitReset:r?.headers.get("X-RateLimit-Reset")||null
   });
   throw Error(d?.error==="service_unavailable"?"nxapi_service_unavailable":d?.error==="rate_limit"?"nxapi_rate_limited":d?.error==="unsupported_version"?"nxapi_version_unsupported":d?.error==="insufficient_scope"?"nxapi_scope_missing":"nxapi_api_request_failed");
  }
