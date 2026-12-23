@@ -37,7 +37,7 @@ async function query(id,variables,ctx){
   const apiCode=d?.errors?.[0]?.extensions?.code;
   const apiMessage=d?.errors?.[0]?.message;
   const trimmed=raw.trimStart();
-  const bodyClass=!raw.trim()?"EMPTY":/^</.test(trimmed)&&/<html[\\s>]/i.test(trimmed.slice(0,300))?"HTML":d?"JSON_OTHER":/^[\\[{]/.test(trimmed)?"JSON_INVALID":"TEXT_OR_BINARY";
+  const bodyClass=!raw.trim()?"EMPTY":/^</.test(trimmed)&&/<html[\s>]/i.test(trimmed.slice(0,300))?"HTML":d?"JSON_OTHER":/^[\[{]/.test(trimmed)?"JSON_INVALID":"TEXT_OR_BINARY";
   const detail=typeof apiCode==="string"&&/^[A-Z0-9_]{1,40}$/.test(apiCode)?apiCode:typeof apiMessage==="string"&&/^[A-Za-z0-9 _.-]{1,60}$/.test(apiMessage)?apiMessage.trim().replace(/[ .-]+/g,"_").toUpperCase():bodyClass;
   console.error("[splatnet] GraphQL request rejected",{httpStatus:r.status,queryId:id,contentType:r.headers.get("Content-Type")||"unknown",bodyLength:raw.length,bodyClass,server:r.headers.get("Server")||"unknown",cfRayPresent:!!r.headers.get("CF-Ray")});
   throw Error("splatnet_query_http_"+r.status+"_"+detail);
