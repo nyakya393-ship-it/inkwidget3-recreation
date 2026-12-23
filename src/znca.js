@@ -65,7 +65,7 @@ async function apiFetch(env,key,path,init,version=null,options={}){
    throw Error("nxapi_auth_unavailable");
   }
   if(r.ok)break;
-  if(attempt<retries&&(r.status===429||r.status>=500)){
+  if(attempt<retries&&r.status>=500){
    await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
    continue;
   }
