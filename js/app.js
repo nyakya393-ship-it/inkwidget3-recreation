@@ -177,13 +177,7 @@ function battleDetail(r){
  const weaponName=w=>typeof w==='string'?w:(w&&typeof w==='object'?(w.name||w.weaponName||w.label||'—'):'—');
  const playerRows=players.length?teams.map((team,t)=>'<div class="battle-team" style="--team-color:'+(t===0?myColor:enemyColor)+'"><div class="battle-team-heading"><i></i><b>'+(t===0?'自分のチーム':'相手チーム')+'</b><small>'+team.length+'人</small></div>'+team.map(({p,i})=>{
   const self=p.name===selfName||p.isSelf===true||p.isMe===true||p.isMyself===true;
-  const plateImage=imageURL(p.plate)||imageURL(p.icon);
-  const badges=Array.isArray(p.badges)?p.badges:[];
-  const badgeHtml=badges.map(b=>{const src=imageURL(b);return src?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span>'+icon('military_tech')+'</span>';}).join('');
-  const main=p.weapon&&typeof p.weapon==='object'?p.weapon:null;
-  const sub=main?.subWeapon||null,special=main?.specialWeapon||null;
-  const weaponIcon=(item,kind)=>item&&imageURL(item)?'<img class="battle-mini-weapon" src="'+esc(imageURL(item))+'" alt="'+esc(item.name||kind)+'" title="'+esc(item.name||kind)+'" loading="lazy" referrerpolicy="no-referrer">':'';
-  return '<button class="battle-player '+(self?'self':'')+'" data-player="'+i+'"><span class="battle-player-nameplate">'+(plateImage?'<img class="battle-plate-bg" src="'+esc(plateImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="battle-plate-shade"></span><span class="battle-plate-content"><span class="battle-plate-top">'+(badgeHtml?'<span class="battle-plate-badges">'+badgeHtml+'</span>':'')+(p.title?'<small>'+fmt(p.title)+'</small>':'')+'</span><b class="battle-plate-name">'+fmt(p.name)+'</b><span class="battle-plate-weapon">'+weaponIcon(main,'メイン')+'<span>'+fmt(weaponName(main))+'</span>'+weaponIcon(sub,'サブ')+weaponIcon(special,'スペシャル')+'</span></span></span><span class="player-stats">K '+fmt(p.kill)+'　D '+fmt(p.death)+'<small>SP '+fmt(p.specials)+'　'+fmt(p.paint)+'p</small></span>'+icon('chevron_right')+'</button>';
+  return '<button class="battle-player '+(self?'self':'')+'" data-player="'+i+'"><span class="player-rank">'+icon('person')+'</span>'+avatar(p.name,true,p.icon||p.playerIcon||p.avatar)+'<span class="player-info"><b>'+(p.title?'<small class="player-title">'+fmt(p.title)+'</small>':'')+fmt(p.name)+'</b><small>'+fmt(weaponName(p.weapon))+'</small></span><span class="player-stats">K '+fmt(p.kill)+'　D '+fmt(p.death)+'<small>SP '+fmt(p.specials)+'　'+fmt(p.paint)+'p</small></span>'+icon('chevron_right')+'</button>';
  }).join('')+'</div>').join(''):'<div class="empty">参加者情報がありません</div>';
  const leftValue=left===undefined||left===null?(ko?0:'—'):left,rightValue=right===undefined||right===null?(ko?0:'—'):right;
  const leftWidth=percent?Number(left)||0:(Number(left)||0)/Math.max(1,(Number(left)||0)+(Number(right)||0))*100;
@@ -198,7 +192,7 @@ function battleDetail(r){
  const battleType=r.battleType||r.mode||'バトル';
  const rule=r.rule||r.ruleName||'';
  return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(r.date)+'</b><div><button class="mini-icon" data-action="prev" '+(idx===ordered.length-1?'disabled':'')+' aria-label="古いバトル">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="next" '+(idx===0?'disabled':'')+' aria-label="新しいバトル">'+icon('chevron_right')+'</button></div></div>'+
- '<section class="battle-stage-hero" style="--my-ink:'+myColor+';--enemy-ink:'+enemyColor+'">'+(imageURL(r.stageImage)?'<img class="battle-stage-image" src="'+esc(imageURL(r.stageImage))+'" alt="'+esc(r.stage)+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<span class="battle-stage-shade"></span><div class="stage-labels"><span>'+fmt(battleType)+'</span>'+(rule?'<span>／</span><span>'+fmt(rule)+'</span>':'')+'</div><div class="stage-hero-name">'+fmt(r.stage)+'</div><div class="stage-hero-result">'+fmt(r.result)+'</div></section>'+
+ '<section class="battle-stage-hero" style="--my-ink:'+myColor+';--enemy-ink:'+enemyColor+'"><div class="stage-labels"><span>'+fmt(battleType)+'</span>'+(rule?'<span>／</span><span>'+fmt(rule)+'</span>':'')+'</div><div class="stage-hero-name">'+fmt(r.stage)+'</div><div class="stage-hero-result">'+fmt(r.result)+'</div></section>'+
  card(scoreHeader+scoreNumbers+ratio+ratioBar+(ko?'<div class="ko-label">ノックアウト!!</div>':''),'battle-score-card')+
  title('参加プレイヤー',players.length+'人')+playerRows+
  (awardRows?title('表彰','自分の表彰')+card(awardRows):'');
