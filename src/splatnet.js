@@ -4,15 +4,22 @@ const UA="Mozilla/5.0 (Linux; Android 11; sdk_gphone_arm64 Build/RSR1.210722.013
 const Q={
  home:"51fc56bbf006caf37728914aa8bc0e2c86a80cf195b4d4027d6822a3623098a8",
  battles:"b24d22fd6cb251c515c2b90044039698aa27bc1fab15801d83014d919cd45780",
- battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d1c9d8161c5dd",
+ regular:"2fe6ea7a2de1d6a888b7bd3dbeb6acc8e3246f055ca39b80c4531bbcd0727bba",
+ bankara:"9863ea4744730743268e2940396e21b891104ed40e2286789f05100b45a0b0fd",
+ xmatch:"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb",
+ event:"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac",
+ private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
+ battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1c9d8161c5dd",
  coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
  coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8"
 };
 const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x.node).filter(Boolean):[];
-const date=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toISOString();};
+const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
 const color=v=>v&&Number.isFinite(v.r)?"rgba("+[v.r,v.g,v.b].join(",")+",1)":"";
 const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
-const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",FEST:"フェスマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||String(v||"バトル"));
+const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",XMATCH:"Xマッチ",FEST:"フェスマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||"バトル");
+const battleModeCode=item=>{const raw=String(item?.vsMode?.mode||item?.vsMode?.name||"").toUpperCase();if(["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw))return raw;let id=String(item?.vsMode?.id||"");try{id=atob(id);}catch{}const m=/VsMode-(\\d+)/.exec(id);const n=m?Number(m[1]):NaN;return ({1:"REGULAR",6:"REGULAR",7:"REGULAR",8:"REGULAR",2:"BANKARA",51:"BANKARA",3:"X_MATCH",4:"LEAGUE",5:"PRIVATE"})[n]||"REGULAR";};
+const salmonTypeName=v=>({REGULAR:"通常",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
 async function query(id,variables,ctx){
  if(!ctx?.webServiceToken||!ctx?.bulletToken)throw Error("splatnet_tokens_missing");
  const language=ctx.language||"ja-JP",country=ctx.country||"JP";
@@ -52,13 +59,14 @@ async function mapLimit(items,limit,fn){
  }));
  return out;
 }
-function battleSummary(group,item){
- const mode=item.vsMode?.mode||item.vsMode?.name||"",rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"";
+function battleSummary(group,item,fallbackMode=""){
+ const mode=battleModeCode(item)||fallbackMode,rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"";
  const judgement=String(item.judgement||"").toUpperCase();
- return{id:item.id,modeId:item.vsMode?.id||"",date:date(group.startTime||item.playedTime),mode,battleType:battleTypeName(mode),rule,stage,result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
+ return{id:item.id,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode,battleType:battleTypeName(mode),rule,stage,result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
 }
 function salmonSummary(group,item){
- return{id:item.id,date:date(group.startTime||item.playedTime),type:group.rule||group.mode||"REGULAR",jobType:group.rule||group.mode||"REGULAR",mode:group.mode||"",rule:group.rule||"",stage:item.coopStage?.name||"",result:"",resultWave:null,danger:null,dangerLevel:null,score:null,waves:[],players:[],detailStatus:"pending"};
+ const type=salmonTypeName(group.rule||group.mode||item.rule||"REGULAR");
+ return{id:item.id,date:date(item.playedTime,group.startTime,group.endTime),type,jobType:type,mode:group.mode||"",rule:type,stage:item.coopStage?.name||"",result:"",resultWave:null,danger:null,dangerLevel:null,score:null,waves:[],players:[],detailStatus:"pending"};
 }
 function mapBattleDetail(summary,d){
  const x=d?.vsHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
@@ -80,7 +88,7 @@ function mapBattleDetail(summary,d){
  const teamColors=[color(my.color),...others.map(t=>color(t.color))];
  const scores=others.map(t=>t.result?.score).filter(v=>v!==null&&v!==undefined).map(Number);
  const ratios=others.map(t=>t.result?.paintRatio).filter(v=>v!==null&&v!==undefined).map(Number);
- return{...summary,date:date(x.playedTime||summary.date),mode:x.vsMode?.mode||summary.mode,battleType:battleTypeName(x.vsMode?.mode||summary.mode),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:my.result?.paintRatio??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0):null,teamPaint,teamColors,tricolor:others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null,detailStatus:"complete"};
+ return{...summary,date:date(x.playedTime,summary.date),mode:x.vsMode?.mode||summary.mode,battleType:battleTypeName(x.vsMode?.mode||summary.mode),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:my.result?.paintRatio??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0):null,teamPaint,teamColors,tricolor:others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null,detailStatus:"complete"};
 }
 function mapSalmonDetail(summary,d){
  const x=d?.coopHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
@@ -94,12 +102,36 @@ function mapSalmonDetail(summary,d){
  return{...summary,date:date(x.playedTime||summary.date),stage:x.coopStage?.name||summary.stage,result:resultWave===null?"":resultWave===0?"成功":"失敗",resultWave,danger:x.dangerRate??null,dangerLevel:x.dangerRate??null,score:x.jobScore??x.jobPoint??null,evaluation:x.afterGrade?.name||"",gold:x.myResult?.goldenDeliverCount??null,red:x.myResult?.deliverCount??null,rescue:x.myResult?.rescueCount??null,players:[...mine,...members],waves,bossResult:x.bossResult?.boss?.name||"",bossDefeated:!!x.bossResult?.hasDefeatBoss,bossStats,bosses,detailStatus:"complete"};
 }
 export async function fetchSplatnetSummaries(ctx){
- const [home,battles,coop]=await Promise.all([query(Q.home,{naCountry:ctx.country||"JP"},ctx),query(Q.battles,{},ctx),query(Q.coop,{},ctx)]);
- if(!battles.latestBattleHistories||!coop.coopResult)throw Error("splatnet_data_unavailable");
- const battleItems=nodes(battles.latestBattleHistories.historyGroups).flatMap(g=>nodes(g.historyDetails).map(item=>({group:g,item}))).slice(0,40);
- const coopItems=nodes(coop.coopResult.historyGroups).flatMap(g=>nodes(g.historyDetails).map(item=>({group:g,item}))).slice(0,40);
- const player=home.currentPlayer||{},battleRecords=battleItems.map(v=>battleSummary(v.group,v.item)),jobs=coopItems.map(v=>salmonSummary(v.group,v.item));
- return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:"",icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends:[],battles:battleRecords,jobs,counts:{battles:battleRecords.length,jobs:jobs.length},partial:{battleDetails:battleRecords.length,salmonDetails:jobs.length}};
+ const requests=[
+  ["home",query(Q.home,{naCountry:ctx.country||"JP"},ctx)],
+  ["latest",query(Q.battles,{},ctx)],
+  ["regular",query(Q.regular,{},ctx)],
+  ["bankara",query(Q.bankara,{},ctx)],
+  ["xmatch",query(Q.xmatch,{},ctx)],
+  ["event",query(Q.event,{},ctx)],
+  ["private",query(Q.private,{},ctx)],
+  ["coop",query(Q.coop,{},ctx)]
+ ];
+ const settled=await Promise.allSettled(requests.map(x=>x[1]));
+ const results={};let failures=0;
+ settled.forEach((result,i)=>{if(result.status==="fulfilled")results[requests[i][0]]=result.value;else failures++;});
+ const battleFields=[["latest","latestBattleHistories","REGULAR"],["regular","regularBattleHistories","REGULAR"],["bankara","bankaraBattleHistories","BANKARA"],["xmatch","xBattleHistories","X_MATCH"],["event","eventBattleHistories","LEAGUE"],["private","privateBattleHistories","PRIVATE"]];
+ const battleMap=new Map();
+ for(const [key,field,fallback] of battleFields){
+  const root=results[key]?.[field];
+  for(const group of nodes(root?.historyGroups))for(const item of nodes(group.historyDetails)){
+   if(!item?.id)continue;
+   const record=battleSummary(group,item,fallback),previous=battleMap.get(String(item.id));
+   if(!previous||(!previous.date&&record.date))battleMap.set(String(item.id),record);
+  }
+ }
+ const coopRoot=results.coop?.coopResult,coopMap=new Map();
+ for(const group of nodes(coopRoot?.historyGroups))for(const item of nodes(group.historyDetails))if(item?.id)coopMap.set(String(item.id),salmonSummary(group,item));
+ const battleRecords=[...battleMap.values()].sort((a,b)=>(Date.parse(b.date||"")||0)-(Date.parse(a.date||"")||0));
+ const jobs=[...coopMap.values()].sort((a,b)=>(Date.parse(b.date||"")||0)-(Date.parse(a.date||"")||0));
+ if(!battleRecords.length&&!jobs.length)throw Error("splatnet_data_unavailable");
+ const player=results.home?.currentPlayer||{};
+ return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:"",icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends:[],battles:battleRecords,jobs,counts:{battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,battleQueries:6,coopAvailable:!!coopRoot}};
 }
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
