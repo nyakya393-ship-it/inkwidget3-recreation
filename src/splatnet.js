@@ -28,7 +28,7 @@ async function query(id,variables,ctx){
  const r=await fetch(API,{method:"POST",headers,body:JSON.stringify({variables:variables||{},extensions:{persistedQuery:{version:1,sha256Hash:id}}}),signal:AbortSignal.timeout(18000)});
  if(r.status===401)throw Error("splatnet_token_invalid");
  if(r.status===429)throw Error("splatnet_rate_limited");
- if(!r.ok)throw Error("splatnet_query_failed");
+ if(!r.ok)throw Error("splatnet_query_http_"+r.status);
  const d=await r.json().catch(()=>null);
  if(!d||d.errors?.length||!d.data)throw Error("splatnet_query_rejected");
  return d.data;
