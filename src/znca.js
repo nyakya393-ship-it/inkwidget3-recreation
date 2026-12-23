@@ -138,7 +138,10 @@ export async function loginSplatNet3WithSession(env,key,sessionToken,coralToken,
  try{
   const user=await getNintendoUser(na.access_token),zncaVersion=await getZncaVersion(env,key);
   const webservice=await getSplatnetWebServiceToken(env,key,coralToken,coralUserId,naId,zncaVersion);
-  try{const config=await getSplatnetConfig();return await getBulletToken(webservice,user,config);}
-  finally{webservice.accessToken="";}
+  try{
+   const config=await getSplatnetConfig();
+   const bullet=await getBulletToken(webservice,user,config);
+   return {...bullet,webServiceToken:webservice.accessToken};
+  }finally{webservice.accessToken="";}
  }finally{na.id_token="";na.access_token="";}
 }
