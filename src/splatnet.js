@@ -26,10 +26,16 @@ async function query(id,variables,ctx){
   "Referer":"https://api.lp1.av5ja.srv.nintendo.net/?lang="+encodeURIComponent(language)+"&na_country="+encodeURIComponent(country)+"&na_lang="+encodeURIComponent(language)
  };
  const r=await fetch(API,{method:"POST",headers,body:JSON.stringify({variables:variables||{},extensions:{persistedQuery:{version:1,sha256Hash:id}}}),signal:AbortSignal.timeout(18000)});
+ const raw=await r.text();
+ const d=(()=>{try{return JSON.parse(raw);}catch{return null;}})();
  if(r.status===401)throw Error("splatnet_token_invalid");
  if(r.status===429)throw Error("splatnet_rate_limited");
- if(!r.ok)throw Error("splatnet_query_http_"+r.status);
- const d=await r.json().catch(()=>null);
+ if(!r.ok){
+  const apiCode=d?.errors?.[0]?.extensions?.code;
+  const apiMessage=d?.errors?.[0]?.message;
+  const detail=typeof apiCode==="string"&&/^[A-Z0-9_]{1,40}$/.test(apiCode)?apiCode:typeof apiMessage==="string"&&/^[A-Za-z0-9 _.-]{1,60}$/.test(apiMessage)?apiMessage.trim().replace(/[ .-]+/g,"_").toUpperCase():"UNKNOWN";
+  throw Error("splatnet_query_http_"+r.status+"_"+detail);
+ }
  if(!d||d.errors?.length||!d.data)throw Error("splatnet_query_rejected");
  return d.data;
 }
