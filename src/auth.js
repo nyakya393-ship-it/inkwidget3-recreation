@@ -312,7 +312,7 @@ async function syncSplatnet(request,env,url){
   return response({ok:true,details,syncedAt:new Date().toISOString()});
  }catch(error){
   const allowed=new Set(["splatnet_tokens_missing","splatnet_sync_phase_invalid","splatnet_sync_batch_invalid","splatnet_sync_kind_invalid","splatnet_token_invalid","splatnet_rate_limited","splatnet_data_unavailable","splatnet_query_failed","splatnet_query_rejected","splatnet_auth_refresh_failed","nintendo_session_expired","coral_auth_required","nxapi_client_credentials_not_configured","nxapi_client_credentials_rejected","nxapi_service_unavailable","nxapi_rate_limited","nxapi_version_unsupported","nxapi_scope_missing","nxapi_api_request_failed","nxapi_auth_unavailable","nxapi_refresh_invalid_grant","nxapi_version_unavailable","nxapi_webservice_f_failed","nxapi_webservice_encrypt_failed","coral_webservice_token_failed","coral_webservice_response_decryption_failed","coral_webservice_token_rejected","splatnet_config_unavailable","splatnet_webservice_page_failed","splatnet_webservice_token_invalid","splatnet_bullet_token_failed","nintendo_account_token_exchange_failed","nintendo_account_profile_failed"]);
-  return response({ok:false,error:allowed.has(error?.message)?error.message:"splatnet_sync_failed"},502);
+  const code=typeof error?.message==="string"&&/^splatnet_query_http_\\d{3}$/.test(error.message)?error.message:(allowed.has(error?.message)?error.message:"splatnet_sync_failed");\n  return response({ok:false,error:code},502);
  }finally{
   sessionToken="";coralToken="";bulletToken="";webServiceToken="";
   if(coralRecord)coralRecord.accessToken="";
