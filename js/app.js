@@ -3,7 +3,7 @@ const DB='inkwidget3-local',STORE='records';
 const ACCOUNT_KEY='iw3-active-account';
 let ACCOUNT=localStorage.getItem(ACCOUNT_KEY)||'demo-local';let accountList=[];
 let deleteDialogOpen=false,backupDialogOpen=false,listScrollTop=0;
-let syncBusy=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=false,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
+let syncBusy=false,syncRequested=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=false,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
 let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=false,analysisMode='battle',analysisDimension='all',filter={},theme=localStorage.getItem('iw3-theme')||'system',compact=localStorage.getItem('iw3-compact')==='true',animations=localStorage.getItem('iw3-animations')!=='false';
 let data={profile:null,friends:[],battles:[],jobs:[]};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -421,8 +421,8 @@ function needsCoopDetail(item){
  return item?.detailStatus!=="complete"&&!(Array.isArray(item?.players)&&item.players.length>=4&&Array.isArray(item?.waves)&&item.waves.length>0);
 }
 async function syncGameData(silent=false){
- if(syncBusy)return false;
- syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+ if(syncBusy){if(!silent){const alreadyRequested=syncRequested;syncRequested=true;if(!alreadyRequested)toast('同期中です。完了後に更新を実行します。');}return false;}
+ syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=false;button.setAttribute('aria-busy','true');}
  try{
   if(!authStatus.splatnetAuthenticated)await refreshAuthStatus();
   if(!authStatus.splatnetAuthenticated){
@@ -476,7 +476,7 @@ async function syncGameData(silent=false){
  }catch(error){
   if(!silent)toast('データを更新できませんでした：'+fmt(error.message||'network_error'));
   return false;
- }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}}
+ }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}if(syncRequested){syncRequested=false;queueMicrotask(()=>syncGameData(false));}}
 }
 async function startNintendoAuth(){
  if(!authConsentChecked||authLoginBusy||!authStatus.canStart)return;
