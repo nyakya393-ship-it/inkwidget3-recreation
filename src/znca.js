@@ -91,11 +91,12 @@ async function apiFetch(env,key,path,init,version=null,options={}){
    contentType:r?.headers.get("Content-Type")||"unknown",
    jsonParsed:d!==null,
    providerError,
-   retryAfter:retryAfterRaw,
+   retryAfter:retryAfterRaw??"not-provided",
    retryAfterSeconds,
-   retryAt,
-   rateLimitRemaining:r?.headers.get("X-RateLimit-Remaining")||null,
-   rateLimitReset:r?.headers.get("X-RateLimit-Reset")||null
+   retryAt:retryAt??"not-provided",
+   rateLimitRemaining:r?.headers.get("X-RateLimit-Remaining")??"not-provided",
+   rateLimitReset:r?.headers.get("X-RateLimit-Reset")??"not-provided",
+   responseHeaderNames:r?Array.from(r.headers.keys()).sort():[]
   });
   throw Error(d?.error==="service_unavailable"?"nxapi_service_unavailable":d?.error==="rate_limit"?"nxapi_rate_limited":d?.error==="unsupported_version"?"nxapi_version_unsupported":d?.error==="insufficient_scope"?"nxapi_scope_missing":"nxapi_api_request_failed");
  }
