@@ -459,14 +459,14 @@ async function syncGameData(silent=false){
    jobs:mergeSyncRecords(previous.jobs,initial.data.jobs)
   };
   if(!await saveAll()){data=previous;return false;}
-  const detailPlan=['battle','coop'].map(kind=>{const key=kind==='battle'?'battles':'jobs';return Math.ceil(Math.min(40,data[key].filter(kind==='battle'?needsBattleDetail:needsCoopDetail).length)/10);});
+  const detailPlan=['battle','coop'].map(kind=>{const key=kind==='battle'?'battles':'jobs';return Math.ceil(data[key].filter(kind==='battle'?needsBattleDetail:needsCoopDetail).length/10);});
   const totalBatches=detailPlan.reduce((sum,n)=>sum+n,0);let completedBatches=0;
   updateSyncProgress(totalBatches?20:90,'履歴を保存しました',totalBatches?'バトル・サーモンランの詳細を取得しています':'追加取得する詳細情報はありません');
   let detailFailures=0,stopDetails=false;
   for(const kind of ['battle','coop']){
    if(stopDetails)break;
    const key=kind==='battle'?'battles':'jobs';
-   const pending=data[key].filter(kind==='battle'?needsBattleDetail:needsCoopDetail).slice(0,40);
+   const pending=data[key].filter(kind==='battle'?needsBattleDetail:needsCoopDetail);
    for(let offset=0;offset<pending.length;offset+=10){
     const batch=pending.slice(offset,offset+10);
     try{
