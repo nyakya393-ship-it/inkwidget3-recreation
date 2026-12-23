@@ -282,7 +282,7 @@ async function syncSplatnet(request,env,url){
  const hash=await digest(sessionId);
  const row=await env.DB.prepare("SELECT token_ciphertext,expires_at,coral_access_token_ciphertext,coral_expires_at,coral_user_id,nintendo_user_id,splatnet_bullet_token_ciphertext,splatnet_expires_at,splatnet_version,splatnet_language,splatnet_country FROM auth_sessions WHERE session_id_hash=?").bind(hash).first();
  if(!row||Number(row.expires_at)<=Date.now())return response({ok:false,error:"nintendo_session_expired"},401);
- let sessionToken="",coralToken="",bulletToken="",webServiceToken="",coralRecord=null,fresh=null;
+ let sessionToken="",coralToken="",bulletToken="",webServiceToken="",coralRecord=null,fresh=null,ctx=null;
  let version=row.splatnet_version||"8.0.0",language=row.splatnet_language||"ja-JP",country=row.splatnet_country||"JP";
  try{
   sessionToken=await decryptSecret(env,row.token_ciphertext,"session:"+hash);
@@ -303,7 +303,7 @@ async function syncSplatnet(request,env,url){
   const encryptedBullet=await encryptSecret(env,bulletToken,"splatnet:"+hash);
   await env.DB.prepare("UPDATE auth_sessions SET splatnet_bullet_token_ciphertext=?,splatnet_expires_at=?,splatnet_version=?,splatnet_language=?,splatnet_country=?,updated_at=? WHERE session_id_hash=?")
    .bind(encryptedBullet,fresh.expiresAt,version,language,country,Date.now(),hash).run();
-  const ctx={bulletToken,webServiceToken,version,language,country,nickname:coralRecord?.nickname||"",icon:coralRecord?.iconUri||""};
+  ctx={bulletToken,webServiceToken,version,language,country,nickname:coralRecord?.nickname||"",icon:coralRecord?.iconUri||""};
   if(phase==="start"){
    const data=await fetchSplatnetSummaries(ctx);
    return response({ok:true,data,syncedAt:new Date().toISOString()});
@@ -317,6 +317,7 @@ async function syncSplatnet(request,env,url){
   sessionToken="";coralToken="";bulletToken="";webServiceToken="";
   if(coralRecord)coralRecord.accessToken="";
   if(fresh){fresh.bulletToken="";fresh.webServiceToken="";}
+  if(ctx){ctx.bulletToken="";ctx.webServiceToken="";}
  }
 }
 async function logout(request, env, url) {
