@@ -428,10 +428,10 @@ function hideSyncProgress(){
  syncProgress.visible=false;const panel=$('#sync-progress');if(panel)panel.hidden=true;
 }
 function needsBattleDetail(item){
- return item?.detailStatus!=="complete"&&!(Array.isArray(item?.players)&&item.players.length>0);
+ return item?.detailStatus!=="complete";
 }
 function needsCoopDetail(item){
- return item?.detailStatus!=="complete"&&!(Array.isArray(item?.players)&&item.players.length>=4&&Array.isArray(item?.waves)&&item.waves.length>0);
+ return item?.detailStatus!=="complete";
 }
 async function syncGameData(silent=false){
  if(syncBusy){if(!silent)toast('現在データを同期しています。完了するまでお待ちください。');return false;}
