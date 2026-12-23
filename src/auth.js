@@ -2,7 +2,7 @@ import { clearZncaClientToken, loginCoralWithSessionToken, loginSplatNet3WithSes
 import { fetchSplatnetDetails, fetchSplatnetSummaries } from "./splatnet.js";
 const NA_CLIENT_ID = "71b963c1b7b6d119";
 const NA_REDIRECT_URI = "npf71b963c1b7b6d119://auth";
-const NA_SCOPE = "openid user user.birthday user.screenName";
+const NA_SCOPE = "openid user user.birthday user.mii user.screenName";
 const FLOW_COOKIE = "iw3_auth_flow";
 const SESSION_COOKIE = "iw3_auth_session";
 const encoder = new TextEncoder();
