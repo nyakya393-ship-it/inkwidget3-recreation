@@ -18,3 +18,10 @@ test("Salmon Run wave clear state follows resultWave",()=>{
  assert.equal(isSalmonWaveCleared(2,1),true);assert.equal(isSalmonWaveCleared(2,2),false);
  assert.equal(isSalmonWaveCleared(2,3),false);
 });
+test("missing or invalid Salmon Run wave values remain unknown",()=>{
+ assert.equal(isSalmonWaveCleared(null,1),null);
+ assert.equal(isSalmonWaveCleared(undefined,1),null);
+ assert.equal(isSalmonWaveCleared("",1),null);
+ assert.equal(isSalmonWaveCleared("not-a-number",1),null);
+ assert.equal(isSalmonWaveCleared(2,null),null);
+});
