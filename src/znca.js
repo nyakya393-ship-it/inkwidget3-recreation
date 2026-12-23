@@ -146,7 +146,7 @@ async function getBulletToken(webserviceToken,user,config){
   "X-NACOUNTRY":user.country,"X-Requested-With":"com.nintendo.znca","X-Web-View-Ver":version
  },body:"",signal:AbortSignal.timeout(15000)});
  const token=await readJson(r);
- if(r.status!==200||typeof token?.bulletToken!=="string")throw Error(r.status===401?"splatnet_webservice_token_invalid":r.status===429?"splatnet_rate_limited":"splatnet_bullet_token_failed");
+ if(!r.ok||typeof token?.bulletToken!=="string")throw Error(r.status===401?"splatnet_webservice_token_invalid":r.status===429?"splatnet_rate_limited":"splatnet_bullet_token_failed");
  return{bulletToken:token.bulletToken,language:token.lang||language,country:user.country,version,expiresAt:Date.now()+2*60*60*1000};
 }
 export async function loginSplatNet3WithSession(env,key,sessionToken,coralToken,coralUserId,naId){
