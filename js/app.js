@@ -414,6 +414,18 @@ function mergeSyncRecords(previous,next){
   return (Number.isFinite(right)?right:0)-(Number.isFinite(left)?left:0);
  });
 }
+function updateSyncProgress(percent,title,detail){
+ syncProgress={visible:true,percent:Math.max(0,Math.min(100,Math.round(percent))),title,detail};
+ const panel=$('#sync-progress');if(!panel)return;
+ panel.hidden=false;panel.setAttribute('aria-label',title+' '+syncProgress.percent+'%');
+ const bar=panel.querySelector('.sync-progress-fill');if(bar)bar.style.width=syncProgress.percent+'%';
+ const value=panel.querySelector('[data-sync-percent]');if(value)value.textContent=syncProgress.percent+'%';
+ const heading=panel.querySelector('[data-sync-title]');if(heading)heading.textContent=title;
+ const caption=panel.querySelector('[data-sync-detail]');if(caption)caption.textContent=detail;
+}
+function hideSyncProgress(){
+ syncProgress.visible=false;const panel=$('#sync-progress');if(panel)panel.hidden=true;
+}
 function needsBattleDetail(item){
  return item?.detailStatus!=="complete"&&!(Array.isArray(item?.players)&&item.players.length>0);
 }
@@ -422,7 +434,7 @@ function needsCoopDetail(item){
 }
 async function syncGameData(silent=false){
  if(syncBusy){if(!silent){const alreadyRequested=syncRequested;syncRequested=true;if(!alreadyRequested)toast('同期中です。完了後に更新を実行します。');}return false;}
- syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=false;button.setAttribute('aria-busy','true');}
+ syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=false;button.setAttribute('aria-busy','true');}updateSyncProgress(3,'データを同期しています','SplatNet 3に接続しています');
  try{
   if(!authStatus.splatnetAuthenticated)await refreshAuthStatus();
   if(!authStatus.splatnetAuthenticated){
@@ -435,6 +447,7 @@ async function syncGameData(silent=false){
    if(!response.ok||!result?.ok)throw Error(result?.error||'sync_failed');
    return result;
   };
+  updateSyncProgress(8,'データを同期しています','バトル・サーモンランの履歴を取得しています');
   const initial=await send({phase:'start'});
   if(!initial.data)throw Error('sync_data_missing');
   const previous=data;
@@ -445,6 +458,9 @@ async function syncGameData(silent=false){
    jobs:mergeSyncRecords(previous.jobs,initial.data.jobs)
   };
   if(!await saveAll()){data=previous;return false;}
+  const detailPlan=['battle','coop'].map(kind=>{const key=kind==='battle'?'battles':'jobs';return Math.ceil(Math.min(40,data[key].filter(kind==='battle'?needsBattleDetail:needsCoopDetail).length)/10);});
+  const totalBatches=detailPlan.reduce((sum,n)=>sum+n,0);let completedBatches=0;
+  updateSyncProgress(totalBatches?20:90,'履歴を保存しました',totalBatches?'バトル・サーモンランの詳細を取得しています':'追加取得する詳細情報はありません');
   let detailFailures=0,stopDetails=false;
   for(const kind of ['battle','coop']){
    if(stopDetails)break;
@@ -457,17 +473,21 @@ async function syncGameData(silent=false){
      const before=data;
      data={...data,[key]:mergeSyncRecords(data[key],result.details)};
      if(!await saveAll()){data=before;throw Error('local_save_failed');}
+     completedBatches++;updateSyncProgress(20+Math.round(70*completedBatches/totalBatches),'詳細情報を取得しています','詳細 '+completedBatches+'/'+totalBatches+' 回');
     }catch(error){
      detailFailures+=batch.length;
+     updateSyncProgress(20+Math.round(70*completedBatches/Math.max(1,totalBatches)),'詳細情報の取得を一部中断しました','取得できた履歴を保存しています');
      stopDetails=true;
      break;
     }
    }
   }
+  updateSyncProgress(96,'同期データを確認しています','保存内容を確認しています');
   render();
   const pendingBattles=data.battles.filter(needsBattleDetail).length;
   const pendingJobs=data.jobs.filter(needsCoopDetail).length;
   const incomplete=pendingBattles+pendingJobs;
+  updateSyncProgress(100,'同期が完了しました','バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件');
   if(!silent){
    toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(incomplete?'（詳細未取得 '+incomplete+'件）':''));
    if(detailFailures||incomplete)toast('一部の詳細情報は次回の更新時に再取得します。');
@@ -476,7 +496,7 @@ async function syncGameData(silent=false){
  }catch(error){
   if(!silent)toast('データを更新できませんでした：'+fmt(error.message||'network_error'));
   return false;
- }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}if(syncRequested){syncRequested=false;queueMicrotask(()=>syncGameData(false));}}
+ }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}setTimeout(hideSyncProgress,1800);if(syncRequested){syncRequested=false;queueMicrotask(()=>syncGameData(false));}}
 }
 async function startNintendoAuth(){
  if(!authConsentChecked||authLoginBusy||!authStatus.canStart)return;
