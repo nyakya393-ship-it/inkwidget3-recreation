@@ -415,6 +415,19 @@ function mergeSyncRecords(previous,next){
   return (Number.isFinite(right)?right:0)-(Number.isFinite(left)?left:0);
  });
 }
+function canonicalBattleRecord(item){
+ if(!item?.id||!item?.modeId)return item;
+ try{
+  const decode=value=>{const s=String(value).replace(/-/g,"+").replace(/_/g,"/");return atob(s+"=".repeat((4-s.length%4)%4));};
+  const raw=decode(item.id);if(!raw.includes("RECENT"))return item;
+  const modeRaw=decode(item.modeId),number=Number(/VsMode-(\\d+)/.exec(modeRaw)?.[1]);
+  const mode=({1:"REGULAR",6:"REGULAR",7:"REGULAR",8:"REGULAR",2:"BANKARA",51:"BANKARA",3:"XMATCH",4:"LEAGUE",5:"PRIVATE"})[number];
+  return mode?{...item,id:btoa(raw.replace("RECENT",mode))}:item;
+ }catch{return item;}
+}
+function mergeBattleSyncRecords(previous,next){
+ return mergeSyncRecords((Array.isArray(previous)?previous:[]).map(canonicalBattleRecord),(Array.isArray(next)?next:[]).map(canonicalBattleRecord));
+}
 function updateSyncProgress(percent,title,detail){
  syncProgress={visible:true,percent:Math.max(0,Math.min(100,Math.round(percent))),title,detail};
  const panel=$('#sync-progress');if(!panel)return;
@@ -456,7 +469,7 @@ async function syncGameData(silent=false){
   data={
    profile:initial.data.profile?.name?{...previous.profile,...initial.data.profile}:previous.profile,
    friends:Array.isArray(initial.data.friends)&&initial.data.friends.length?mergeSyncRecords(previous.friends,initial.data.friends):previous.friends,
-   battles:mergeSyncRecords(previous.battles,initial.data.battles),
+   battles:mergeBattleSyncRecords(previous.battles,initial.data.battles),
    jobs:mergeSyncRecords(previous.jobs,initial.data.jobs)
   };
   if(!await saveAll()){data=previous;return false;}
