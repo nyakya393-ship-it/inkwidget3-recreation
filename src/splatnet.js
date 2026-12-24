@@ -182,11 +182,11 @@ export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
  if(kind==="battle")return mapLimit(items,2,async item=>{
   const summary={id:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
-  try{return mapBattleDetail(summary,await query(Q.battleDetail,{vsResultId:convertBattleDetailId(summary.id,summary.modeId)},ctx));}catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;return summary;}
+  try{return mapBattleDetail(summary,await query(Q.battleDetail,{vsResultId:convertBattleDetailId(summary.id,summary.modeId)},ctx));}catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;const message=String(error?.message||"detail_fetch_failed");const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";console.warn("[splatnet] battle detail unavailable",{error:safeError});return{...summary,detailStatus:"failed",detailError:safeError};}
  });
  if(kind==="coop")return mapLimit(items,2,async item=>{
   const summary={id:String(item.id||""),detailStatus:"pending"};
-  try{return mapSalmonDetail(summary,await query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx));}catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;return summary;}
+  try{return mapSalmonDetail(summary,await query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx));}catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;const message=String(error?.message||"detail_fetch_failed");const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";console.warn("[splatnet] Salmon Run detail unavailable",{error:safeError});return{...summary,detailStatus:"failed",detailError:safeError};}
  });
  throw Error("splatnet_sync_kind_invalid");
 }
