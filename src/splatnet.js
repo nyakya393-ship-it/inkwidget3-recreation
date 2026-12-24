@@ -19,14 +19,16 @@ const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v===
 const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1)));return "rgb("+channels.join(",")+")";};
 const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
 export function mapSplatnetFriend(friend){
- const state=String(friend?.onlineState||"OFFLINE").toUpperCase();
+ const rawState=friend?.onlineState;
+ const hasState=typeof rawState==="string"&&rawState.length>0;
+ const state=hasState?rawState.toUpperCase():"UNKNOWN";
  const status=({
   OFFLINE:"オフライン",ONLINE:"オンライン",
   VS_MODE_MATCHING:"バトルマッチング中",VS_MODE_FIGHTING:"バトル中",
   COOP_MODE_MATCHING:"バイトマッチング中",COOP_MODE_FIGHTING:"バイト中",
   MINI_GAME_PLAYING:"ミニゲーム中"
- })[state]||"オンライン";
- const online=state!=="OFFLINE";
+ })[state]||(hasState?"オンライン":"状態不明");
+ const online=state==="OFFLINE"?false:["ONLINE","VS_MODE_MATCHING","COOP_MODE_MATCHING","MINI_GAME_PLAYING","VS_MODE_FIGHTING","COOP_MODE_FIGHTING"].includes(state)?true:null;
  return{
   id:String(friend?.id||friend?.playerName||friend?.nickname||""),
   name:friend?.playerName||friend?.nickname||"",
@@ -170,11 +172,11 @@ export async function fetchSplatnetSummaries(ctx){
  const player=results.home?.currentPlayer||{};
  const friendNodes=nodes(results.friends?.friends);
  const homeFriendNodes=nodes(results.home?.friends);
- const friendSource=results.friends?friendNodes:homeFriendNodes;
+ const friendSource=results.friends?.friends?friendNodes:homeFriendNodes;
  const friends=friendSource.map(mapSplatnetFriend).filter(friend=>friend.name);
  const background=player.nameplate?.background;
  const badges=(player.nameplate?.badges||[]).filter(Boolean).map(b=>({name:b.id||"",image:b.image?.url||"",description:b.description||""}));
- return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:background?{name:background.id||"",image:background.image?.url||""}:"",badges,icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends,battles:battleRecords,jobs,counts:{friends:friends.length,battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,successfulQueryNames:settled.filter(result=>result.status==="fulfilled").map(result=>result.key),queryStatus:Object.fromEntries(settled.map(result=>[result.key,result.status])),battleQueries:6,failedBattleQueries:failedBattleQueries.length,battleSourceCounts:Object.fromEntries(battleFields.map(([key,field])=>[key,nodes(results[key]?.[field]?.historyGroups).reduce((sum,group)=>sum+nodes(group?.historyDetails).length,0)])),friendQueryAvailable:!!results.friends,friendCount:friends.length,homeFriendFallback:!results.friends&&homeFriendNodes.length>0,coopAvailable:!!coopRoot,coopCount:jobs.length}};
+ return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:background?{name:background.id||"",image:background.image?.url||""}:"",badges,icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends,battles:battleRecords,jobs,counts:{friends:friends.length,battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,successfulQueryNames:settled.filter(result=>result.status==="fulfilled").map(result=>result.key),queryStatus:Object.fromEntries(settled.map(result=>[result.key,result.status])),battleQueries:6,failedBattleQueries:failedBattleQueries.length,battleSourceCounts:Object.fromEntries(battleFields.map(([key,field])=>[key,nodes(results[key]?.[field]?.historyGroups).reduce((sum,group)=>sum+nodes(group?.historyDetails).length,0)])),friendQueryAvailable:!!results.friends?.friends,friendCount:friends.length,homeFriendFallback:!results.friends?.friends&&homeFriendNodes.length>0,coopAvailable:!!coopRoot,coopCount:jobs.length}};
 }
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
