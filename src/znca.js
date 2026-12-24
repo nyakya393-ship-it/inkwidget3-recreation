@@ -183,7 +183,7 @@ async function getBulletToken(webserviceToken,user,config){
   "Accept":"*/*","Accept-Encoding":"gzip, deflate","Accept-Language":language,
   "Content-Type":"application/json","Cookie":"_gtoken="+webserviceToken.accessToken+"; _dnt=1",
   "Origin":origin,"Referer":referer,"Sec-Fetch-Dest":"empty","Sec-Fetch-Mode":"cors","Sec-Fetch-Site":"same-origin",
-  "User-Agent":"Mozilla/5.0 (Linux; Android 11; sdk_gphone_arm64 Build/RSR1.210722.013.A6; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36",
+  "User-Agent":"Mozilla/5.0 (Linux; Android 14; Pixel 7a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Mobile Safari/537.36",
   "X-NACOUNTRY":user.country,"X-Requested-With":"com.nintendo.znca","X-Web-View-Ver":version
  },body:"",signal:AbortSignal.timeout(15000)});
  const token=await readJson(r);
