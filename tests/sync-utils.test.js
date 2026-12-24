@@ -267,3 +267,31 @@ test("Battle summaries from latest and mode feeds deduplicate by normalized hist
   assert.equal(result.partial.failedQueries,0);
  }finally{global.fetch=originalFetch;}
 });
+
+
+test("Battle records remain complete when opponent result stats are null",()=>{
+ const player=(name,isMyself=false)=>({name,isMyself,weapon:{name:"スプラシューター"},paint:900,kill:isMyself?3:null,assist:isMyself?1:null,death:isMyself?2:null,specials:isMyself?2:null});
+ const base={date:"2026-12-24T00:00:00.000Z",detailStatus:"complete",stage:"ステージ",rule:"ナワバリバトル",players:[player("自分",true),...Array.from({length:7},(_,i)=>player("相手"+i))]};
+ assert.equal(isBattleDetailIncomplete(base),false);
+});
+
+test("Early-failure Salmon Run details are complete with the waves actually played",()=>{
+ const players=Array.from({length:4},(_,i)=>({name:"プレイヤー"+i,weapons:["スプラシューター"],gold:2,red:5,goldenAssist:0,rescue:1,revives:0,defeatEnemyCount:8}));
+ const waves=[{waveNumber:1,quota:null,delivered:null,tide:"通常"},{waveNumber:2,quota:null,delivered:null,tide:"満潮"}];
+ const record={date:"2026-12-24T00:00:00.000Z",detailStatus:"complete",stage:"アラマキ砦",resultWave:2,danger:180,score:null,players,waves};
+ assert.equal(isCoopDetailIncomplete(record),false);
+});
+
+test("Private Salmon Run records may omit the score",()=>{
+ const players=Array.from({length:4},(_,i)=>({name:"プレイヤー"+i,weapons:["スプラシューター"],gold:5,red:10,goldenAssist:1,rescue:2,revives:1,defeatEnemyCount:20}));
+ const waves=Array.from({length:3},()=>({quota:null,delivered:null,tide:"通常"}));
+ const record={date:"2026-12-24T00:00:00.000Z",detailStatus:"complete",stage:"アラマキ砦",resultWave:0,danger:200,score:null,mode:"PRIVATE",players,waves};
+ assert.equal(isCoopDetailIncomplete(record),false);
+});
+
+test("Team contest Salmon Run completion expects five waves when all waves were cleared",()=>{
+ const players=Array.from({length:4},(_,i)=>({name:"プレイヤー"+i,weapons:["スプラシューター"],gold:5,red:10,goldenAssist:1,rescue:2,revives:1,defeatEnemyCount:20}));
+ const waves=Array.from({length:5},()=>({quota:null,delivered:null,tide:"通常"}));
+ const record={date:"2026-12-24T00:00:00.000Z",detailStatus:"complete",stage:"スメーシーワールド",resultWave:0,danger:200,score:1000,mode:"TEAM_CONTEST",players,waves};
+ assert.equal(isCoopDetailIncomplete(record),false);
+});
