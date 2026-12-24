@@ -235,11 +235,12 @@ export {mapBattleDetail};
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
  if(kind==="battle"){
-  let lastRequestAt=0;
+  let nextRequestAt=0;
   const pacedQuery=(id,variables)=>withRateLimitRetry(async()=>{
-   const delay=Math.max(0,350-(Date.now()-lastRequestAt));
-   if(delay)await wait(delay);
-   lastRequestAt=Date.now();
+   const startAt=Math.max(Date.now(),nextRequestAt);
+   nextRequestAt=startAt+350;
+   const delay=startAt-Date.now();
+   if(delay>0)await wait(delay);
    return query(id,variables,ctx);
   });
   return mapLimit(items,2,async(item)=>{
@@ -275,13 +276,14 @@ export async function fetchSplatnetDetails(ctx,kind,items){
   });
  }
  if(kind==="coop"){
-  let lastRequestAt=0;
+  let nextRequestAt=0;
   return mapLimit(items,2,async(item)=>{
    const summary={id:String(item.id||""),detailStatus:"pending"};
    const run=()=>withRateLimitRetry(async()=>{
-    const delay=Math.max(0,350-(Date.now()-lastRequestAt));
-    if(delay)await wait(delay);
-    lastRequestAt=Date.now();
+    const startAt=Math.max(Date.now(),nextRequestAt);
+    nextRequestAt=startAt+350;
+    const delay=startAt-Date.now();
+    if(delay>0)await wait(delay);
     return query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx);
    });
    try{return mapSalmonDetail(summary,await run());}catch(error){
