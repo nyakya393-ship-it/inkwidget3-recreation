@@ -202,8 +202,8 @@ export async function fetchSplatnetSummaries(ctx){
   const root=results[key]?.[field];
   for(const group of nodes(root?.historyGroups))for(const item of nodes(group.historyDetails)){
    if(!item?.id)continue;
-   const record=battleSummary(group,item,fallback),previous=battleMap.get(String(item.id));
-   if(!previous||(!previous.date&&record.date))battleMap.set(String(item.id),record);
+   const record=battleSummary(group,item,fallback),canonicalId=String(record.id||item.id),previous=battleMap.get(canonicalId);
+   if(!previous||(!previous.date&&record.date))battleMap.set(canonicalId,record);
   }
  }
  const coopRoot=results.coop?.coopResult,coopMap=new Map();
