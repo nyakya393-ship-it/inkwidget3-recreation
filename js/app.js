@@ -593,7 +593,7 @@ async function syncGameData(silent=false){
      const id=String(older.id||'');
      if(!id||knownBattleIds.has(id)||queuedBattleIds.has(id))continue;
      knownBattleIds.add(id);queuedBattleIds.add(id);
-     discovered.push({id,modeId,mode:detail.mode||source?.mode||'',battleType:detail.battleType||source?.battleType||'',date:'',detailStatus:'pending'});
+     discovered.push({id,modeId:'',date:'',detailStatus:'pending'});
     }
     const before=data;
     data={...data,battles:mergeSyncRecords(merged,discovered)};
