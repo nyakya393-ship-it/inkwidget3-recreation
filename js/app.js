@@ -1,3 +1,4 @@
+import {isBattleDetailIncomplete,isCoopDetailIncomplete} from '../src/sync-utils.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DB='inkwidget3-local',STORE='records';
 const ACCOUNT_KEY='iw3-active-account';
@@ -542,26 +543,8 @@ function hideSyncProgress(){
 function hasValidRecordDate(item){
  return !!item?.date&&Number.isFinite(Date.parse(String(item.date)));
 }
-function needsBattleDetail(item){
- if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
- const players=Array.isArray(item.players)?item.players:[];
- const own=players.find(player=>player?.isMyself);
- const missingPlayers=players.length<8||players.some(player=>!String(player?.name||"").trim()||!weaponLabel(player?.weapon));
- const missingOwnStats=!own||own.kill===null||own.kill===undefined||own.death===null||own.death===undefined||own.specials===null||own.specials===undefined;
- const missingMatchInfo=!String(item.stage||"").trim()||!String(item.rule||"").trim();
- const festival=/FEST|フェス|トリカラ/i.test(String(item.mode||"")+" "+String(item.battleType||""));
- const missingFaction=festival&&players.some(player=>!String(player?.faction||"").trim());
- return missingPlayers||missingOwnStats||missingMatchInfo||missingFaction;
-}
-function needsCoopDetail(item){
- if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
- const players=Array.isArray(item.players)?item.players:[];
- const waves=Array.isArray(item.waves)?item.waves:[];
- const missingPlayers=players.length<4||players.some(player=>!String(player?.name||"").trim()||!Array.isArray(player?.weapons)||!player.weapons.length);
- const missingWaves=waves.length<3||waves.some(wave=>wave?.quota===null||wave?.quota===undefined||wave?.delivered===null||wave?.delivered===undefined);
- const missingJobInfo=!String(item.stage||"").trim()||item.resultWave===null||item.resultWave===undefined;
- return missingPlayers||missingWaves||missingJobInfo;
-}
+function needsBattleDetail(item){return isBattleDetailIncomplete(item);}
+function needsCoopDetail(item){return isCoopDetailIncomplete(item);}
 async function syncGameData(silent=false){
  if(syncBusy){if(!silent)toast('現在データを同期しています。完了するまでお待ちください。');return false;}
  syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=false;button.setAttribute('aria-busy','true');}updateSyncProgress(3,'データを同期しています','SplatNet 3に接続しています');
