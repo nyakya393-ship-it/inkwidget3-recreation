@@ -292,5 +292,6 @@ export async function fetchSplatnetDetails(ctx,kind,items){
    return{...summary,detailStatus:"failed",detailError:safeError,historyLinkVersion:1,historyLinksAvailable:false};
   }
  });
+ }
  throw Error("splatnet_sync_kind_invalid");
 }
