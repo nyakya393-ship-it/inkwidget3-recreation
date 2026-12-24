@@ -726,3 +726,13 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-stage-score{left:0;right:0;width:100%}
 @media(max-width:390px){.iw3-battle-stage-visual{width:84%}.iw3-battle-result{top:-20px;left:0}}
 @media(min-width:650px){.iw3-battle-stage-visual{width:84%}}
+
+
+/* Rounded stage photo and reference-sized result label */
+.iw3-battle-stage-visual{border-radius:15px}
+.iw3-battle-stage-visual .iw3-battle-stage-image,.iw3-battle-stage-visual .iw3-battle-stage-shade{border-radius:15px}
+.iw3-battle-result{top:-26px;left:0;font-size:32px;line-height:1.05}
+.iw3-battle-score-bar{border-radius:0 0 15px 15px}
+.iw3-battle-score-bar>i:first-child{border-bottom-left-radius:15px}
+.iw3-battle-score-bar>i:last-child{border-bottom-right-radius:15px}
+@media(max-width:390px){.iw3-battle-result{top:-24px;left:0;font-size:29px}.iw3-battle-stage-visual{border-radius:14px}.iw3-battle-stage-visual .iw3-battle-stage-image,.iw3-battle-stage-visual .iw3-battle-stage-shade{border-radius:14px}}
