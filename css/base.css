@@ -829,3 +829,31 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 /* Icon-only back navigation, matching the reference arrow control. */
 .back-button{width:36px;height:36px;min-width:36px;padding:0;justify-content:center;border-radius:10px}
 .back-button .material-symbols-rounded{font-size:22px}
+
+
+/* Compact battle history rows: text result at left, weapon art, no ink swatches. */
+.battle-list-options{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.battle-list-options>span{font-size:10px;font-weight:750;color:var(--muted)}
+.group-toggle{min-height:29px;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-size:10px;font-weight:800}
+.group-toggle.is-on{background:var(--accent);border-color:var(--accent);color:#fff}
+.list-filter-panel{margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.list-filter-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.list-filter-heading>b{font-size:11px}
+.list-filter-heading .filter-clear{min-height:28px;padding:5px 9px}
+.list-filter-panel .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;overflow:visible}
+.list-filter-panel .filter-control{min-width:0;gap:4px}
+.list-filter-panel .filter-control>span,.list-filter-panel .filter-search>span{font-size:9px;color:var(--muted);font-weight:750}
+.list-filter-panel .filter-select,.list-filter-panel .filter-search input{width:100%;min-width:0;max-width:none;min-height:35px;box-sizing:border-box;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface,var(--paper));color:var(--ink);font-size:10px}
+.list-filter-panel .filter-search{display:grid;grid-column:1/-1;gap:4px}
+.battle-record{min-height:58px;gap:8px;padding:6px 9px}
+.battle-record .record-result-text{width:43px;flex:none;text-align:left;font-size:12px;font-weight:950;letter-spacing:-.04em}
+.record-result-text.win{color:#e34b82}.record-result-text.lose{color:#4387c5}.record-result-text.draw{color:var(--muted)}
+.record-weapon{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--soft);overflow:hidden}
+.record-weapon img{width:100%;height:100%;object-fit:contain}
+.record-weapon .material-symbols-rounded{font-size:22px;color:var(--muted)}
+.battle-record .record-copy{gap:1px}
+.battle-record .record-copy>b{font-size:11px;line-height:1.2}
+.battle-record .record-copy>small{font-size:8px;margin:0;line-height:1.2}
+.battle-record .record-copy .record-score{font-size:10px;margin:1px 0 0;line-height:1.2}
+.battle-record .record-trailing>.material-symbols-rounded{font-size:16px}
+@media(max-width:390px){.battle-record{gap:6px;min-height:54px;padding:5px 7px}.battle-record .record-result-text{width:36px;font-size:10px}.record-weapon{width:32px;height:32px}.battle-record .record-copy>b{font-size:10px}.battle-record .record-copy>small{font-size:7px}.battle-record .record-copy .record-score{font-size:9px}.list-filter-panel{padding:8px}}
