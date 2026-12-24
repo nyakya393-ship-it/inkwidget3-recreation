@@ -51,7 +51,7 @@ const normalizeBattleMode=(value,fallback="REGULAR")=>{const raw=String(value||"
 function canonicalBattleHistoryId(id,modeId){
  try{
   const decoded=atob(String(id));if(!decoded.includes("RECENT"))return id;
-  const mode=({REGULAR:"REGULAR",BANKARA:"BANKARA",X_MATCH:"XMATCH",XMATCH:"XMATCH",LEAGUE:"LEAGUE",FEST:"FEST",PRIVATE:"PRIVATE"})[battleModeCode({modeId})];
+  const mode=({REGULAR:"REGULAR",BANKARA:"BANKARA",X_MATCH:"XMATCH",XMATCH:"XMATCH",LEAGUE:"LEAGUE",FEST:"FEST",PRIVATE:"PRIVATE"})[battleModeCode({vsMode:{id:modeId}})];
   return mode?btoa(decoded.replace("RECENT",mode)):id;
  }catch{return id;}
 }
