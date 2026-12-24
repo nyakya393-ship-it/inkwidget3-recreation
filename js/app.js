@@ -591,6 +591,28 @@ async function syncGameData(silent=false){
    if(!response.ok||!result?.ok)throw Error(result?.error||'sync_failed');
    return result;
   };
+  // Split non-auth batch failures so one bad batch cannot block all remaining records.
+  const sendDetails=async(kind,items)=>{
+   const run=async(group)=>{
+    try{
+     const result=await send({phase:'details',kind,items:group.map(item=>({id:String(item.id),modeId:String(item.modeId||'')}))});
+     if(!Array.isArray(result.details))throw Error(kind+'_detail_response_invalid');
+     return result.details;
+    }catch(error){
+     const code=String(error?.message||'detail_batch_failed');
+     if(/token_invalid|auth|rate_limit|nintendo_session_expired/i.test(code))throw error;
+     if(group.length===1){
+      const safe=/^[A-Za-z0-9_.-]{1,80}$/.test(code)?code:'detail_batch_failed';
+      return[{id:String(group[0]?.id||''),detailStatus:'failed',detailError:safe}];
+     }
+     const middle=Math.ceil(group.length/2);
+     const left=await run(group.slice(0,middle));
+     const right=await run(group.slice(middle));
+     return[...left,...right];
+    }
+   };
+   return run(items);
+  };
   updateSyncProgress(8,'データを同期しています','バトル・サーモンランの履歴を取得しています');
   const initial=await send({phase:'start'});
   if(!initial.data)throw Error('sync_data_missing');
@@ -612,9 +634,7 @@ async function syncGameData(silent=false){
   while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopBattleDetails){
    const batch=battleQueue.splice(0,Math.min(10,MAX_BATTLE_DETAILS_PER_SYNC-battleDetailsFetched));
    try{
-    const result=await send({phase:'details',kind:'battle',items:batch.map(item=>({id:String(item.id),modeId:String(item.modeId||'')}))});
-    if(!Array.isArray(result.details))throw Error('battle_detail_response_invalid');
-    const details=result.details;
+    const details=await sendDetails('battle',batch);
     const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
     const merged=mergeSyncRecords(data.battles,checkedDetails),discovered=[];
     for(const detail of checkedDetails){
@@ -651,9 +671,7 @@ async function syncGameData(silent=false){
   while(coopQueue.length&&coopDetailsFetched<MAX_COOP_DETAILS_PER_SYNC&&!stopCoopDetails){
    const batch=coopQueue.splice(0,Math.min(10,MAX_COOP_DETAILS_PER_SYNC-coopDetailsFetched));
    try{
-    const result=await send({phase:'details',kind:'coop',items:batch.map(item=>({id:String(item.id),modeId:''}))});
-    if(!Array.isArray(result.details))throw Error('coop_detail_response_invalid');
-    const details=result.details;
+    const details=await sendDetails('coop',batch);
     const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
     const merged=mergeSyncRecords(data.jobs,checkedDetails),discovered=[];
     for(const detail of checkedDetails){
