@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "../src/sync-utils.js";
-import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapSalmonDetail,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
+import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapCoopPager,mapSalmonDetail,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are converted using mode global IDs",()=>{
  const cases=[["VsMode-1","REGULAR"],["VsMode-6","FEST"],["VsMode-7","FEST"],["VsMode-8","FEST"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
@@ -70,6 +70,7 @@ test("SplatNet persisted query IDs match the current SplatNet type definitions",
  assert.equal(SPLATNET_QUERY_IDS.battlePager,"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d");
  assert.equal(SPLATNET_QUERY_IDS.coop,"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f");
  assert.equal(SPLATNET_QUERY_IDS.coopDetail,"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602");
+ assert.equal(SPLATNET_QUERY_IDS.coopPager,"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446");
  for(const id of [SPLATNET_QUERY_IDS.battleDetail,SPLATNET_QUERY_IDS.coop,SPLATNET_QUERY_IDS.coopDetail])assert.equal(id.length,64);
 });
 test("battle detail mapper preserves stage art, team ink, players and weapon icons",()=>{
@@ -174,6 +175,43 @@ test("battle pager must return both navigation fields before it is marked checke
  assert.throws(()=>mapBattlePager({vsHistoryDetail:{previousHistoryDetail:previous}}),/battle_pager_missing/);
 });
 
+
+test("Salmon Run pager requires both navigation fields",()=>{
+ const previous={id:"coop-older"},next={id:"coop-newer"};
+ assert.deepEqual(mapCoopPager({node:{previousHistoryDetail:previous,nextHistoryDetail:next}}),{previousHistoryDetail:previous,nextHistoryDetail:next});
+ assert.deepEqual(mapCoopPager({node:{previousHistoryDetail:null,nextHistoryDetail:null}}),{previousHistoryDetail:null,nextHistoryDetail:null});
+ assert.throws(()=>mapCoopPager({}),/coop_pager_missing/);
+ assert.throws(()=>mapCoopPager({node:{previousHistoryDetail:previous}}),/coop_pager_missing/);
+});
+
+test("Salmon Run detail uses the refetch pager when embedded history links are omitted",async()=>{
+ const id="coop-middle";
+ const previous={id:"coop-older"},next={id:"coop-newer"};
+ const player=(name,self=false)=>({player:{name,isMyself:self},weapons:[{name:"スプラシューター"}],goldenDeliverCount:3,deliverCount:8,goldenAssistCount:1,rescueCount:2,rescuedCount:1,defeatEnemyCount:12});
+ const detail={coopHistoryDetail:{
+  id,playedTime:"2026-12-24T00:00:00.000Z",resultWave:0,dangerRate:200,jobScore:1000,
+  coopStage:{name:"アラマキ砦"},myResult:player("自分",true),memberResults:[player("仲間1"),player("仲間2"),player("仲間3")],
+  waveResults:[1,2,3].map(waveNumber=>({waveNumber,waterLevel:1,deliverNorm:20,teamDeliverCount:25}))
+ }};
+ const originalFetch=global.fetch,calls=[];
+ global.fetch=async(_url,init)=>{
+  const body=JSON.parse(init.body),hash=body.extensions.persistedQuery.sha256Hash;calls.push(body);
+  if(hash===SPLATNET_QUERY_IDS.coopDetail)return new Response(JSON.stringify({data:detail}),{status:200,headers:{"Content-Type":"application/json"}});
+  if(hash===SPLATNET_QUERY_IDS.coopPager)return new Response(JSON.stringify({data:{node:{previousHistoryDetail:previous,nextHistoryDetail:next}}}),{status:200,headers:{"Content-Type":"application/json"}});
+  return new Response(JSON.stringify({errors:[{message:"unexpected query"}]}),{status:400,headers:{"Content-Type":"application/json"}});
+ };
+ try{
+  const result=await fetchSplatnetDetails({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"},"coop",[{id}]);
+  assert.equal(result.length,1);
+  assert.equal(result[0].historyLinksAvailable,true);
+  assert.equal(result[0].historyLinkVersion,2);
+  assert.equal(result[0].previousHistoryDetailId,previous.id);
+  assert.equal(result[0].nextHistoryDetailId,next.id);
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].variables.coopHistoryDetailId,id);
+  assert.equal(calls[1].variables.id,id);
+ }finally{global.fetch=originalFetch;}
+});
 
 test("Salmon Run detail preserves all four players, weapons, uniforms, wave data and history links",()=>{
  const result=mapSalmonDetail({id:"coop-1",type:"通常",detailStatus:"pending"},{coopHistoryDetail:{
