@@ -541,8 +541,8 @@ function syncAuditPanel(){
  const queryFailed=Object.values(q).filter(x=>x==='rejected').length;
  const queryTotal=Object.keys(q).length;
  return '<section class="card sync-audit-card"><div class="sync-audit-heading"><b>データ取得状況</b><span class="sync-audit-status '+esc(syncAudit.status||'unknown')+'">'+status+'</span></div>'+
- row('プロフィール',syncAudit.profile?'取得済み':'未取得')+
- row('フレンド',fmt(syncAudit.friends)+'人')+
+ row('プロフィール',syncAudit.profile?(syncAudit.profileFresh?'今回取得':'保存済みデータ'):'未取得')+
+ row('フレンド',fmt(syncAudit.friends)+'人（'+(syncAudit.friendsFresh?'今回取得':'保存済みデータ')+'）')+
  row('バトル履歴',fmt(b.total)+'件（詳細取得 '+fmt(b.complete)+'件）')+
  row('バトル詳細の未完了',fmt((b.total||0)-(b.complete||0))+'件')+
  row('サーモンラン履歴',fmt(j.total)+'件（詳細取得 '+fmt(j.complete)+'件）')+
@@ -679,7 +679,7 @@ async function syncGameData(silent=false){
   const queryStatus=initial.partial?.queryStatus||{};
   const failedQueries=Object.values(queryStatus).filter(x=>x==='rejected').length;
   const hasFailures=failedHistoryQueries>0||detailFailures>0||incomplete>0||battleHistoryContinuation||coopHistoryContinuation||!data.profile?.name;
-  syncAudit={status:hasFailures?'partial':'complete',profile:!!data.profile?.name,friends:Array.isArray(data.friends)?data.friends.length:0,battles:battleCounts,jobs:coopCounts,queries:queryStatus,updatedAt:new Date().toLocaleString('ja-JP'),error:failedQueries?'履歴取得クエリ '+failedQueries+'件が失敗':(detailFailures?'詳細取得に失敗した記録があります':'')};
+  syncAudit={status:hasFailures?'partial':'complete',profile:!!data.profile?.name,profileFresh:queryStatus.home==='fulfilled'&&!!initial.data.profile?.name,friends:Array.isArray(data.friends)?data.friends.length:0,friendsFresh:queryStatus.friends==='fulfilled'||initial.partial?.homeFriendFallback===true,battles:battleCounts,jobs:coopCounts,queries:queryStatus,updatedAt:new Date().toLocaleString('ja-JP'),error:failedQueries?'履歴取得クエリ '+failedQueries+'件が失敗':(detailFailures?'詳細取得に失敗した記録があります':'')};
   try{if(db)await dbPut(ACCOUNT+':__sync_audit__',syncAudit);else localStorage.setItem(ACCOUNT+':__sync_audit__',JSON.stringify(syncAudit));}catch{}
   render();
   const previousBattleIds=new Set((Array.isArray(previous.battles)?previous.battles:[]).map(item=>String(item?.id||'')));
