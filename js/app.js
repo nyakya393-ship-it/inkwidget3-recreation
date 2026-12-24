@@ -520,7 +520,7 @@ function canonicalBattleRecord(item){
   const decode=value=>{const s=String(value).replace(/-/g,"+").replace(/_/g,"/");return atob(s+"=".repeat((4-s.length%4)%4));};
   const raw=decode(item.id);if(!raw.includes("RECENT"))return item;
   const modeRaw=decode(item.modeId),number=modeRaw.startsWith("VsMode-")?Number(modeRaw.slice(7)):NaN;
-  const mode=({1:"REGULAR",6:"REGULAR",7:"REGULAR",8:"REGULAR",2:"BANKARA",51:"BANKARA",3:"XMATCH",4:"LEAGUE",5:"PRIVATE"})[number];
+  const mode=({1:"REGULAR",6:"FEST",7:"FEST",8:"FEST",2:"BANKARA",51:"BANKARA",3:"XMATCH",4:"LEAGUE",5:"PRIVATE"})[number];
   return mode?{...item,id:btoa(raw.replace("RECENT",mode))}:item;
  }catch{return item;}
 }
@@ -545,7 +545,10 @@ function hasValidRecordDate(item){
 function needsBattleDetail(item){
  if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
  const players=Array.isArray(item.players)?item.players:[];
- return players.length<8||players.some(player=>!weaponLabel(player?.weapon));
+ const missingCore=players.length<8||players.some(player=>!weaponLabel(player?.weapon));
+ const festival=/FEST|フェス|トリカラ/i.test(String(item.mode||"")+" "+String(item.battleType||""));
+ const missingFaction=festival&&players.some(player=>!String(player?.faction||"").trim());
+ return missingCore||missingFaction;
 }
 function needsCoopDetail(item){
  if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
