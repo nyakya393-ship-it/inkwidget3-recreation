@@ -48,6 +48,13 @@ const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカ�
 function battleModeNumber(item){const raw=String(item?.vsMode?.id||item?.modeId||"");let decoded=raw;try{decoded=atob(raw);}catch{}const match=/VsMode-(\d+)/.exec(decoded);return match?Number(match[1]):NaN;}
 const battleModeCode=item=>{const raw=String(item?.vsMode?.mode||item?.vsMode?.name||"").toUpperCase();if(["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw))return raw;let id=String(item?.vsMode?.id||"");try{id=atob(id);}catch{}const m=/VsMode-(\d+)/.exec(id);const n=m?Number(m[1]):NaN;return ({1:"REGULAR",6:"FEST",7:"FEST",8:"FEST",2:"BANKARA",51:"BANKARA",3:"X_MATCH",4:"LEAGUE",5:"PRIVATE"})[n]||"";};
 const normalizeBattleMode=(value,fallback="REGULAR")=>{const raw=String(value||"").toUpperCase();return ["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw)?(raw==="XMATCH"?"X_MATCH":raw):fallback;};
+function canonicalBattleHistoryId(id,modeId){
+ try{
+  const decoded=atob(String(id));if(!decoded.includes("RECENT"))return id;
+  const mode=({REGULAR:"REGULAR",BANKARA:"BANKARA",X_MATCH:"XMATCH",XMATCH:"XMATCH",LEAGUE:"LEAGUE",FEST:"FEST",PRIVATE:"PRIVATE"})[battleModeCode({modeId})];
+  return mode?btoa(decoded.replace("RECENT",mode)):id;
+ }catch{return id;}
+}
 const salmonTypeName=v=>({REGULAR:"通常",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
 async function query(id,variables,ctx,languageOverride=null){
  if(!ctx?.webServiceToken||!ctx?.bulletToken)throw Error("splatnet_tokens_missing");
@@ -127,7 +134,7 @@ function battleSummary(group,item,fallbackMode=""){
  const mode=battleModeCode(item)||fallbackMode,modeNumber=battleModeNumber(item),ruleCode=String(item.vsRule?.rule||"").toUpperCase(),rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"",tricolor=mode==="FEST"&&(modeNumber===8||ruleCode==="TRI_COLOR"||/TRI[_ -]?COLOR|トリカラ/i.test(rule)),festMode=mode==="FEST"?({6:"オープン",7:"チャレンジ",8:"トリカラ"}[modeNumber]||""):"";
  const eventTitle=[item.leagueMatchEvent?.name,item.event?.name,group.leagueMatchEvent?.name,group.event?.name,item.vsMode?.event?.name,group.leagueMatchEventName,item.eventName,group.eventName].find(v=>typeof v==="string"&&v.trim())||"";
  const judgement=String(item.judgement||"").toUpperCase();
- const sourceId=String(item.id||"");let normalizedId=sourceId;try{normalizedId=convertBattleDetailId(sourceId,String(item.vsMode?.id||""));}catch{}
+ const sourceId=String(item.id||"");const normalizedId=canonicalBattleHistoryId(sourceId,String(item.vsMode?.id||""));
  return{id:normalizedId,sourceId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode:tricolor?"FEST_TRICOLOR":mode,battleType:tricolor?"トリカラマッチ":mode==="FEST"&&festMode?"フェスマッチ（"+festMode+"）":battleTypeName(mode),festMode,eventTitle,rule,ruleCode,stage,stageImage:item.vsStage?.image?.url||item.vsStage?.originalImage?.url||item.vsStage?.thumbnailImage?.url||"",result:judgement==="WIN"?"WIN":["LOSE","DEEMED_LOSE","EXEMPTED_LOSE"].includes(judgement)?"LOSE":judgement==="DRAW"?"DRAW":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
 }
 function salmonSummary(group,item){
