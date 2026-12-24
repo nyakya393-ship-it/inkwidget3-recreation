@@ -12,8 +12,8 @@ export const SPLATNET_QUERY_IDS={
  private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
  battleDetail:"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46",
  battlePager:"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d",
- coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
- coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8"
+ coop:"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f",
+ coopDetail:"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602"
 };
 const Q=SPLATNET_QUERY_IDS;
 const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x.node).filter(Boolean):[];
