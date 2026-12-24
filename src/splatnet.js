@@ -158,7 +158,15 @@ export async function fetchSplatnetSummaries(ctx){
   ["coop",()=>query(Q.coop,{},ctx)]
  ];
  // Avoid sending eight persisted queries at once; SplatNet may rate-limit bursts.
- const settled=await mapLimit(requests,2,async([key,run])=>{try{return{key,status:"fulfilled",value:await run()};}catch(error){return{key,status:"rejected",error};}});
+ let settled=await mapLimit(requests,2,async([key,run])=>{try{return{key,status:"fulfilled",value:await run()};}catch(error){return{key,status:"rejected",error};}});
+ // Retry failed history requests once to recover transient SplatNet timeouts/rate-limit responses.
+ const retryNames=settled.filter(result=>result.status==="rejected").map(result=>result.key);
+ if(retryNames.length){
+  await new Promise(resolve=>setTimeout(resolve,700));
+  const retryResults=await mapLimit(requests.filter(([key])=>retryNames.includes(key)),1,async([key,run])=>{try{return{key,status:"fulfilled",value:await run(),retried:true};}catch(error){return{key,status:"rejected",error,retried:true};}});
+  const retryByName=new Map(retryResults.map(result=>[result.key,result]));
+  settled=settled.map(result=>retryByName.get(result.key)||result);
+ }
  const results={};const failedQueryNames=[];
  for(const result of settled){if(result.status==="fulfilled")results[result.key]=result.value;else failedQueryNames.push(result.key);}
  const failures=failedQueryNames.length;
