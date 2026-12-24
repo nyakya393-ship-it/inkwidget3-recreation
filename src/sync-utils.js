@@ -8,10 +8,16 @@ function modeNumber(modeId){
 }
 export function convertBattleDetailId(id,modeId){
  if(typeof id!=="string"||!id||id.length>512)throw Error("invalid_battle_id");
- const mode=MODE_NAMES[modeNumber(modeId)];if(!mode)throw Error("unsupported_battle_mode");
  let decoded;try{decoded=decodeBase64(id);}catch{throw Error("invalid_battle_id");}
- if(!decoded.includes("RECENT")){if(decoded.includes(mode))return id;throw Error("invalid_battle_id_format");}
- return btoa(decoded.replace("RECENT",mode));
+ if(decoded.includes("RECENT")){
+  const mode=MODE_NAMES[modeNumber(modeId)];if(!mode)throw Error("unsupported_battle_mode");
+  return btoa(decoded.replace("RECENT",mode));
+ }
+ const embeddedMode=/:((REGULAR|BANKARA|XMATCH|LEAGUE|PRIVATE|FEST)):\d{8}T/.exec(decoded)?.[1];
+ if(!embeddedMode)throw Error("invalid_battle_id_format");
+ const expectedMode=MODE_NAMES[modeNumber(modeId)];
+ if(expectedMode&&expectedMode!==embeddedMode)throw Error("invalid_battle_id_format");
+ return id;
 }
 export function isSalmonWaveCleared(resultWave,waveNumber){
  if(resultWave===null||resultWave===undefined||resultWave===""||waveNumber===null||waveNumber===undefined||waveNumber==="")return null;
