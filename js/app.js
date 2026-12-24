@@ -572,20 +572,22 @@ async function syncGameData(silent=false){
    jobs:mergeSyncRecords(previous.jobs,initial.data.jobs)
   };
   if(!await saveAll()){data=previous;return false;}
-  const MAX_BATTLE_DETAILS_PER_SYNC=2000;
-  let detailFailures=0,stopDetails=false,completedBatches=0,battleDetailsFetched=0;
-  updateSyncProgress(20,'履歴を保存しました','不足している詳細と前後のバトル履歴を取得しています');
+  const MAX_BATTLE_DETAILS_PER_SYNC=2000,MAX_COOP_DETAILS_PER_SYNC=2000;
+  let detailFailures=0,stopBattleDetails=false,stopCoopDetails=false,battleDetailsFetched=0,coopDetailsFetched=0;
+  updateSyncProgress(20,'履歴を保存しました','不足している詳細と前後の履歴を取得しています');
   const battleQueue=data.battles.filter(item=>needsBattleDetail(item)||(item?.detailStatus==='complete'&&item.historyLinkVersion!==2)).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
   const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
-  while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopDetails){
+  while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopBattleDetails){
    const batch=battleQueue.splice(0,Math.min(10,MAX_BATTLE_DETAILS_PER_SYNC-battleDetailsFetched));
    try{
     const result=await send({phase:'details',kind:'battle',items:batch.map(item=>({id:String(item.id),modeId:String(item.modeId||'')}))});
-    const details=Array.isArray(result.details)?result.details:[];
-    const checkedDetails=details.map(detail=>detail?.detailStatus==='complete'&&detail.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
+    if(!Array.isArray(result.details))throw Error('battle_detail_response_invalid');
+    const details=result.details;
+    const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
     const merged=mergeSyncRecords(data.battles,checkedDetails),discovered=[];
     for(const detail of checkedDetails){
+     if(detail?.historyLinksAvailable!==true)continue;
      const source=batch.find(item=>String(item.id)===String(detail?.id));
      const modeId=String(detail?.modeId||source?.modeId||'');
      for(const linkedId of [detail?.previousHistoryDetailId,detail?.nextHistoryDetailId]){
@@ -601,35 +603,50 @@ async function syncGameData(silent=false){
     data={...data,battles:mergeSyncRecords(merged,discovered)};
     if(!await saveAll()){data=before;throw Error('local_save_failed');}
     battleQueue.push(...discovered);
-    detailFailures+=details.filter(item=>item?.detailStatus!=="complete").length;
-    battleDetailsFetched+=batch.length;completedBatches++;
-    updateSyncProgress(20+Math.round(55*battleDetailsFetched/MAX_BATTLE_DETAILS_PER_SYNC),'前後のバトル履歴をたどっています','詳細 '+battleDetailsFetched+'件を確認・保存しました');
+    detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
+    battleDetailsFetched+=batch.length;
+    updateSyncProgress(20+Math.round(48*battleDetailsFetched/MAX_BATTLE_DETAILS_PER_SYNC),'バトル履歴をたどっています','詳細 '+battleDetailsFetched+'件を確認・保存しました');
    }catch(error){
     detailFailures+=batch.length;
-    updateSyncProgress(20+Math.round(55*battleDetailsFetched/MAX_BATTLE_DETAILS_PER_SYNC),'詳細情報の取得を一部中断しました','取得できた履歴を保存しています');
-    stopDetails=true;
+    updateSyncProgress(20+Math.round(48*battleDetailsFetched/MAX_BATTLE_DETAILS_PER_SYNC),'バトル詳細の取得を一部中断しました','取得済みの記録は保存し、未取得分は次回再試行します');
+    stopBattleDetails=true;
    }
   }
   const battleHistoryContinuation=battleQueue.length>0;
-  if(!stopDetails){
-   const pendingJobs=data.jobs.filter(needsCoopDetail).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
-   for(let offset=0;offset<pendingJobs.length;offset+=10){
-    const batch=pendingJobs.slice(offset,offset+10);
-    try{
-     const result=await send({phase:'details',kind:'coop',items:batch.map(item=>({id:String(item.id),modeId:''}))});
-     const before=data;
-     data={...data,jobs:mergeSyncRecords(data.jobs,result.details)};
-     if(Array.isArray(result.details))detailFailures+=result.details.filter(item=>item?.detailStatus!=="complete").length;
-     if(!await saveAll()){data=before;throw Error('local_save_failed');}
-     completedBatches++;updateSyncProgress(75+Math.min(18,Math.round(18*(offset+batch.length)/Math.max(1,pendingJobs.length))),'詳細情報を取得しています','サーモンラン '+Math.min(offset+batch.length,pendingJobs.length)+'/'+pendingJobs.length+' 件');
-    }catch(error){
-     detailFailures+=batch.length;
-     updateSyncProgress(75,'詳細情報の取得を一部中断しました','取得できた履歴を保存しています');
-     stopDetails=true;
-     break;
+  // Salmon Run details are processed independently; one battle failure must not skip them.
+  const coopQueue=data.jobs.filter(item=>needsCoopDetail(item)||(item?.detailStatus==='complete'&&item.historyLinkVersion!==2)).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  const queuedCoopIds=new Set(coopQueue.map(item=>String(item.id)));
+  const knownCoopIds=new Set(data.jobs.map(item=>String(item.id)));
+  while(coopQueue.length&&coopDetailsFetched<MAX_COOP_DETAILS_PER_SYNC&&!stopCoopDetails){
+   const batch=coopQueue.splice(0,Math.min(10,MAX_COOP_DETAILS_PER_SYNC-coopDetailsFetched));
+   try{
+    const result=await send({phase:'details',kind:'coop',items:batch.map(item=>({id:String(item.id),modeId:''}))});
+    if(!Array.isArray(result.details))throw Error('coop_detail_response_invalid');
+    const details=result.details;
+    const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
+    const merged=mergeSyncRecords(data.jobs,checkedDetails),discovered=[];
+    for(const detail of checkedDetails){
+     if(detail?.historyLinksAvailable!==true)continue;
+     for(const linkedId of [detail?.previousHistoryDetailId,detail?.nextHistoryDetailId]){
+      const id=String(linkedId||'');if(!id||knownCoopIds.has(id)||queuedCoopIds.has(id))continue;
+      knownCoopIds.add(id);queuedCoopIds.add(id);
+      discovered.push({id,date:'',detailStatus:'pending'});
+     }
     }
+    const before=data;
+    data={...data,jobs:mergeSyncRecords(merged,discovered)};
+    if(!await saveAll()){data=before;throw Error('local_save_failed');}
+    coopQueue.push(...discovered);
+    detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
+    coopDetailsFetched+=batch.length;
+    updateSyncProgress(70+Math.round(25*coopDetailsFetched/MAX_COOP_DETAILS_PER_SYNC),'サーモンラン履歴をたどっています','バイト詳細 '+coopDetailsFetched+'件を確認・保存しました');
+   }catch(error){
+    detailFailures+=batch.length;
+    updateSyncProgress(70+Math.round(25*coopDetailsFetched/MAX_COOP_DETAILS_PER_SYNC),'サーモンラン詳細の取得を一部中断しました','取得済みの記録は保存し、未取得分は次回再試行します');
+    stopCoopDetails=true;
    }
   }
+  const coopHistoryContinuation=coopQueue.length>0;
   updateSyncProgress(96,'同期データを確認しています','保存内容を確認しています');
   render();
   const pendingBattles=data.battles.filter(needsBattleDetail).length;
@@ -638,7 +655,7 @@ async function syncGameData(silent=false){
   updateSyncProgress(100,'同期が完了しました','バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件');
   if(!silent){
    const sourceCounts=initial.partial?.battleSourceCounts||{},sourceLabels={latest:'全体',regular:'ナワバリ',bankara:'バンカラ',xmatch:'Xマッチ',event:'イベント',private:'プライベート'},sourceSummary=Object.entries(sourceLabels).filter(([key])=>sourceCounts[key]!==undefined).map(([key,label])=>label+' '+sourceCounts[key]).join(' / ');
-   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+(battleHistoryContinuation?'（取得上限に達したため、残りは次回同期で続きから取得）':(stopDetails?'（一部の取得に失敗。未取得分は次回同期で再試行）':''))+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
+   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
    if(detailFailures||incomplete)toast('詳細を取得できなかった記録は、次回の更新時にも再取得します。');
   }
   return true;
