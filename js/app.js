@@ -188,8 +188,8 @@ function battleDetail(r){
  const score=tricolor
   ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+r.teamPaint.slice(0,3).map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+fmt(v)+'%</b></i>').join('')+'</div>'
   :hasScore?'<div class="iw3-battle-score-bar">'+
-   '<i style="background:'+myColor+'"><b>'+fmt(left)+(percent?'%':'')+'</b></i>'+
-   '<i style="background:'+enemyColor+'"><b>'+fmt(right)+(percent?'%':'')+'</b></i>'+
+   '<i style="width:'+leftWidth+'%;background:'+myColor+'"><b>'+fmt(left)+(percent?'%':'')+'</b></i>'+
+   '<i style="width:'+rightWidth+'%;background:'+enemyColor+'"><b>'+fmt(right)+(percent?'%':'')+'</b></i>'+
    '</div>':'';
  const roster=players.length?teams.map((team,t)=>{
   const color=t===0?myColor:enemyColor;
