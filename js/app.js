@@ -7,6 +7,7 @@ let syncProgress={visible:false,percent:0,title:'同期を準備しています'
 let syncBusy=false,syncRequested=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=true,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
 let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=false,analysisMode='battle',analysisDimension='all',filter={},theme=localStorage.getItem('iw3-theme')||'system',compact=localStorage.getItem('iw3-compact')==='true',animations=localStorage.getItem('iw3-animations')!=='false';
 let data={profile:null,friends:[],battles:[],jobs:[]};
+let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>',fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
 const demo=()=>({profile:null,friends:[],battles:[],jobs:[]});
@@ -98,16 +99,16 @@ function weaponLabel(value){
  if(typeof value==='object')return String(value.name||value.weaponName||value.label||value.id||'');
  return '';
 }
-function battleWeaponNames(r){
- const values=[];
+function battleWeaponInfo(r){
  const ownName=String(data.profile?.name||data.profile?.nickname||'').trim();
- if(Array.isArray(r.players)){
-  const own=r.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(ownName&&String(p.name||p.playerName||'').trim()===ownName)));
-  const candidates=own?[own.weapon,own.mainWeapon,own.weaponName]:[r.weapon,r.mainWeapon,r.weaponName];
-  candidates.forEach(v=>{const name=weaponLabel(v);if(name)values.push(name);});
- }
- [r.weapon,r.mainWeapon,r.weaponName].forEach(v=>{const name=weaponLabel(v);if(name)values.push(name);});
- return [...new Set(values)];
+ const own=Array.isArray(r.players)?r.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(ownName&&String(p.name||p.playerName||'').trim()===ownName))):null;
+ const weapon=own?.weapon||own?.mainWeapon||own?.weaponName||r.weapon||r.mainWeapon||r.weaponName||null;
+ return{name:weaponLabel(weapon),image:weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||''):(own?.weaponImage||r.weaponImage||'')};
+}
+function battleWeaponNames(r){
+ const info=battleWeaponInfo(r),values=info.name?[info.name]:[];
+ if(Array.isArray(r.players))for(const p of r.players){const name=weaponLabel(p?.weapon||p?.mainWeapon||p?.weaponName);if(name&&!values.includes(name))values.push(name);}
+ return values;
 }
 function filterValues(kind,key,rows){
  const values=[];
@@ -119,40 +120,47 @@ function filterValues(kind,key,rows){
 }
 function filterBar(kind){
  const rows=kind==='battle'?data.battles:data.jobs;
- const defs=kind==='battle'?[['battleType','バトルの種類'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ']]:[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']];
- return '<div class="filters" aria-label="記録の絞り込み">'+defs.map(([key,label])=>{
-  const values=filterValues(kind,key,rows),selected=filter[key]||'';
+ const defs=kind==='battle'?[['battleType','バトル形式'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ'],['result','勝敗']]:[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']];
+ const controls=defs.map(([key,label])=>{
+  const values=key==='result'?['勝ち','負け','ドロー']:filterValues(kind,key,rows),selected=filter[key]||'';
   return '<label class="filter-control"><span>'+label+'</span><select class="filter-select" data-filter="'+key+'" aria-label="'+label+'"><option value="">すべて</option>'+values.map(value=>'<option value="'+esc(value)+'" '+(selected===value?'selected':'')+'>'+fmt(value)+'</option>').join('')+'</select></label>';
- }).join('')+'<button class="filter-clear" data-action="clear-filter" '+(Object.values(filter).some(Boolean)?'':'disabled')+'>リセット</button></div>';
+ }).join('');
+ const search=kind==='battle'?'<label class="filter-search"><span>キーワード</span><input type="search" data-filter-search placeholder="ステージ・ブキ・ルールで検索" value="'+esc(filter.search||'')+'"></label>':'';
+ return '<section class="list-filter-panel"><div class="list-filter-heading"><b>絞り込み</b><button class="filter-clear" data-action="clear-filter" '+(Object.values(filter).some(Boolean)?'':'disabled')+'>条件をクリア</button></div><div class="filters" aria-label="記録の絞り込み">'+search+controls+'</div></section>';
 }
 function recordRow(r,k){
  const result=String(r.result||'');
- const win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result);
+ const win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
+ const resultLabel=win?'WIN':lose?'LOSE':draw?'DRAW':result||'—';
  const own=k==='salmon'?salmonOwnPlayer(r):null;
- const jobType=r.type||r.jobType||r.mode||'';
  const stage=r.stage||r.stageName||'';
- const label=k==='battle'?[r.battleType,r.rule].filter(Boolean).join(' ・ '):[jobType,r.danger!==undefined&&r.danger!==null?'危険度 '+fmt(r.danger)+'%':null].filter(Boolean).join(' ・ ');
+ const label=k==='battle'?[r.battleType||r.mode,r.rule].filter(Boolean).join(' ・ '):[r.type||r.jobType||r.mode,r.danger!==undefined&&r.danger!==null?'危険度 '+fmt(r.danger)+'%':null].filter(Boolean).join(' ・ ');
  const gold=own?(own.gold??own.goldEggs??own.goldenEggs??own.golden_eggs):null;
  const red=own?(own.red??own.redEggs??own.powerEggs??own.red_eggs):null;
  const score=k==='battle'?(r.myPercent!==undefined&&r.myPercent!==null?fmt(r.myPercent)+'% : '+fmt(r.opponentPercent)+'%':(r.myCount!==undefined&&r.myCount!==null?fmt(r.myCount)+' - '+fmt(r.opponentCount):(r.kill!==undefined&&r.kill!==null?'K '+fmt(r.kill)+' / D '+fmt(r.death):'—'))):(gold!==null&&gold!==undefined?fmt(gold)+' 金イクラ':'—');
  const secondary=k==='battle'?'K '+fmt(r.kill)+'　D '+fmt(r.death)+'　SP '+fmt(r.specials):'WAVE '+(Array.isArray(r.waves)?r.waves.length:'—')+'　赤イクラ '+fmt(red);
- const ink=k==='battle'?'<span class="record-ink"><i style="background:'+esc(r.myInkColor||'#ed3989')+'"></i><i style="background:'+esc(r.opponentInkColor||'#25b9d4')+'"></i></span>':'';
- return '<button class="record record-rich" data-open="'+k+'" data-id="'+esc(r.id)+'"><span class="result-symbol '+(win?'win':lose?'lose':'')+'">'+icon(win?'check':lose?'close':'sports_esports')+'</span><span class="record-copy"><b>'+fmt(stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span><small>'+fmt(secondary)+'</small></span><span class="record-trailing">'+ink+(result?'<span class="result-pill '+(win?'win':lose?'lose':'')+'">'+fmt(result)+'</span>':'')+icon('chevron_right')+'</span></button>';
+ const weapon=k==='battle'?battleWeaponInfo(r):null;
+ const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\\/\\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
+ const battleResult=k==='battle'?'<span class="record-result-text '+(win?'win':lose?'lose':draw?'draw':'')+'">'+fmt(resultLabel)+'</span>':'';
+ return '<button class="record record-rich '+(k==='battle'?'battle-record':'')+'" data-open="'+k+'" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span><small>'+fmt(secondary)+'</small></span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
 }
 function listPage(k){
  header(k==='battle'?'バトル':'サーモンラン');
  const source=k==='battle'?data.battles:data.jobs;
- const activeKeys=k==='battle'?['battleType','rule','stage','weapon']:['type','stage','special'];
- const rows=source.filter(r=>activeKeys.every(key=>{
-  const selected=filter[key];if(!selected)return true;
+ const activeKeys=k==='battle'?['battleType','rule','stage','weapon','result']:['type','stage','special'];
+ const matches=(r,key,selected)=>{
+  if(key==='result'){const v=String(r.result||'');return selected==='勝ち'?/WIN|勝ち|成功|クリア/i.test(v):selected==='負け'?/LOSE|負け|失敗|敗北/i.test(v):/DRAW|ドロー|引き分け/i.test(v);}
   const values=k==='battle'?(key==='weapon'?battleWeaponNames(r):[r[key]]):(key==='special'?salmonSpecials(r):key==='type'?[r.type,r.jobType,r.mode]:key==='stage'?[r.stage,r.stageName]:[r[key]]);
   return values.some(value=>(weaponLabel(value)||String(value??''))===selected);
- })).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.id||'').localeCompare(String(a.id||'')));
- let html=dataNotice()+'<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件の記録</span></div><span>'+(k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>'+filterBar(k);
+ };
+ const query=k==='battle'?String(filter.search||'').trim().toLocaleLowerCase('ja'):'';
+ const rows=source.filter(r=>activeKeys.every(key=>!filter[key]||matches(r,key,filter[key]))&&(!query||[r.stage,r.stageName,r.battleType,r.mode,r.rule,...battleWeaponNames(r)].join(' ').toLocaleLowerCase('ja').includes(query))).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.id||'').localeCompare(String(a.id||'')));
+ const grouping=k!=='battle'||battleGroupByDate;
+ let html=dataNotice()+'<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件の記録</span></div><span>'+(k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>'+(k==='battle'?'<div class="battle-list-options"><span>日付ごとの区切り</span><button class="group-toggle '+(battleGroupByDate?'is-on':'')+'" data-action="toggle-battle-group" aria-pressed="'+battleGroupByDate+'">'+(battleGroupByDate?'表示中':'非表示')+'</button></div>':'')+filterBar(k);
  let last=null;
  for(const r of rows){
   const day=String(r.date||'').slice(0,10)||'日付不明';
-  if(day!==last){html+=title(day);last=day;}
+  if(grouping&&day!==last){html+=title(day);last=day;}
   html+=card(recordRow(r,k),'record-card');
  }
  if(!rows.length)html+=card(source.length?'条件に一致する記録がありません':(k==='battle'?'バトルデータがありません':'サーモンランのデータがありません')+'。Nintendo Account連携後、取得できた記録がここに表示されます。','empty-state-card');
@@ -649,12 +657,13 @@ async function clearImageCache(){if(!confirm('保存済みの画像だけを削�
 function authInfo(){authDialogOpen=true;authConsentChecked=false;authLoginUrl=null;authStatusLoading=true;authStatus={available:false,authenticated:false,canStart:false,reason:'status_unavailable'};render();refreshAuthStatus().finally(()=>{authStatusLoading=false;if(authDialogOpen)render();});}
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-auth-consent]')){authConsentChecked=e.target.checked;const sb=$('[data-action="start-nintendo-auth"]'),cb=$('[data-action="complete-nintendo-auth"]');if(sb)sb.disabled=!authConsentChecked||!authStatus.canStart||authLoginBusy;if(cb)cb.disabled=!authConsentChecked||authCompleteBusy;const coralButton=$("[data-action='start-coral-auth']");if(coralButton)coralButton.disabled=!authConsentChecked||!authStatus.coralCanStart||authCoralBusy;const splatnetButton=$("[data-action='start-splatnet-auth']");if(splatnetButton)splatnetButton.disabled=!authConsentChecked||!authStatus.splatnetCanStart||authSplatnetBusy;return;}
- if(e.target.matches('[data-delete-all]'))$$('[data-delete-key]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-delete-key]')){const all=$('[data-delete-all]');if(all)all.checked=$$('[data-delete-key]').every(x=>x.checked);}
+ if(e.target.matches('[data-filter-search]')){filter.search=e.target.value;const pos=e.target.selectionStart;render();const input=$('[data-filter-search]');if(input){input.focus();input.setSelectionRange(pos,pos);}return;}
+ if(e.target.matches('[data-delete-all]'))$('[data-delete-key]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-delete-key]')){const all=$('[data-delete-all]');if(all)all.checked=$$('[data-delete-key]').every(x=>x.checked);}
  if(e.target.matches('[data-backup-accounts-all]'))$$('[data-backup-account]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-backup-account]')){const all=$('[data-backup-accounts-all]');if(all)all.checked=$$('[data-backup-account]').every(x=>x.checked);}
  if(e.target.matches('[data-backup-all]'))$$('[data-backup-key]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-backup-key]')){const all=$('[data-backup-all]');if(all)all.checked=$$('[data-backup-key]').every(x=>x.checked);}
  if(e.target.id==='account-select'){switchAccount(e.target.value);return;}if(e.target.matches('[data-filter]')){filter[e.target.dataset.filter]=e.target.value;render();}if(e.target.id==='theme-select'){theme=e.target.value;localStorage.setItem('iw3-theme',theme);render();}if(e.target.id==='compact-select'){compact=e.target.checked;localStorage.setItem('iw3-compact',String(compact));render();}if(e.target.id==='animation-select'){animations=e.target.checked;localStorage.setItem('iw3-animations',String(animations));render();}if(e.target.id==='restore-file'&&e.target.files[0]){restore(e.target.files[0]);e.target.value='';}
 });
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){mode=t.dataset.tab;settings=false;detail=null;filter={};localStorage.setItem('iw3-tab',mode);render();return;}const o=e.target.closest('[data-open]');if(o){listScrollTop=window.scrollY;const k=o.dataset.open,arr=k==='battle'?data.battles:data.jobs;detail={kind:k,item:arr.find(x=>x.id===o.dataset.id)};render();return;}const a=e.target.closest('[data-action]')?.dataset.action;if(a){if(a==='back')back();if(a==='profile'){detail={kind:'player',item:{...data.profile}};render();}if(a==='clear-filter'){filter={};render();}if(a==='prev'||a==='next'){const ordered=[...data.battles].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))||String(x.id||'').localeCompare(String(y.id||''))),i=ordered.findIndex(x=>x.id===detail.item.id),n=i+(a==='prev'?1:-1);if(ordered[n]){detail.item=ordered[n];render();}}if(a==='clear-image-cache'){clearImageCache();}if(a==='export'){backupDialogOpen=true;render();}if(a==='cancel-backup'){backupDialogOpen=false;render();}if(a==='create-backup'){createBackup();}if(a==='restore')$('#restore-file').click();if(a==='add-account')createLocalAccount();if(a==='auth-info')authInfo();if(a==='start-nintendo-auth')startNintendoAuth();if(a==='complete-nintendo-auth')completeNintendoAuth();if(a==='start-coral-auth')startCoralAuth();if(a==='start-splatnet-auth')startSplatnetAuth();if(a==='logout-nintendo')logoutNintendo();if(a==='close-auth'){authDialogOpen=false;render();}if(a==='delete'){deleteDialogOpen=true;render();}if(a==='cancel-delete'){deleteDialogOpen=false;render();}if(a==='confirm-delete'){const all=$('[data-delete-all]')?.checked;const selected=all?['profile','friends','battles','jobs']:$$('[data-delete-key]:checked').map(x=>x.dataset.deleteKey);if(!selected.length){toast('削除するデータを選択してください');return;}if(!confirm('選択したデータを削除しますか？この操作は元に戻せません。'))return;const before=data;const next={...data};for(const k of selected)next[k]=k==='profile'?{}:[];data=next;saveAll().then(ok=>{if(!ok){data=before;render();return;}deleteDialogOpen=false;toast('選択したデータを削除しました');render();});}return;}const p=e.target.closest('[data-player]');if(p&&detail?.kind==='battle'){detail={kind:'player',item:detail.item.players[Number(p.dataset.player)],parent:detail};render();return;}const wavePlayer=e.target.closest('[data-job-wave-player]');if(wavePlayer&&detail?.kind==='salmon'){const [wi,pi]=wavePlayer.dataset.jobWavePlayer.split(':').map(Number);const wavePlayers=wi>=0?detail.item.waves?.[wi]?.players: null;const p=wi>=0?(Array.isArray(wavePlayers)&&wavePlayers.length?wavePlayers[pi]:detail.item.players?.[pi]):listSalmonPlayers(detail.item)[pi];if(p){const item=typeof p==='string'?{name:p}:{...p};detail={kind:'player',item,parent:detail};render();return;}}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){mode=t.dataset.tab;settings=false;detail=null;filter={};localStorage.setItem('iw3-tab',mode);render();return;}const o=e.target.closest('[data-open]');if(o){listScrollTop=window.scrollY;const k=o.dataset.open,arr=k==='battle'?data.battles:data.jobs;detail={kind:k,item:arr.find(x=>x.id===o.dataset.id)};render();return;}const a=e.target.closest('[data-action]')?.dataset.action;if(a){if(a==='back')back();if(a==='profile'){detail={kind:'player',item:{...data.profile}};render();}if(a==='clear-filter'){filter={};render();}if(a==='toggle-battle-group'){battleGroupByDate=!battleGroupByDate;localStorage.setItem('iw3-battle-group-date',String(battleGroupByDate));render();}if(a==='prev'||a==='next'){const ordered=[...data.battles].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))||String(x.id||'').localeCompare(String(y.id||''))),i=ordered.findIndex(x=>x.id===detail.item.id),n=i+(a==='prev'?1:-1);if(ordered[n]){detail.item=ordered[n];render();}}if(a==='clear-image-cache'){clearImageCache();}if(a==='export'){backupDialogOpen=true;render();}if(a==='cancel-backup'){backupDialogOpen=false;render();}if(a==='create-backup'){createBackup();}if(a==='restore')$('#restore-file').click();if(a==='add-account')createLocalAccount();if(a==='auth-info')authInfo();if(a==='start-nintendo-auth')startNintendoAuth();if(a==='complete-nintendo-auth')completeNintendoAuth();if(a==='start-coral-auth')startCoralAuth();if(a==='start-splatnet-auth')startSplatnetAuth();if(a==='logout-nintendo')logoutNintendo();if(a==='close-auth'){authDialogOpen=false;render();}if(a==='delete'){deleteDialogOpen=true;render();}if(a==='cancel-delete'){deleteDialogOpen=false;render();}if(a==='confirm-delete'){const all=$('[data-delete-all]')?.checked;const selected=all?['profile','friends','battles','jobs']:$$('[data-delete-key]:checked').map(x=>x.dataset.deleteKey);if(!selected.length){toast('削除するデータを選択してください');return;}if(!confirm('選択したデータを削除しますか？この操作は元に戻せません。'))return;const before=data;const next={...data};for(const k of selected)next[k]=k==='profile'?{}:[];data=next;saveAll().then(ok=>{if(!ok){data=before;render();return;}deleteDialogOpen=false;toast('選択したデータを削除しました');render();});}return;}const p=e.target.closest('[data-player]');if(p&&detail?.kind==='battle'){detail={kind:'player',item:detail.item.players[Number(p.dataset.player)],parent:detail};render();return;}const wavePlayer=e.target.closest('[data-job-wave-player]');if(wavePlayer&&detail?.kind==='salmon'){const [wi,pi]=wavePlayer.dataset.jobWavePlayer.split(':').map(Number);const wavePlayers=wi>=0?detail.item.waves?.[wi]?.players: null;const p=wi>=0?(Array.isArray(wavePlayers)&&wavePlayers.length?wavePlayers[pi]:detail.item.players?.[pi]):listSalmonPlayers(detail.item)[pi];if(p){const item=typeof p==='string'?{name:p}:{...p};detail={kind:'player',item,parent:detail};render();return;}}});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-analysis-dimension]');if(d){analysisDimension=d.dataset.analysisDimension;render();return;}const b=e.target.closest('[data-analysis]');if(b){analysisMode=b.dataset.analysis;analysisDimension='all';render();}});
 $('#settings-button').addEventListener('click',()=>{settings=!settings;detail=null;render();});
 $('#refresh-button').addEventListener('click',()=>syncGameData(false));
