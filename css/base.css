@@ -758,3 +758,21 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-toolbar>div{display:flex;gap:2px;white-space:nowrap}
 .iw3-battle-result{position:relative;display:block;width:84%;margin:0 auto 3px;top:auto;left:auto}
 @media(max-width:390px){.iw3-battle-toolbar{column-gap:5px}.iw3-battle-toolbar .back-button{padding:7px 8px;font-size:10px}.iw3-battle-toolbar>b{font-size:10px}.iw3-battle-toolbar .mini-icon{width:28px;height:28px}}
+
+
+/* Separate the result line from the match/rule row; keep both above the stage image. */
+.iw3-battle-stage{display:block;min-height:0;padding:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+.iw3-battle-result{position:relative;display:block;width:84%;min-height:31px;margin:0 auto 2px;padding:0;background:transparent;box-shadow:none;font-size:29px;line-height:1.05}
+.iw3-battle-stage-top{width:84%;min-height:24px;margin:0 auto 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.iw3-battle-match{display:flex;align-items:center;gap:6px;min-width:0;flex:1;color:var(--ink);font-size:11px;font-weight:900;line-height:1.2}
+.iw3-battle-match>b{min-width:0;overflow-wrap:anywhere}
+.iw3-battle-match-icon{display:block;width:22px;height:22px;flex:none;object-fit:contain}
+.iw3-battle-mode{position:static;display:block;flex:none;max-width:48%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink);font-size:11px;font-weight:850;line-height:1.2;text-align:right;white-space:normal}
+.iw3-battle-stage-visual{width:84%;margin:0 auto;overflow:hidden;border-radius:13px}
+@media(max-width:390px){
+ .iw3-battle-result{font-size:27px;min-height:29px}
+ .iw3-battle-stage-top{gap:5px}
+ .iw3-battle-match{font-size:10px;gap:4px}
+ .iw3-battle-match-icon{width:20px;height:20px}
+ .iw3-battle-mode{font-size:10px;max-width:46%}
+}
