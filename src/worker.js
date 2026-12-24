@@ -1,5 +1,7 @@
 import { handleAuthRequest } from "./auth.js";
 
+const WORKER_VERSION = "sync-audit-2026-12-24";
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -22,7 +24,7 @@ export default {
       try {
         const result = await env.DB.prepare("SELECT 1 AS ok").first();
         if (result?.ok !== 1) return json({ ok: false, error: "database_check_failed" }, 503);
-        return json({ ok: true, database: "connected" });
+        return json({ ok: true, database: "connected", version: WORKER_VERSION });
       } catch {
         return json({ ok: false, error: "database_unavailable" }, 503);
       }
