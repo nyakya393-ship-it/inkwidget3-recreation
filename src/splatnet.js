@@ -9,9 +9,9 @@ const Q={
  xmatch:"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb",
  event:"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac",
  private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
- battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1c9d8161c5dd",
- coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
- coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8"
+ battleDetail:"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46",
+ coop:"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f",
+ coopDetail:"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602"
 };
 const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x.node).filter(Boolean):[];
 const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
@@ -105,18 +105,20 @@ function mapSalmonDetail(summary,d){
 }
 export async function fetchSplatnetSummaries(ctx){
  const requests=[
-  ["home",query(Q.home,{naCountry:ctx.country||"JP"},ctx)],
-  ["latest",query(Q.battles,{},ctx)],
-  ["regular",query(Q.regular,{},ctx)],
-  ["bankara",query(Q.bankara,{},ctx)],
-  ["xmatch",query(Q.xmatch,{},ctx)],
-  ["event",query(Q.event,{},ctx)],
-  ["private",query(Q.private,{},ctx)],
-  ["coop",query(Q.coop,{},ctx)]
+  ["home",()=>query(Q.home,{naCountry:ctx.country||"JP"},ctx)],
+  ["latest",()=>query(Q.battles,{},ctx)],
+  ["regular",()=>query(Q.regular,{},ctx)],
+  ["bankara",()=>query(Q.bankara,{},ctx)],
+  ["xmatch",()=>query(Q.xmatch,{},ctx)],
+  ["event",()=>query(Q.event,{},ctx)],
+  ["private",()=>query(Q.private,{},ctx)],
+  ["coop",()=>query(Q.coop,{},ctx)]
  ];
- const settled=await Promise.allSettled(requests.map(x=>x[1]));
- const results={};let failures=0;
- settled.forEach((result,i)=>{if(result.status==="fulfilled")results[requests[i][0]]=result.value;else failures++;});
+ // Avoid sending eight persisted queries at once; SplatNet may rate-limit bursts.
+ const settled=await Promise.all(requests.map(async([key,run])=>{try{return{key,status:"fulfilled",value:await run()};}catch(error){return{key,status:"rejected",error};}}));
+ const results={};const failedQueryNames=[];
+ for(const result of settled){if(result.status==="fulfilled")results[result.key]=result.value;else failedQueryNames.push(result.key);}
+ const failures=failedQueryNames.length;
  const battleFields=[["latest","latestBattleHistories","REGULAR"],["regular","regularBattleHistories","REGULAR"],["bankara","bankaraBattleHistories","BANKARA"],["xmatch","xBattleHistories","X_MATCH"],["event","eventBattleHistories","LEAGUE"],["private","privateBattleHistories","PRIVATE"]];
  const battleMap=new Map();
  for(const [key,field,fallback] of battleFields){
@@ -131,9 +133,12 @@ export async function fetchSplatnetSummaries(ctx){
  for(const group of nodes(coopRoot?.historyGroups))for(const item of nodes(group.historyDetails))if(item?.id)coopMap.set(String(item.id),salmonSummary(group,item));
  const battleRecords=[...battleMap.values()].sort((a,b)=>(Date.parse(b.date||"")||0)-(Date.parse(a.date||"")||0));
  const jobs=[...coopMap.values()].sort((a,b)=>(Date.parse(b.date||"")||0)-(Date.parse(a.date||"")||0));
+ const battleQueries=["latest","regular","bankara","xmatch","event","private"];
+ const failedBattleQueries=failedQueryNames.filter(name=>battleQueries.includes(name));
+ if(!battleRecords.length&&failedBattleQueries.length===battleQueries.length)throw Error("splatnet_battle_history_unavailable");
  if(!battleRecords.length&&!jobs.length)throw Error("splatnet_data_unavailable");
  const player=results.home?.currentPlayer||{};
- return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:"",icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends:[],battles:battleRecords,jobs,counts:{battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,battleQueries:6,coopAvailable:!!coopRoot}};
+ return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:"",icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends:[],battles:battleRecords,jobs,counts:{battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,battleQueries:6,failedBattleQueries:failedBattleQueries.length,coopAvailable:!!coopRoot}};
 }
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
