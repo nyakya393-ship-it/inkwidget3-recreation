@@ -212,7 +212,6 @@ export async function fetchSplatnetSummaries(ctx){
  const jobs=[...coopMap.values()].sort((a,b)=>(Date.parse(b.date||"")||0)-(Date.parse(a.date||"")||0));
  const battleQueries=["latest","regular","bankara","xmatch","event","private"];
  const failedBattleQueries=failedQueryNames.filter(name=>battleQueries.includes(name));
- if(!battleRecords.length&&failedBattleQueries.length===battleQueries.length)throw Error("splatnet_battle_history_unavailable");
  if(failures===requests.length)throw Error("splatnet_data_unavailable");
  const player=results.home?.currentPlayer||{};
  const friendNodes=nodes(results.friends?.friends);
