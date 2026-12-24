@@ -677,11 +677,7 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-score-bar{position:relative;min-width:0}
 .iw3-battle-score-bar>i{min-width:0;overflow:hidden;box-sizing:border-box}
 .iw3-battle-score-bar>i>b{display:block;max-width:100%;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip}
-.iw3-battle-score-bar>i.is-zero-count>b{display:none}
 .iw3-battle-knockout{position:absolute;top:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;max-width:100%;padding:0 10px;box-sizing:border-box;color:#fff;font-size:17px;font-weight:950;white-space:nowrap;text-shadow:0 1px 2px #0005}
 @media(max-width:390px){.iw3-battle-knockout{font-size:14px;padding:0 8px}}
 
 
-/* Score labels for knockout and zero-count states */
-.iw3-battle-zero-label{position:absolute;top:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;max-width:calc(100% - 8px);padding:0 9px;box-sizing:border-box;overflow:hidden;color:#fff;font-size:15px;font-weight:900;line-height:1;white-space:nowrap;text-overflow:clip;text-shadow:0 1px 2px #0006}
-@media(max-width:390px){.iw3-battle-zero-label{font-size:13px;padding:0 7px}}
