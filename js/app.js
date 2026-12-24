@@ -186,8 +186,11 @@ function battleDetail(r){
  const rightWidth=total?rightNum/total*100:0;
  const tricolor=Array.isArray(r.teamPaint)&&r.teamPaint.length>=3&&r.teamPaint.every(v=>Number.isFinite(Number(v)));
  const score=tricolor
-  ?'<div class="iw3-battle-score-values">'+r.teamPaint.slice(0,3).map((v,i)=>'<b style="--score-color:'+(r.teamColors?.[i]||'#888')+'">'+fmt(v)+'%</b>').join('')+'</div><div class="iw3-battle-score-bar">'+r.teamPaint.slice(0,3).map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"></i>').join('')+'</div>'
-  :hasScore?'<div class="iw3-battle-score-values"><b style="--score-color:'+myColor+'">'+fmt(left)+(percent?'%':'')+'</b><b style="--score-color:'+enemyColor+'">'+fmt(right)+(percent?'%':'')+'</b></div><div class="iw3-battle-score-bar"><i style="width:'+leftWidth+'%;background:'+myColor+'"></i><i style="width:'+rightWidth+'%;background:'+enemyColor+'"></i></div>':'';
+  ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+r.teamPaint.slice(0,3).map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+fmt(v)+'%</b></i>').join('')+'</div>'
+  :hasScore?'<div class="iw3-battle-score-bar">'+
+   '<i style="width:'+leftWidth+'%;background:'+myColor+'"><b>'+fmt(left)+(percent?'%':'')+'</b></i>'+
+   '<i style="width:'+rightWidth+'%;background:'+enemyColor+'"><b>'+fmt(right)+(percent?'%':'')+'</b></i>'+
+   '</div>':'';
  const roster=players.length?teams.map((team,t)=>{
   const color=t===0?myColor:enemyColor;
   return '<section class="iw3-battle-team" style="--iw3-team-color:'+color+'">'+team.map(({p,i})=>{

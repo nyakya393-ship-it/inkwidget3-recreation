@@ -659,3 +659,10 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-player-stats>small{font-size:10px}
 .iw3-battle-player-special>b{font-size:9px;min-width:15px;padding:2px 4px}
 @media(max-width:390px){.iw3-battle-player{grid-template-columns:36px minmax(0,1fr) auto 25px 10px;gap:5px}.iw3-battle-player-stats{gap:6px}.iw3-battle-player-stats>b{font-size:10px}}
+
+/* Match the reference battle result strip: colored split bar with white values */
+.iw3-battle-stage{padding-bottom:34px;overflow:hidden}
+.iw3-battle-stage-score{bottom:0}
+.iw3-battle-player-special{background:#080808;color:#fff}
+.iw3-battle-player-special .iw3-battle-special-image{filter:none}
+@media(max-width:390px){.iw3-battle-score-bar{height:31px}.iw3-battle-score-bar>i>b{font-size:14px}}
