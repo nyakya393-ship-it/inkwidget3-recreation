@@ -175,7 +175,7 @@ function battleDetail(r){
  };
  const teams=[players.map((p,i)=>({p,i})).filter(x=>teamOf(x.p,x.i)===0),players.map((p,i)=>({p,i})).filter(x=>teamOf(x.p,x.i)===1)];
  const weaponName=w=>typeof w==='string'?w:(w&&typeof w==='object'?(w.name||w.weaponName||w.label||'—'):'—');
- const image=(url,cls)=>url?'<img class="'+cls+'" src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
+ const image=(url,cls)=>url?'<img class="'+cls+'" data-image-kind="item" src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
  const playerRows=players.length?teams.map((team,t)=>{
   const teamColor=t===0?myColor:enemyColor;
   return '<div class="battle-team" style="--team-color:'+teamColor+'"><div class="battle-team-heading"><i></i><b>'+(t===0?'自分のチーム':'相手チーム')+'</b><small>'+team.length+'人</small></div>'+team.map(({p,i})=>{
@@ -203,7 +203,7 @@ function battleDetail(r){
  const awards=Array.isArray(r.myAwards)?r.myAwards:(Array.isArray(r.selfAwards)?r.selfAwards:(Array.isArray(r.awards)?r.awards:[]));
  const awardRows=awards.map(x=>{const name=typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.title||x.label||''):'');return name?'<div class="award-row">'+icon('military_tech')+fmt(name)+'</div>':'';}).join('');
  const battleType=r.battleType||r.mode||'バトル',rule=r.rule||r.ruleName||'';
- const stageImage=r.stageImage&&/^https?:\/\//i.test(r.stageImage)?'<img class="stage-hero-image" src="'+esc(r.stageImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
+ const stageImage=r.stageImage&&/^https?:\/\//i.test(r.stageImage)?'<img class="stage-hero-image" data-image-kind="stage" src="'+esc(r.stageImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
  return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(r.date)+'</b><div><button class="mini-icon" data-action="prev" '+(idx===ordered.length-1?'disabled':'')+' aria-label="古いバトル">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="next" '+(idx===0?'disabled':'')+' aria-label="新しいバトル">'+icon('chevron_right')+'</button></div></div>'+
  '<section class="battle-stage-hero" style="--my-ink:'+myColor+';--enemy-ink:'+enemyColor+'">'+stageImage+'<div class="stage-labels"><span>'+fmt(battleType)+'</span>'+(rule?'<span>／</span><span>'+fmt(rule)+'</span>':'')+'</div><div class="stage-hero-name">'+fmt(r.stage)+'</div><div class="stage-hero-result">'+fmt(r.result)+'</div></section>'+
  card(scoreHeader+scoreNumbers+ratio+ratioBar+(ko?'<div class="ko-label">ノックアウト!!</div>':''),'battle-score-card')+
@@ -459,7 +459,7 @@ function hasValidRecordDate(item){
 function needsBattleDetail(item){
  if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
  const players=Array.isArray(item.players)?item.players:[];
- return !players.length||players.some(player=>!weaponLabel(player?.weapon));
+ return players.length<8||players.some(player=>!weaponLabel(player?.weapon));
 }
 function needsCoopDetail(item){
  if(item?.detailStatus!=="complete"||!hasValidRecordDate(item))return true;
