@@ -1,7 +1,7 @@
 import {convertBattleDetailId,isSalmonWaveCleared} from "./sync-utils.js";
 const API="https://api.lp1.av5ja.srv.nintendo.net/api/graphql";
 const UA="Mozilla/5.0 (Linux; Android 11; sdk_gphone_arm64 Build/RSR1.210722.013.A6; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36";
-const Q={
+export const SPLATNET_QUERY_IDS={
  home:"51fc56bbf006caf37728914aa8bc0e2c86a80cf195b4d4027d6822a3623098a8",
  friends:"ea1297e9bb8e52404f52d89ac821e1d73b726ceef2fd9cc8d6b38ab253428fb3",
  battles:"b24d22fd6cb251c515c2b90044039698aa27bc1fab15801d83014d919cd45780",
@@ -10,10 +10,11 @@ const Q={
  xmatch:"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb",
  event:"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac",
  private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
- battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d9c8161c5dd",
+ battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d1c9d8161c5dd",
  coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
  coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8"
 };
+const Q=SPLATNET_QUERY_IDS;
 const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x.node).filter(Boolean):[];
 const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
 const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1))),alpha=v.a===undefined||v.a===null?1:Math.max(0,Math.min(1,Number(v.a)));return alpha<1?"rgba("+channels.join(",")+","+alpha+")":"rgb("+channels.join(",")+")";};
