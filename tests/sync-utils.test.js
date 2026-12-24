@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "../src/sync-utils.js";
-import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
+import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapSalmonDetail,fetchSplatnetDetails,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are converted using mode global IDs",()=>{
  const cases=[["VsMode-1","REGULAR"],["VsMode-6","FEST"],["VsMode-7","FEST"],["VsMode-8","FEST"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
@@ -80,7 +80,8 @@ test("battle detail mapper preserves stage art, team ink, players and weapon ico
    awards:[]
   }
  });
- assert.equal(result.detailStatus,"complete");
+ assert.equal(result.detailStatus,"partial");
+ assert.equal(isBattleDetailIncomplete(result),true);
  assert.equal(result.stageImage,"https://example.test/stage.png");
  assert.equal(result.players.length,2);
  assert.equal(result.players[0].weapon.image,"https://example.test/main.png");
@@ -101,7 +102,7 @@ test("Festival battle detail preserves three teams, faction names and Tricolor r
 });
 
 test("Old battle records with missing player stats or stage information are retried",()=>{
- const completePlayer=(name,isMyself=false)=>({name,isMyself,weapon:{name:"スプラシューター"},kill:2,death:1,specials:1});
+ const completePlayer=(name,isMyself=false)=>({name,isMyself,weapon:{name:"スプラシューター"},kill:2,assist:1,death:1,specials:1,paint:900});
  const base={date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"ユノハナ大渓谷",rule:"ガチエリア",players:[completePlayer("自分",true),...Array.from({length:7},(_,i)=>completePlayer("相手"+i))]};
  assert.equal(isBattleDetailIncomplete(base),false);
  assert.equal(isBattleDetailIncomplete({...base,players:[{...base.players[0],kill:null},...base.players.slice(1)]}),true);
@@ -114,9 +115,9 @@ test("Old Festival battle records with missing faction labels are retried",()=>{
  assert.equal(isBattleDetailIncomplete({...base,players:players.map((p,i)=>i===2?{...p,faction:""}:p)}),true);
 });
 test("Old Salmon Run records with missing waves or players are retried",()=>{
- const players=Array.from({length:4},(_,i)=>({name:"プレイヤー"+i,weapons:["スプラシューター"]}));
- const waves=Array.from({length:3},()=>({quota:20,delivered:25}));
- const base={date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"アラマキ砦",resultWave:0,players,waves};
+ const players=Array.from({length:4},(_,i)=>({name:"プレイヤー"+i,weapons:["スプラシューター"],gold:5,red:10,goldenAssist:1,rescue:2,revives:1,defeatEnemyCount:20}));
+ const waves=Array.from({length:3},()=>({quota:20,delivered:25,tide:"通常"}));
+ const base={date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"アラマキ砦",resultWave:0,danger:200,score:1200,players,waves};
  assert.equal(isCoopDetailIncomplete(base),false);
  assert.equal(isCoopDetailIncomplete({...base,waves:[]}),true);
  assert.equal(isCoopDetailIncomplete({...base,players:players.slice(0,3)}),true);
@@ -163,4 +164,58 @@ test("battle pager must return both navigation fields before it is marked checke
  assert.deepEqual(mapBattlePager({node:{previousHistoryDetail:null,nextHistoryDetail:null}}),{previousHistoryDetail:null,nextHistoryDetail:null});
  assert.throws(()=>mapBattlePager({}),/battle_pager_missing/);
  assert.throws(()=>mapBattlePager({vsHistoryDetail:{previousHistoryDetail:previous}}),/battle_pager_missing/);
+});
+
+
+test("Salmon Run detail preserves all four players, weapons, uniforms, wave data and history links",()=>{
+ const result=mapSalmonDetail({id:"coop-1",type:"通常",detailStatus:"pending"},{coopHistoryDetail:{
+  playedTime:"2026-12-24T00:00:00.000Z",resultWave:0,dangerRate:200,jobScore:1200,jobRate:40,
+  coopStage:{name:"アラマキ砦",image:{url:"https://example.test/coop-stage.png"}},
+  myResult:{player:{name:"自分",byname:"テスト",isMyself:true,uniform:{name:"クマサン商会",image:{url:"https://example.test/suit.png"}},nameplate:{background:{id:"plate",image:{url:"https://example.test/plate.png"}}}},weapons:[{name:"スプラシューター",image:{url:"https://example.test/coop-weapon.png"}}],specialWeapon:{name:"ジェットパック",image:{url:"https://example.test/coop-special.png"}},goldenDeliverCount:8,deliverCount:20,goldenAssistCount:2,rescueCount:3,rescuedCount:1,defeatEnemyCount:30},
+  memberResults:Array.from({length:3},(_,i)=>({player:{name:"仲間"+i,isMyself:false,uniform:{name:"つなぎ",image:{url:"https://example.test/suit.png"}}},weapons:[{name:"わかばシューター",image:{url:"https://example.test/weapon.png"}}],specialWeapon:{name:"ナイスダマ",image:{url:"https://example.test/special.png"}},goldenDeliverCount:4,deliverCount:12,goldenAssistCount:1,rescueCount:2,rescuedCount:1,defeatEnemyCount:18})),
+  waveResults:[0,1,2].map((waterLevel,i)=>({waveNumber:i+1,waterLevel,deliverNorm:20,teamDeliverCount:25,goldenPopCount:3,eventWave:null,specialWeapons:[{name:"ジェットパック",image:{url:"https://example.test/wave-special.png"}}]})),
+  enemyResults:[{enemy:{id:"SakelienBomber",name:"バクダン",image:{url:"https://example.test/boss.png"}},popCount:5,defeatCount:4,teamDefeatCount:4}],
+  previousHistoryDetail:{id:"coop-older"},nextHistoryDetail:{id:"coop-newer"}
+ }});
+ assert.equal(result.detailStatus,"complete");
+ assert.equal(result.players.length,4);
+ assert.equal(result.players[0].suit.image,"https://example.test/suit.png");
+ assert.equal(result.players[0].weapons[0].image,"https://example.test/coop-weapon.png");
+ assert.equal(result.players[0].special.image,"https://example.test/coop-special.png");
+ assert.equal(result.waves.length,3);
+ assert.equal(result.waves[0].tide,"干潮");
+ assert.equal(result.waves[0].specialWeapons[0].image,"https://example.test/wave-special.png");
+ assert.equal(result.bossStats[0].image,"https://example.test/boss.png");
+ assert.equal(result.previousHistoryDetailId,"coop-older");
+ assert.equal(result.nextHistoryDetailId,"coop-newer");
+ assert.equal(result.historyLinksAvailable,true);
+ assert.equal(isCoopDetailIncomplete(result),false);
+});
+
+test("Battle detail is retained even when the separate Relay pager query fails",async()=>{
+ const id=b64("VsHistoryDetail-user:REGULAR:20261224T120000_battle");
+ const modeId=b64("VsMode-1");
+ const makePlayer=(name,isMyself=false)=>({name,isMyself,paint:900,weapon:{name:"スプラシューター",image2d:{url:"https://example.test/weapon.png"}},result:{kill:3,assist:1,death:2,special:2}});
+ const detail={vsHistoryDetail:{
+  playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"REGULAR",id:modeId},vsRule:{name:"ガチエリア",rule:"AREA"},vsStage:{name:"ユノハナ大渓谷"},
+  judgement:"WIN",myTeam:{color:{r:0.2,g:0.4,b:0.6,a:1},result:{score:100,paintRatio:0.52},players:[makePlayer("自分",true),...Array.from({length:3},(_,i)=>makePlayer("味方"+i))]},
+  otherTeams:[{color:{r:0.8,g:0.3,b:0.1,a:1},result:{score:80,paintRatio:0.48},players:Array.from({length:4},(_,i)=>makePlayer("相手"+i))}]
+ }};
+ const originalFetch=global.fetch;const calls=[];
+ global.fetch=async(_url,init)=>{
+  const body=JSON.parse(init.body);calls.push(body);
+  if(body.extensions.persistedQuery.sha256Hash===SPLATNET_QUERY_IDS.battleDetail)return new Response(JSON.stringify({data:detail}),{status:200,headers:{"Content-Type":"application/json"}});
+  return new Response(JSON.stringify({errors:[{message:"pager unavailable"}]}),{status:400,headers:{"Content-Type":"application/json"}});
+ };
+ try{
+  const result=await fetchSplatnetDetails({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"},"battle",[{id,modeId}]);
+  assert.equal(result.length,1);
+  assert.equal(result[0].detailStatus,"complete");
+  assert.equal(result[0].players.length,8);
+  assert.equal(result[0].historyLinksAvailable,false);
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].variables.vsResultId,id);
+  assert.equal(calls[1].variables.id,id);
+  assert.equal(calls[1].variables.vsResultId,undefined);
+ }finally{global.fetch=originalFetch;}
 });
