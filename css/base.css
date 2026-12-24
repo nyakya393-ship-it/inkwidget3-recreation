@@ -776,3 +776,11 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .iw3-battle-match-icon{width:20px;height:20px}
  .iw3-battle-mode{font-size:10px;max-width:46%}
 }
+
+
+/* Compact Splatoon-style K / <assist> / D / K-D row. */
+.iw3-battle-player-stats{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;white-space:nowrap;text-align:right}
+.iw3-battle-player-stats>b{display:inline-flex;align-items:baseline;gap:1px;font-size:10px;font-weight:900;line-height:1.2}
+.iw3-battle-player-stats .iw3-kd-kills small{font-size:8px;font-weight:850}
+.iw3-battle-player-stats .iw3-kd-ratio{font-size:10px}
+@media(max-width:390px){.iw3-battle-player-stats{gap:3px}.iw3-battle-player-stats>b{font-size:9px}.iw3-battle-player-stats .iw3-kd-kills small{font-size:7px}}
