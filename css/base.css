@@ -480,3 +480,23 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 .sync-progress-fill{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width .25s ease}
 .sync-progress small{display:block;margin-top:7px;color:var(--muted);font-size:9px}
 #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+
+/* Battle detail media and player nameplates */
+.battle-stage-hero{isolation:isolate}
+.stage-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;z-index:0}
+.battle-stage-hero:before,.battle-stage-hero:after{z-index:0}
+.battle-stage-hero .stage-labels,.battle-stage-hero .stage-hero-name,.battle-stage-hero .stage-hero-result{z-index:2}
+.battle-player-main-weapon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--soft);overflow:hidden}
+.battle-main-weapon{width:38px;height:38px;object-fit:contain}
+.battle-player .player-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.player-nameplate{position:relative;display:block;min-height:31px;overflow:hidden;border-radius:7px;background:linear-gradient(110deg,#29313b,#47505b);color:#fff;padding:4px 7px}
+.player-nameplate-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.58}
+.player-nameplate-content{position:relative;z-index:1;display:flex;align-items:center;gap:5px;min-width:0}
+.player-nameplate-content>b{display:flex;flex-direction:column;min-width:0;font-size:10px;line-height:1.2;text-shadow:0 1px 3px #000}
+.player-nameplate-content .player-title{color:#fff;opacity:.9;margin:0 0 2px;font-size:8px}
+.player-nameplate-badges{display:flex;align-items:center;gap:2px;flex:none}
+.player-nameplate-badge{width:15px;height:15px;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}
+.battle-player-weapon-label{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:9px;min-width:0}
+.battle-sub-special{display:flex;align-items:center;gap:3px;flex:none}
+.battle-sub-special-icon{width:18px;height:18px;object-fit:contain;border-radius:4px;background:var(--soft)}
+@media(max-width:390px){.battle-player-main-weapon{width:34px;height:34px}.battle-main-weapon{width:31px;height:31px}.player-nameplate{padding:4px 5px}.player-nameplate-badge{width:13px;height:13px}.battle-sub-special-icon{width:16px;height:16px}.battle-player{gap:6px}}
