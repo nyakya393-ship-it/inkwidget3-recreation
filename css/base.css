@@ -648,3 +648,14 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .iw3-battle-player{min-height:72px;padding:10px 13px}
  .iw3-battle-player-weapon{width:46px;height:46px}
 }
+
+
+/* Battle roster: compact name + large inline result metrics, no badge/weapon labels */
+.iw3-battle-player{grid-template-columns:43px minmax(0,1fr) auto 30px 13px}
+.iw3-battle-player-name{gap:3px}
+.iw3-battle-player-name>small{font-size:9px}
+.iw3-battle-player-stats{display:flex;align-items:center;justify-content:flex-end;gap:9px;white-space:nowrap;text-align:right}
+.iw3-battle-player-stats>b{font-size:12px;font-weight:900;line-height:1.2;color:var(--ink)}
+.iw3-battle-player-stats>small{font-size:10px}
+.iw3-battle-player-special>b{font-size:9px;min-width:15px;padding:2px 4px}
+@media(max-width:390px){.iw3-battle-player{grid-template-columns:36px minmax(0,1fr) auto 25px 10px;gap:5px}.iw3-battle-player-stats{gap:6px}.iw3-battle-player-stats>b{font-size:10px}}
