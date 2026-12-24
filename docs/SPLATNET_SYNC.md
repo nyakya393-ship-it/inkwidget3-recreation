@@ -2,17 +2,35 @@
 
 ## Request flow
 
-The browser first calls POST /api/auth/sync with phase=start. The Worker returns latest battle and Salmon Run summaries only. It then calls the same endpoint with phase=details, kind=battle or coop, and batches of at most ten records.
+The browser first calls POST /api/auth/sync with phase=start. The Worker retrieves the player profile, friends, the latest battle feed, each available battle-history category (regular, bankara, X, event/challenge, private), and Salmon Run history. Each source is recorded independently so a failure in one category does not discard successful sources.
+
+The browser merges summaries by stable history ID and stores them in account-scoped IndexedDB. It then requests detail records in batches of at most ten.
+
+## Battle history and details
+
+A battle detail request retrieves the full match record, including player/team data. A separate Relay node pager query retrieves previousHistoryDetail and nextHistoryDetail. The pager uses its own node ID variable. Pager failure must never discard a successfully retrieved battle detail; it is retried independently on a later sync.
+
+The browser follows both history links, deduplicates IDs, and queues newly discovered records. A detail is considered complete only when the expected eight players, each player's weapon and core battle stats, match stage/rule, and Festival faction/team data are present. Partial details remain eligible for retry.
+
+## Salmon Run history and details
+
+Each CoopHistoryDetail query includes previousHistoryDetail and nextHistoryDetail. The browser follows both links, deduplicates IDs, and queues older/newer jobs in the same way as battle history.
+
+The detail mapper preserves all four players, their supplied weapons and images, special weapons, uniforms, personal egg/rescue/defeat counts, all returned waves, water levels, quota/deliveries, special-wave data, boss results, and history links. Partial records remain eligible for retry.
+
+## Batching, retry and persistence
+
+- Detail requests are sequential and spaced to reduce SplatNet rate limiting.
+- Transient HTTP failures, rate limits and request timeouts are retried with bounded backoff.
+- Battle and Salmon Run detail queues run independently; a failure in one does not skip the other.
+- Each sync processes up to 2,000 battle details and 2,000 Salmon Run details, in batches of at most ten. Remaining records continue on a later sync.
+- Successful batches are saved immediately. Failed or incomplete records remain pending for a later sync.
+- Existing records are merged by stable ID; empty values in a failed response do not erase previously saved detail fields.
+
+## Operational limits
+
+The app can follow every history link returned by SplatNet 3, but cannot retrieve records Nintendo no longer exposes or links that the service does not return. The number of available historical records is therefore bounded by SplatNet's own data and API behavior.
 
 The Worker reuses the Web Service Token and Bullet Token from its isolate-local memory cache until their reported expiry (with a safety margin). Tokens are not sent to the browser, logged, or persisted in D1. If an isolate is recycled, the next user-initiated sync obtains a fresh pair. The Web Service Token is sent only as the `_gtoken` cookie on SplatNet GraphQL requests.
 
-## Local persistence
-
-The browser merges summaries and detail records by stable history ID and saves after each successful batch. Existing records are retained; failed details remain pending and are retried on a later sync. Game history remains in the account-scoped IndexedDB store.
-
-## Operational notes
-
-- Unit tests do not send Nintendo credentials.
-- No D1 migration is required for client-orchestrated batches.
-- A real account sync is still required to validate current Nintendo endpoints, outbound Cookie behavior in Workers, nxapi availability, and actual response schemas. No real Nintendo credentials have been sent as part of automated tests.
-- This repository does not configure a paid Workers plan or automatic billing.
+Unit tests do not send Nintendo credentials. A real account sync is still required to validate current Nintendo endpoints, outbound Cookie behavior in Workers, nxapi availability, and actual response schemas. No real Nintendo credentials have been sent as part of automated tests.
