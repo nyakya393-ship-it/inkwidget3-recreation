@@ -57,11 +57,11 @@ test("SplatNet fallback friend records do not invent online presence",()=>{
  assert.equal(friend.status,"状態不明");
 });
 
-test("SplatNet persisted query IDs match the current Conch Bay definitions",()=>{
+test("SplatNet persisted query IDs match the current SplatNet type definitions",()=>{
  assert.equal(SPLATNET_QUERY_IDS.battleDetail,"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46");
  assert.equal(SPLATNET_QUERY_IDS.battlePager,"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d");
- assert.equal(SPLATNET_QUERY_IDS.coop,"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df");
- assert.equal(SPLATNET_QUERY_IDS.coopDetail,"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8");
+ assert.equal(SPLATNET_QUERY_IDS.coop,"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f");
+ assert.equal(SPLATNET_QUERY_IDS.coopDetail,"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602");
  for(const id of [SPLATNET_QUERY_IDS.battleDetail,SPLATNET_QUERY_IDS.coop,SPLATNET_QUERY_IDS.coopDetail])assert.equal(id.length,64);
 });
 test("battle detail mapper preserves stage art, team ink, players and weapon icons",()=>{
