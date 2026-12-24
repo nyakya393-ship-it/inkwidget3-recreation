@@ -4,7 +4,7 @@ import {convertBattleDetailId,isSalmonWaveCleared} from "../src/sync-utils.js";
 import {mapSplatnetFriend,mapBattleDetail,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are converted using mode global IDs",()=>{
- const cases=[["VsMode-1","REGULAR"],["VsMode-6","REGULAR"],["VsMode-7","REGULAR"],["VsMode-8","REGULAR"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
+ const cases=[["VsMode-1","REGULAR"],["VsMode-6","FEST"],["VsMode-7","FEST"],["VsMode-8","FEST"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
  for(const [mode,expected] of cases){
   const actual=convertBattleDetailId(b64("VsHistoryDetail-RECENT:example"),b64(mode));
   assert.equal(Buffer.from(actual,"base64").toString("utf8"),"VsHistoryDetail-"+expected+":example");
@@ -92,4 +92,9 @@ test("battle detail mapper preserves stage art, team ink, players and weapon ico
  assert.deepEqual(result.teamPaint,[52,48]);
  assert.equal(result.myInkColor,"rgb(51,102,153)");
  assert.equal(result.opponentInkColor,"rgb(204,77,26)");
+});
+
+test("Festival battle detail preserves three teams, faction names and Tricolor role",()=>{
+ const result=mapBattleDetail({id:"fest-1",mode:"FEST",modeId:b64("VsMode-8"),detailStatus:"pending"},{vsHistoryDetail:{playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"FEST",id:b64("VsMode-8")},vsRule:{name:"トリカラバトル",rule:"TRI_COLOR"},vsStage:{name:"ユノハナ大渓谷",image:{url:"https://example.test/stage.png"}},judgement:"WIN",myTeam:{festTeamName:"フウカ派",tricolorRole:"ATTACKING",color:{r:1,g:0,b:0,a:1},result:{paintRatio:0.3,score:30},players:[{name:"自分",isMyself:true,paint:100,weapon:{name:"スプラシューター"},result:{kill:3,assist:1,death:2,special:2}}]},otherTeams:[{festTeamName:"ウツホ派",tricolorRole:"ATTACKING",color:{r:0,g:1,b:0,a:1},result:{paintRatio:0.4,score:40},players:[{name:"相手1",weapon:{name:"わかばシューター"}}]},{festTeamName:"マンタロー派",tricolorRole:"DEFENDING",color:{r:0,g:0,b:1,a:1},result:{paintRatio:0.3,score:30},players:[{name:"相手2",weapon:{name:"N-ZAP85"}}]}],festMatch:{dragonMatchType:"NORMAL",contribution:100,jewel:0,myFestPower:null}}});
+ assert.equal(result.mode,"FEST_TRICOLOR");assert.equal(result.battleType,"トリカラマッチ");assert.equal(result.tricolor,true);assert.equal(result.players.length,3);assert.equal(result.players[0].faction,"フウカ派");assert.equal(result.players[1].faction,"ウツホ派");assert.equal(result.players[2].faction,"マンタロー派");assert.equal(result.players[2].tricolorRole,"DEFENDING");assert.deepEqual(result.teamPaint,[30,40,30]);
 });
