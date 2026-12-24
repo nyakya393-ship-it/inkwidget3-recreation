@@ -192,19 +192,18 @@ function battleDetail(r){
  const knockoutFlag=r.isKnockout===true||r.knockout===true||r.knockout===1||r.is_knockout===true||/ノックアウト|KNOCKOUT/i.test(result);
  const knockout= !percent&&!tricolor&&(knockoutFlag||((leftNum===100||rightNum===100)&&(win||lose)));
  const winnerColor=win?myColor:lose?enemyColor:null;
- const leftLabel=fmt(left)+(percent?'%':'カウント');
- const rightLabel=fmt(right)+(percent?'%':'カウント');
+ const leftLabel=knockout?'':fmt(left)+(percent?'%':'カウント');
+ const rightLabel=knockout?'':fmt(right)+(percent?'%':'カウント');
  const knockoutLabel=knockout&&winnerColor
   ?'<b class="iw3-battle-knockout" style="'+(win?'left:0':'right:0')+';background:'+winnerColor+'">ノックアウト！</b>':'';
- const zeroLabel=!knockout&&!percent&&!tricolor&&hasScore
-  ?(leftNum===0?'<b class="iw3-battle-zero-label" style="left:0;background:'+myColor+'">0カウント</b>':rightNum===0?'<b class="iw3-battle-zero-label" style="right:0;background:'+enemyColor+'">0カウント</b>':'')
-  :'';
+ const leftSegment=leftNum>0
+  ?'<i style="width:'+leftWidth+'%;background:'+myColor+'"><b>'+leftLabel+'</b></i>':'';
+ const rightSegment=rightNum>0
+  ?'<i style="width:'+rightWidth+'%;background:'+enemyColor+'"><b>'+rightLabel+'</b></i>':'';
  const score=tricolor
-  ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+r.teamPaint.slice(0,3).map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+fmt(v)+'%</b></i>').join('')+'</div>'
+  ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+r.teamPaint.slice(0,3).map((v,i)=>Number(v)>0?'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+fmt(v)+'%</b></i>':'').join('')+'</div>'
   :hasScore?'<div class="iw3-battle-score-bar">'+
-   '<i style="width:'+leftWidth+'%;background:'+myColor+'"><b>'+leftLabel+'</b></i>'+
-   '<i style="width:'+rightWidth+'%;background:'+enemyColor+'"><b>'+rightLabel+'</b></i>'+
-   knockoutLabel+zeroLabel+'</div>':'';
+   leftSegment+rightSegment+knockoutLabel+'</div>':'';
  const roster=players.length?teams.map((team,t)=>{
   const color=t===0?myColor:enemyColor;
   return '<section class="iw3-battle-team" style="--iw3-team-color:'+color+'">'+team.map(({p,i})=>{
