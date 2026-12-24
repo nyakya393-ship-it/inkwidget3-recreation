@@ -246,7 +246,8 @@ test("Salmon Run detail preserves all four players, weapons, uniforms, wave data
  assert.equal(isCoopDetailIncomplete(result),false);
 });
 
-test("Battle detail is retained even when the separate Relay pager query fails",async()=>{
+test("Battle detail uses the exact source Relay ID and is retained when the pager query fails",async()=>{
+ const sourceId=b64("VsHistoryDetail-user:RECENT:20261224T120000_battle");
  const id=b64("VsHistoryDetail-user:REGULAR:20261224T120000_battle");
  const modeId=b64("VsMode-1");
  const makePlayer=(name,isMyself=false)=>({name,isMyself,paint:900,weapon:{name:"スプラシューター",image2d:{url:"https://example.test/weapon.png"}},result:{kill:3,assist:1,death:2,special:2}});
@@ -262,7 +263,7 @@ test("Battle detail is retained even when the separate Relay pager query fails",
   return new Response(JSON.stringify({errors:[{message:"pager unavailable"}]}),{status:400,headers:{"Content-Type":"application/json"}});
  };
  try{
-  const result=await fetchSplatnetDetails({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"},"battle",[{id,modeId}]);
+  const result=await fetchSplatnetDetails({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"},"battle",[{id,sourceId,recordId:id,modeId}]);
   assert.equal(result.length,1);
   assert.equal(result[0].detailStatus,"complete");
   assert.equal(result[0].players.length,8);
@@ -272,7 +273,7 @@ test("Battle detail is retained even when the separate Relay pager query fails",
   assert.equal(result[0].xMatch.entireXPower,2200);
   assert.equal(result[0].historyLinksAvailable,false);
   assert.equal(calls.length,2);
-  assert.equal(calls[0].variables.vsResultId,id);
+  assert.equal(calls[0].variables.vsResultId,sourceId);
   assert.equal(calls[1].variables.id,id);
   assert.equal(calls[1].variables.vsResultId,undefined);
  }finally{global.fetch=originalFetch;}
