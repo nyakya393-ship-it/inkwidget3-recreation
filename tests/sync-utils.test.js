@@ -243,8 +243,8 @@ test("Battle summaries from latest and mode feeds deduplicate by normalized hist
  const regularId=b64("VsHistoryDetail-user:REGULAR:20261224T120000_battle");
  const makeSummary=id=>({id,playedTime:"2026-12-24T00:00:00.000Z",vsMode:{id:modeId,mode:"REGULAR"},vsRule:{name:"ナワバリバトル",rule:"TURF_WAR"},vsStage:{name:"ユノハナ大渓谷"},judgement:"WIN"});
  const responses={
-  [SPLATNET_QUERY_IDS.home]:{home:{currentPlayer:{name:"プレイヤー"}}},
-  [SPLATNET_QUERY_IDS.friends]:{friends:{friends:[]}},
+  [SPLATNET_QUERY_IDS.home]:{currentPlayer:{name:"プレイヤー"}},
+  [SPLATNET_QUERY_IDS.friends]:{friends:[]},
   [SPLATNET_QUERY_IDS.battles]:{latestBattleHistories:{historyGroups:[{historyDetails:[makeSummary(recentId)]}]}},
   [SPLATNET_QUERY_IDS.regular]:{regularBattleHistories:{historyGroups:[{historyDetails:[makeSummary(regularId)]}]}},
   [SPLATNET_QUERY_IDS.bankara]:{bankaraBattleHistories:{historyGroups:[]}},
