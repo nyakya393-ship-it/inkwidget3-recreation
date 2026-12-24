@@ -857,3 +857,48 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .battle-record .record-copy .record-score{font-size:10px;margin:1px 0 0;line-height:1.2}
 .battle-record .record-trailing>.material-symbols-rounded{font-size:16px}
 @media(max-width:390px){.battle-record{gap:6px;min-height:54px;padding:5px 7px}.battle-record .record-result-text{width:36px;font-size:10px}.record-weapon{width:32px;height:32px}.battle-record .record-copy>b{font-size:10px}.battle-record .record-copy>small{font-size:7px}.battle-record .record-copy .record-score{font-size:9px}.list-filter-panel{padding:8px}}
+
+/* Horagai Bay Viewer-style battle filters: search + multi-select bottom sheet. */
+.battle-filter-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;margin:0 0 8px}
+.battle-filter-tools .filter-search{display:grid;gap:4px;min-width:0}
+.battle-filter-tools .filter-search>span{font-size:9px;color:var(--muted);font-weight:750}
+.battle-filter-tools .filter-search input{width:100%;min-width:0;min-height:38px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-size:11px}
+.filter-open-button{min-height:38px;display:flex;align-items:center;gap:5px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font-size:11px;font-weight:850;white-space:nowrap}
+.filter-open-button>b{min-width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:9px}
+.active-filter-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.filter-chip,.filter-clear-inline{min-height:25px;display:inline-flex;align-items:center;gap:3px;padding:4px 7px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--ink);font-size:9px;font-weight:750}
+.filter-chip .material-symbols-rounded{font-size:13px}
+.filter-clear-inline{background:transparent;color:var(--muted)}
+.filter-sheet-backdrop{position:fixed;inset:0;z-index:80;background:#0008;backdrop-filter:blur(2px)}
+.filter-sheet{position:fixed;left:50%;bottom:0;z-index:81;width:min(100%,620px);max-height:min(82dvh,760px);display:flex;flex-direction:column;transform:translateX(-50%);padding:8px 14px max(12px,env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:var(--paper);color:var(--ink);box-shadow:0 -10px 35px #0002}
+.filter-sheet-grabber{width:34px;height:4px;margin:0 auto 8px;border-radius:9px;background:var(--muted);opacity:.45}
+.filter-sheet-header{display:flex;align-items:center;justify-content:space-between;padding:2px 0 10px;border-bottom:1px solid var(--line)}
+.filter-sheet-header>b{font-size:14px;font-weight:900}
+.filter-sheet-body{min-height:0;overflow:auto;padding:8px 0}
+.filter-group{border-bottom:1px solid var(--line)}
+.filter-group>summary{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;font-size:11px;font-weight:850}
+.filter-group>summary::-webkit-details-marker{display:none}
+.filter-group>summary:after{content:'expand_more';font-family:'Material Symbols Rounded';font-size:18px;color:var(--muted)}
+.filter-group[open]>summary:after{content:'expand_less'}
+.filter-group>summary small{margin-left:auto;color:var(--muted);font-size:9px;font-weight:650}
+.filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 8px;padding:0 0 9px}
+.filter-option{min-width:0;display:flex;align-items:center;gap:7px;padding:7px 4px;font-size:10px}
+.filter-option input{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.filter-option span{min-width:0;overflow-wrap:anywhere}
+.filter-date-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 10px}
+.filter-date-range label{display:grid;gap:4px;color:var(--muted);font-size:9px;font-weight:750}
+.filter-date-range input{width:100%;min-width:0;box-sizing:border-box;min-height:35px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface,var(--paper));color:var(--ink);font-size:11px}
+.filter-sheet-actions{display:flex;align-items:center;gap:8px;padding-top:9px;border-top:1px solid var(--line)}
+.filter-sheet-actions .filter-clear{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);font-size:10px;font-weight:800}
+.filter-apply{flex:1;min-height:40px;padding:8px 12px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:900}
+.battle-list-options{padding:7px 9px}
+.battle-list-options>label{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.battle-record-list{margin:0 0 12px;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.battle-record-list .battle-record{width:100%;min-height:55px;margin:0;padding:5px 9px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:left}
+.battle-record-list .battle-record:last-child{border-bottom:0}
+.battle-record-list .battle-record:active{background:var(--soft)}
+.iw3-battle-player-name{min-width:0}
+.iw3-battle-player-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.iw3-battle-player-name-line>b{min-width:0}
+.iw3-battle-player-faction{display:inline-flex;align-items:center;padding:2px 5px;border-radius:4px;background:var(--soft);color:var(--ink);font-size:9px;font-style:normal;font-weight:850;line-height:1.2}
+@media(max-width:390px){.battle-filter-tools{gap:6px}.filter-open-button{padding:6px 8px;font-size:10px}.battle-record-list .battle-record{min-height:51px;padding:4px 7px}.filter-sheet{padding-left:10px;padding-right:10px}}
