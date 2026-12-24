@@ -750,3 +750,11 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-result.win{color:#e34b38}
 .iw3-battle-result.lose{color:#397eae}
 @media(max-width:390px){.iw3-battle-stage-top{width:84%;gap:5px}.iw3-battle-match{font-size:10px;gap:4px}.iw3-battle-match-icon{width:19px;height:19px}.iw3-battle-mode{font-size:10px;max-width:46%}.iw3-battle-result{font-size:27px}}
+
+
+/* Keep the battle date and navigation controls in separate, non-overlapping columns. */
+.iw3-battle-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.iw3-battle-toolbar>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.iw3-battle-toolbar>div{display:flex;gap:2px;white-space:nowrap}
+.iw3-battle-result{position:relative;display:block;width:84%;margin:0 auto 3px;top:auto;left:auto}
+@media(max-width:390px){.iw3-battle-toolbar{column-gap:5px}.iw3-battle-toolbar .back-button{padding:7px 8px;font-size:10px}.iw3-battle-toolbar>b{font-size:10px}.iw3-battle-toolbar .mini-icon{width:28px;height:28px}}
