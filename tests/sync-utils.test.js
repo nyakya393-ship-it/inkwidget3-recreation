@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {convertBattleDetailId,isSalmonWaveCleared} from "../src/sync-utils.js";
+import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "../src/sync-utils.js";
 import {mapSplatnetFriend,mapBattleDetail,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are converted using mode global IDs",()=>{
@@ -99,13 +99,24 @@ test("Festival battle detail preserves three teams, faction names and Tricolor r
  assert.equal(result.mode,"FEST_TRICOLOR");assert.equal(result.battleType,"トリカラマッチ");assert.equal(result.tricolor,true);assert.equal(result.players.length,3);assert.equal(result.players[0].faction,"フウカ派");assert.equal(result.players[1].faction,"ウツホ派");assert.equal(result.players[2].faction,"マンタロー派");assert.equal(result.players[2].tricolorRole,"DEFENDING");assert.deepEqual(result.teamPaint,[30,40,30]);
 });
 
-test("Old records with incomplete battle data remain eligible for detail retry",()=>{
- const item={id:"old",date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"ステージ",rule:"ガチエリア",players:[{name:"自分",isMyself:true,weapon:{name:"スプラシューター"},kill:null,death:2,specials:1}]};
- const missingOwnStats=item.players[0].kill===null;
- assert.equal(missingOwnStats,true);
+test("Old battle records with missing player stats or stage information are retried",()=>{
+ const completePlayer=(name,isMyself=false)=>({name,isMyself,weapon:{name:"スプラシューター"},kill:2,death:1,specials:1});
+ const base={date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"ユノハナ大渓谷",rule:"ガチエリア",players:[completePlayer("自分",true),...Array.from({length:7},(_,i)=>completePlayer("相手"+i))]};
+ assert.equal(isBattleDetailIncomplete(base),false);
+ assert.equal(isBattleDetailIncomplete({...base,players:[{...base.players[0],kill:null},...base.players.slice(1)]}),true);
+ assert.equal(isBattleDetailIncomplete({...base,stage:""}),true);
 });
-test("Old Salmon Run details can be checked for missing waves and members",()=>{
- const item={detailStatus:"complete",players:[{name:"自分",weapons:["スプラシューター"]}],waves:[]};
- assert.equal(item.waves.length<3,true);
- assert.equal(item.players.length<4,true);
+test("Old Festival battle records with missing faction labels are retried",()=>{
+ const players=Array.from({length:8},(_,i)=>({name:"プレイヤー"+i,isMyself:i===0,faction:i===0?"フウカ派":"ウツホ派",weapon:{name:"スプラシューター"},kill:2,death:1,specials:1}));
+ const base={date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"ステージ",rule:"ナワバリバトル",mode:"FEST",players};
+ assert.equal(isBattleDetailIncomplete(base),false);
+ assert.equal(isBattleDetailIncomplete({...base,players:players.map((p,i)=>i===2?{...p,faction:""}:p)}),true);
+});
+test("Old Salmon Run records with missing waves or players are retried",()=>{
+ const players=Array.from({length:4},(_,i)=>({name:"プレイヤー"+i,weapons:["スプラシューター"]}));
+ const waves=Array.from({length:3},()=>({quota:20,delivered:25}));
+ const base={date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"アラマキ砦",resultWave:0,players,waves};
+ assert.equal(isCoopDetailIncomplete(base),false);
+ assert.equal(isCoopDetailIncomplete({...base,waves:[]}),true);
+ assert.equal(isCoopDetailIncomplete({...base,players:players.slice(0,3)}),true);
 });
