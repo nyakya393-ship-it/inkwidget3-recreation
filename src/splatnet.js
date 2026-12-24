@@ -248,7 +248,7 @@ export async function fetchSplatnetDetails(ctx,kind,items){
    if(hasEmbeddedLinks)linksAvailable=true;
    else{
     try{
-     const pagerData=await withRateLimitRetry(()=>query(Q.battlePager,{vsResultId},ctx));
+     const pagerData=await withRateLimitRetry(()=>query(Q.battlePager,{id:vsResultId},ctx));
      const pagerDetail=mapBattlePager(pagerData);
      fullDetail={...detailData,vsHistoryDetail:{...detailNode,...pagerDetail}};
      linksAvailable=true;
