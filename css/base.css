@@ -825,3 +825,7 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .iw3-battle-special-count{font-size:13px}
  .iw3-battle-chevron{font-size:18px}
 }
+
+/* Icon-only back navigation, matching the reference arrow control. */
+.back-button{width:36px;height:36px;min-width:36px;padding:0;justify-content:center;border-radius:10px}
+.back-button .material-symbols-rounded{font-size:22px}
