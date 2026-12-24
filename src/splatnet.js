@@ -13,7 +13,8 @@ export const SPLATNET_QUERY_IDS={
  battleDetail:"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46",
  battlePager:"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d",
  coop:"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f",
- coopDetail:"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602"
+ coopDetail:"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602",
+ coopPager:"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446"
 };
 const Q=SPLATNET_QUERY_IDS;
 const nodes=v=>Array.isArray(v)?v:Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x?.node||x).filter(Boolean):[];
@@ -189,6 +190,15 @@ function mapSalmonDetail(summary,d){
  return record;
 }
 export {mapSalmonDetail};
+export function mapCoopPager(pagerData){
+ const pager=pagerData?.node||pagerData?.coopHistoryDetail;
+ if(!pager||typeof pager!=="object"||
+    !Object.prototype.hasOwnProperty.call(pager,"previousHistoryDetail")||
+    !Object.prototype.hasOwnProperty.call(pager,"nextHistoryDetail")){
+  throw Error("coop_pager_missing");
+ }
+ return pager;
+}
 export async function fetchSplatnetSummaries(ctx){
  const requests=[
   ["home",()=>query(Q.home,{naCountry:ctx.country||"JP"},ctx)],
@@ -287,23 +297,41 @@ export async function fetchSplatnetDetails(ctx,kind,items){
  }
  if(kind==="coop"){
   let nextRequestAt=0;
+  const pacedQuery=(id,variables)=>withRateLimitRetry(async()=>{
+   const startAt=Math.max(Date.now(),nextRequestAt);
+   nextRequestAt=startAt+350;
+   const delay=startAt-Date.now();
+   if(delay>0)await wait(delay);
+   return query(id,variables,ctx);
+  });
   return mapLimit(items,2,async(item)=>{
    const summary={id:String(item.id||""),detailStatus:"pending"};
-   const run=()=>withRateLimitRetry(async()=>{
-    const startAt=Math.max(Date.now(),nextRequestAt);
-    nextRequestAt=startAt+350;
-    const delay=startAt-Date.now();
-    if(delay>0)await wait(delay);
-    return query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx);
-   });
-   try{return mapSalmonDetail(summary,await run());}catch(error){
-   if(error?.message==="splatnet_token_invalid")throw error;
-   const message=String(error?.message||"detail_fetch_failed");
-   const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";
-   console.warn("[splatnet] Salmon Run detail unavailable",{error:safeError});
-   return{...summary,detailStatus:"failed",detailError:safeError,historyLinkVersion:1,historyLinksAvailable:false};
-  }
- });
+   try{
+    const detailData=await pacedQuery(Q.coopDetail,{coopHistoryDetailId:summary.id});
+    const detailNode=detailData?.coopHistoryDetail;
+    if(!detailNode)throw Error("coop_detail_missing");
+    const hasEmbeddedLinks=Object.prototype.hasOwnProperty.call(detailNode,"previousHistoryDetail")&&Object.prototype.hasOwnProperty.call(detailNode,"nextHistoryDetail");
+    let fullDetail=detailData,linkError="";
+    if(!hasEmbeddedLinks){
+     try{
+      const pagerData=await pacedQuery(Q.coopPager,{id:summary.id});
+      const pager=mapCoopPager(pagerData);
+      fullDetail={...detailData,coopHistoryDetail:{...detailNode,...pager}};
+     }catch(error){
+      if(error?.message==="splatnet_token_invalid")throw error;
+      linkError=String(error?.message||"coop_pager_failed");
+     }
+    }
+    const mapped=mapSalmonDetail(summary,fullDetail);
+    return{...mapped,historyLinkVersion:mapped.historyLinksAvailable?2:1,...(linkError?{historyLinkError:/^[A-Za-z0-9_.-]{1,80}$/.test(linkError)?linkError:"coop_pager_failed"}:{})};
+   }catch(error){
+    if(error?.message==="splatnet_token_invalid")throw error;
+    const message=String(error?.message||"detail_fetch_failed");
+    const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";
+    console.warn("[splatnet] Salmon Run detail unavailable",{error:safeError});
+    return{...summary,detailStatus:"failed",detailError:safeError,historyLinkVersion:1,historyLinksAvailable:false};
+   }
+  });
  }
  throw Error("splatnet_sync_kind_invalid");
 }
