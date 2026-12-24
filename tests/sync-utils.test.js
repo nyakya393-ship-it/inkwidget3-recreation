@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "../src/sync-utils.js";
-import {mapSplatnetFriend,mapBattleDetail,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
+import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are converted using mode global IDs",()=>{
  const cases=[["VsMode-1","REGULAR"],["VsMode-6","FEST"],["VsMode-7","FEST"],["VsMode-8","FEST"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
@@ -154,4 +154,13 @@ test("Battle detail mapper preserves both previous and next history links",()=>{
  }});
  assert.equal(result.previousHistoryDetailId,previous);
  assert.equal(result.nextHistoryDetailId,next);
+});
+
+test("battle pager must return both navigation fields before it is marked checked",()=>{
+ const previous={id:b64("VsHistoryDetail-user:REGULAR:20261223T120000_previous")};
+ const next={id:b64("VsHistoryDetail-user:REGULAR:20261224T010000_next")};
+ assert.deepEqual(mapBattlePager({vsHistoryDetail:{previousHistoryDetail:previous,nextHistoryDetail:next}}),{previousHistoryDetail:previous,nextHistoryDetail:next});
+ assert.deepEqual(mapBattlePager({node:{previousHistoryDetail:null,nextHistoryDetail:null}}),{previousHistoryDetail:null,nextHistoryDetail:null});
+ assert.throws(()=>mapBattlePager({}),/battle_pager_missing/);
+ assert.throws(()=>mapBattlePager({vsHistoryDetail:{previousHistoryDetail:previous}}),/battle_pager_missing/);
 });
