@@ -784,3 +784,22 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-player-stats .iw3-kd-kills small{font-size:8px;font-weight:850}
 .iw3-battle-player-stats .iw3-kd-ratio{font-size:10px}
 @media(max-width:390px){.iw3-battle-player-stats{gap:3px}.iw3-battle-player-stats>b{font-size:9px}.iw3-battle-player-stats .iw3-kd-kills small{font-size:7px}}
+
+
+/* Battle header: result on the left, match type + rule together on the right. */
+.iw3-battle-stage-header{width:84%;min-height:34px;margin:0 auto 5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.iw3-battle-result{position:static;display:block;flex:none;width:auto;min-height:0;margin:0;padding:0;background:transparent;box-shadow:none;font-size:29px;line-height:1}
+.iw3-battle-stage-top{width:auto;min-height:0;margin:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:1;min-width:0}
+.iw3-battle-match{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;color:var(--ink);font-size:11px;font-weight:900;line-height:1.2}
+.iw3-battle-match>b{min-width:0;overflow-wrap:anywhere}
+.iw3-battle-match-icon{display:block;width:22px;height:22px;flex:none;object-fit:contain}
+.iw3-battle-mode{position:static;display:block;flex:none;max-width:46%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink);font-size:11px;font-weight:850;line-height:1.2;text-align:right;white-space:normal}
+.iw3-battle-stage-visual{width:84%;margin:0 auto;overflow:hidden;border-radius:13px}
+@media(max-width:390px){
+ .iw3-battle-stage-header{gap:5px;min-height:30px}
+ .iw3-battle-result{font-size:25px}
+ .iw3-battle-stage-top{gap:5px}
+ .iw3-battle-match{font-size:9px;gap:3px}
+ .iw3-battle-match-icon{width:19px;height:19px}
+ .iw3-battle-mode{font-size:9px;max-width:44%}
+}
