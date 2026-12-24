@@ -592,22 +592,22 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 
 /* Reference-matched battle detail layout */
 .iw3-battle-toolbar{margin-bottom:12px}
-.iw3-battle-stage{position:relative;isolation:isolate;min-height:220px;overflow:hidden;border-radius:12px;margin:0 0 12px;padding:13px 13px 12px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#d8d8dc,#a9a9b0);box-shadow:var(--shadow)}
+.iw3-battle-stage{position:relative;isolation:isolate;min-height:220px;overflow:hidden;border-radius:12px;margin:0 0 12px;padding:13px 13px 48px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#d8d8dc,#a9a9b0);box-shadow:var(--shadow)}
 .iw3-battle-stage-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .iw3-battle-stage-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0005 0%,#0001 42%,#0005 100%)}
 .iw3-battle-stage-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.iw3-battle-result{display:inline-flex;align-items:center;padding:4px 9px;border-radius:5px;background:#fff;color:#25252a;font-size:19px;font-weight:950;font-style:italic;letter-spacing:-.04em;box-shadow:0 2px 7px #0002}
+.iw3-battle-result{display:inline-flex;align-items:center;padding:4px 9px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:19px;font-weight:950;font-style:italic;letter-spacing:-.04em;box-shadow:0 2px 7px #0002}
 .iw3-battle-result.win{color:#e33e32}.iw3-battle-result.lose{color:#555}
-.iw3-battle-mode{max-width:70%;padding:5px 8px;border-radius:5px;background:#fffE;color:#25252a;font-size:10px;font-weight:800;text-align:right}
+.iw3-battle-mode{max-width:70%;padding:5px 8px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:10px;font-weight:800;text-align:right}
 .iw3-battle-stage-name{margin:auto 0 12px;color:#fff;font-size:20px;font-weight:900;text-shadow:0 2px 5px #000b}
-.iw3-battle-stage-score{display:grid;gap:0;margin:0 -13px -12px;padding:0;border-radius:0 0 12px 12px;background:transparent;color:#fff}
+.iw3-battle-stage-score{position:absolute;left:0;right:0;bottom:0;display:block;margin:0;padding:0;border-radius:0 0 12px 12px;overflow:hidden;background:transparent;color:#fff}
 .iw3-battle-score-values{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .iw3-battle-score-values b{font-size:17px;font-weight:900;color:var(--score-color);font-variant-numeric:tabular-nums}
-.iw3-battle-score-bar{height:34px;display:flex;overflow:hidden;border-radius:5px;background:#eee}
-.iw3-battle-score-bar i{flex:0 0 auto;min-width:0;display:flex;align-items:center;padding:0 10px}
-.iw3-battle-score-bar i:first-child{justify-content:flex-start}
-.iw3-battle-score-bar i:last-child{justify-content:flex-end}
-.iw3-battle-score-bar i>b{color:#fff;font-size:17px;font-weight:950;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #0005}
+.iw3-battle-score-bar{width:100%;height:35px;display:flex;overflow:hidden;border-radius:0 0 12px 12px;background:transparent}
+.iw3-battle-score-bar i{flex:0 0 auto;min-width:0;display:flex;align-items:center;padding:0 11px}
+.iw3-battle-score-bar i:first-child{justify-content:flex-start;border-radius:0 0 0 12px}
+.iw3-battle-score-bar i:last-child{justify-content:flex-end;border-radius:0 0 12px 0}
+.iw3-battle-score-bar i>b{color:#fff;font-size:17px;font-weight:950;font-variant-numeric:tabular-nums;text-shadow:none}
 .iw3-battle-roster{display:grid;gap:0;overflow:hidden;border-radius:11px;background:var(--paper);box-shadow:var(--shadow)}
 .iw3-battle-team{display:grid}
 .iw3-battle-team+.iw3-battle-team{border-top:3px solid var(--line)}
@@ -635,7 +635,7 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-awards>span{display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border-radius:18px;background:#f5c936;color:#302b18;font-size:10px;font-weight:800}
 .iw3-battle-awards .material-symbols-rounded{font-size:15px}
 @media(max-width:390px){
- .iw3-battle-stage{min-height:190px;padding:10px}
+ .iw3-battle-stage{min-height:190px;padding:10px 10px 45px}
  .iw3-battle-stage-name{font-size:17px}
  .iw3-battle-score-values b{font-size:15px}
  .iw3-battle-player{grid-template-columns:36px minmax(0,1fr) minmax(72px,auto) 24px 16px 10px;gap:5px;padding:7px 6px;min-height:61px}
