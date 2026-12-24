@@ -1,4 +1,4 @@
-import {isBattleDetailIncomplete,isCoopDetailIncomplete} from '../src/sync-utils.js';
+import {isBattleDetailIncomplete,isCoopDetailIncomplete} from './sync-utils.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DB='inkwidget3-local',STORE='records';
 const ACCOUNT_KEY='iw3-active-account';
