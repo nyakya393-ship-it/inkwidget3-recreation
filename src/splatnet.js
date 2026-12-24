@@ -209,25 +209,47 @@ export function mapBattlePager(pagerData){
  return pager;
 }
 export {mapBattleDetail};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function withRateLimitRetry(run){
+ try{return await run();}catch(error){
+  if(error?.message!=="splatnet_rate_limited")throw error;
+  await wait(1800);
+  return run();
+ }
+}
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
- if(kind==="battle")return mapLimit(items,2,async item=>{
+ // Conch Bay spaces detail requests by 750 ms. Keep one detail in flight at a
+ // time here because each battle requires both its detail and pager query.
+ if(kind==="battle")return mapLimit(items,1,async(item,index)=>{
+  if(index)await wait(750);
   const summary={id:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
   try{
    const vsResultId=convertBattleDetailId(summary.id,summary.modeId);
-   const detailData=await query(Q.battleDetail,{vsResultId},ctx);
+   const detailData=await withRateLimitRetry(()=>query(Q.battleDetail,{vsResultId},ctx));
    if(!detailData?.vsHistoryDetail)throw Error("battle_detail_missing");
-   // The full detail query does not include history navigation links.
-   // Fetch them with the dedicated Relay pager refetch query.
-   const pagerData=await query(Q.battlePager,{vsResultId},ctx);
+   const pagerData=await withRateLimitRetry(()=>query(Q.battlePager,{vsResultId},ctx));
    const pagerDetail=mapBattlePager(pagerData);
    const fullDetail={...detailData,vsHistoryDetail:{...detailData.vsHistoryDetail,...pagerDetail}};
    return{...mapBattleDetail(summary,fullDetail),historyLinkVersion:2,historyLinksAvailable:true};
-  }catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;const message=String(error?.message||"detail_fetch_failed");const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";console.warn("[splatnet] battle detail unavailable",{error:safeError});return{...summary,detailStatus:"failed",detailError:safeError,historyLinkVersion:1,historyLinksAvailable:false};}
+  }catch(error){
+   if(error?.message==="splatnet_token_invalid")throw error;
+   const message=String(error?.message||"detail_fetch_failed");
+   const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";
+   console.warn("[splatnet] battle detail unavailable",{error:safeError});
+   return{...summary,detailStatus:"failed",detailError:safeError,historyLinkVersion:1,historyLinksAvailable:false};
+  }
  });
- if(kind==="coop")return mapLimit(items,2,async item=>{
+ if(kind==="coop")return mapLimit(items,1,async(item,index)=>{
+  if(index)await wait(750);
   const summary={id:String(item.id||""),detailStatus:"pending"};
-  try{return mapSalmonDetail(summary,await query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx));}catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;const message=String(error?.message||"detail_fetch_failed");const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";console.warn("[splatnet] Salmon Run detail unavailable",{error:safeError});return{...summary,detailStatus:"failed",detailError:safeError};}
+  try{return mapSalmonDetail(summary,await withRateLimitRetry(()=>query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx)));}catch(error){
+   if(error?.message==="splatnet_token_invalid")throw error;
+   const message=String(error?.message||"detail_fetch_failed");
+   const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";
+   console.warn("[splatnet] Salmon Run detail unavailable",{error:safeError});
+   return{...summary,detailStatus:"failed",detailError:safeError};
+  }
  });
  throw Error("splatnet_sync_kind_invalid");
 }
