@@ -179,8 +179,8 @@ function battleDetail(r){
  };
  const teams=[players.map((p,i)=>({p,i})).filter(x=>teamOf(x.p,x.i)===0),players.map((p,i)=>({p,i})).filter(x=>teamOf(x.p,x.i)===1)];
  const weaponName=w=>typeof w==='string'?w:(w&&typeof w==='object'?(w.name||w.weaponName||w.label||''):'');
- const image=(url,cls)=>url&&/^https?:\\/\\//i.test(url)?'<img class="'+cls+'" src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
- const stageImage=r.stageImage&&/^https?:\\/\\//i.test(r.stageImage)?'<img class="iw3-battle-stage-image" src="'+esc(r.stageImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
+ const image=(url,cls)=>url&&/^https?:\/\//i.test(url)?'<img class="'+cls+'" src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
+ const stageImage=r.stageImage&&/^https?:\/\//i.test(r.stageImage)?'<img class="iw3-battle-stage-image" src="'+esc(r.stageImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
  const result=String(r.result||'');
  const win=/WIN|勝ち|勝利/i.test(result),lose=/LOSE|負け|敗北/i.test(result);
  const hasScore=left!==undefined&&left!==null&&right!==undefined&&right!==null;
