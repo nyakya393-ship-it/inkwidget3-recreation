@@ -8,15 +8,9 @@ function modeNumber(modeId){
 }
 export function convertBattleDetailId(id,modeId){
  if(typeof id!=="string"||!id||id.length>512)throw Error("invalid_battle_id");
- let decoded;try{decoded=decodeBase64(id);}catch{throw Error("invalid_battle_id");}
- if(decoded.includes("RECENT")){
-  const mode=MODE_NAMES[modeNumber(modeId)];if(!mode)throw Error("unsupported_battle_mode");
-  return btoa(decoded.replace("RECENT",mode));
- }
- // History IDs are opaque Relay IDs returned by SplatNet. Do not reject an
- // otherwise valid ID because its embedded mode label differs from the
- // summary's mode metadata; older feeds can omit or disagree on that label.
- // Only RECENT placeholders need conversion before the detail query.
+ // SplatNet history IDs are opaque Relay IDs. Pass the exact ID returned by
+ // the history query to VsHistoryDetailQuery; rewriting RECENT or mode labels
+ // can produce IDs that the detail endpoint rejects with HTTP 400.
  return id;
 }
 export function isSalmonWaveCleared(resultWave,waveNumber){
