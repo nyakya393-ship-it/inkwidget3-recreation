@@ -213,9 +213,10 @@ function battleDetail(r){
    const special=p.weapon?.specialWeapon||p.specialWeapon||p.special_weapon;
    const specialImage=special&&typeof special==='object'?(special.image||special.imageUrl||special.image_url):'';
    const title=p.title||p.epithet||'';
-   const kills=p.kill??p.kills,deaths=p.death??p.deaths,specials=p.specials??p.specialCount??p.specialsUsed??p.special_count??p.specialCountUsed??((typeof p.special==='number'||(typeof p.special==='string'&&p.special.trim()!==''&&Number.isFinite(Number(p.special))))?p.special:null),paint=p.paint??p.paintPoint??p.paintPoints;
-   const kd=Number.isFinite(Number(kills))&&Number.isFinite(Number(deaths))&&Number(deaths)>0?(Number(kills)/Number(deaths)).toFixed(1):Number(deaths)===0&&Number(kills)>0?'∞':null;
-   const stats=[kills!==undefined&&kills!==null?'<b>K '+fmt(kills)+'</b>':'',deaths!==undefined&&deaths!==null?'<b>D '+fmt(deaths)+'</b>':'',kd!==null?'<b>'+kd+' k/d</b>':'',paint!==undefined&&paint!==null?'<b>'+fmt(paint)+'p</b>':''].filter(Boolean).join('');
+   const kills=p.kill??p.kills,assists=p.assist??p.assists,deaths=p.death??p.deaths,specials=p.specials??p.specialCount??p.specialsUsed??p.special_count??p.specialCountUsed??((typeof p.special==='number'||(typeof p.special==='string'&&p.special.trim()!==''&&Number.isFinite(Number(p.special))))?p.special:null),paint=p.paint??p.paintPoint??p.paintPoints;
+   const hasKills=kills!==undefined&&kills!==null&&Number.isFinite(Number(kills)),hasDeaths=deaths!==undefined&&deaths!==null&&Number.isFinite(Number(deaths)),hasAssists=assists!==undefined&&assists!==null&&Number.isFinite(Number(assists));
+   const kd=hasKills&&hasDeaths?(Number(deaths)>0?(Number(kills)/Number(deaths)).toFixed(1):Number(kills)>0?'∞':'0.0'):null;
+   const stats=[hasKills?'<b class="iw3-kd-kills">'+fmt(kills)+(hasAssists?' <small>&lt;'+fmt(assists)+'&gt;</small>':'')+'k</b>':'',hasDeaths?'<b class="iw3-kd-deaths">'+fmt(deaths)+'</b>':'',kd!==null?'<b class="iw3-kd-ratio">'+kd+' k/d</b>':'',paint!==undefined&&paint!==null?'<b>'+fmt(paint)+'p</b>':''].filter(Boolean).join('');
    return '<button class="iw3-battle-player '+(self?'is-self':'')+'" data-player="'+i+'">'+
     '<span class="iw3-battle-player-weapon">'+(image(weaponImage,'iw3-battle-weapon-image')||'<span class="material-symbols-rounded">sports_esports</span>')+'</span>'+
     '<span class="iw3-battle-player-name"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
