@@ -33,13 +33,14 @@ export function isBattleDetailIncomplete(item){
  const missingPlayers=players.length!==8||players.some(player=>
   !String(player?.name||"").trim()||
   !(typeof player?.weapon==="string"?player.weapon:player?.weapon?.name)||
-  player?.kill===null||player?.kill===undefined||
-  player?.assist===null||player?.assist===undefined||
-  player?.death===null||player?.death===undefined||
-  player?.specials===null||player?.specials===undefined||
   player?.paint===null||player?.paint===undefined
  );
- const missingOwnStats=!own||own.kill===null||own.kill===undefined||own.death===null||own.death===undefined||own.specials===null||own.specials===undefined;
+ // SplatNet permits a null result for players whose battle stats are unavailable.
+ // Only the signed-in player's result is essential to this record.
+ const missingOwnStats=!own||own.kill===null||own.kill===undefined||
+  own.assist===null||own.assist===undefined||
+  own.death===null||own.death===undefined||
+  own.specials===null||own.specials===undefined;
  const missingMatchInfo=!String(item.stage||"").trim()||!String(item.rule||"").trim();
  const festival=/FEST|フェス|トリカラ/i.test(String(item.mode||"")+" "+String(item.battleType||""));
  const missingFaction=festival&&players.some(player=>!String(player?.faction||"").trim());
@@ -61,11 +62,14 @@ export function isCoopDetailIncomplete(item){
   player.revives===null||player.revives===undefined||
   player.defeatEnemyCount===null||player.defeatEnemyCount===undefined
  );
- const missingWaves=waves.length<3||waves.some(wave=>
-  wave?.quota===null||wave?.quota===undefined||
-  wave?.delivered===null||wave?.delivered===undefined||
-  !String(wave?.tide||"").trim()
- );
- const missingJobInfo=!String(item.stage||"").trim()||item.resultWave===null||item.resultWave===undefined||item.danger===null||item.danger===undefined||item.score===null||item.score===undefined;
+ const resultWave=Number(item?.resultWave);
+ const teamContest=/TEAM_CONTEST|バイトチームコンテスト/i.test(String(item?.mode||"")+" "+String(item?.type||"")+" "+String(item?.jobType||""));
+ const maxWaves=teamContest?5:3;
+ const expectedWaves=Number.isFinite(resultWave)?(resultWave===0?maxWaves:Math.max(1,Math.min(maxWaves,resultWave))):maxWaves;
+ // Failed shifts may legitimately contain fewer than the maximum number of waves.
+ // Delivery quota and delivery totals are nullable in Nintendo's API.
+ const missingWaves=waves.length<expectedWaves;
+ // jobPoint/jobScore may be null for private shifts.
+ const missingJobInfo=!String(item.stage||"").trim()||item.resultWave===null||item.resultWave===undefined||item.danger===null||item.danger===undefined;
  return missingPlayers||missingWaves||missingJobInfo;
 }
