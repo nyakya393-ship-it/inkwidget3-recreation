@@ -146,12 +146,15 @@ test("Tricolor battles are recognized from FEST mode ID 8 even without a rule la
  assert.equal(result.mode,"FEST_TRICOLOR");assert.equal(result.festMode,"トリカラ");assert.equal(result.battleType,"トリカラマッチ");assert.equal(result.tricolor,true);
 });
 
-test("Historical battle IDs can be fetched without inheriting the previous match mode",()=>{
+test("Historical battle IDs are treated as opaque SplatNet IDs",()=>{
  const older=b64("VsHistoryDetail-user:REGULAR:20261224T120000_older");
  assert.equal(convertBattleDetailId(older,""),older);
- assert.throws(()=>convertBattleDetailId(older,b64("VsMode-6")),/invalid_battle_id_format/);
+ // A stale or incomplete mode label must not block the exact history ID.
+ assert.equal(convertBattleDetailId(older,b64("VsMode-6")),older);
  const fest=b64("VsHistoryDetail-user:FEST:20261224T120000_fest");
  assert.equal(convertBattleDetailId(fest,""),fest);
+ const opaque=b64("VsHistoryDetail-user:UNKNOWN_FORMAT:legacy_record");
+ assert.equal(convertBattleDetailId(opaque,""),opaque);
 });
 
 test("Battle detail mapper preserves both previous and next history links",()=>{
