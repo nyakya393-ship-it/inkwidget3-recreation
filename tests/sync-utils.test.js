@@ -295,3 +295,25 @@ test("Team contest Salmon Run completion expects five waves when all waves were 
  const record={date:"2026-12-24T00:00:00.000Z",detailStatus:"complete",stage:"スメーシーワールド",resultWave:0,danger:200,score:1000,mode:"TEAM_CONTEST",players,waves};
  assert.equal(isCoopDetailIncomplete(record),false);
 });
+
+
+test("Battle detail uses GraphQL partial data when optional fields report errors",async()=>{
+ const id=b64("VsHistoryDetail-user:REGULAR:20261224T120000_partial");
+ const modeId=b64("VsMode-1");
+ const makePlayer=(name,isMyself=false)=>({name,isMyself,paint:900,weapon:{name:"スプラシューター"},result:{kill:3,assist:1,death:2,special:2}});
+ const detail={vsHistoryDetail:{
+  playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"REGULAR",id:modeId},
+  vsRule:{name:"ナワバリバトル",rule:"TURF_WAR"},vsStage:{name:"ユノハナ大渓谷"},
+  judgement:"WIN",myTeam:{players:[makePlayer("自分",true),...Array.from({length:3},(_,i)=>makePlayer("味方"+i))]},
+  otherTeams:[{players:Array.from({length:4},(_,i)=>makePlayer("相手"+i))}],
+  previousHistoryDetail:null,nextHistoryDetail:null
+ }};
+ const originalFetch=global.fetch;
+ global.fetch=async()=>new Response(JSON.stringify({data:detail,errors:[{message:"optional field unavailable",path:["vsHistoryDetail","xMatch"]}]}),{status:200,headers:{"Content-Type":"application/json"}});
+ try{
+  const result=await fetchSplatnetDetails({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"},"battle",[{id,modeId}]);
+  assert.equal(result[0].detailStatus,"complete");
+  assert.equal(result[0].players.length,8);
+  assert.equal(result[0].result,"WIN");
+ }finally{global.fetch=originalFetch;}
+});
