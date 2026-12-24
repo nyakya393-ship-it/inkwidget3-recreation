@@ -127,8 +127,8 @@ function battleSummary(group,item,fallbackMode=""){
  const mode=battleModeCode(item)||fallbackMode,modeNumber=battleModeNumber(item),ruleCode=String(item.vsRule?.rule||"").toUpperCase(),rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"",tricolor=mode==="FEST"&&(modeNumber===8||ruleCode==="TRI_COLOR"||/TRI[_ -]?COLOR|トリカラ/i.test(rule)),festMode=mode==="FEST"?({6:"オープン",7:"チャレンジ",8:"トリカラ"}[modeNumber]||""):"";
  const eventTitle=[item.leagueMatchEvent?.name,item.event?.name,group.leagueMatchEvent?.name,group.event?.name,item.vsMode?.event?.name,group.leagueMatchEventName,item.eventName,group.eventName].find(v=>typeof v==="string"&&v.trim())||"";
  const judgement=String(item.judgement||"").toUpperCase();
- let normalizedId=String(item.id||"");try{normalizedId=convertBattleDetailId(normalizedId,String(item.vsMode?.id||""));}catch{}
- return{id:normalizedId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode:tricolor?"FEST_TRICOLOR":mode,battleType:tricolor?"トリカラマッチ":mode==="FEST"&&festMode?"フェスマッチ（"+festMode+"）":battleTypeName(mode),festMode,eventTitle,rule,ruleCode,stage,stageImage:item.vsStage?.image?.url||item.vsStage?.originalImage?.url||item.vsStage?.thumbnailImage?.url||"",result:judgement==="WIN"?"WIN":["LOSE","DEEMED_LOSE","EXEMPTED_LOSE"].includes(judgement)?"LOSE":judgement==="DRAW"?"DRAW":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
+ const sourceId=String(item.id||"");let normalizedId=sourceId;try{normalizedId=convertBattleDetailId(sourceId,String(item.vsMode?.id||""));}catch{}
+ return{id:normalizedId,sourceId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode:tricolor?"FEST_TRICOLOR":mode,battleType:tricolor?"トリカラマッチ":mode==="FEST"&&festMode?"フェスマッチ（"+festMode+"）":battleTypeName(mode),festMode,eventTitle,rule,ruleCode,stage,stageImage:item.vsStage?.image?.url||item.vsStage?.originalImage?.url||item.vsStage?.thumbnailImage?.url||"",result:judgement==="WIN"?"WIN":["LOSE","DEEMED_LOSE","EXEMPTED_LOSE"].includes(judgement)?"LOSE":judgement==="DRAW"?"DRAW":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
 }
 function salmonSummary(group,item){
  const type=salmonTypeName(group.rule||group.mode||item.rule||"REGULAR");
@@ -264,9 +264,9 @@ export async function fetchSplatnetDetails(ctx,kind,items){
    return query(id,variables,ctx,languageOverride);
   });
   return mapLimit(items,2,async(item)=>{
-  const summary={id:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
+  const summary={id:String(item.recordId||item.id||""),sourceId:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
   try{
-   const vsResultId=convertBattleDetailId(summary.id,summary.modeId);
+   const vsResultId=convertBattleDetailId(summary.sourceId||summary.id,summary.modeId);
    const detailData=await pacedQuery(Q.battleDetail,{vsResultId});
    if(!detailData?.vsHistoryDetail)throw Error("battle_detail_missing");
    let fullDetail=detailData,linksAvailable=false,linkError="";
