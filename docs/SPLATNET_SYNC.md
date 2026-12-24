@@ -34,3 +34,14 @@ The app can follow every history link returned by SplatNet 3, but cannot retriev
 The Worker reuses the Web Service Token and Bullet Token from its isolate-local memory cache until their reported expiry (with a safety margin). Tokens are not sent to the browser, logged, or persisted in D1. If an isolate is recycled, the next user-initiated sync obtains a fresh pair. The Web Service Token is sent only as the `_gtoken` cookie on SplatNet GraphQL requests.
 
 Unit tests do not send Nintendo credentials. A real account sync is still required to validate current Nintendo endpoints, outbound Cookie behavior in Workers, nxapi availability, and actual response schemas. No real Nintendo credentials have been sent as part of automated tests.
+
+## Worker deployment
+
+The repository includes a GitHub Actions deployment workflow for the Cloudflare Worker. It deploys automatically when Worker source files change only when both repository Actions secrets are configured:
+
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+If either secret is missing, the workflow intentionally skips deployment. Add both secrets in the repository's Settings → Secrets and variables → Actions, then run the **Deploy Cloudflare Worker** workflow manually. Do not put either value in source files, issues, or chat.
+
+The Worker `/api/health` response includes a `version` field. The sync audit build reports `sync-audit-2026-12-24`, which can be used to confirm that the Worker code—not just the GitHub Pages frontend—has been deployed.
