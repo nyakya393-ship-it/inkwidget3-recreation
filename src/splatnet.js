@@ -94,9 +94,10 @@ async function mapLimit(items,limit,fn){
 }
 function battleSummary(group,item,fallbackMode=""){
  const mode=battleModeCode(item)||fallbackMode,rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"";
+ const eventTitle=[item.leagueMatchEvent?.name,item.event?.name,group.leagueMatchEvent?.name,group.event?.name,item.vsMode?.event?.name,group.leagueMatchEventName,item.eventName,group.eventName].find(v=>typeof v==="string"&&v.trim())||"";
  const judgement=String(item.judgement||"").toUpperCase();
  let normalizedId=String(item.id||"");try{normalizedId=convertBattleDetailId(normalizedId,String(item.vsMode?.id||""));}catch{}
- return{id:normalizedId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode,battleType:battleTypeName(mode),rule,stage,stageImage:item.vsStage?.image?.url||item.vsStage?.originalImage?.url||item.vsStage?.thumbnailImage?.url||"",result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
+ return{id:normalizedId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode,battleType:battleTypeName(mode),eventTitle,rule,stage,stageImage:item.vsStage?.image?.url||item.vsStage?.originalImage?.url||item.vsStage?.thumbnailImage?.url||"",result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
 }
 function salmonSummary(group,item){
  const type=salmonTypeName(group.rule||group.mode||item.rule||"REGULAR");
