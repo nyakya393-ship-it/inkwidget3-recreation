@@ -115,7 +115,7 @@ export async function fetchSplatnetSummaries(ctx){
   ["coop",()=>query(Q.coop,{},ctx)]
  ];
  // Avoid sending eight persisted queries at once; SplatNet may rate-limit bursts.
- const settled=await Promise.all(requests.map(async([key,run])=>{try{return{key,status:"fulfilled",value:await run()};}catch(error){return{key,status:"rejected",error};}}));
+ const settled=await mapLimit(requests,2,async([key,run])=>{try{return{key,status:"fulfilled",value:await run()};}catch(error){return{key,status:"rejected",error};}});
  const results={};const failedQueryNames=[];
  for(const result of settled){if(result.status==="fulfilled")results[result.key]=result.value;else failedQueryNames.push(result.key);}
  const failures=failedQueryNames.length;
