@@ -27,7 +27,7 @@ export function mapSplatnetFriend(friend){
   VS_MODE_MATCHING:"バトルマッチング中",VS_MODE_FIGHTING:"バトル中",
   COOP_MODE_MATCHING:"バイトマッチング中",COOP_MODE_FIGHTING:"バイト中",
   MINI_GAME_PLAYING:"ミニゲーム中"
- })[state]||(hasState?"オンライン":"状態不明");
+ })[state]||"状態不明";
  const online=state==="OFFLINE"?false:["ONLINE","VS_MODE_MATCHING","COOP_MODE_MATCHING","MINI_GAME_PLAYING","VS_MODE_FIGHTING","COOP_MODE_FIGHTING"].includes(state)?true:null;
  return{
   id:String(friend?.id||friend?.playerName||friend?.nickname||""),
