@@ -595,7 +595,7 @@ async function syncGameData(silent=false){
   const sendDetails=async(kind,items)=>{
    const run=async(group)=>{
     try{
-     const result=await send({phase:'details',kind,items:group.map(item=>({id:String(item.id),modeId:String(item.modeId||'')}))});
+     const result=await send({phase:'details',kind,items:group.map(item=>({id:String(item.sourceId||item.id),recordId:String(item.id),modeId:String(item.modeId||'')}))});
      if(!Array.isArray(result.details))throw Error(kind+'_detail_response_invalid');
      return result.details;
     }catch(error){
@@ -647,7 +647,7 @@ async function syncGameData(silent=false){
       const id=String(linked.id||'');
       if(!id||knownBattleIds.has(id)||queuedBattleIds.has(id))continue;
       knownBattleIds.add(id);queuedBattleIds.add(id);
-      discovered.push({id,modeId:'',date:'',detailStatus:'pending'});
+      discovered.push({id,sourceId:rawId,modeId:'',date:'',detailStatus:'pending'});
      }
     }
     const before=data;
