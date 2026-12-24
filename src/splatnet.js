@@ -42,8 +42,8 @@ export function mapSplatnetFriend(friend){
   voiceChat:friend?.isVcEnabled===true
  };
 }
-const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",XMATCH:"Xマッチ",FEST:"フェスマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||"バトル");
-const battleModeCode=item=>{const raw=String(item?.vsMode?.mode||item?.vsMode?.name||"").toUpperCase();if(["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw))return raw;let id=String(item?.vsMode?.id||"");try{id=atob(id);}catch{}const m=/VsMode-(\d+)/.exec(id);const n=m?Number(m[1]):NaN;return ({1:"REGULAR",6:"REGULAR",7:"REGULAR",8:"REGULAR",2:"BANKARA",51:"BANKARA",3:"X_MATCH",4:"LEAGUE",5:"PRIVATE"})[n]||"";};
+const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",XMATCH:"Xマッチ",FEST:"フェスマッチ",FEST_TRICOLOR:"トリカラマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||"バトル");
+const battleModeCode=item=>{const raw=String(item?.vsMode?.mode||item?.vsMode?.name||"").toUpperCase();if(["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw))return raw;let id=String(item?.vsMode?.id||"");try{id=atob(id);}catch{}const m=/VsMode-(\d+)/.exec(id);const n=m?Number(m[1]):NaN;return ({1:"REGULAR",6:"FEST",7:"FEST",8:"FEST",2:"BANKARA",51:"BANKARA",3:"X_MATCH",4:"LEAGUE",5:"PRIVATE"})[n]||"";};
 const normalizeBattleMode=(value,fallback="REGULAR")=>{const raw=String(value||"").toUpperCase();return ["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw)?(raw==="XMATCH"?"X_MATCH":raw):fallback;};
 const salmonTypeName=v=>({REGULAR:"通常",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
 async function query(id,variables,ctx){
@@ -93,11 +93,11 @@ async function mapLimit(items,limit,fn){
  return out;
 }
 function battleSummary(group,item,fallbackMode=""){
- const mode=battleModeCode(item)||fallbackMode,rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"";
+ const mode=battleModeCode(item)||fallbackMode,ruleCode=String(item.vsRule?.rule||"").toUpperCase(),rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"",tricolor=mode==="FEST"&&(ruleCode==="TRI_COLOR"||/TRI[_ -]?COLOR|トリカラ/i.test(rule));
  const eventTitle=[item.leagueMatchEvent?.name,item.event?.name,group.leagueMatchEvent?.name,group.event?.name,item.vsMode?.event?.name,group.leagueMatchEventName,item.eventName,group.eventName].find(v=>typeof v==="string"&&v.trim())||"";
  const judgement=String(item.judgement||"").toUpperCase();
  let normalizedId=String(item.id||"");try{normalizedId=convertBattleDetailId(normalizedId,String(item.vsMode?.id||""));}catch{}
- return{id:normalizedId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode,battleType:battleTypeName(mode),eventTitle,rule,stage,stageImage:item.vsStage?.image?.url||item.vsStage?.originalImage?.url||item.vsStage?.thumbnailImage?.url||"",result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
+ return{id:normalizedId,modeId:item.vsMode?.id||"",date:date(item.playedTime,group.startTime,group.endTime),mode:tricolor?"FEST_TRICOLOR":mode,battleType:battleTypeName(tricolor?"FEST_TRICOLOR":mode),eventTitle,rule,ruleCode,stage,stageImage:item.vsStage?.image?.url||item.vsStage?.originalImage?.url||item.vsStage?.thumbnailImage?.url||"",result:judgement==="WIN"?"WIN":judgement==="LOSE"?"LOSE":judgement||"—",knockout:isKnockout(item.knockout),myCount:item.myTeam?.result?.score??null,opponentCount:null,myPercent:item.myTeam?.result?.paintRatio??null,opponentPercent:null,myInkColor:color(item.myTeam?.color),players:[],detailStatus:"pending"};
 }
 function salmonSummary(group,item){
  const type=salmonTypeName(group.rule||group.mode||item.rule||"REGULAR");
@@ -111,8 +111,8 @@ function mapBattleDetail(summary,d){
  const teamCollection=asList(x.teams||x.teamResults||x.teamsResults);
  const my=x.myTeam||teamCollection.find(team=>team?.isMyTeam===true||team?.isMyself===true||String(team?.teamType||team?.side||"").toUpperCase()==="MY")||{};
  const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...(g.additionalGearPowers||[]).map(v=>v?.name)].filter(Boolean)}:null;
- const mapPlayer=(p,team,teamIndex)=>({
-  name:p.name||"",title:p.byname||"",isMyself:!!p.isMyself,team,teamIndex,
+ const mapPlayer=(p,team,teamIndex,faction="",tricolorRole="")=>({
+  name:p.name||"",title:p.byname||"",isMyself:!!p.isMyself,team,teamIndex,faction:faction||"",tricolorRole:tricolorRole||"",
   weapon:p.weapon?{name:p.weapon.name||"",image:p.weapon.image2d?.url||p.weapon.image?.url||"",subWeapon:p.weapon.subWeapon?{name:p.weapon.subWeapon.name||"",image:p.weapon.subWeapon.image?.url||""}:null,specialWeapon:p.weapon.specialWeapon?{name:p.weapon.specialWeapon.name||"",image:p.weapon.specialWeapon.image?.url||""}:null}:null,
   icon:p.userIcon?.url||p.icon?.url||"",plate:p.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,
   badges:(p.nameplate?.badges||[]).map(b=>({name:b.id||"",image:b.image?.url||""})),
@@ -120,19 +120,19 @@ function mapBattleDetail(summary,d){
   kill:p.result?.kill??null,assist:p.result?.assist??null,death:p.result?.death??null,specials:p.result?.special??null,
   ultraSignal:p.result?.noroshiTry??null,paint:p.paint??null
  });
- const myPlayers=asList(my.players||my.members).map(p=>mapPlayer(p,"my",0));
- const mappedOthers=others.map((team,index)=>({result:{score:team.result?.score??null,paintRatio:team.result?.paintRatio??null},color:color(team.color),players:asList(team.players||team.members).map(p=>mapPlayer(p,"opponent",index+1))}));
+ const myPlayers=asList(my.players||my.members).map(p=>mapPlayer(p,"my",0,my.festTeamName||"",my.tricolorRole||""));
+ const mappedOthers=others.map((team,index)=>({result:{score:team.result?.score??null,paintRatio:team.result?.paintRatio??null},color:color(team.color),faction:team.festTeamName||"",tricolorRole:team.tricolorRole||"",players:asList(team.players||team.members).map(p=>mapPlayer(p,"opponent",index+1,team.festTeamName||"",team.tricolorRole||""))}));
  let players=[...myPlayers,...mappedOthers.flatMap(team=>team.players)];
  if(!players.length&&teamCollection.length){
-  players=teamCollection.flatMap((team,index)=>asList(team?.players||team?.members).map(p=>mapPlayer(p,team?.isMyTeam===true?"my":"opponent",index)));
+  players=teamCollection.flatMap((team,index)=>asList(team?.players||team?.members).map(p=>mapPlayer(p,team?.isMyTeam===true?"my":"opponent",index,team?.festTeamName||"",team?.tricolorRole||"")));
  }
- if(!players.length)players=asList(x.players||x.members).map((p,index)=>mapPlayer(p,String(p?.team||p?.teamType||"").toUpperCase()==="MY"?"my":"opponent",index));
+ if(!players.length)players=asList(x.players||x.members).map((p,index)=>mapPlayer(p,String(p?.team||p?.teamType||"").toUpperCase()==="MY"?"my":"opponent",index,p?.festTeamName||"",p?.tricolorRole||""));
  const own=players.find(p=>p.isMyself)||null;
- const asPercent=v=>v===null||v===undefined?null:Number(v)*100;const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].filter(v=>v!==null&&v!==undefined).map(asPercent);
+ const asPercent=v=>v===null||v===undefined?null:Number(v)*100;const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].map(asPercent);
  const teamColors=[color(my.color),...others.map(t=>color(t.color))];
  const scores=others.map(t=>t.result?.score).filter(v=>v!==null&&v!==undefined).map(Number);
  const ratios=others.map(t=>t.result?.paintRatio).filter(v=>v!==null&&v!==undefined).map(Number);
- return{...summary,date:date(x.playedTime,summary.date),mode:normalizeBattleMode(x.vsMode?.mode,summary.mode),battleType:battleTypeName(normalizeBattleMode(x.vsMode?.mode,summary.mode)),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,stageImage:x.vsStage?.image?.url||x.vsStage?.originalImage?.url||x.vsStage?.thumbnailImage?.url||summary.stageImage||"",result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:asPercent(my.result?.paintRatio)??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0)*100:null,teamPaint,teamColors,tricolor:others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null,detailStatus:"complete"};
+ const ruleCode=String(x.vsRule?.rule||summary.ruleCode||"").toUpperCase(),isTricolor=ruleCode==="TRI_COLOR"||/TRI[_ -]?COLOR|トリカラ/i.test(String(x.vsRule?.name||summary.rule||""));const normalizedMode=normalizeBattleMode(x.vsMode?.mode,summary.mode==="FEST_TRICOLOR"?"FEST":summary.mode);return{...summary,date:date(x.playedTime,summary.date),mode:isTricolor?"FEST_TRICOLOR":normalizedMode,battleType:battleTypeName(isTricolor?"FEST_TRICOLOR":normalizedMode),rule:x.vsRule?.name||summary.rule,ruleCode,stage:x.vsStage?.name||summary.stage,stageImage:x.vsStage?.image?.url||x.vsStage?.originalImage?.url||x.vsStage?.thumbnailImage?.url||summary.stageImage||"",result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:asPercent(my.result?.paintRatio)??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0)*100:null,teamPaint,teamColors,tricolor:isTricolor||others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null,detailStatus:"complete"};
 }
 function mapSalmonDetail(summary,d){
  const x=d?.coopHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
