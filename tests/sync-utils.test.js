@@ -210,7 +210,7 @@ test("Battle detail is retained even when the separate Relay pager query fails",
  const makePlayer=(name,isMyself=false)=>({name,isMyself,paint:900,weapon:{name:"スプラシューター",image2d:{url:"https://example.test/weapon.png"}},result:{kill:3,assist:1,death:2,special:2}});
  const detail={vsHistoryDetail:{
   playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"REGULAR",id:modeId},vsRule:{name:"ガチエリア",rule:"AREA"},vsStage:{name:"ユノハナ大渓谷"},
-  judgement:"WIN",myTeam:{color:{r:0.2,g:0.4,b:0.6,a:1},result:{score:100,paintRatio:0.52},players:[makePlayer("自分",true),...Array.from({length:3},(_,i)=>makePlayer("味方"+i))]},
+  judgement:"DEEMED_LOSE",bankaraMatch:{mode:"CHALLENGE",earnedUdemaePoint:3},leagueMatch:{teamId:"team-1",leagueMatchEvent:{id:"event-1",name:"イベント名",desc:"イベント説明"}},xMatch:{entireXPower:2200,lastXPower:2100},myTeam:{color:{r:0.2,g:0.4,b:0.6,a:1},result:{score:100,paintRatio:0.52},players:[makePlayer("自分",true),...Array.from({length:3},(_,i)=>makePlayer("味方"+i))]},
   otherTeams:[{color:{r:0.8,g:0.3,b:0.1,a:1},result:{score:80,paintRatio:0.48},players:Array.from({length:4},(_,i)=>makePlayer("相手"+i))}]
  }};
  const originalFetch=global.fetch;const calls=[];
