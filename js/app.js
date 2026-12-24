@@ -575,7 +575,7 @@ async function syncGameData(silent=false){
   const MAX_BATTLE_DETAILS_PER_SYNC=2000;
   let detailFailures=0,stopDetails=false,completedBatches=0,battleDetailsFetched=0;
   updateSyncProgress(20,'履歴を保存しました','不足している詳細と前後のバトル履歴を取得しています');
-  const battleQueue=data.battles.filter(item=>needsBattleDetail(item)||(item?.detailStatus==='complete'&&item.historyLinksChecked!==true)).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  const battleQueue=data.battles.filter(item=>needsBattleDetail(item)||(item?.detailStatus==='complete'&&item.historyLinkVersion!==2)).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
   const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
   while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopDetails){
@@ -583,7 +583,7 @@ async function syncGameData(silent=false){
    try{
     const result=await send({phase:'details',kind:'battle',items:batch.map(item=>({id:String(item.id),modeId:String(item.modeId||'')}))});
     const details=Array.isArray(result.details)?result.details:[];
-    const checkedDetails=details.map(detail=>detail?.detailStatus==='complete'?{...detail,historyLinksChecked:true}:detail);
+    const checkedDetails=details.map(detail=>detail?.detailStatus==='complete'&&detail.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
     const merged=mergeSyncRecords(data.battles,checkedDetails),discovered=[];
     for(const detail of checkedDetails){
      const source=batch.find(item=>String(item.id)===String(detail?.id));
