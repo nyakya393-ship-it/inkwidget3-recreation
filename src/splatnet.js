@@ -16,7 +16,7 @@ export const SPLATNET_QUERY_IDS={
  coopDetail:"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602"
 };
 const Q=SPLATNET_QUERY_IDS;
-const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x.node).filter(Boolean):[];
+const nodes=v=>Array.isArray(v)?v:Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x?.node||x).filter(Boolean):[];
 const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
 const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1))),alpha=v.a===undefined||v.a===null?1:Math.max(0,Math.min(1,Number(v.a)));return alpha<1?"rgba("+channels.join(",")+","+alpha+")":"rgb("+channels.join(",")+")";};
 const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
