@@ -10,7 +10,8 @@ export const SPLATNET_QUERY_IDS={
  xmatch:"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb",
  event:"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac",
  private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
- battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d1c9d8161c5dd",
+ battleDetail:"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46",
+ battlePager:"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d",
  coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
  coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8"
 };
@@ -203,7 +204,16 @@ export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
  if(kind==="battle")return mapLimit(items,2,async item=>{
   const summary={id:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
-  try{return mapBattleDetail(summary,await query(Q.battleDetail,{vsResultId:convertBattleDetailId(summary.id,summary.modeId)},ctx));}catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;const message=String(error?.message||"detail_fetch_failed");const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";console.warn("[splatnet] battle detail unavailable",{error:safeError});return{...summary,detailStatus:"failed",detailError:safeError};}
+  try{
+   const vsResultId=convertBattleDetailId(summary.id,summary.modeId);
+   const detailData=await query(Q.battleDetail,{vsResultId},ctx);
+   if(!detailData?.vsHistoryDetail)throw Error("battle_detail_missing");
+   // The full detail query does not include history navigation links.
+   // Fetch them with the dedicated Relay pager refetch query.
+   const pagerData=await query(Q.battlePager,{vsResultId},ctx);
+   const fullDetail={...detailData,vsHistoryDetail:{...detailData.vsHistoryDetail,...(pagerData?.vsHistoryDetail||{})}};
+   return{...mapBattleDetail(summary,fullDetail),historyLinkVersion:2,historyLinksAvailable:true};
+  }catch(error){if(error?.message==="splatnet_token_invalid"||error?.message==="splatnet_rate_limited")throw error;const message=String(error?.message||"detail_fetch_failed");const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";console.warn("[splatnet] battle detail unavailable",{error:safeError});return{...summary,detailStatus:"failed",detailError:safeError};}
  });
  if(kind==="coop")return mapLimit(items,2,async item=>{
   const summary={id:String(item.id||""),detailStatus:"pending"};
