@@ -263,7 +263,7 @@ test("Battle detail uses the exact source Relay ID and is retained when the page
   return new Response(JSON.stringify({errors:[{message:"pager unavailable"}]}),{status:400,headers:{"Content-Type":"application/json"}});
  };
  try{
-  const result=await fetchSplatnetDetails({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"},"battle",[{id,sourceId,recordId:id,modeId}]);
+  const result=await fetchSplatnetDetails({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"},"battle",[{id:sourceId,recordId:id,modeId}]);
   assert.equal(result.length,1);
   assert.equal(result[0].detailStatus,"complete");
   assert.equal(result[0].players.length,8);
