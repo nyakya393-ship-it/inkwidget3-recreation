@@ -165,7 +165,7 @@ function battleDetail(r){
  const percent=r.myPercent!==undefined&&r.myPercent!==null;
  const left=percent?r.myPercent:r.myCount,right=percent?r.opponentPercent:r.opponentCount;
  const ko=!!(r.knockout||r.isKnockout||/ノックアウト|K\.O\.|KO/i.test(String(r.result||'')))||(!percent&&right!==undefined&&right!==null&&Number(right)===0);
- const myColor=r.myInkColor||'#ed3989',enemyColor=r.opponentInkColor||'#25b9d4',selfName=data.profile?.name;
+ const myColor=r.myInkColor||'#ed3989',enemyColor=r.opponentInkColor||'#25b9d4';
  const teamOf=(p,i)=>{
   const raw=p.team??p.teamType??p.side??p.teamColor??'';
   const v=String(raw).toLowerCase().replace(/[ _-]/g,'');
@@ -175,24 +175,37 @@ function battleDetail(r){
  };
  const teams=[players.map((p,i)=>({p,i})).filter(x=>teamOf(x.p,x.i)===0),players.map((p,i)=>({p,i})).filter(x=>teamOf(x.p,x.i)===1)];
  const weaponName=w=>typeof w==='string'?w:(w&&typeof w==='object'?(w.name||w.weaponName||w.label||'—'):'—');
- const playerRows=players.length?teams.map((team,t)=>'<div class="battle-team" style="--team-color:'+(t===0?myColor:enemyColor)+'"><div class="battle-team-heading"><i></i><b>'+(t===0?'自分のチーム':'相手チーム')+'</b><small>'+team.length+'人</small></div>'+team.map(({p,i})=>{
-  const self=p.name===selfName||p.isSelf===true||p.isMe===true||p.isMyself===true;
-  return '<button class="battle-player '+(self?'self':'')+'" data-player="'+i+'"><span class="player-rank">'+icon('person')+'</span>'+avatar(p.name,true,p.icon||p.playerIcon||p.avatar)+'<span class="player-info"><b>'+(p.title?'<small class="player-title">'+fmt(p.title)+'</small>':'')+fmt(p.name)+'</b><small>'+fmt(weaponName(p.weapon))+'</small></span><span class="player-stats">K '+fmt(p.kill)+'　D '+fmt(p.death)+'<small>SP '+fmt(p.specials)+'　'+fmt(p.paint)+'p</small></span>'+icon('chevron_right')+'</button>';
- }).join('')+'</div>').join(''):'<div class="empty">参加者情報がありません</div>';
+ const image=(url,cls)=>url?'<img class="'+cls+'" src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
+ const playerRows=players.length?teams.map((team,t)=>{
+  const teamColor=t===0?myColor:enemyColor;
+  return '<div class="battle-team" style="--team-color:'+teamColor+'"><div class="battle-team-heading"><i></i><b>'+(t===0?'自分のチーム':'相手チーム')+'</b><small>'+team.length+'人</small></div>'+team.map(({p,i})=>{
+   const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
+   const badges=(Array.isArray(p.badges)?p.badges:[]).slice(0,3).map(b=>image(b.image,'player-nameplate-badge')).join('');
+   const plate=p.plate?.image?image(p.plate.image,'player-nameplate-bg'):'';
+   const main=p.weapon?.image||'';
+   const sub=p.weapon?.subWeapon?.image||'';
+   const special=p.weapon?.specialWeapon?.image||'';
+   return '<button class="battle-player '+(self?'self':'')+'" data-player="'+i+'">'+
+    '<span class="battle-player-main-weapon">'+(image(main,'battle-main-weapon')||icon('sports_esports'))+'</span>'+
+    '<span class="player-info"><span class="player-nameplate">'+plate+'<span class="player-nameplate-content"><span class="player-nameplate-badges">'+badges+'</span><b>'+(p.title?'<small class="player-title">'+fmt(p.title)+'</small>':'')+fmt(p.name)+'</b></span></span>'+
+    '<span class="battle-player-weapon-label">'+fmt(weaponName(p.weapon))+'<span class="battle-sub-special">'+(image(sub,'battle-sub-special-icon')||'')+(image(special,'battle-sub-special-icon')||'')+'</span></span></span>'+
+    '<span class="player-stats">K '+fmt(p.kill)+'　D '+fmt(p.death)+'<small>SP '+fmt(p.specials)+'　'+fmt(p.paint)+'p</small></span>'+icon('chevron_right')+'</button>';
+  }).join('')+'</div>';
+ }).join(''):'<div class="empty">参加者情報がありません。詳細データを取得できていない可能性があります。</div>';
  const leftValue=left===undefined||left===null?(ko?0:'—'):left,rightValue=right===undefined||right===null?(ko?0:'—'):right;
  const leftWidth=percent?Number(left)||0:(Number(left)||0)/Math.max(1,(Number(left)||0)+(Number(right)||0))*100;
  const rightWidth=percent?Number(right)||0:(Number(right)||0)/Math.max(1,(Number(left)||0)+(Number(right)||0))*100;
  const tricolor=percent&&Array.isArray(r.teamPaint)&&r.teamPaint.length>=3&&r.teamPaint.every(v=>Number.isFinite(Number(v)));
- const ratio=tricolor?'<div class="battle-ratio-label">'+r.teamPaint.map((v,i)=>'<b>'+fmt(v)+'%</b>').join('')+'</div>':percent?'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'%</b><span>割合</span><b>'+fmt(rightValue)+'%</b></div>':'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'</b><span>カウント</span><b>'+fmt(rightValue)+'</b></div>';
+ const ratio=tricolor?'<div class="battle-ratio-label">'+r.teamPaint.map(v=>'<b>'+fmt(v)+'%</b>').join('')+'</div>':percent?'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'%</b><span>塗り割合</span><b>'+fmt(rightValue)+'%</b></div>':'<div class="battle-ratio-label"><b>'+fmt(leftValue)+'</b><span>カウント</span><b>'+fmt(rightValue)+'</b></div>';
  const ratioBar=tricolor?'<div class="battle-ratio">'+r.teamPaint.map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"></i>').join('')+'</div>':'<div class="battle-ratio"><i style="width:'+Math.max(0,Math.min(100,leftWidth))+'%;background:'+myColor+'"></i><i style="width:'+Math.max(0,Math.min(100,rightWidth))+'%;background:'+enemyColor+'"></i></div>';
  const scoreHeader=tricolor?'<div class="score-head">'+r.teamPaint.map((v,i)=>'<span>'+(i===0?'自分のチーム':'相手チーム '+i)+'</span>').join('')+'</div>':'<div class="score-head"><span>自分のチーム</span><span>相手チーム</span></div>';
  const scoreNumbers=tricolor?'<div class="score-values">'+r.teamPaint.map((v,i)=>'<b style="color:'+(r.teamColors?.[i]||'#888')+'">'+fmt(v)+'%</b>').join('')+'</div>':'<div class="score-values"><b style="color:'+myColor+'">'+fmt(leftValue)+(percent?'%':'')+'</b><b style="color:'+enemyColor+'">'+fmt(rightValue)+(percent?'%':'')+'</b></div>';
  const awards=Array.isArray(r.myAwards)?r.myAwards:(Array.isArray(r.selfAwards)?r.selfAwards:(Array.isArray(r.awards)?r.awards:[]));
  const awardRows=awards.map(x=>{const name=typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.title||x.label||''):'');return name?'<div class="award-row">'+icon('military_tech')+fmt(name)+'</div>':'';}).join('');
- const battleType=r.battleType||r.mode||'バトル';
- const rule=r.rule||r.ruleName||'';
+ const battleType=r.battleType||r.mode||'バトル',rule=r.rule||r.ruleName||'';
+ const stageImage=r.stageImage&&/^https?:\/\//i.test(r.stageImage)?'<img class="stage-hero-image" src="'+esc(r.stageImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
  return '<div class="detail-toolbar"><button class="back-button" data-action="back">'+icon('arrow_back')+' 戻る</button><b>'+fmt(r.date)+'</b><div><button class="mini-icon" data-action="prev" '+(idx===ordered.length-1?'disabled':'')+' aria-label="古いバトル">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="next" '+(idx===0?'disabled':'')+' aria-label="新しいバトル">'+icon('chevron_right')+'</button></div></div>'+
- '<section class="battle-stage-hero" style="--my-ink:'+myColor+';--enemy-ink:'+enemyColor+'"><div class="stage-labels"><span>'+fmt(battleType)+'</span>'+(rule?'<span>／</span><span>'+fmt(rule)+'</span>':'')+'</div><div class="stage-hero-name">'+fmt(r.stage)+'</div><div class="stage-hero-result">'+fmt(r.result)+'</div></section>'+
+ '<section class="battle-stage-hero" style="--my-ink:'+myColor+';--enemy-ink:'+enemyColor+'">'+stageImage+'<div class="stage-labels"><span>'+fmt(battleType)+'</span>'+(rule?'<span>／</span><span>'+fmt(rule)+'</span>':'')+'</div><div class="stage-hero-name">'+fmt(r.stage)+'</div><div class="stage-hero-result">'+fmt(r.result)+'</div></section>'+
  card(scoreHeader+scoreNumbers+ratio+ratioBar+(ko?'<div class="ko-label">ノックアウト!!</div>':''),'battle-score-card')+
  title('参加プレイヤー',players.length+'人')+playerRows+
  (awardRows?title('表彰','自分の表彰')+card(awardRows):'');
