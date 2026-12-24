@@ -274,7 +274,7 @@ test("Battle detail uses the exact source Relay ID and is retained when the page
   assert.equal(result[0].historyLinksAvailable,false);
   assert.equal(calls.length,2);
   assert.equal(calls[0].variables.vsResultId,sourceId);
-  assert.equal(calls[1].variables.id,id);
+  assert.equal(calls[1].variables.id,sourceId);
   assert.equal(calls[1].variables.vsResultId,undefined);
  }finally{global.fetch=originalFetch;}
 });
