@@ -304,12 +304,12 @@ export async function fetchSplatnetDetails(ctx,kind,items){
  }
  if(kind==="coop"){
   let nextRequestAt=0;
-  const pacedQuery=(id,variables)=>withRateLimitRetry(async()=>{
+  const pacedQuery=(id,variables,languageOverride=null)=>withRateLimitRetry(async()=>{
    const startAt=Math.max(Date.now(),nextRequestAt);
    nextRequestAt=startAt+350;
    const delay=startAt-Date.now();
    if(delay>0)await wait(delay);
-   return query(id,variables,ctx);
+   return query(id,variables,ctx,languageOverride);
   });
   return mapLimit(items,2,async(item)=>{
    const summary={id:String(item.id||""),detailStatus:"pending"};
