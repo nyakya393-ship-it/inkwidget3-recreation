@@ -198,7 +198,7 @@ test("Salmon Run detail uses the refetch pager when embedded history links are o
  }};
  const originalFetch=global.fetch,calls=[];
  global.fetch=async(_url,init)=>{
-  const body=JSON.parse(init.body),hash=body.extensions.persistedQuery.sha256Hash;calls.push(body);
+  const body=JSON.parse(init.body),hash=body.extensions.persistedQuery.sha256Hash;calls.push({body,headers:new Headers(init.headers)});
   if(hash===SPLATNET_QUERY_IDS.coopDetail)return new Response(JSON.stringify({data:detail}),{status:200,headers:{"Content-Type":"application/json"}});
   if(hash===SPLATNET_QUERY_IDS.coopPager)return new Response(JSON.stringify({data:{node:{previousHistoryDetail:previous,nextHistoryDetail:next}}}),{status:200,headers:{"Content-Type":"application/json"}});
   return new Response(JSON.stringify({errors:[{message:"unexpected query"}]}),{status:400,headers:{"Content-Type":"application/json"}});
@@ -211,8 +211,11 @@ test("Salmon Run detail uses the refetch pager when embedded history links are o
   assert.equal(result[0].previousHistoryDetailId,previous.id);
   assert.equal(result[0].nextHistoryDetailId,next.id);
   assert.equal(calls.length,2);
-  assert.equal(calls[0].variables.coopHistoryDetailId,id);
-  assert.equal(calls[1].variables.id,id);
+  assert.equal(calls[0].body.variables.coopHistoryDetailId,id);
+  assert.equal(calls[1].body.variables.id,id);
+  assert.equal(calls[0].headers.get("Accept-Language"),"en-US");
+  assert.equal(calls[1].headers.get("Accept-Language"),"en-US");
+  assert.match(calls[0].headers.get("Referer"),/lang=en-US.*na_country=US.*na_lang=en-US/);
  }finally{global.fetch=originalFetch;}
 });
 
@@ -295,9 +298,10 @@ test("Battle summaries from latest and mode feeds deduplicate by normalized hist
   [SPLATNET_QUERY_IDS.private]:{privateBattleHistories:{historyGroups:[]}},
   [SPLATNET_QUERY_IDS.coop]:{coopResult:{historyGroups:[]}}
  };
- const originalFetch=global.fetch;
+ const originalFetch=global.fetch;let coopLanguage="";
  global.fetch=async(_url,init)=>{
   const body=JSON.parse(init.body),hash=body.extensions.persistedQuery.sha256Hash;
+  if(hash===SPLATNET_QUERY_IDS.coop)coopLanguage=new Headers(init.headers).get("Accept-Language");
   return new Response(JSON.stringify({data:responses[hash]||{}}),{status:200,headers:{"Content-Type":"application/json"}});
  };
  try{
@@ -306,6 +310,7 @@ test("Battle summaries from latest and mode feeds deduplicate by normalized hist
   assert.equal(result.battles[0].id,regularId);
   assert.equal(result.profile.name,"プレイヤー");
   assert.equal(result.partial.failedQueries,0);
+  assert.equal(coopLanguage,"en-US");
  }finally{global.fetch=originalFetch;}
 });
 
