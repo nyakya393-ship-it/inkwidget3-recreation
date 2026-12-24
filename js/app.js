@@ -475,7 +475,7 @@ async function syncGameData(silent=false){
   const previous=data;
   data={
    profile:initial.data.profile?.name?{...previous.profile,...initial.data.profile}:previous.profile,
-   friends:Array.isArray(initial.data.friends)&&initial.data.friends.length?mergeSyncRecords(previous.friends,initial.data.friends):previous.friends,
+   friends:Array.isArray(initial.data.friends)?initial.data.friends:previous.friends,
    battles:mergeBattleSyncRecords(previous.battles,initial.data.battles),
    jobs:mergeSyncRecords(previous.jobs,initial.data.jobs)
   };
