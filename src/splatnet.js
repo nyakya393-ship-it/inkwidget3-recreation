@@ -234,12 +234,19 @@ export function mapBattlePager(pagerData){
 export {mapBattleDetail};
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
- if(kind==="battle")return mapLimit(items,1,async(item,index)=>{
-  if(index)await wait(750);
+ if(kind==="battle"){
+  let lastRequestAt=0;
+  const pacedQuery=(id,variables)=>withRateLimitRetry(async()=>{
+   const delay=Math.max(0,350-(Date.now()-lastRequestAt));
+   if(delay)await wait(delay);
+   lastRequestAt=Date.now();
+   return query(id,variables,ctx);
+  });
+  return mapLimit(items,2,async(item)=>{
   const summary={id:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
   try{
    const vsResultId=convertBattleDetailId(summary.id,summary.modeId);
-   const detailData=await withRateLimitRetry(()=>query(Q.battleDetail,{vsResultId},ctx));
+   const detailData=await pacedQuery(Q.battleDetail,{vsResultId});
    if(!detailData?.vsHistoryDetail)throw Error("battle_detail_missing");
    let fullDetail=detailData,linksAvailable=false,linkError="";
    const detailNode=detailData.vsHistoryDetail;
@@ -247,7 +254,7 @@ export async function fetchSplatnetDetails(ctx,kind,items){
    if(hasEmbeddedLinks)linksAvailable=true;
    else{
     try{
-     const pagerData=await withRateLimitRetry(()=>query(Q.battlePager,{id:vsResultId},ctx));
+     const pagerData=await pacedQuery(Q.battlePager,{id:vsResultId});
      const pagerDetail=mapBattlePager(pagerData);
      fullDetail={...detailData,vsHistoryDetail:{...detailNode,...pagerDetail}};
      linksAvailable=true;
@@ -265,11 +272,19 @@ export async function fetchSplatnetDetails(ctx,kind,items){
    console.warn("[splatnet] battle detail unavailable",{error:safeError});
    return{...summary,detailStatus:"failed",detailError:safeError,historyLinkVersion:1,historyLinksAvailable:false};
   }
- });
- if(kind==="coop")return mapLimit(items,1,async(item,index)=>{
-  if(index)await wait(750);
-  const summary={id:String(item.id||""),detailStatus:"pending"};
-  try{return mapSalmonDetail(summary,await withRateLimitRetry(()=>query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx)));}catch(error){
+  });
+ }
+ if(kind==="coop"){
+  let lastRequestAt=0;
+  return mapLimit(items,2,async(item)=>{
+   const summary={id:String(item.id||""),detailStatus:"pending"};
+   const run=()=>withRateLimitRetry(async()=>{
+    const delay=Math.max(0,350-(Date.now()-lastRequestAt));
+    if(delay)await wait(delay);
+    lastRequestAt=Date.now();
+    return query(Q.coopDetail,{coopHistoryDetailId:summary.id},ctx);
+   });
+   try{return mapSalmonDetail(summary,await run());}catch(error){
    if(error?.message==="splatnet_token_invalid")throw error;
    const message=String(error?.message||"detail_fetch_failed");
    const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";
