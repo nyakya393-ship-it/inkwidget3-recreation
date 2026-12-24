@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared} from "../src/sync-utils.js";
-import {mapSplatnetFriend} from "../src/splatnet.js";
+import {mapSplatnetFriend,mapBattleDetail,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are converted using mode global IDs",()=>{
  const cases=[["VsMode-1","REGULAR"],["VsMode-6","REGULAR"],["VsMode-7","REGULAR"],["VsMode-8","REGULAR"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
@@ -55,4 +55,41 @@ test("SplatNet fallback friend records do not invent online presence",()=>{
  assert.equal(friend.name,"HomeFallback");
  assert.equal(friend.online,null);
  assert.equal(friend.status,"状態不明");
+});
+
+test("SplatNet persisted query IDs match the current Conch Bay definitions",()=>{
+ assert.equal(SPLATNET_QUERY_IDS.battleDetail,"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d1c9d8161c5dd");
+ assert.equal(SPLATNET_QUERY_IDS.coop,"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df");
+ assert.equal(SPLATNET_QUERY_IDS.coopDetail,"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8");
+ for(const id of [SPLATNET_QUERY_IDS.battleDetail,SPLATNET_QUERY_IDS.coop,SPLATNET_QUERY_IDS.coopDetail])assert.equal(id.length,64);
+});
+test("battle detail mapper preserves stage art, team ink, players and weapon icons",()=>{
+ const result=mapBattleDetail({id:"battle-1",date:"2026-12-24T00:00:00.000Z",detailStatus:"pending"},{
+  vsHistoryDetail:{
+   playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"REGULAR"},vsRule:{name:"ナワバリバトル"},
+   vsStage:{name:"ユノハナ大渓谷",image:{url:"https://example.test/stage.png"}},
+   judgement:"WIN",myTeam:{
+    color:{r:0.2,g:0.4,b:0.6,a:1},result:{score:100,paintRatio:0.52},
+    players:[{name:"自分",byname:"テストプレイヤー",isMyself:true,paint:1200,
+     weapon:{name:"スプラシューター",image2d:{url:"https://example.test/main.png"},subWeapon:{name:"キューバンボム",image:{url:"https://example.test/sub.png"}},specialWeapon:{name:"ウルトラショット",image:{url:"https://example.test/special.png"}}},
+     nameplate:{background:{id:"plate-1",image:{url:"https://example.test/plate.png"}},badges:[{id:"badge-1",image:{url:"https://example.test/badge.png"}}]},
+     result:{kill:5,assist:2,death:1,special:3}}]
+   },
+   otherTeams:[{color:{r:0.8,g:0.3,b:0.1,a:1},result:{score:100,paintRatio:0.48},players:[{name:"相手",paint:900,weapon:{name:"わかばシューター",image2d:{url:"https://example.test/opponent.png"},subWeapon:{image:{url:"https://example.test/opponent-sub.png"}},specialWeapon:{image:{url:"https://example.test/opponent-special.png"}}},result:{kill:2,death:4,special:1}}]}],
+   awards:[]
+  }
+ });
+ assert.equal(result.detailStatus,"complete");
+ assert.equal(result.stageImage,"https://example.test/stage.png");
+ assert.equal(result.players.length,2);
+ assert.equal(result.players[0].weapon.image,"https://example.test/main.png");
+ assert.equal(result.players[0].weapon.subWeapon.image,"https://example.test/sub.png");
+ assert.equal(result.players[0].weapon.specialWeapon.image,"https://example.test/special.png");
+ assert.equal(result.players[0].plate.image,"https://example.test/plate.png");
+ assert.equal(result.players[0].badges[0].image,"https://example.test/badge.png");
+ assert.equal(result.myPercent,52);
+ assert.equal(result.opponentPercent,48);
+ assert.deepEqual(result.teamPaint,[52,48]);
+ assert.equal(result.myInkColor,"rgb(51,102,153)");
+ assert.equal(result.opponentInkColor,"rgb(204,77,26)");
 });
