@@ -603,12 +603,15 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-stage-score{display:grid;gap:5px;padding:9px 10px 8px;border-radius:7px;background:#fff;color:#29292e}
 .iw3-battle-score-values{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .iw3-battle-score-values b{font-size:17px;font-weight:900;color:var(--score-color);font-variant-numeric:tabular-nums}
-.iw3-battle-score-bar{height:14px;display:flex;overflow:hidden;border-radius:4px;background:#eee}
-.iw3-battle-score-bar i{display:block;min-width:0}
+.iw3-battle-score-bar{height:34px;display:flex;overflow:hidden;border-radius:5px;background:#eee}
+.iw3-battle-score-bar i{flex:1 1 50%;min-width:0;display:flex;align-items:center;padding:0 10px}
+.iw3-battle-score-bar i:first-child{justify-content:flex-start}
+.iw3-battle-score-bar i:last-child{justify-content:flex-end}
+.iw3-battle-score-bar i>b{color:#fff;font-size:17px;font-weight:950;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #0005}
 .iw3-battle-roster{display:grid;gap:0;overflow:hidden;border-radius:11px;background:var(--paper);box-shadow:var(--shadow)}
 .iw3-battle-team{display:grid}
 .iw3-battle-team+.iw3-battle-team{border-top:3px solid var(--line)}
-.iw3-battle-player{position:relative;display:grid;grid-template-columns:43px minmax(0,1fr) minmax(86px,auto) 30px 13px;align-items:center;gap:8px;width:100%;min-height:65px;padding:8px 9px;border:0;border-left:4px solid var(--iw3-team-color);border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left}
+.iw3-battle-player{position:relative;display:grid;grid-template-columns:43px minmax(0,1fr) minmax(86px,auto) 28px 18px 13px;align-items:center;gap:8px;width:100%;min-height:65px;padding:8px 9px;border:0;border-left:4px solid var(--iw3-team-color);border-bottom:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left}
 .iw3-battle-player:last-child{border-bottom:0}
 .iw3-battle-player.is-self{background:color-mix(in srgb,var(--iw3-team-color) 7%,var(--paper))}
 .iw3-battle-player-weapon{width:40px;height:40px;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:var(--soft);color:var(--muted)}
@@ -622,9 +625,11 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-player-stats{display:grid;gap:3px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .iw3-battle-player-stats>b{font-size:9px;font-weight:850}
 .iw3-battle-player-stats>small{font-size:8px;color:var(--muted)}
-.iw3-battle-player-special{width:28px;height:28px;position:relative;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--muted)}
+.iw3-battle-player-special{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#080808;color:#fff}
 .iw3-battle-special-image{width:22px;height:22px;object-fit:contain}
-.iw3-battle-player-special>b{position:absolute;right:-3px;bottom:-4px;min-width:13px;padding:1px 3px;border-radius:8px;background:var(--paper);font-size:8px;text-align:center;box-shadow:0 1px 3px #0002}
+.iw3-battle-player-special .material-symbols-rounded{color:#fff}
+.iw3-battle-special-count{min-width:14px;color:var(--ink);font-size:12px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums}
+.iw3-battle-special-count.is-empty{visibility:hidden}
 .iw3-battle-chevron{font-size:17px;color:var(--muted)}
 .iw3-battle-awards{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .iw3-battle-awards>span{display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border-radius:18px;background:#f5c936;color:#302b18;font-size:10px;font-weight:800}

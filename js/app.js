@@ -188,8 +188,8 @@ function battleDetail(r){
  const score=tricolor
   ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+r.teamPaint.slice(0,3).map((v,i)=>'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+fmt(v)+'%</b></i>').join('')+'</div>'
   :hasScore?'<div class="iw3-battle-score-bar">'+
-   '<i style="width:'+leftWidth+'%;background:'+myColor+'"><b>'+fmt(left)+(percent?'%':'')+'</b></i>'+
-   '<i style="width:'+rightWidth+'%;background:'+enemyColor+'"><b>'+fmt(right)+(percent?'%':'')+'</b></i>'+
+   '<i style="background:'+myColor+'"><b>'+fmt(left)+(percent?'%':'')+'</b></i>'+
+   '<i style="background:'+enemyColor+'"><b>'+fmt(right)+(percent?'%':'')+'</b></i>'+
    '</div>':'';
  const roster=players.length?teams.map((team,t)=>{
   const color=t===0?myColor:enemyColor;
@@ -200,14 +200,14 @@ function battleDetail(r){
    const special=p.weapon?.specialWeapon||p.specialWeapon||p.special_weapon;
    const specialImage=special&&typeof special==='object'?(special.image||special.imageUrl||special.image_url):'';
    const title=p.title||p.epithet||'';
-   const kills=p.kill??p.kills,deaths=p.death??p.deaths,specials=p.specials??p.specialCount??p.specialsUsed,paint=p.paint??p.paintPoint??p.paintPoints;
+   const kills=p.kill??p.kills,deaths=p.death??p.deaths,specials=p.specials??p.specialCount??p.specialsUsed??p.special_count??p.specialCountUsed??((typeof p.special==='number'||(typeof p.special==='string'&&p.special.trim()!==''&&Number.isFinite(Number(p.special))))?p.special:null),paint=p.paint??p.paintPoint??p.paintPoints;
    const kd=Number.isFinite(Number(kills))&&Number.isFinite(Number(deaths))&&Number(deaths)>0?(Number(kills)/Number(deaths)).toFixed(1):Number(deaths)===0&&Number(kills)>0?'∞':null;
    const stats=[kills!==undefined&&kills!==null?'<b>K '+fmt(kills)+'</b>':'',deaths!==undefined&&deaths!==null?'<b>D '+fmt(deaths)+'</b>':'',kd!==null?'<b>'+kd+' k/d</b>':'',paint!==undefined&&paint!==null?'<b>'+fmt(paint)+'p</b>':''].filter(Boolean).join('');
    return '<button class="iw3-battle-player '+(self?'is-self':'')+'" data-player="'+i+'">'+
     '<span class="iw3-battle-player-weapon">'+(image(weaponImage,'iw3-battle-weapon-image')||'<span class="material-symbols-rounded">sports_esports</span>')+'</span>'+
     '<span class="iw3-battle-player-name"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
     '<span class="iw3-battle-player-stats">'+(stats||'<small>成績情報なし</small>')+'</span>'+
-    '<span class="iw3-battle-player-special">'+(image(specialImage,'iw3-battle-special-image')||'<span class="material-symbols-rounded">bolt</span>')+(specials!==undefined&&specials!==null?'<b>'+fmt(specials)+'</b>':'')+'</span>'+
+    '<span class="iw3-battle-player-special">'+(image(specialImage,'iw3-battle-special-image')||'<span class="material-symbols-rounded">bolt</span>')+'</span>'+(specials!==undefined&&specials!==null?'<b class="iw3-battle-special-count">'+fmt(specials)+'</b>':'<b class="iw3-battle-special-count is-empty">—</b>')+
     '<span class="material-symbols-rounded iw3-battle-chevron">chevron_right</span></button>';
   }).join('')+'</section>';
  }).join(''):'<div class="empty">参加者情報がありません。詳細データを取得できていない可能性があります。</div>';
