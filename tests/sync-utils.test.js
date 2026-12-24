@@ -120,3 +120,16 @@ test("Old Salmon Run records with missing waves or players are retried",()=>{
  assert.equal(isCoopDetailIncomplete({...base,waves:[]}),true);
  assert.equal(isCoopDetailIncomplete({...base,players:players.slice(0,3)}),true);
 });
+
+test("Festival open and challenge modes are recognized from their SplatNet mode IDs",()=>{
+ const make=id=>mapBattleDetail({id:"fest-"+id,modeId:b64("VsMode-"+id),detailStatus:"pending"},{vsHistoryDetail:{playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"FEST",id:b64("VsMode-"+id)},vsRule:{name:"ナワバリバトル",rule:"TURF_WAR"},vsStage:{name:"ステージ"},judgement:"WIN",myTeam:{festTeamName:"フウカ派",players:[{name:"自分",isMyself:true,weapon:{name:"スプラシューター"},result:{kill:3,death:1,special:2}}]},otherTeams:[{festTeamName:"ウツホ派",players:[{name:"相手",weapon:{name:"わかばシューター"}}]}],previousHistoryDetail:{id:b64("VsHistoryDetail-FEST:older-"+id)}}});
+ const open=make(6),challenge=make(7);
+ assert.equal(open.mode,"FEST");assert.equal(open.festMode,"オープン");assert.equal(open.battleType,"フェスマッチ");
+ assert.equal(challenge.mode,"FEST");assert.equal(challenge.festMode,"チャレンジ");assert.equal(challenge.battleType,"フェスマッチ");
+ assert.equal(open.previousHistoryDetailId,b64("VsHistoryDetail-FEST:older-6"));
+ assert.equal(open.modeId,b64("VsMode-6"));
+});
+test("Tricolor battles are recognized from FEST mode ID 8 even without a rule label",()=>{
+ const result=mapBattleDetail({id:"fest-tricolor",modeId:b64("VsMode-8"),detailStatus:"pending"},{vsHistoryDetail:{vsMode:{mode:"FEST",id:b64("VsMode-8")},vsRule:{name:"ナワバリバトル"},myTeam:{players:[]},otherTeams:[{players:[]},{players:[]}]}});
+ assert.equal(result.mode,"FEST_TRICOLOR");assert.equal(result.festMode,"トリカラ");assert.equal(result.battleType,"トリカラマッチ");assert.equal(result.tricolor,true);
+});
