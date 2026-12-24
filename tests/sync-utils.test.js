@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "../src/sync-utils.js";
-import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapSalmonDetail,fetchSplatnetDetails,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
+import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapSalmonDetail,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are converted using mode global IDs",()=>{
  const cases=[["VsMode-1","REGULAR"],["VsMode-6","FEST"],["VsMode-7","FEST"],["VsMode-8","FEST"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
@@ -233,5 +233,36 @@ test("Battle detail is retained even when the separate Relay pager query fails",
   assert.equal(calls[0].variables.vsResultId,id);
   assert.equal(calls[1].variables.id,id);
   assert.equal(calls[1].variables.vsResultId,undefined);
+ }finally{global.fetch=originalFetch;}
+});
+
+
+test("Battle summaries from latest and mode feeds deduplicate by normalized history ID",async()=>{
+ const modeId=b64("VsMode-1");
+ const recentId=b64("VsHistoryDetail-user:RECENT:20261224T120000_battle");
+ const regularId=b64("VsHistoryDetail-user:REGULAR:20261224T120000_battle");
+ const makeSummary=id=>({id,playedTime:"2026-12-24T00:00:00.000Z",vsMode:{id:modeId,mode:"REGULAR"},vsRule:{name:"ナワバリバトル",rule:"TURF_WAR"},vsStage:{name:"ユノハナ大渓谷"},judgement:"WIN"});
+ const responses={
+  [SPLATNET_QUERY_IDS.home]:{home:{currentPlayer:{name:"プレイヤー"}}},
+  [SPLATNET_QUERY_IDS.friends]:{friends:{friends:[]}},
+  [SPLATNET_QUERY_IDS.battles]:{latestBattleHistories:{historyGroups:[{historyDetails:[makeSummary(recentId)]}]}},
+  [SPLATNET_QUERY_IDS.regular]:{regularBattleHistories:{historyGroups:[{historyDetails:[makeSummary(regularId)]}]}},
+  [SPLATNET_QUERY_IDS.bankara]:{bankaraBattleHistories:{historyGroups:[]}},
+  [SPLATNET_QUERY_IDS.xmatch]:{xBattleHistories:{historyGroups:[]}},
+  [SPLATNET_QUERY_IDS.event]:{eventBattleHistories:{historyGroups:[]}},
+  [SPLATNET_QUERY_IDS.private]:{privateBattleHistories:{historyGroups:[]}},
+  [SPLATNET_QUERY_IDS.coop]:{coopResult:{historyGroups:[]}}
+ };
+ const originalFetch=global.fetch;
+ global.fetch=async(_url,init)=>{
+  const body=JSON.parse(init.body),hash=body.extensions.persistedQuery.sha256Hash;
+  return new Response(JSON.stringify({data:responses[hash]||{}}),{status:200,headers:{"Content-Type":"application/json"}});
+ };
+ try{
+  const result=await fetchSplatnetSummaries({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"});
+  assert.equal(result.battles.length,1);
+  assert.equal(result.battles[0].id,regularId);
+  assert.equal(result.profile.name,"プレイヤー");
+  assert.equal(result.partial.failedQueries,0);
  }finally{global.fetch=originalFetch;}
 });
