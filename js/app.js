@@ -604,7 +604,8 @@ async function syncGameData(silent=false){
   const incomplete=pendingBattles+pendingJobs;
   updateSyncProgress(100,'同期が完了しました','バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件');
   if(!silent){
-   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
+   const sourceCounts=initial.partial?.battleSourceCounts||{},sourceLabels={latest:'全体',regular:'ナワバリ',bankara:'バンカラ',xmatch:'Xマッチ',event:'イベント',private:'プライベート'},sourceSummary=Object.entries(sourceLabels).filter(([key])=>sourceCounts[key]!==undefined).map(([key,label])=>label+' '+sourceCounts[key]).join(' / ');
+   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
    if(detailFailures||incomplete)toast('詳細を取得できなかった記録は、次回の更新時にも再取得します。');
   }
   return true;
