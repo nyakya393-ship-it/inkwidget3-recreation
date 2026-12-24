@@ -249,7 +249,7 @@ function battleDetail(r){
  const total=leftNum+rightNum;
  const leftWidth=total?leftNum/total*100:0;
  const rightWidth=total?rightNum/total*100:0;
- const tricolor=Array.isArray(r.teamPaint)&&r.teamPaint.length>=3&&r.teamPaint.every(v=>Number.isFinite(Number(v)));
+ const tricolor=Array.isArray(r.teamPaint)&&r.teamPaint.length>=3&&r.teamPaint.every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)));
  const knockoutFlag=r.isKnockout===true||r.knockout===true||r.knockout===1||r.is_knockout===true||/ノックアウト|KNOCKOUT/i.test(result);
  const knockout= !percent&&!tricolor&&(knockoutFlag||((leftNum===100||rightNum===100)&&(win||lose)));
  const winnerColor=win?myColor:lose?enemyColor:null;
@@ -711,6 +711,7 @@ async function restore(file){
 }
 async function clearImageCache(){if(!confirm('保存済みの画像だけを削除しますか？ゲーム履歴やプロフィール情報は削除されません。'))return;try{await caches.delete('inkwidget3-images-v1');if(db)await dbPut('__image_meta__',[]);toast('画像キャッシュを削除しました');}catch{toast('画像キャッシュを削除できませんでした');}}
 function authInfo(){authDialogOpen=true;authConsentChecked=false;authLoginUrl=null;authStatusLoading=true;authStatus={available:false,authenticated:false,canStart:false,reason:'status_unavailable'};render();refreshAuthStatus().finally(()=>{authStatusLoading=false;if(authDialogOpen)render();});}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('[data-filter-group]'))return;if(d.open)filterOpenGroups.add(d.dataset.filterGroup);else filterOpenGroups.delete(d.dataset.filterGroup);},true);
 document.addEventListener('input',e=>{if(!e.target.matches('[data-filter-search]'))return;const value=e.target.value,pos=e.target.selectionStart;clearTimeout(filterSearchTimer);filterSearchTimer=setTimeout(()=>{filter.search=value;render();const input=$('[data-filter-search]');if(input){input.focus();input.setSelectionRange(pos,pos);}},300);});
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-auth-consent]')){authConsentChecked=e.target.checked;const sb=$('[data-action="start-nintendo-auth"]'),cb=$('[data-action="complete-nintendo-auth"]');if(sb)sb.disabled=!authConsentChecked||!authStatus.canStart||authLoginBusy;if(cb)cb.disabled=!authConsentChecked||authCompleteBusy;const coralButton=$("[data-action='start-coral-auth']");if(coralButton)coralButton.disabled=!authConsentChecked||!authStatus.coralCanStart||authCoralBusy;const splatnetButton=$("[data-action='start-splatnet-auth']");if(splatnetButton)splatnetButton.disabled=!authConsentChecked||!authStatus.splatnetCanStart||authSplatnetBusy;return;}
