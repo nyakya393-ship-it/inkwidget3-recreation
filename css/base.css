@@ -894,7 +894,7 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .battle-list-options{padding:7px 9px}
 .battle-list-options>label{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .battle-record-list{margin:0 0 12px;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
-.battle-record-list .battle-record{width:100%;min-height:55px;margin:0;padding:5px 9px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:left}
+.battle-record-list .battle-record{width:var(--battle-record-width,100%);min-height:55px;margin:0;padding:5px 9px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:left}
 .battle-record-list .battle-record:last-child{border-bottom:0}
 .battle-record-list .battle-record:active{background:var(--soft)}
 .iw3-battle-player-name{min-width:0}
