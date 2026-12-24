@@ -77,7 +77,7 @@ test("battle detail mapper preserves stage art, team ink, players and weapon ico
   vsHistoryDetail:{
    playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"REGULAR"},vsRule:{name:"ナワバリバトル"},
    vsStage:{name:"ユノハナ大渓谷",image:{url:"https://example.test/stage.png"}},
-   judgement:"WIN",myTeam:{
+   judgement:"DEEMED_LOSE",bankaraMatch:{mode:"CHALLENGE",earnedUdemaePoint:3},leagueMatch:{teamId:"team-1",leagueMatchEvent:{id:"event-1",name:"イベント名",desc:"イベント説明"}},xMatch:{entireXPower:2200,lastXPower:2100},myTeam:{
     color:{r:0.2,g:0.4,b:0.6,a:1},result:{score:100,paintRatio:0.52},
     players:[{name:"自分",byname:"テストプレイヤー",isMyself:true,paint:1200,
      weapon:{name:"スプラシューター",image2d:{url:"https://example.test/main.png"},subWeapon:{name:"キューバンボム",image:{url:"https://example.test/sub.png"}},specialWeapon:{name:"ウルトラショット",image:{url:"https://example.test/special.png"}}},
@@ -177,7 +177,7 @@ test("battle pager must return both navigation fields before it is marked checke
 
 test("Salmon Run detail preserves all four players, weapons, uniforms, wave data and history links",()=>{
  const result=mapSalmonDetail({id:"coop-1",type:"通常",detailStatus:"pending"},{coopHistoryDetail:{
-  playedTime:"2026-12-24T00:00:00.000Z",resultWave:0,dangerRate:200,jobScore:1200,jobRate:40,
+  playedTime:"2026-12-24T00:00:00.000Z",resultWave:0,dangerRate:200,jobScore:1200,jobRate:40,jobBonus:100,smellMeter:0.5,scenarioCode:"scenario-1",scale:{gold:1,silver:2,bronze:3},
   coopStage:{name:"アラマキ砦",image:{url:"https://example.test/coop-stage.png"}},
   myResult:{player:{name:"自分",byname:"テスト",isMyself:true,uniform:{name:"クマサン商会",image:{url:"https://example.test/suit.png"}},nameplate:{background:{id:"plate",image:{url:"https://example.test/plate.png"}}}},weapons:[{name:"スプラシューター",image:{url:"https://example.test/coop-weapon.png"}}],specialWeapon:{name:"ジェットパック",image:{url:"https://example.test/coop-special.png"}},goldenDeliverCount:8,deliverCount:20,goldenAssistCount:2,rescueCount:3,rescuedCount:1,defeatEnemyCount:30},
   memberResults:Array.from({length:3},(_,i)=>({player:{name:"仲間"+i,isMyself:false,uniform:{name:"つなぎ",image:{url:"https://example.test/suit.png"}}},weapons:[{name:"わかばシューター",image:{url:"https://example.test/weapon.png"}}],specialWeapon:{name:"ナイスダマ",image:{url:"https://example.test/special.png"}},goldenDeliverCount:4,deliverCount:12,goldenAssistCount:1,rescueCount:2,rescuedCount:1,defeatEnemyCount:18})),
@@ -197,6 +197,10 @@ test("Salmon Run detail preserves all four players, weapons, uniforms, wave data
  assert.equal(result.previousHistoryDetailId,"coop-older");
  assert.equal(result.nextHistoryDetailId,"coop-newer");
  assert.equal(result.historyLinksAvailable,true);
+ assert.deepEqual(result.scale,{gold:1,silver:2,bronze:3});
+ assert.equal(result.jobBonus,100);
+ assert.equal(result.smellMeter,0.5);
+ assert.equal(result.scenarioCode,"scenario-1");
  assert.equal(isCoopDetailIncomplete(result),false);
 });
 
@@ -220,6 +224,10 @@ test("Battle detail is retained even when the separate Relay pager query fails",
   assert.equal(result.length,1);
   assert.equal(result[0].detailStatus,"complete");
   assert.equal(result[0].players.length,8);
+  assert.equal(result[0].result,"LOSE");
+  assert.equal(result[0].bankaraMatch.earnedUdemaePoint,3);
+  assert.equal(result[0].leagueMatch.event.name,"イベント名");
+  assert.equal(result[0].xMatch.entireXPower,2200);
   assert.equal(result[0].historyLinksAvailable,false);
   assert.equal(calls.length,2);
   assert.equal(calls[0].variables.vsResultId,id);
