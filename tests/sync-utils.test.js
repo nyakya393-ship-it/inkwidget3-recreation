@@ -3,16 +3,13 @@ import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "../src/sync-utils.js";
 import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapCoopPager,mapSalmonDetail,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
-test("battle detail IDs are converted using mode global IDs",()=>{
- const cases=[["VsMode-1","REGULAR"],["VsMode-6","FEST"],["VsMode-7","FEST"],["VsMode-8","FEST"],["VsMode-2","BANKARA"],["VsMode-51","BANKARA"],["VsMode-3","XMATCH"],["VsMode-4","LEAGUE"],["VsMode-5","PRIVATE"]];
- for(const [mode,expected] of cases){
-  const actual=convertBattleDetailId(b64("VsHistoryDetail-RECENT:example"),b64(mode));
-  assert.equal(Buffer.from(actual,"base64").toString("utf8"),"VsHistoryDetail-"+expected+":example");
- }
+test("battle detail IDs are passed through unchanged as opaque Relay IDs",()=>{
+ const ids=[b64("VsHistoryDetail-RECENT:example"),b64("VsHistoryDetail-REGULAR:example"),b64("VsHistoryDetail-BANKARA:example"),"opaque-relay-id-from-history"];
+ for(const id of ids)assert.equal(convertBattleDetailId(id,b64("VsMode-99")),id);
 });
-test("unknown modes and malformed IDs are rejected",()=>{
- assert.throws(()=>convertBattleDetailId(b64("RECENT:test"),b64("VsMode-99")),/unsupported_battle_mode/);
- assert.throws(()=>convertBattleDetailId("not base64!",b64("VsMode-1")));
+test("battle detail IDs reject only empty or oversized values",()=>{
+ assert.throws(()=>convertBattleDetailId("",b64("VsMode-1")),/invalid_battle_id/);
+ assert.throws(()=>convertBattleDetailId("x".repeat(513),b64("VsMode-1")),/invalid_battle_id/);
 });
 test("Salmon Run wave clear state follows resultWave",()=>{
  assert.equal(isSalmonWaveCleared(0,1),true);assert.equal(isSalmonWaveCleared(0,3),true);
@@ -308,6 +305,7 @@ test("Battle summaries from latest and mode feeds deduplicate by normalized hist
   const result=await fetchSplatnetSummaries({webServiceToken:"web",bulletToken:"bullet",version:"1.0.0",language:"ja-JP",country:"JP"});
   assert.equal(result.battles.length,1);
   assert.equal(result.battles[0].id,regularId);
+  assert.equal(result.battles[0].sourceId,recentId);
   assert.equal(result.profile.name,"プレイヤー");
   assert.equal(result.partial.failedQueries,0);
   assert.equal(coopLanguage,"en-US");
