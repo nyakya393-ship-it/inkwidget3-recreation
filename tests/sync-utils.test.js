@@ -134,3 +134,11 @@ test("Tricolor battles are recognized from FEST mode ID 8 even without a rule la
  const result=mapBattleDetail({id:"fest-tricolor",modeId:b64("VsMode-8"),detailStatus:"pending"},{vsHistoryDetail:{vsMode:{mode:"FEST",id:b64("VsMode-8")},vsRule:{name:"ナワバリバトル"},myTeam:{players:[]},otherTeams:[{players:[]},{players:[]}]}});
  assert.equal(result.mode,"FEST_TRICOLOR");assert.equal(result.festMode,"トリカラ");assert.equal(result.battleType,"トリカラマッチ");assert.equal(result.tricolor,true);
 });
+
+test("Historical battle IDs can be fetched without inheriting the previous match mode",()=>{
+ const older=b64("VsHistoryDetail-user:REGULAR:20261224T120000_older");
+ assert.equal(convertBattleDetailId(older,""),older);
+ assert.throws(()=>convertBattleDetailId(older,b64("VsMode-6")),/invalid_battle_id_format/);
+ const fest=b64("VsHistoryDetail-user:FEST:20261224T120000_fest");
+ assert.equal(convertBattleDetailId(fest,""),fest);
+});
