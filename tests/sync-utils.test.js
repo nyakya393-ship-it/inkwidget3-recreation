@@ -58,6 +58,14 @@ test("SplatNet fallback friend records do not invent online presence",()=>{
 });
 
 test("SplatNet persisted query IDs match the current SplatNet type definitions",()=>{
+ assert.equal(SPLATNET_QUERY_IDS.home,"51fc56bbf006caf37728914aa8bc0e2c86a80cf195b4d4027d6822a3623098a8");
+ assert.equal(SPLATNET_QUERY_IDS.friends,"ea1297e9bb8e52404f52d89ac821e1d73b726ceef2fd9cc8d6b38ab253428fb3");
+ assert.equal(SPLATNET_QUERY_IDS.battles,"b24d22fd6cb251c515c2b90044039698aa27bc1fab15801d83014d919cd45780");
+ assert.equal(SPLATNET_QUERY_IDS.regular,"2fe6ea7a2de1d6a888b7bd3dbeb6acc8e3246f055ca39b80c4531bbcd0727bba");
+ assert.equal(SPLATNET_QUERY_IDS.bankara,"9863ea4744730743268e2940396e21b891104ed40e2286789f05100b45a0b0fd");
+ assert.equal(SPLATNET_QUERY_IDS.xmatch,"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb");
+ assert.equal(SPLATNET_QUERY_IDS.event,"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac");
+ assert.equal(SPLATNET_QUERY_IDS.private,"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7");
  assert.equal(SPLATNET_QUERY_IDS.battleDetail,"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46");
  assert.equal(SPLATNET_QUERY_IDS.battlePager,"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d");
  assert.equal(SPLATNET_QUERY_IDS.coop,"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f");
