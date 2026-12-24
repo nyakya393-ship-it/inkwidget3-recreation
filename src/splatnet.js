@@ -1,6 +1,6 @@
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "./sync-utils.js";
 const API="https://api.lp1.av5ja.srv.nintendo.net/api/graphql";
-const UA="Mozilla/5.0 (Linux; Android 11; sdk_gphone_arm64 Build/RSR1.210722.013.A6; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36";
+const UA="Mozilla/5.0 (Linux; Android 14; Pixel 7a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Mobile Safari/537.36";
 export const SPLATNET_QUERY_IDS={
  home:"51fc56bbf006caf37728914aa8bc0e2c86a80cf195b4d4027d6822a3623098a8",
  friends:"ea1297e9bb8e52404f52d89ac821e1d73b726ceef2fd9cc8d6b38ab253428fb3",
@@ -49,9 +49,9 @@ function battleModeNumber(item){const raw=String(item?.vsMode?.id||item?.modeId|
 const battleModeCode=item=>{const raw=String(item?.vsMode?.mode||item?.vsMode?.name||"").toUpperCase();if(["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw))return raw;let id=String(item?.vsMode?.id||"");try{id=atob(id);}catch{}const m=/VsMode-(\d+)/.exec(id);const n=m?Number(m[1]):NaN;return ({1:"REGULAR",6:"FEST",7:"FEST",8:"FEST",2:"BANKARA",51:"BANKARA",3:"X_MATCH",4:"LEAGUE",5:"PRIVATE"})[n]||"";};
 const normalizeBattleMode=(value,fallback="REGULAR")=>{const raw=String(value||"").toUpperCase();return ["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw)?(raw==="XMATCH"?"X_MATCH":raw):fallback;};
 const salmonTypeName=v=>({REGULAR:"通常",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
-async function query(id,variables,ctx){
+async function query(id,variables,ctx,languageOverride=null){
  if(!ctx?.webServiceToken||!ctx?.bulletToken)throw Error("splatnet_tokens_missing");
- const language=ctx.language||"ja-JP",country=ctx.country||"JP";
+ const language=languageOverride||ctx.language||"ja-JP",country=languageOverride?String(languageOverride).slice(-2):(ctx.country||"JP");
  const origin="https://api.lp1.av5ja.srv.nintendo.net";
  const referer=origin+"/?"+new URLSearchParams({lang:language,na_country:country,na_lang:language}).toString();
  const headers={
@@ -209,7 +209,7 @@ export async function fetchSplatnetSummaries(ctx){
   ["xmatch",()=>query(Q.xmatch,{},ctx)],
   ["event",()=>query(Q.event,{},ctx)],
   ["private",()=>query(Q.private,{},ctx)],
-  ["coop",()=>query(Q.coop,{},ctx)]
+  ["coop",()=>query(Q.coop,{},ctx,"en-US")]
  ];
  // Keep a small number of requests in flight and retry transient failures with backoff.
  const settled=await mapLimit(requests,2,async([key,run])=>{try{return{key,status:"fulfilled",value:await withRateLimitRetry(run)};}catch(error){return{key,status:"rejected",error};}});
@@ -256,12 +256,12 @@ export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
  if(kind==="battle"){
   let nextRequestAt=0;
-  const pacedQuery=(id,variables)=>withRateLimitRetry(async()=>{
+  const pacedQuery=(id,variables,languageOverride=null)=>withRateLimitRetry(async()=>{
    const startAt=Math.max(Date.now(),nextRequestAt);
    nextRequestAt=startAt+350;
    const delay=startAt-Date.now();
    if(delay>0)await wait(delay);
-   return query(id,variables,ctx);
+   return query(id,variables,ctx,languageOverride);
   });
   return mapLimit(items,2,async(item)=>{
   const summary={id:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
@@ -307,14 +307,14 @@ export async function fetchSplatnetDetails(ctx,kind,items){
   return mapLimit(items,2,async(item)=>{
    const summary={id:String(item.id||""),detailStatus:"pending"};
    try{
-    const detailData=await pacedQuery(Q.coopDetail,{coopHistoryDetailId:summary.id});
+    const detailData=await pacedQuery(Q.coopDetail,{coopHistoryDetailId:summary.id},"en-US");
     const detailNode=detailData?.coopHistoryDetail;
     if(!detailNode)throw Error("coop_detail_missing");
     const hasEmbeddedLinks=Object.prototype.hasOwnProperty.call(detailNode,"previousHistoryDetail")&&Object.prototype.hasOwnProperty.call(detailNode,"nextHistoryDetail");
     let fullDetail=detailData,linkError="";
     if(!hasEmbeddedLinks){
      try{
-      const pagerData=await pacedQuery(Q.coopPager,{id:summary.id});
+      const pagerData=await pacedQuery(Q.coopPager,{id:summary.id},"en-US");
       const pager=mapCoopPager(pagerData);
       fullDetail={...detailData,coopHistoryDetail:{...detailNode,...pager}};
      }catch(error){
