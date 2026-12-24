@@ -49,3 +49,10 @@ test("SplatNet friends without a player name fall back to their Switch nickname"
  assert.equal(friend.name,"SwitchOnly");
  assert.equal(friend.status,"オンライン");
 });
+
+test("SplatNet fallback friend records do not invent online presence",()=>{
+ const friend=mapSplatnetFriend({nickname:"HomeFallback"});
+ assert.equal(friend.name,"HomeFallback");
+ assert.equal(friend.online,null);
+ assert.equal(friend.status,"状態不明");
+});
