@@ -105,7 +105,11 @@ function salmonSummary(group,item){
 }
 function mapBattleDetail(summary,d){
  const x=d?.vsHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
- const my=x.myTeam||{},others=Array.isArray(x.otherTeams)?x.otherTeams:(x.otherTeam?[x.otherTeam]:[]);
+ const asList=value=>Array.isArray(value)?value:nodes(value);
+ const listedOther=asList(x.otherTeams);
+ const others=listedOther.length?listedOther:(x.otherTeam?[x.otherTeam]:[]);
+ const teamCollection=asList(x.teams||x.teamResults||x.teamsResults);
+ const my=x.myTeam||teamCollection.find(team=>team?.isMyTeam===true||team?.isMyself===true||String(team?.teamType||team?.side||"").toUpperCase()==="MY")||{};
  const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...(g.additionalGearPowers||[]).map(v=>v?.name)].filter(Boolean)}:null;
  const mapPlayer=(p,team,teamIndex)=>({
   name:p.name||"",title:p.byname||"",isMyself:!!p.isMyself,team,teamIndex,
@@ -116,9 +120,14 @@ function mapBattleDetail(summary,d){
   kill:p.result?.kill??null,assist:p.result?.assist??null,death:p.result?.death??null,specials:p.result?.special??null,
   ultraSignal:p.result?.noroshiTry??null,paint:p.paint??null
  });
- const myPlayers=Array.isArray(my.players)?my.players.map(p=>mapPlayer(p,"my",0)):[];
- const mappedOthers=others.map((team,index)=>({result:{score:team.result?.score??null,paintRatio:team.result?.paintRatio??null},color:color(team.color),players:(team.players||[]).map(p=>mapPlayer(p,"opponent",index+1))}));
- const players=[...myPlayers,...mappedOthers.flatMap(team=>team.players)],own=players.find(p=>p.isMyself)||null;
+ const myPlayers=asList(my.players||my.members).map(p=>mapPlayer(p,"my",0));
+ const mappedOthers=others.map((team,index)=>({result:{score:team.result?.score??null,paintRatio:team.result?.paintRatio??null},color:color(team.color),players:asList(team.players||team.members).map(p=>mapPlayer(p,"opponent",index+1))}));
+ let players=[...myPlayers,...mappedOthers.flatMap(team=>team.players)];
+ if(!players.length&&teamCollection.length){
+  players=teamCollection.flatMap((team,index)=>asList(team?.players||team?.members).map(p=>mapPlayer(p,team?.isMyTeam===true?"my":"opponent",index)));
+ }
+ if(!players.length)players=asList(x.players||x.members).map((p,index)=>mapPlayer(p,String(p?.team||p?.teamType||"").toUpperCase()==="MY"?"my":"opponent",index));
+ const own=players.find(p=>p.isMyself)||null;
  const asPercent=v=>v===null||v===undefined?null:Number(v)*100;const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].filter(v=>v!==null&&v!==undefined).map(asPercent);
  const teamColors=[color(my.color),...others.map(t=>color(t.color))];
  const scores=others.map(t=>t.result?.score).filter(v=>v!==null&&v!==undefined).map(Number);
