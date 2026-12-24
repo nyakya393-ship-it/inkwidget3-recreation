@@ -58,7 +58,8 @@ test("SplatNet fallback friend records do not invent online presence",()=>{
 });
 
 test("SplatNet persisted query IDs match the current Conch Bay definitions",()=>{
- assert.equal(SPLATNET_QUERY_IDS.battleDetail,"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d1c9d8161c5dd");
+ assert.equal(SPLATNET_QUERY_IDS.battleDetail,"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46");
+ assert.equal(SPLATNET_QUERY_IDS.battlePager,"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d");
  assert.equal(SPLATNET_QUERY_IDS.coop,"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df");
  assert.equal(SPLATNET_QUERY_IDS.coopDetail,"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8");
  for(const id of [SPLATNET_QUERY_IDS.battleDetail,SPLATNET_QUERY_IDS.coop,SPLATNET_QUERY_IDS.coopDetail])assert.equal(id.length,64);
