@@ -140,7 +140,7 @@ function recordRow(r,k){
  const score=k==='battle'?(r.myPercent!==undefined&&r.myPercent!==null?fmt(r.myPercent)+'% : '+fmt(r.opponentPercent)+'%':(r.myCount!==undefined&&r.myCount!==null?fmt(r.myCount)+' - '+fmt(r.opponentCount):(r.kill!==undefined&&r.kill!==null?'K '+fmt(r.kill)+' / D '+fmt(r.death):'—'))):(gold!==null&&gold!==undefined?fmt(gold)+' 金イクラ':'—');
  const secondary=k==='battle'?'K '+fmt(r.kill)+'　D '+fmt(r.death)+'　SP '+fmt(r.specials):'WAVE '+(Array.isArray(r.waves)?r.waves.length:'—')+'　赤イクラ '+fmt(red);
  const weapon=k==='battle'?battleWeaponInfo(r):null;
- const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\\/\\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
+ const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
  const battleResult=k==='battle'?'<span class="record-result-text '+(win?'win':lose?'lose':draw?'draw':'')+'">'+fmt(resultLabel)+'</span>':'';
  return '<button class="record record-rich '+(k==='battle'?'battle-record':'')+'" data-open="'+k+'" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span><small>'+fmt(secondary)+'</small></span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
 }
