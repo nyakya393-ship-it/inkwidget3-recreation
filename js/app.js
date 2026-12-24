@@ -163,12 +163,12 @@ function battleDetail(r){
  const ordered=[...data.battles].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.id||'').localeCompare(String(b.id||'')));
  const idx=ordered.findIndex(x=>x.id===r.id),players=Array.isArray(r.players)?r.players:[];
  const battleType=r.battleType||r.mode||'',rule=r.rule||r.ruleName||'';
- const isTurfWar=/ナワリ|TURF/i.test(battleType+' '+rule);
+ const isTurfWar=/ナワバリ|TURF/i.test(battleType+' '+rule);
  const hasPercent=r.myPercent!==undefined&&r.myPercent!==null&&r.opponentPercent!==undefined&&r.opponentPercent!==null;
  const hasCount=r.myCount!==undefined&&r.myCount!==null&&r.opponentCount!==undefined&&r.opponentCount!==null;
  const percent=isTurfWar&&hasPercent;
- const left=percent?r.myPercent:(hasCount?r.myCount:r.myPercent);
- const right=percent?r.opponentPercent:(hasCount?r.opponentCount:r.opponentPercent);
+ const left=percent?r.myPercent:(hasCount?r.myCount:undefined);
+ const right=percent?r.opponentPercent:(hasCount?r.opponentCount:undefined);
  const myColor=r.myInkColor||'#ed3989',enemyColor=r.opponentInkColor||'#25b9d4';
  const teamOf=(p,i)=>{
   const raw=p.team??p.teamType??p.side??p.teamColor??'';
