@@ -109,7 +109,7 @@ test("Old battle records with missing player stats or stage information are retr
  assert.equal(isBattleDetailIncomplete({...base,stage:""}),true);
 });
 test("Old Festival battle records with missing faction labels are retried",()=>{
- const players=Array.from({length:8},(_,i)=>({name:"プレイヤー"+i,isMyself:i===0,faction:i===0?"フウカ派":"ウツホ派",weapon:{name:"スプラシューター"},kill:2,death:1,specials:1}));
+ const players=Array.from({length:8},(_,i)=>({name:"プレイヤー"+i,isMyself:i===0,faction:i===0?"フウカ派":"ウツホ派",weapon:{name:"スプラシューター"},kill:2,assist:1,death:1,specials:1,paint:900}));
  const base={date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"ステージ",rule:"ナワバリバトル",mode:"FEST",players};
  assert.equal(isBattleDetailIncomplete(base),false);
  assert.equal(isBattleDetailIncomplete({...base,players:players.map((p,i)=>i===2?{...p,faction:""}:p)}),true);
