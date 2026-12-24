@@ -51,7 +51,7 @@ function playerPage(){
   card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>最終更新日時</span><b>'+fmt(p.updatedAt)+'</b></div></div>'):
   card('<div class="profile-empty"><span class="profile-avatar-large">'+icon('person')+'</span><div><b>プロフィールデータがありません</b><small>Nintendo連携が未設定のため、プロフィール情報はまだ取得できません。</small></div><button class="wide-button" data-action="auth-info">連携について</button></div>');
  const friendRows=sorted.map(f=>{
-  const state=playing(f)?'プレイ中':online(f)?'オンライン':'オフライン';
+  const state=playing(f)?'プレイ中':online(f)?'オンライン':f.online===null?'状態不明':'オフライン';
   const detailParts=[];
   if(playing(f)){
    for(const key of ['mode','rule','stage'])if(f[key]!==undefined&&f[key]!==null&&f[key]!=='')detailParts.push(fmt(f[key]));
