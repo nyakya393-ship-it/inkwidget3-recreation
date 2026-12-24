@@ -652,10 +652,16 @@ async function syncGameData(silent=false){
   const pendingBattles=data.battles.filter(needsBattleDetail).length;
   const pendingJobs=data.jobs.filter(needsCoopDetail).length;
   const incomplete=pendingBattles+pendingJobs;
-  updateSyncProgress(100,'同期が完了しました','バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件');
+  const previousBattleIds=new Set((Array.isArray(previous.battles)?previous.battles:[]).map(item=>String(item?.id||'')));
+  const previousJobIds=new Set((Array.isArray(previous.jobs)?previous.jobs:[]).map(item=>String(item?.id||'')));
+  const newlyFetchedBattles=data.battles.filter(item=>item?.id&&!previousBattleIds.has(String(item.id))).length;
+  const newlyFetchedJobs=data.jobs.filter(item=>item?.id&&!previousJobIds.has(String(item.id))).length;
+  const fetchedSummary='今回新規取得：バトル '+newlyFetchedBattles+'件・サーモンラン '+newlyFetchedJobs+'件';
+  const savedSummary='保存合計：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件';
+  updateSyncProgress(100,'同期が完了しました',fetchedSummary+' ／ '+savedSummary);
   if(!silent){
    const sourceCounts=initial.partial?.battleSourceCounts||{},sourceLabels={latest:'全体',regular:'ナワバリ',bankara:'バンカラ',xmatch:'Xマッチ',event:'イベント',private:'プライベート'},sourceSummary=Object.entries(sourceLabels).filter(([key])=>sourceCounts[key]!==undefined).map(([key,label])=>label+' '+sourceCounts[key]).join(' / ');
-   toast('同期完了：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
+   toast('同期完了：'+fetchedSummary+'（'+savedSummary+'）'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
    if(detailFailures||incomplete)toast('詳細を取得できなかった記録は、次回の更新時にも再取得します。');
   }
   return true;
