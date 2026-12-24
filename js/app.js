@@ -8,6 +8,7 @@ let syncProgress={visible:false,percent:0,title:'同期を準備しています'
 let syncBusy=false,syncRequested=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=true,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
 let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=false,analysisMode='battle',analysisDimension='all',filter={},filterDraft={},filterPanelOpen=false,filterSearchTimer=null,battleSortOrder='newest',filterOpenGroups=new Set(),theme=localStorage.getItem('iw3-theme')||'system',compact=localStorage.getItem('iw3-compact')==='true',animations=localStorage.getItem('iw3-animations')!=='false',battleRecordWidth=Math.max(80,Math.min(100,Number(localStorage.getItem('iw3-battle-record-width'))||100));
 let data={profile:null,friends:[],battles:[],jobs:[]};
+let syncAudit=null;
 let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>',fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
@@ -25,7 +26,7 @@ async function refreshAccountList(){
 }
 async function loadAccountData(id){const out={profile:null,friends:[],battles:[],jobs:[]};if(db)for(const k of BACKUP_KEYS){const v=await dbGet(id+':'+k);if(v!==undefined)out[k]=v;}return out;}
 async function load(){
- try{db=await openDB();await refreshAccountList();if(!accountList.some(x=>x.id===ACCOUNT)){ACCOUNT='demo-local';localStorage.setItem(ACCOUNT_KEY,ACCOUNT);}data=await loadAccountData(ACCOUNT);if(data.profile?.updatedAt==='サンプルデータ'){data=demo();await saveAll();}else if(!data.profile){data.profile=null;}}
+ try{db=await openDB();await refreshAccountList();if(!accountList.some(x=>x.id===ACCOUNT)){ACCOUNT='demo-local';localStorage.setItem(ACCOUNT_KEY,ACCOUNT);}data=await loadAccountData(ACCOUNT);try{syncAudit=db?await dbGet(ACCOUNT+':__sync_audit__'):JSON.parse(localStorage.getItem(ACCOUNT+':__sync_audit__')||'null');}catch{syncAudit=null;}if(data.profile?.updatedAt==='サンプルデータ'){data=demo();await saveAll();}else if(!data.profile){data.profile=null;}}
  catch{try{const raw=localStorage.getItem('iw3-data');data=raw?JSON.parse(raw):demo();if(data.profile?.updatedAt==='サンプルデータ')data=demo();}catch{data=demo();}accountList=[{id:ACCOUNT,label:'この端末の保存領域'}];toast('一時データで表示中：端末保存が利用できません');}
 }
 async function switchAccount(id){if(id===ACCOUNT)return;if(!accountList.some(x=>x.id===id))return toast('保存領域が見つかりません');if(!confirm('保存領域を切り替えますか？現在の保存データは削除されません。')){render();return;}try{const next=await loadAccountData(id);ACCOUNT=id;localStorage.setItem(ACCOUNT_KEY,id);data=next;detail=null;render();toast('保存領域を切り替えました');}catch{toast('保存領域を読み込めませんでした。現在の表示を維持します');}}
@@ -63,7 +64,7 @@ function playerPage(){
   return '<div class="friend-row friend-row-rich">'+avatar(f.name,true,f.icon||f.playerIcon||f.avatar)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+secondary+'</small></div><span class="friend-state '+(playing(f)?'playing':online(f)?'on':'off')+'">'+state+'</span></div>';
  }).join('');
  const friendHeading=title('フレンド','オンライン '+onlineCount+' / '+friends.length+'人');
- return dataNotice()+profileCard+friendHeading+card(friendRows||'<div class="empty">フレンドがいません</div>');
+ return dataNotice()+syncAuditPanel()+profileCard+friendHeading+card(friendRows||'<div class="empty">フレンドがいません</div>');
 }
 function salmonOwnPlayer(r){
  const profile=data.profile||{};
@@ -528,6 +529,28 @@ function canonicalBattleRecord(item){
 function mergeBattleSyncRecords(previous,next){
  return mergeSyncRecords((Array.isArray(previous)?previous:[]).map(canonicalBattleRecord),(Array.isArray(next)?next:[]).map(canonicalBattleRecord));
 }
+function auditCounts(rows,checker){
+ const list=Array.isArray(rows)?rows:[];
+ return{total:list.length,complete:list.filter(x=>x?.detailStatus==="complete"&&!checker(x)).length,failed:list.filter(x=>x?.detailStatus==="failed").length,pending:list.filter(checker).length};
+}
+function syncAuditPanel(){
+ if(!syncAudit)return '';
+ const row=(label,value)=>'<div class="sync-audit-row"><span>'+label+'</span><b>'+value+'</b></div>';
+ const status=syncAudit.status==='complete'?'取得完了':syncAudit.status==='partial'?'一部未取得':syncAudit.status==='failed'?'取得失敗':'取得状況';
+ const b=syncAudit.battles||{},j=syncAudit.jobs||{},q=syncAudit.queries||{};
+ const queryFailed=Object.values(q).filter(x=>x==='rejected').length;
+ const queryTotal=Object.keys(q).length;
+ return '<section class="card sync-audit-card"><div class="sync-audit-heading"><b>データ取得状況</b><span class="sync-audit-status '+esc(syncAudit.status||'unknown')+'">'+status+'</span></div>'+
+ row('プロフィール',syncAudit.profile?'取得済み':'未取得')+
+ row('フレンド',fmt(syncAudit.friends)+'人')+
+ row('バトル履歴',fmt(b.total)+'件（詳細取得 '+fmt(b.complete)+'件）')+
+ row('バトル詳細の未完了',fmt((b.total||0)-(b.complete||0))+'件')+
+ row('サーモンラン履歴',fmt(j.total)+'件（詳細取得 '+fmt(j.complete)+'件）')+
+ row('サーモンラン詳細の未完了',fmt((j.total||0)-(j.complete||0))+'件')+
+ (queryTotal?row('履歴取得クエリ',Math.max(0,queryTotal-queryFailed)+' / '+queryTotal+' 成功'):'')+
+ (syncAudit.error?'<small class="sync-audit-error">'+fmt(syncAudit.error)+'</small>':'')+
+ '<small class="sync-audit-updated">最終確認：'+fmt(syncAudit.updatedAt||'—')+'　※端末に保存された記録を集計</small></section>';
+}
 function updateSyncProgress(percent,title,detail){
  syncProgress={visible:true,percent:Math.max(0,Math.min(100,Math.round(percent))),title,detail};
  const panel=$('#sync-progress');if(!panel)return;
@@ -652,20 +675,29 @@ async function syncGameData(silent=false){
   const pendingBattles=data.battles.filter(needsBattleDetail).length;
   const pendingJobs=data.jobs.filter(needsCoopDetail).length;
   const incomplete=pendingBattles+pendingJobs;
+  const battleCounts=auditCounts(data.battles,needsBattleDetail),coopCounts=auditCounts(data.jobs,needsCoopDetail);
+  const queryStatus=initial.partial?.queryStatus||{};
+  const failedQueries=Object.values(queryStatus).filter(x=>x==='rejected').length;
+  const hasFailures=failedHistoryQueries>0||detailFailures>0||incomplete>0||battleHistoryContinuation||coopHistoryContinuation||!data.profile?.name;
+  syncAudit={status:hasFailures?'partial':'complete',profile:!!data.profile?.name,friends:Array.isArray(data.friends)?data.friends.length:0,battles:battleCounts,jobs:coopCounts,queries:queryStatus,updatedAt:new Date().toLocaleString('ja-JP'),error:failedQueries?'履歴取得クエリ '+failedQueries+'件が失敗':(detailFailures?'詳細取得に失敗した記録があります':'')};
+  try{if(db)await dbPut(ACCOUNT+':__sync_audit__',syncAudit);else localStorage.setItem(ACCOUNT+':__sync_audit__',JSON.stringify(syncAudit));}catch{}
+  render();
   const previousBattleIds=new Set((Array.isArray(previous.battles)?previous.battles:[]).map(item=>String(item?.id||'')));
   const previousJobIds=new Set((Array.isArray(previous.jobs)?previous.jobs:[]).map(item=>String(item?.id||'')));
   const newlyFetchedBattles=data.battles.filter(item=>item?.id&&!previousBattleIds.has(String(item.id))).length;
   const newlyFetchedJobs=data.jobs.filter(item=>item?.id&&!previousJobIds.has(String(item.id))).length;
   const fetchedSummary='今回新規取得：バトル '+newlyFetchedBattles+'件・サーモンラン '+newlyFetchedJobs+'件';
   const savedSummary='保存合計：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件';
-  updateSyncProgress(100,'同期が完了しました',fetchedSummary+' ／ '+savedSummary);
+  const finalTitle=hasFailures?'同期は一部未完了です':'同期が完了しました';
+  updateSyncProgress(hasFailures?98:100,finalTitle,fetchedSummary+' ／ '+savedSummary+' ／ 詳細完了：バトル '+battleCounts.complete+'/'+battleCounts.total+'・サーモンラン '+coopCounts.complete+'/'+coopCounts.total);
   if(!silent){
    const sourceCounts=initial.partial?.battleSourceCounts||{},sourceLabels={latest:'全体',regular:'ナワバリ',bankara:'バンカラ',xmatch:'Xマッチ',event:'イベント',private:'プライベート'},sourceSummary=Object.entries(sourceLabels).filter(([key])=>sourceCounts[key]!==undefined).map(([key,label])=>label+' '+sourceCounts[key]).join(' / ');
-   toast('同期完了：'+fetchedSummary+'（'+savedSummary+'）'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
+   toast((hasFailures?'同期一部未完了：':'同期完了：')+fetchedSummary+'（'+savedSummary+'）'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
    if(detailFailures||incomplete)toast('詳細を取得できなかった記録は、次回の更新時にも再取得します。');
   }
-  return true;
+  return !hasFailures;
  }catch(error){
+  syncAudit={...(syncAudit||{}),status:'failed',updatedAt:new Date().toLocaleString('ja-JP'),error:String(error?.message||'network_error')};try{if(db)await dbPut(ACCOUNT+':__sync_audit__',syncAudit);else localStorage.setItem(ACCOUNT+':__sync_audit__',JSON.stringify(syncAudit));}catch{}render();
   if(!silent)toast('データを更新できませんでした：'+fmt(error.message||'network_error'));
   return false;
  }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}setTimeout(hideSyncProgress,1800);if(syncRequested){syncRequested=false;queueMicrotask(()=>syncGameData(false));}}
