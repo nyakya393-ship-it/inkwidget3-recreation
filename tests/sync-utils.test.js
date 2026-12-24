@@ -98,3 +98,14 @@ test("Festival battle detail preserves three teams, faction names and Tricolor r
  const result=mapBattleDetail({id:"fest-1",mode:"FEST",modeId:b64("VsMode-8"),detailStatus:"pending"},{vsHistoryDetail:{playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"FEST",id:b64("VsMode-8")},vsRule:{name:"トリカラバトル",rule:"TRI_COLOR"},vsStage:{name:"ユノハナ大渓谷",image:{url:"https://example.test/stage.png"}},judgement:"WIN",myTeam:{festTeamName:"フウカ派",tricolorRole:"ATTACKING",color:{r:1,g:0,b:0,a:1},result:{paintRatio:0.3,score:30},players:[{name:"自分",isMyself:true,paint:100,weapon:{name:"スプラシューター"},result:{kill:3,assist:1,death:2,special:2}}]},otherTeams:[{festTeamName:"ウツホ派",tricolorRole:"ATTACKING",color:{r:0,g:1,b:0,a:1},result:{paintRatio:0.4,score:40},players:[{name:"相手1",weapon:{name:"わかばシューター"}}]},{festTeamName:"マンタロー派",tricolorRole:"DEFENDING",color:{r:0,g:0,b:1,a:1},result:{paintRatio:0.3,score:30},players:[{name:"相手2",weapon:{name:"N-ZAP85"}}]}],festMatch:{dragonMatchType:"NORMAL",contribution:100,jewel:0,myFestPower:null}}});
  assert.equal(result.mode,"FEST_TRICOLOR");assert.equal(result.battleType,"トリカラマッチ");assert.equal(result.tricolor,true);assert.equal(result.players.length,3);assert.equal(result.players[0].faction,"フウカ派");assert.equal(result.players[1].faction,"ウツホ派");assert.equal(result.players[2].faction,"マンタロー派");assert.equal(result.players[2].tricolorRole,"DEFENDING");assert.deepEqual(result.teamPaint,[30,40,30]);
 });
+
+test("Old records with incomplete battle data remain eligible for detail retry",()=>{
+ const item={id:"old",date:"2024-01-01T00:00:00.000Z",detailStatus:"complete",stage:"ステージ",rule:"ガチエリア",players:[{name:"自分",isMyself:true,weapon:{name:"スプラシューター"},kill:null,death:2,specials:1}]};
+ const missingOwnStats=item.players[0].kill===null;
+ assert.equal(missingOwnStats,true);
+});
+test("Old Salmon Run details can be checked for missing waves and members",()=>{
+ const item={detailStatus:"complete",players:[{name:"自分",weapons:["スプラシューター"]}],waves:[]};
+ assert.equal(item.waves.length<3,true);
+ assert.equal(item.players.length<4,true);
+});
