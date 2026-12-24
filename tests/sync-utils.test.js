@@ -177,7 +177,7 @@ test("battle pager must return both navigation fields before it is marked checke
 
 test("Salmon Run detail preserves all four players, weapons, uniforms, wave data and history links",()=>{
  const result=mapSalmonDetail({id:"coop-1",type:"通常",detailStatus:"pending"},{coopHistoryDetail:{
-  playedTime:"2026-12-24T00:00:00.000Z",resultWave:0,dangerRate:200,jobScore:1200,jobRate:40,jobBonus:100,smellMeter:0.5,scenarioCode:"scenario-1",scale:{gold:1,silver:2,bronze:3},
+  playedTime:"2026-12-24T00:00:00.000Z",resultWave:0,dangerRate:200,jobScore:1200,jobRate:40,jobBonus:100,smellMeter:0.5,scenarioCode:"scenario-1",scale:{gold:1,silver:2,bronze:3},weapons:[{name:"クマサン印のブキ",image:{url:"https://example.test/supply.png"}}],
   coopStage:{name:"アラマキ砦",image:{url:"https://example.test/coop-stage.png"}},
   myResult:{player:{name:"自分",byname:"テスト",isMyself:true,uniform:{name:"クマサン商会",image:{url:"https://example.test/suit.png"}},nameplate:{background:{id:"plate",image:{url:"https://example.test/plate.png"}}}},weapons:[{name:"スプラシューター",image:{url:"https://example.test/coop-weapon.png"}}],specialWeapon:{name:"ジェットパック",image:{url:"https://example.test/coop-special.png"}},goldenDeliverCount:8,deliverCount:20,goldenAssistCount:2,rescueCount:3,rescuedCount:1,defeatEnemyCount:30},
   memberResults:Array.from({length:3},(_,i)=>({player:{name:"仲間"+i,isMyself:false,uniform:{name:"つなぎ",image:{url:"https://example.test/suit.png"}}},weapons:[{name:"わかばシューター",image:{url:"https://example.test/weapon.png"}}],specialWeapon:{name:"ナイスダマ",image:{url:"https://example.test/special.png"}},goldenDeliverCount:4,deliverCount:12,goldenAssistCount:1,rescueCount:2,rescuedCount:1,defeatEnemyCount:18})),
@@ -201,6 +201,7 @@ test("Salmon Run detail preserves all four players, weapons, uniforms, wave data
  assert.equal(result.jobBonus,100);
  assert.equal(result.smellMeter,0.5);
  assert.equal(result.scenarioCode,"scenario-1");
+ assert.equal(result.supplyWeapons[0].image,"https://example.test/supply.png");
  assert.equal(isCoopDetailIncomplete(result),false);
 });
 
