@@ -902,3 +902,7 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-player-name-line>b{min-width:0}
 .iw3-battle-player-faction{display:inline-flex;align-items:center;padding:2px 5px;border-radius:4px;background:var(--soft);color:var(--ink);font-size:9px;font-style:normal;font-weight:850;line-height:1.2}
 @media(max-width:390px){.battle-filter-tools{gap:6px}.filter-open-button{padding:6px 8px;font-size:10px}.battle-record-list .battle-record{min-height:51px;padding:4px 7px}.filter-sheet{padding-left:10px;padding-right:10px}}
+
+
+/* Acquisition audit: display persisted, verified record counts. */
+.sync-audit-card{margin:12px 0 18px;padding:14px 16px}.sync-audit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.sync-audit-heading>b{font-size:15px}.sync-audit-status{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--surface-2,#eee);color:var(--text,#222)}.sync-audit-status.partial,.sync-audit-status.failed{background:#fff0d8;color:#925500}.sync-audit-status.complete{background:#e3f5e9;color:#176b37}.sync-audit-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid var(--border,#ddd);font-size:13px}.sync-audit-row span{color:var(--muted,#666)}.sync-audit-row b{text-align:right;font-variant-numeric:tabular-nums}.sync-audit-error{display:block;margin-top:8px;color:#b42318}.sync-audit-updated{display:block;margin-top:9px;color:var(--muted,#777);font-size:11px}
