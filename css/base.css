@@ -803,3 +803,25 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .iw3-battle-match-icon{width:19px;height:19px}
  .iw3-battle-mode{font-size:9px;max-width:44%}
 }
+
+
+/* Improve readability across the entire battle player roster. */
+.iw3-battle-player-name>b{font-size:13px;line-height:1.25}
+.iw3-battle-player-name>small{font-size:10px;line-height:1.2}
+.iw3-battle-player-stats{gap:5px}
+.iw3-battle-player-stats>b{font-size:11px;line-height:1.25}
+.iw3-battle-player-stats .iw3-kd-kills small{font-size:9px}
+.iw3-battle-player-stats .iw3-kd-ratio{font-size:11px}
+.iw3-battle-special-count{font-size:14px}
+.iw3-battle-player-special-count{font-size:14px}
+.iw3-battle-chevron{font-size:19px}
+@media(max-width:390px){
+ .iw3-battle-player-name>b{font-size:12px}
+ .iw3-battle-player-name>small{font-size:9px}
+ .iw3-battle-player-stats{gap:3px}
+ .iw3-battle-player-stats>b{font-size:10px}
+ .iw3-battle-player-stats .iw3-kd-kills small{font-size:8px}
+ .iw3-battle-player-stats .iw3-kd-ratio{font-size:10px}
+ .iw3-battle-special-count{font-size:13px}
+ .iw3-battle-chevron{font-size:18px}
+}
