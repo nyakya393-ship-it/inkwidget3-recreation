@@ -72,7 +72,14 @@ async function query(id,variables,ctx){
   console.error("[splatnet] GraphQL request rejected",{httpStatus:r.status,queryId:id,contentType:r.headers.get("Content-Type")||"unknown",bodyLength:raw.length,bodyClass,server:r.headers.get("Server")||"unknown",cfRayPresent:!!r.headers.get("CF-Ray")});
   throw Error("splatnet_query_http_"+r.status+"_"+detail);
  }
- if(!d||d.errors?.length||!d.data)throw Error("splatnet_query_rejected");
+ if(!d||d.errors?.length||!d.data){
+  const errors=(Array.isArray(d?.errors)?d.errors:[]).slice(0,3).map(error=>({
+   code:typeof error?.extensions?.code==="string"?error.extensions.code:"",
+   path:Array.isArray(error?.path)?error.path.slice(0,4):[]
+  }));
+  console.error("[splatnet] GraphQL response rejected",{queryId:id,httpStatus:r.status,hasData:!!d?.data,errorCount:d?.errors?.length||0,errors,topLevelKeys:d&&typeof d==="object"?Object.keys(d).slice(0,12):[]});
+  throw Error("splatnet_query_rejected");
+ }
  return d.data;
 }
 async function mapLimit(items,limit,fn){
@@ -167,7 +174,7 @@ export async function fetchSplatnetSummaries(ctx){
  const friends=friendSource.map(mapSplatnetFriend).filter(friend=>friend.name);
  const background=player.nameplate?.background;
  const badges=(player.nameplate?.badges||[]).filter(Boolean).map(b=>({name:b.id||"",image:b.image?.url||"",description:b.description||""}));
- return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:background?{name:background.id||"",image:background.image?.url||""}:"",badges,icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends,battles:battleRecords,jobs,counts:{friends:friends.length,battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,battleQueries:6,failedBattleQueries:failedBattleQueries.length,friendQueryAvailable:!!results.friends,friendCount:friends.length,homeFriendFallback:!results.friends&&homeFriendNodes.length>0,coopAvailable:!!coopRoot}};
+ return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:background?{name:background.id||"",image:background.image?.url||""}:"",badges,icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends,battles:battleRecords,jobs,counts:{friends:friends.length,battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,successfulQueryNames:settled.filter(result=>result.status==="fulfilled").map(result=>result.key),queryStatus:Object.fromEntries(settled.map(result=>[result.key,result.status])),battleQueries:6,failedBattleQueries:failedBattleQueries.length,battleSourceCounts:Object.fromEntries(battleFields.map(([key,field])=>[key,nodes(results[key]?.[field]?.historyGroups).reduce((sum,group)=>sum+nodes(group?.historyDetails).length,0)])),friendQueryAvailable:!!results.friends,friendCount:friends.length,homeFriendFallback:!results.friends&&homeFriendNodes.length>0,coopAvailable:!!coopRoot,coopCount:jobs.length}};
 }
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
