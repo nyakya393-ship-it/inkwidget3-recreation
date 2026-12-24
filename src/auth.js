@@ -1,4 +1,4 @@
-import { clearZncaClientToken, loginCoralWithSessionToken, loginSplatNet3WithSession } from "./znca.js";
+import { clearZncaClientToken, clearSplatNetSession, loginCoralWithSessionToken, loginSplatNet3WithSession } from "./znca.js";
 import { fetchSplatnetDetails, fetchSplatnetSummaries } from "./splatnet.js";
 const NA_CLIENT_ID = "71b963c1b7b6d119";
 const NA_REDIRECT_URI = "npf71b963c1b7b6d119://auth";
@@ -311,6 +311,7 @@ async function syncSplatnet(request,env,url){
   const details=await fetchSplatnetDetails(ctx,body.kind,body.items);
   return response({ok:true,details,syncedAt:new Date().toISOString()});
  }catch(error){
+  if(error?.message==="splatnet_token_invalid")clearSplatNetSession(hash);
   const allowed=new Set(["splatnet_tokens_missing","splatnet_sync_phase_invalid","splatnet_sync_batch_invalid","splatnet_sync_kind_invalid","splatnet_token_invalid","splatnet_rate_limited","splatnet_data_unavailable","splatnet_battle_history_unavailable","splatnet_query_failed","splatnet_query_rejected","splatnet_auth_refresh_failed","nintendo_session_expired","coral_auth_required","nxapi_client_credentials_not_configured","nxapi_client_credentials_rejected","nxapi_service_unavailable","nxapi_rate_limited","nxapi_version_unsupported","nxapi_scope_missing","nxapi_api_request_failed","nxapi_auth_unavailable","nxapi_refresh_invalid_grant","nxapi_version_unavailable","nxapi_webservice_f_failed","nxapi_webservice_encrypt_failed","coral_webservice_token_failed","coral_webservice_response_decryption_failed","coral_webservice_token_rejected","splatnet_config_unavailable","splatnet_webservice_page_failed","splatnet_webservice_token_invalid","splatnet_bullet_token_failed","nintendo_account_token_exchange_failed","nintendo_account_profile_failed"]);
   const code=typeof error?.message==="string"&&/^splatnet_query_http_\d{3}_[A-Z0-9_]{1,60}$/.test(error.message)?error.message:(allowed.has(error?.message)?error.message:"splatnet_sync_failed");
   return response({ok:false,error:code},502);
