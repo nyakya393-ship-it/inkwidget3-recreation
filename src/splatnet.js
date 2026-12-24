@@ -1,4 +1,4 @@
-import {convertBattleDetailId,isSalmonWaveCleared} from "./sync-utils.js";
+import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "./sync-utils.js";
 const API="https://api.lp1.av5ja.srv.nintendo.net/api/graphql";
 const UA="Mozilla/5.0 (Linux; Android 11; sdk_gphone_arm64 Build/RSR1.210722.013.A6; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36";
 export const SPLATNET_QUERY_IDS={
@@ -82,7 +82,10 @@ async function query(id,variables,ctx){
    code:typeof error?.extensions?.code==="string"?error.extensions.code:"",
    path:Array.isArray(error?.path)?error.path.slice(0,4):[]
   }));
+  const firstCode=String(d?.errors?.[0]?.extensions?.code||"").toUpperCase();
   console.error("[splatnet] GraphQL response rejected",{queryId:id,httpStatus:r.status,hasData:!!d?.data,errorCount:d?.errors?.length||0,errors,topLevelKeys:d&&typeof d==="object"?Object.keys(d).slice(0,12):[]});
+  if(firstCode.includes("RATE_LIMIT")||firstCode==="TOO_MANY_REQUESTS")throw Error("splatnet_rate_limited");
+  if(["UNAUTHENTICATED","UNAUTHORIZED","INVALID_TOKEN","TOKEN_EXPIRED"].includes(firstCode))throw Error("splatnet_token_invalid");
   throw Error("splatnet_query_rejected");
  }
  return d.data;
@@ -94,6 +97,21 @@ async function mapLimit(items,limit,fn){
  }));
  return out;
 }
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function isTransientSplatnetError(error){
+ const message=String(error?.message||"");
+ return message==="splatnet_rate_limited"||/^splatnet_query_http_(408|425|429|500|502|503|504)_/.test(message)||["TimeoutError","AbortError"].includes(error?.name)||error instanceof TypeError;
+}
+async function withRateLimitRetry(run){
+ for(let attempt=0;attempt<3;attempt++){
+  try{return await run();}catch(error){
+   if(!isTransientSplatnetError(error)||attempt===2)throw error;
+   await wait([900,1800][attempt]);
+  }
+ }
+ throw Error("splatnet_query_failed");
+}
+
 function battleSummary(group,item,fallbackMode=""){
  const mode=battleModeCode(item)||fallbackMode,modeNumber=battleModeNumber(item),ruleCode=String(item.vsRule?.rule||"").toUpperCase(),rule=item.vsRule?.name||item.vsRule?.rule||"",stage=item.vsStage?.name||"",tricolor=mode==="FEST"&&(modeNumber===8||ruleCode==="TRI_COLOR"||/TRI[_ -]?COLOR|トリカラ/i.test(rule)),festMode=mode==="FEST"?({6:"オープン",7:"チャレンジ",8:"トリカラ"}[modeNumber]||""):"";
  const eventTitle=[item.leagueMatchEvent?.name,item.event?.name,group.leagueMatchEvent?.name,group.event?.name,item.vsMode?.event?.name,group.leagueMatchEventName,item.eventName,group.eventName].find(v=>typeof v==="string"&&v.trim())||"";
@@ -109,45 +127,59 @@ function mapBattleDetail(summary,d){
  const x=d?.vsHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
  const asList=value=>Array.isArray(value)?value:nodes(value);
  const listedOther=asList(x.otherTeams);
- const others=listedOther.length?listedOther:(x.otherTeam?[x.otherTeam]:[]);
  const teamCollection=asList(x.teams||x.teamResults||x.teamsResults);
- const my=x.myTeam||teamCollection.find(team=>team?.isMyTeam===true||team?.isMyself===true||String(team?.teamType||team?.side||"").toUpperCase()==="MY")||{};
- const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...(g.additionalGearPowers||[]).map(v=>v?.name)].filter(Boolean)}:null;
+ const isMineTeam=team=>team?.isMyTeam===true||team?.isMyself===true||String(team?.teamType||team?.side||"").toUpperCase()==="MY"||asList(team?.players||team?.members).some(player=>player?.isMyself===true);
+ const my=x.myTeam||teamCollection.find(isMineTeam)||{};
+ const others=listedOther.length?listedOther:teamCollection.filter(team=>team!==my&&!isMineTeam(team));
+ const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...asList(g.additionalGearPowers).map(v=>v?.name)].filter(Boolean)}:null;
  const mapPlayer=(p,team,teamIndex,faction="",tricolorRole="")=>({
-  name:p.name||"",title:p.byname||"",festGrade:p.festGrade||"",isMyself:!!p.isMyself,team,teamIndex,faction:faction||"",tricolorRole:tricolorRole||"",
-  weapon:p.weapon?{name:p.weapon.name||"",image:p.weapon.image2d?.url||p.weapon.image?.url||"",subWeapon:p.weapon.subWeapon?{name:p.weapon.subWeapon.name||"",image:p.weapon.subWeapon.image?.url||""}:null,specialWeapon:p.weapon.specialWeapon?{name:p.weapon.specialWeapon.name||"",image:p.weapon.specialWeapon.image?.url||""}:null}:null,
-  icon:p.userIcon?.url||p.icon?.url||"",plate:p.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,
-  badges:(p.nameplate?.badges||[]).map(b=>({name:b.id||"",image:b.image?.url||""})),
-  gear:{head:gearItem(p.headGear),clothes:gearItem(p.clothingGear),shoes:gearItem(p.shoesGear)},
-  kill:p.result?.kill??null,assist:p.result?.assist??null,death:p.result?.death??null,specials:p.result?.special??null,
-  ultraSignal:p.result?.noroshiTry??null,paint:p.paint??null
+  name:p?.name||"",title:p?.byname||"",festGrade:p?.festGrade||"",isMyself:!!p?.isMyself,team,teamIndex,faction:faction||"",tricolorRole:tricolorRole||"",
+  weapon:p?.weapon?{id:p.weapon.id||"",name:p.weapon.name||"",image:p.weapon.image2d?.url||p.weapon.image?.url||"",subWeapon:p.weapon.subWeapon?{name:p.weapon.subWeapon.name||"",image:p.weapon.subWeapon.image?.url||""}:null,specialWeapon:p.weapon.specialWeapon?{name:p.weapon.specialWeapon.name||"",image:p.weapon.specialWeapon.image?.url||""}:null}:null,
+  icon:p?.userIcon?.url||p?.icon?.url||"",plate:p?.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,
+  badges:asList(p?.nameplate?.badges).map(b=>({name:b?.id||"",image:b?.image?.url||""})),
+  gear:{head:gearItem(p?.headGear),clothes:gearItem(p?.clothingGear),shoes:gearItem(p?.shoesGear)},
+  kill:p?.result?.kill??null,assist:p?.result?.assist??null,death:p?.result?.death??null,specials:p?.result?.special??null,
+  ultraSignal:p?.result?.noroshiTry??null,paint:p?.paint??null
  });
  const myPlayers=asList(my.players||my.members).map(p=>mapPlayer(p,"my",0,my.festTeamName||"",my.tricolorRole||""));
  const mappedOthers=others.map((team,index)=>({result:{score:team.result?.score??null,paintRatio:team.result?.paintRatio??null},color:color(team.color),faction:team.festTeamName||"",tricolorRole:team.tricolorRole||"",players:asList(team.players||team.members).map(p=>mapPlayer(p,"opponent",index+1,team.festTeamName||"",team.tricolorRole||""))}));
  let players=[...myPlayers,...mappedOthers.flatMap(team=>team.players)];
  if(!players.length&&teamCollection.length){
-  players=teamCollection.flatMap((team,index)=>asList(team?.players||team?.members).map(p=>mapPlayer(p,team?.isMyTeam===true?"my":"opponent",index,team?.festTeamName||"",team?.tricolorRole||"")));
+  players=teamCollection.flatMap((team,index)=>asList(team?.players||team?.members).map(p=>mapPlayer(p,isMineTeam(team)?"my":"opponent",index,team?.festTeamName||"",team?.tricolorRole||"")));
  }
  if(!players.length)players=asList(x.players||x.members).map((p,index)=>mapPlayer(p,String(p?.team||p?.teamType||"").toUpperCase()==="MY"?"my":"opponent",index,p?.festTeamName||"",p?.tricolorRole||""));
  const own=players.find(p=>p.isMyself)||null;
- const asPercent=v=>v===null||v===undefined?null:Number(v)*100;const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].map(asPercent);
+ const asPercent=v=>v===null||v===undefined?null:Number(v)*100;
+ const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].map(asPercent);
  const teamColors=[color(my.color),...others.map(t=>color(t.color))];
  const scores=others.map(t=>t.result?.score).filter(v=>v!==null&&v!==undefined).map(Number);
  const ratios=others.map(t=>t.result?.paintRatio).filter(v=>v!==null&&v!==undefined).map(Number);
- const ruleCode=String(x.vsRule?.rule||summary.ruleCode||"").toUpperCase(),modeId=x.vsMode?.id||summary.modeId||"",modeNumber=battleModeNumber({modeId}),isTricolor=modeNumber===8||ruleCode==="TRI_COLOR"||/TRI[_ -]?COLOR|トリカラ/i.test(String(x.vsRule?.name||summary.rule||"")),normalizedMode=normalizeBattleMode(x.vsMode?.mode,summary.mode==="FEST_TRICOLOR"?"FEST":summary.mode),festMode=normalizedMode==="FEST"?({6:"オープン",7:"チャレンジ",8:"トリカラ"}[modeNumber]||summary.festMode||""):"";return{...summary,modeId,date:date(x.playedTime,summary.date),mode:isTricolor?"FEST_TRICOLOR":normalizedMode,battleType:isTricolor?"トリカラマッチ":normalizedMode==="FEST"&&festMode?"フェスマッチ（"+festMode+"）":battleTypeName(normalizedMode),festMode,festMatch:x.festMatch?{dragonMatchType:x.festMatch.dragonMatchType||"",contribution:x.festMatch.contribution??null,jewel:x.festMatch.jewel??null,myFestPower:x.festMatch.myFestPower??null}:null,previousHistoryDetailId:x.previousHistoryDetail?.id||null,nextHistoryDetailId:x.nextHistoryDetail?.id||null,rule:x.vsRule?.name||summary.rule,ruleCode,stage:x.vsStage?.name||summary.stage,stageImage:x.vsStage?.image?.url||x.vsStage?.originalImage?.url||x.vsStage?.thumbnailImage?.url||summary.stageImage||"",result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:asPercent(my.result?.paintRatio)??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0)*100:null,teamPaint,teamColors,tricolor:isTricolor||others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null,detailStatus:"complete"};
+ const ruleCode=String(x.vsRule?.rule||summary.ruleCode||"").toUpperCase(),modeId=x.vsMode?.id||summary.modeId||"",modeNumber=battleModeNumber({modeId}),isTricolor=modeNumber===8||ruleCode==="TRI_COLOR"||/TRI[_ -]?COLOR|トリカラ/i.test(String(x.vsRule?.name||summary.rule||"")),normalizedMode=normalizeBattleMode(x.vsMode?.mode,summary.mode==="FEST_TRICOLOR"?"FEST":summary.mode),festMode=normalizedMode==="FEST"?({6:"オープン",7:"チャレンジ",8:"トリカラ"}[modeNumber]||summary.festMode||""):"";
+ const record={...summary,modeId,date:date(x.playedTime,summary.date),mode:isTricolor?"FEST_TRICOLOR":normalizedMode,battleType:isTricolor?"トリカラマッチ":normalizedMode==="FEST"&&festMode?"フェスマッチ（"+festMode+"）":battleTypeName(normalizedMode),festMode,festMatch:x.festMatch?{dragonMatchType:x.festMatch.dragonMatchType||"",contribution:x.festMatch.contribution??null,jewel:x.festMatch.jewel??null,myFestPower:x.festMatch.myFestPower??null}:null,previousHistoryDetailId:x.previousHistoryDetail?.id||null,nextHistoryDetailId:x.nextHistoryDetail?.id||null,rule:x.vsRule?.name||summary.rule,ruleCode,stage:x.vsStage?.name||summary.stage,stageImage:x.vsStage?.image?.url||x.vsStage?.originalImage?.url||x.vsStage?.thumbnailImage?.url||summary.stageImage||"",result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:asPercent(my.result?.paintRatio)??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0)*100:null,teamPaint,teamColors,tricolor:isTricolor||others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:asList(x.awards),duration:x.duration??null,detailStatus:"complete"};
+ record.detailStatus=isBattleDetailIncomplete(record)?"partial":"complete";
+ return record;
 }
 function mapSalmonDetail(summary,d){
  const x=d?.coopHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
- const mapPlayer=(entry,self)=>{const p=entry?.player||{};return{name:p.name||"",title:p.byname||"",isMyself:!!self||!!p.isMyself,icon:p.nameplate?.background?.image?.url||"",plate:p.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,badges:(p.nameplate?.badges||[]).map(b=>({name:b.id||"",image:b.image?.url||""})),weapons:(entry.weapons||[]).map(w=>typeof w==="string"?w:(w?.name||w?.weaponName||"")).filter(Boolean),special:entry.specialWeapon?.name||"",gold:entry.goldenDeliverCount??null,red:entry.deliverCount??null,goldenAssist:entry.goldenAssistCount??null,rescue:entry.rescueCount??null,revives:entry.rescuedCount??null,defeatEnemyCount:entry.defeatEnemyCount??null,bossCount:entry.defeatEnemyCount??null};};
+ const asList=value=>Array.isArray(value)?value:nodes(value);
+ const mapWeapon=w=>typeof w==="string"?w:(w?{id:w.id||"",name:w.name||w.weaponName||"",image:w.image?.url||w.image2d?.url||""}:null);
+ const mapPlayer=(entry,self)=>{
+  const p=entry?.player||{},uniform=p.uniform||entry?.uniform||null;
+  return{name:p.name||"",title:p.byname||"",isMyself:!!self||!!p.isMyself,icon:p.userIcon?.url||p.icon?.url||p.nameplate?.background?.image?.url||"",plate:p.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,badges:asList(p.nameplate?.badges).map(b=>({name:b?.id||"",image:b?.image?.url||""})),suit:uniform?{name:uniform.name||"",image:uniform.image?.url||""}:null,weapons:asList(entry?.weapons).map(mapWeapon).filter(Boolean),special:mapWeapon(entry?.specialWeapon),gold:entry?.goldenDeliverCount??null,red:entry?.deliverCount??null,goldenAssist:entry?.goldenAssistCount??null,rescue:entry?.rescueCount??null,revives:entry?.rescuedCount??null,defeatEnemyCount:entry?.defeatEnemyCount??null};
+ };
  const mine=x.myResult?[mapPlayer(x.myResult,true)]:[];
- const members=(Array.isArray(x.memberResults)?x.memberResults:[]).filter(p=>!p?.player?.isMyself).map(p=>mapPlayer(p,false));
+ const members=asList(x.memberResults).filter(p=>!p?.player?.isMyself).map(p=>mapPlayer(p,false));
  const resultWave=x.resultWave===null||x.resultWave===undefined||x.resultWave===""?null:(Number.isFinite(Number(x.resultWave))?Number(x.resultWave):null);
- const waves=(Array.isArray(x.waveResults)?x.waveResults:[]).map(w=>({waveNumber:w.waveNumber,clear:resultWave===null?null:isSalmonWaveCleared(resultWave,Number(w.waveNumber)),quota:w.deliverNorm??null,delivered:w.teamDeliverCount??null,tide:w.waterLevel===0?"干潮":w.waterLevel===1?"通常":w.waterLevel===2?"満潮":"",eventWave:w.eventWave?.name||"",special:w.eventWave?.name||"",gold:w.goldenPopCount??null,specialWeapons:(w.specialWeapons||[]).map(s=>s.name)}));
- const bossStats=(x.enemyResults||[]).map(e=>({id:e.enemy?.id||"",name:e.enemy?.name||"",popCount:e.popCount??null,defeatCount:e.defeatCount??null,teamDefeatCount:e.teamDefeatCount??null}));
+ const waves=asList(x.waveResults).map(w=>({waveNumber:w.waveNumber,clear:resultWave===null?null:isSalmonWaveCleared(resultWave,Number(w.waveNumber)),quota:w.deliverNorm??null,delivered:w.teamDeliverCount??null,tide:w.waterLevel===0?"干潮":w.waterLevel===1?"通常":w.waterLevel===2?"満潮":"",eventWave:w.eventWave?.name||"",special:w.eventWave?.name||"",gold:w.goldenPopCount??null,specialWeapons:asList(w.specialWeapons).map(mapWeapon).filter(Boolean)}));
+ const bossStats=asList(x.enemyResults).map(e=>({id:e.enemy?.id||"",name:e.enemy?.name||"",image:e.enemy?.image?.url||"",popCount:e.popCount??null,defeatCount:e.defeatCount??null,teamDefeatCount:e.teamDefeatCount??null}));
  const bosses={};for(const e of bossStats)if(e.name)bosses[e.name]=e.defeatCount;
- return{...summary,date:date(x.playedTime,summary.date),stage:x.coopStage?.name||summary.stage,result:resultWave===null?"":resultWave===0?"成功":"失敗",resultWave,danger:x.dangerRate??null,dangerLevel:x.dangerRate??null,score:x.jobScore??x.jobPoint??null,evaluation:x.afterGrade?.name||"",gold:x.myResult?.goldenDeliverCount??null,red:x.myResult?.deliverCount??null,rescue:x.myResult?.rescueCount??null,players:[...mine,...members],waves,bossResult:x.bossResult?.boss?.name||"",bossDefeated:!!x.bossResult?.hasDefeatBoss,bossStats,bosses,detailStatus:"complete"};
+ const linksAvailable=Object.prototype.hasOwnProperty.call(x,"previousHistoryDetail")&&Object.prototype.hasOwnProperty.call(x,"nextHistoryDetail");
+ const record={...summary,date:date(x.playedTime,summary.date),stage:x.coopStage?.name||summary.stage,stageImage:x.coopStage?.image?.url||"",result:resultWave===null?"":resultWave===0?"成功":"失敗",resultWave,danger:x.dangerRate??null,dangerLevel:x.dangerRate??null,score:x.jobScore??x.jobPoint??null,jobRate:x.jobRate??null,afterGradePoint:x.afterGradePoint??null,evaluation:x.afterGrade?.name||"",gold:x.myResult?.goldenDeliverCount??null,red:x.myResult?.deliverCount??null,rescue:x.myResult?.rescueCount??null,players:[...mine,...members],waves,bossResult:x.bossResult?.boss?.name||"",bossResultImage:x.bossResult?.boss?.image?.url||"",bossDefeated:!!x.bossResult?.hasDefeatBoss,bossStats,bosses,previousHistoryDetailId:x.previousHistoryDetail?.id||null,nextHistoryDetailId:x.nextHistoryDetail?.id||null,historyLinksAvailable:linksAvailable,historyLinkVersion:linksAvailable?2:1,detailStatus:"complete"};
+ record.detailStatus=isCoopDetailIncomplete(record)?"partial":"complete";
+ return record;
 }
-export async function fetchSplatnetSummaries(ctx){
+export {mapSalmonDetail};
+export async function fetchSplatnetSummaries(ctx){export async function fetchSplatnetSummaries(ctx){
  const requests=[
   ["home",()=>query(Q.home,{naCountry:ctx.country||"JP"},ctx)],
   ["friends",()=>query(Q.friends,{},ctx)],
@@ -159,16 +191,8 @@ export async function fetchSplatnetSummaries(ctx){
   ["private",()=>query(Q.private,{},ctx)],
   ["coop",()=>query(Q.coop,{},ctx)]
  ];
- // Avoid sending eight persisted queries at once; SplatNet may rate-limit bursts.
- let settled=await mapLimit(requests,2,async([key,run])=>{try{return{key,status:"fulfilled",value:await run()};}catch(error){return{key,status:"rejected",error};}});
- // Retry failed history requests once to recover transient SplatNet timeouts/rate-limit responses.
- const retryNames=settled.filter(result=>result.status==="rejected").map(result=>result.key);
- if(retryNames.length){
-  await new Promise(resolve=>setTimeout(resolve,700));
-  const retryResults=await mapLimit(requests.filter(([key])=>retryNames.includes(key)),1,async([key,run])=>{try{return{key,status:"fulfilled",value:await run(),retried:true};}catch(error){return{key,status:"rejected",error,retried:true};}});
-  const retryByName=new Map(retryResults.map(result=>[result.key,result]));
-  settled=settled.map(result=>retryByName.get(result.key)||result);
- }
+ // Keep a small number of requests in flight and retry transient failures with backoff.
+ const settled=await mapLimit(requests,2,async([key,run])=>{try{return{key,status:"fulfilled",value:await withRateLimitRetry(run)};}catch(error){return{key,status:"rejected",error};}});
  const results={};const failedQueryNames=[];
  for(const result of settled){if(result.status==="fulfilled")results[result.key]=result.value;else failedQueryNames.push(result.key);}
  const failures=failedQueryNames.length;
@@ -189,7 +213,7 @@ export async function fetchSplatnetSummaries(ctx){
  const battleQueries=["latest","regular","bankara","xmatch","event","private"];
  const failedBattleQueries=failedQueryNames.filter(name=>battleQueries.includes(name));
  if(!battleRecords.length&&failedBattleQueries.length===battleQueries.length)throw Error("splatnet_battle_history_unavailable");
- if(!battleRecords.length&&!jobs.length)throw Error("splatnet_data_unavailable");
+ if(failures===requests.length)throw Error("splatnet_data_unavailable");
  const player=results.home?.currentPlayer||{};
  const friendNodes=nodes(results.friends?.friends);
  const homeFriendNodes=nodes(results.home?.friends);
@@ -209,18 +233,8 @@ export function mapBattlePager(pagerData){
  return pager;
 }
 export {mapBattleDetail};
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function withRateLimitRetry(run){
- try{return await run();}catch(error){
-  if(error?.message!=="splatnet_rate_limited")throw error;
-  await wait(1800);
-  return run();
- }
-}
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
- // Conch Bay spaces detail requests by 750 ms. Keep one detail in flight at a
- // time here because each battle requires both its detail and pager query.
  if(kind==="battle")return mapLimit(items,1,async(item,index)=>{
   if(index)await wait(750);
   const summary={id:String(item.id||""),modeId:String(item.modeId||""),detailStatus:"pending"};
@@ -228,10 +242,23 @@ export async function fetchSplatnetDetails(ctx,kind,items){
    const vsResultId=convertBattleDetailId(summary.id,summary.modeId);
    const detailData=await withRateLimitRetry(()=>query(Q.battleDetail,{vsResultId},ctx));
    if(!detailData?.vsHistoryDetail)throw Error("battle_detail_missing");
-   const pagerData=await withRateLimitRetry(()=>query(Q.battlePager,{vsResultId},ctx));
-   const pagerDetail=mapBattlePager(pagerData);
-   const fullDetail={...detailData,vsHistoryDetail:{...detailData.vsHistoryDetail,...pagerDetail}};
-   return{...mapBattleDetail(summary,fullDetail),historyLinkVersion:2,historyLinksAvailable:true};
+   let fullDetail=detailData,linksAvailable=false,linkError="";
+   const detailNode=detailData.vsHistoryDetail;
+   const hasEmbeddedLinks=Object.prototype.hasOwnProperty.call(detailNode,"previousHistoryDetail")&&Object.prototype.hasOwnProperty.call(detailNode,"nextHistoryDetail");
+   if(hasEmbeddedLinks)linksAvailable=true;
+   else{
+    try{
+     const pagerData=await withRateLimitRetry(()=>query(Q.battlePager,{vsResultId},ctx));
+     const pagerDetail=mapBattlePager(pagerData);
+     fullDetail={...detailData,vsHistoryDetail:{...detailNode,...pagerDetail}};
+     linksAvailable=true;
+    }catch(error){
+     if(error?.message==="splatnet_token_invalid")throw error;
+     linkError=String(error?.message||"battle_pager_failed");
+    }
+   }
+   const mapped=mapBattleDetail(summary,fullDetail);
+   return{...mapped,historyLinkVersion:linksAvailable?2:1,historyLinksAvailable:linksAvailable,...(linkError?{historyLinkError:/^[A-Za-z0-9_.-]{1,80}$/.test(linkError)?linkError:"battle_pager_failed"}:{})};
   }catch(error){
    if(error?.message==="splatnet_token_invalid")throw error;
    const message=String(error?.message||"detail_fetch_failed");
@@ -248,7 +275,7 @@ export async function fetchSplatnetDetails(ctx,kind,items){
    const message=String(error?.message||"detail_fetch_failed");
    const safeError=/^[A-Za-z0-9_.-]{1,80}$/.test(message)?message:"detail_fetch_failed";
    console.warn("[splatnet] Salmon Run detail unavailable",{error:safeError});
-   return{...summary,detailStatus:"failed",detailError:safeError};
+   return{...summary,detailStatus:"failed",detailError:safeError,historyLinkVersion:1,historyLinksAvailable:false};
   }
  });
  throw Error("splatnet_sync_kind_invalid");
