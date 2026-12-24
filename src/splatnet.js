@@ -3,6 +3,7 @@ const API="https://api.lp1.av5ja.srv.nintendo.net/api/graphql";
 const UA="Mozilla/5.0 (Linux; Android 11; sdk_gphone_arm64 Build/RSR1.210722.013.A6; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/91.0.4472.114 Mobile Safari/537.36";
 const Q={
  home:"51fc56bbf006caf37728914aa8bc0e2c86a80cf195b4d4027d6822a3623098a8",
+ friends:"ea1297e9bb8e52404f52d89ac821e1d73b726ceef2fd9cc8d6b38ab253428fb3",
  battles:"b24d22fd6cb251c515c2b90044039698aa27bc1fab15801d83014d919cd45780",
  regular:"2fe6ea7a2de1d6a888b7bd3dbeb6acc8e3246f055ca39b80c4531bbcd0727bba",
  bankara:"9863ea4744730743268e2940396e21b891104ed40e2286789f05100b45a0b0fd",
@@ -17,6 +18,27 @@ const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.m
 const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
 const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1)));return "rgb("+channels.join(",")+")";};
 const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
+export function mapSplatnetFriend(friend){
+ const state=String(friend?.onlineState||"OFFLINE").toUpperCase();
+ const status=({
+  OFFLINE:"オフライン",ONLINE:"オンライン",
+  VS_MODE_MATCHING:"バトルマッチング中",VS_MODE_FIGHTING:"バトル中",
+  COOP_MODE_MATCHING:"バイトマッチング中",COOP_MODE_FIGHTING:"バイト中",
+  MINI_GAME_PLAYING:"ミニゲーム中"
+ })[state]||"オンライン";
+ const online=state!=="OFFLINE";
+ return{
+  id:String(friend?.id||friend?.playerName||friend?.nickname||""),
+  name:friend?.playerName||friend?.nickname||"",
+  nickname:friend?.nickname||"",
+  playerName:friend?.playerName||"",
+  icon:friend?.userIcon?.url||"",
+  online,status,onlineState:state,
+  mode:friend?.vsMode?.name||"",
+  rule:friend?.coopRule||"",
+  voiceChat:friend?.isVcEnabled===true
+ };
+}
 const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",XMATCH:"Xマッチ",FEST:"フェスマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||"バトル");
 const battleModeCode=item=>{const raw=String(item?.vsMode?.mode||item?.vsMode?.name||"").toUpperCase();if(["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw))return raw;let id=String(item?.vsMode?.id||"");try{id=atob(id);}catch{}const m=/VsMode-(\d+)/.exec(id);const n=m?Number(m[1]):NaN;return ({1:"REGULAR",6:"REGULAR",7:"REGULAR",8:"REGULAR",2:"BANKARA",51:"BANKARA",3:"X_MATCH",4:"LEAGUE",5:"PRIVATE"})[n]||"";};
 const normalizeBattleMode=(value,fallback="REGULAR")=>{const raw=String(value||"").toUpperCase();return ["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw)?(raw==="XMATCH"?"X_MATCH":raw):fallback;};
@@ -106,6 +128,7 @@ function mapSalmonDetail(summary,d){
 export async function fetchSplatnetSummaries(ctx){
  const requests=[
   ["home",()=>query(Q.home,{naCountry:ctx.country||"JP"},ctx)],
+  ["friends",()=>query(Q.friends,{},ctx)],
   ["latest",()=>query(Q.battles,{},ctx)],
   ["regular",()=>query(Q.regular,{},ctx)],
   ["bankara",()=>query(Q.bankara,{},ctx)],
@@ -138,7 +161,13 @@ export async function fetchSplatnetSummaries(ctx){
  if(!battleRecords.length&&failedBattleQueries.length===battleQueries.length)throw Error("splatnet_battle_history_unavailable");
  if(!battleRecords.length&&!jobs.length)throw Error("splatnet_data_unavailable");
  const player=results.home?.currentPlayer||{};
- return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:"",icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends:[],battles:battleRecords,jobs,counts:{battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,battleQueries:6,failedBattleQueries:failedBattleQueries.length,coopAvailable:!!coopRoot}};
+ const friendNodes=nodes(results.friends?.friends);
+ const homeFriendNodes=nodes(results.home?.friends);
+ const friendSource=results.friends?friendNodes:homeFriendNodes;
+ const friends=friendSource.map(mapSplatnetFriend).filter(friend=>friend.name);
+ const background=player.nameplate?.background;
+ const badges=(player.nameplate?.badges||[]).filter(Boolean).map(b=>({name:b.id||"",image:b.image?.url||"",description:b.description||""}));
+ return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:background?{name:background.id||"",image:background.image?.url||""}:"",badges,icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends,battles:battleRecords,jobs,counts:{friends:friends.length,battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,battleQueries:6,failedBattleQueries:failedBattleQueries.length,friendQueryAvailable:!!results.friends,friendCount:friends.length,homeFriendFallback:!results.friends&&homeFriendNodes.length>0,coopAvailable:!!coopRoot}};
 }
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
