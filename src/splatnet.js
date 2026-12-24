@@ -179,7 +179,7 @@ function mapSalmonDetail(summary,d){
  return record;
 }
 export {mapSalmonDetail};
-export async function fetchSplatnetSummaries(ctx){export async function fetchSplatnetSummaries(ctx){
+export async function fetchSplatnetSummaries(ctx){
  const requests=[
   ["home",()=>query(Q.home,{naCountry:ctx.country||"JP"},ctx)],
   ["friends",()=>query(Q.friends,{},ctx)],
