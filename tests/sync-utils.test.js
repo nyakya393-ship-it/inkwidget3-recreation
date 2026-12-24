@@ -142,3 +142,15 @@ test("Historical battle IDs can be fetched without inheriting the previous match
  const fest=b64("VsHistoryDetail-user:FEST:20261224T120000_fest");
  assert.equal(convertBattleDetailId(fest,""),fest);
 });
+
+test("Battle detail mapper preserves both previous and next history links",()=>{
+ const previous=b64("VsHistoryDetail-user:REGULAR:20261223T120000_previous");
+ const next=b64("VsHistoryDetail-user:REGULAR:20261224T010000_next");
+ const result=mapBattleDetail({id:"middle-battle",modeId:b64("VsMode-1"),detailStatus:"pending"},{vsHistoryDetail:{
+  id:"middle-battle",playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"REGULAR",id:b64("VsMode-1")},
+  vsRule:{name:"ナワバリバトル",rule:"TURF_WAR"},vsStage:{name:"ステージ"},
+  previousHistoryDetail:{id:previous},nextHistoryDetail:{id:next},myTeam:{players:[]},otherTeams:[]
+ }});
+ assert.equal(result.previousHistoryDetailId,previous);
+ assert.equal(result.nextHistoryDetailId,next);
+});
