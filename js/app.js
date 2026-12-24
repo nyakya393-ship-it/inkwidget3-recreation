@@ -534,9 +534,9 @@ function auditCounts(rows,checker){
  return{total:list.length,complete:list.filter(x=>x?.detailStatus==="complete"&&!checker(x)).length,failed:list.filter(x=>x?.detailStatus==="failed").length,pending:list.filter(checker).length};
 }
 function syncAuditPanel(){
- if(!syncAudit)return '';
+ if(!syncAudit)syncAudit={status:'unknown',profile:!!data.profile?.name,profileFresh:false,friends:Array.isArray(data.friends)?data.friends.length:0,friendsFresh:false,battles:auditCounts(data.battles,needsBattleDetail),jobs:auditCounts(data.jobs,needsCoopDetail),updatedAt:'同期履歴なし'};
  const row=(label,value)=>'<div class="sync-audit-row"><span>'+label+'</span><b>'+value+'</b></div>';
- const status=syncAudit.status==='complete'?'取得完了':syncAudit.status==='partial'?'一部未取得':syncAudit.status==='failed'?'取得失敗':'取得状況';
+ const status=syncAudit.status==='complete'?'取得完了':syncAudit.status==='partial'?'一部未取得':syncAudit.status==='failed'?'取得失敗':'同期履歴なし';
  const b=syncAudit.battles||{},j=syncAudit.jobs||{},q=syncAudit.queries||{};
  const queryFailed=Object.values(q).filter(x=>x==='rejected').length;
  const queryTotal=Object.keys(q).length;
@@ -550,7 +550,7 @@ function syncAuditPanel(){
  row('サーモンラン詳細の未完了',fmt((j.total||0)-(j.complete||0))+'件')+
  (queryTotal?row('履歴取得クエリ',Math.max(0,queryTotal-queryFailed)+' / '+queryTotal+' 成功'):'')+
  (syncAudit.error?'<small class="sync-audit-error">'+fmt(syncAudit.error)+'</small>':'')+
- '<small class="sync-audit-updated">最終確認：'+fmt(syncAudit.updatedAt||'—')+'　※端末に保存された記録を集計</small></section>';
+ '<small class="sync-audit-updated">最終確認：'+fmt(syncAudit.updatedAt||'—')+'　※端末に保存された記録を集計。同期履歴がない場合、今回取得した件数は未確認です。</small></section>';
 }
 function updateSyncProgress(percent,title,detail){
  syncProgress={visible:true,percent:Math.max(0,Math.min(100,Math.round(percent))),title,detail};
