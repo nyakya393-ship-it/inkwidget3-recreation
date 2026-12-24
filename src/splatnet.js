@@ -10,13 +10,13 @@ const Q={
  xmatch:"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb",
  event:"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac",
  private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
- battleDetail:"94faa2ff992222d11ced55e0f349920e82ac50f414ae33c83d1d1c9d8161c5dd",
+ battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d9c8161c5dd",
  coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
  coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8"
 };
 const nodes=v=>Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x.node).filter(Boolean):[];
 const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
-const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1)));return "rgb("+channels.join(",")+")";};
+const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1))),alpha=v.a===undefined||v.a===null?1:Math.max(0,Math.min(1,Number(v.a)));return alpha<1?"rgba("+channels.join(",")+","+alpha+")":"rgb("+channels.join(",")+")";};
 const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
 export function mapSplatnetFriend(friend){
  const rawState=friend?.onlineState;
@@ -107,8 +107,8 @@ function mapBattleDetail(summary,d){
  const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...(g.additionalGearPowers||[]).map(v=>v?.name)].filter(Boolean)}:null;
  const mapPlayer=(p,team,teamIndex)=>({
   name:p.name||"",title:p.byname||"",isMyself:!!p.isMyself,team,teamIndex,
-  weapon:p.weapon?{name:p.weapon.name||"",image:p.weapon.image?.url||"",subWeapon:p.weapon.subWeapon?{name:p.weapon.subWeapon.name||"",image:p.weapon.subWeapon.image?.url||""}:null,specialWeapon:p.weapon.specialWeapon?{name:p.weapon.specialWeapon.name||"",image:p.weapon.specialWeapon.image?.url||""}:null}:null,
-  icon:p.nameplate?.background?.image?.url||"",plate:p.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,
+  weapon:p.weapon?{name:p.weapon.name||"",image:p.weapon.image2d?.url||p.weapon.image?.url||"",subWeapon:p.weapon.subWeapon?{name:p.weapon.subWeapon.name||"",image:p.weapon.subWeapon.image?.url||""}:null,specialWeapon:p.weapon.specialWeapon?{name:p.weapon.specialWeapon.name||"",image:p.weapon.specialWeapon.image?.url||""}:null}:null,
+  icon:p.userIcon?.url||p.icon?.url||"",plate:p.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,
   badges:(p.nameplate?.badges||[]).map(b=>({name:b.id||"",image:b.image?.url||""})),
   gear:{head:gearItem(p.headGear),clothes:gearItem(p.clothingGear),shoes:gearItem(p.shoesGear)},
   kill:p.result?.kill??null,assist:p.result?.assist??null,death:p.result?.death??null,specials:p.result?.special??null,
@@ -117,11 +117,11 @@ function mapBattleDetail(summary,d){
  const myPlayers=Array.isArray(my.players)?my.players.map(p=>mapPlayer(p,"my",0)):[];
  const mappedOthers=others.map((team,index)=>({result:{score:team.result?.score??null,paintRatio:team.result?.paintRatio??null},color:color(team.color),players:(team.players||[]).map(p=>mapPlayer(p,"opponent",index+1))}));
  const players=[...myPlayers,...mappedOthers.flatMap(team=>team.players)],own=players.find(p=>p.isMyself)||null;
- const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].filter(v=>v!==null&&v!==undefined).map(Number);
+ const asPercent=v=>v===null||v===undefined?null:Number(v)*100;const teamPaint=[my.result?.paintRatio,...others.map(t=>t.result?.paintRatio)].filter(v=>v!==null&&v!==undefined).map(asPercent);
  const teamColors=[color(my.color),...others.map(t=>color(t.color))];
  const scores=others.map(t=>t.result?.score).filter(v=>v!==null&&v!==undefined).map(Number);
  const ratios=others.map(t=>t.result?.paintRatio).filter(v=>v!==null&&v!==undefined).map(Number);
- return{...summary,date:date(x.playedTime,summary.date),mode:normalizeBattleMode(x.vsMode?.mode,summary.mode),battleType:battleTypeName(normalizeBattleMode(x.vsMode?.mode,summary.mode)),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,stageImage:x.vsStage?.image?.url||x.vsStage?.originalImage?.url||x.vsStage?.thumbnailImage?.url||summary.stageImage||"",result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:my.result?.paintRatio??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0):null,teamPaint,teamColors,tricolor:others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null,detailStatus:"complete"};
+ return{...summary,date:date(x.playedTime,summary.date),mode:normalizeBattleMode(x.vsMode?.mode,summary.mode),battleType:battleTypeName(normalizeBattleMode(x.vsMode?.mode,summary.mode)),rule:x.vsRule?.name||summary.rule,stage:x.vsStage?.name||summary.stage,stageImage:x.vsStage?.image?.url||x.vsStage?.originalImage?.url||x.vsStage?.thumbnailImage?.url||summary.stageImage||"",result:String(x.judgement||summary.result).toUpperCase(),knockout:isKnockout(x.knockout),myCount:my.result?.score??summary.myCount,opponentCount:scores.length?scores.reduce((a,b)=>a+b,0):null,myPercent:asPercent(my.result?.paintRatio)??summary.myPercent,opponentPercent:ratios.length?ratios.reduce((a,b)=>a+b,0)*100:null,teamPaint,teamColors,tricolor:others.length>1,myTeam:myPlayers,otherTeams:mappedOthers,myInkColor:color(my.color)||summary.myInkColor,opponentInkColor:teamColors[1]||"",players,kill:own?.kill??null,death:own?.death??null,specials:own?.specials??null,paint:own?.paint??null,awards:Array.isArray(x.awards)?x.awards:[],duration:x.duration??null,detailStatus:"complete"};
 }
 function mapSalmonDetail(summary,d){
  const x=d?.coopHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
@@ -178,6 +178,7 @@ export async function fetchSplatnetSummaries(ctx){
  const badges=(player.nameplate?.badges||[]).filter(Boolean).map(b=>({name:b.id||"",image:b.image?.url||"",description:b.description||""}));
  return{profile:{name:ctx.nickname||player.name||"",title:player.byname||"",plate:background?{name:background.id||"",image:background.image?.url||""}:"",badges,icon:ctx.icon||player.userIcon?.url||"",updatedAt:new Date().toLocaleString("ja-JP")},friends,battles:battleRecords,jobs,counts:{friends:friends.length,battles:battleRecords.length,jobs:jobs.length},partial:{failedQueries:failures,failedQueryNames,successfulQueryNames:settled.filter(result=>result.status==="fulfilled").map(result=>result.key),queryStatus:Object.fromEntries(settled.map(result=>[result.key,result.status])),battleQueries:6,failedBattleQueries:failedBattleQueries.length,battleSourceCounts:Object.fromEntries(battleFields.map(([key,field])=>[key,nodes(results[key]?.[field]?.historyGroups).reduce((sum,group)=>sum+nodes(group?.historyDetails).length,0)])),friendQueryAvailable:!!results.friends?.friends,friendCount:friends.length,homeFriendFallback:!results.friends?.friends&&homeFriendNodes.length>0,coopAvailable:!!coopRoot,coopCount:jobs.length}};
 }
+export {mapBattleDetail};
 export async function fetchSplatnetDetails(ctx,kind,items){
  if(!Array.isArray(items)||items.length<1||items.length>10)throw Error("splatnet_sync_batch_invalid");
  if(kind==="battle")return mapLimit(items,2,async item=>{
