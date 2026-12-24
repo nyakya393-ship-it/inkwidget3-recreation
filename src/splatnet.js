@@ -43,7 +43,7 @@ export function mapSplatnetFriend(friend){
  };
 }
 const battleTypeName=v=>({REGULAR:"レギュラーマッチ",BANKARA:"バンカラマッチ",X_MATCH:"Xマッチ",XMATCH:"Xマッチ",FEST:"フェスマッチ",FEST_TRICOLOR:"トリカラマッチ",LEAGUE:"イベントマッチ",PRIVATE:"プライベートマッチ"}[String(v||"").toUpperCase()]||"バトル");
-function battleModeNumber(item){const raw=String(item?.vsMode?.id||item?.modeId||"");let decoded=raw;try{decoded=atob(raw);}catch{}const match=/VsMode-(\\d+)/.exec(decoded);return match?Number(match[1]):NaN;}
+function battleModeNumber(item){const raw=String(item?.vsMode?.id||item?.modeId||"");let decoded=raw;try{decoded=atob(raw);}catch{}const match=/VsMode-(\d+)/.exec(decoded);return match?Number(match[1]):NaN;}
 const battleModeCode=item=>{const raw=String(item?.vsMode?.mode||item?.vsMode?.name||"").toUpperCase();if(["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw))return raw;let id=String(item?.vsMode?.id||"");try{id=atob(id);}catch{}const m=/VsMode-(\d+)/.exec(id);const n=m?Number(m[1]):NaN;return ({1:"REGULAR",6:"FEST",7:"FEST",8:"FEST",2:"BANKARA",51:"BANKARA",3:"X_MATCH",4:"LEAGUE",5:"PRIVATE"})[n]||"";};
 const normalizeBattleMode=(value,fallback="REGULAR")=>{const raw=String(value||"").toUpperCase();return ["REGULAR","BANKARA","X_MATCH","XMATCH","LEAGUE","FEST","PRIVATE"].includes(raw)?(raw==="XMATCH"?"X_MATCH":raw):fallback;};
 const salmonTypeName=v=>({REGULAR:"通常",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
