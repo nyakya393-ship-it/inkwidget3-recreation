@@ -77,7 +77,7 @@ async function query(id,variables,ctx){
   console.error("[splatnet] GraphQL request rejected",{httpStatus:r.status,queryId:id,contentType:r.headers.get("Content-Type")||"unknown",bodyLength:raw.length,bodyClass,server:r.headers.get("Server")||"unknown",cfRayPresent:!!r.headers.get("CF-Ray")});
   throw Error("splatnet_query_http_"+r.status+"_"+detail);
  }
- if(!d||d.errors?.length||!d.data){
+ if(!d||!d.data){
   const errors=(Array.isArray(d?.errors)?d.errors:[]).slice(0,3).map(error=>({
    code:typeof error?.extensions?.code==="string"?error.extensions.code:"",
    path:Array.isArray(error?.path)?error.path.slice(0,4):[]
@@ -87,6 +87,16 @@ async function query(id,variables,ctx){
   if(firstCode.includes("RATE_LIMIT")||firstCode==="TOO_MANY_REQUESTS")throw Error("splatnet_rate_limited");
   if(["UNAUTHENTICATED","UNAUTHORIZED","INVALID_TOKEN","TOKEN_EXPIRED"].includes(firstCode))throw Error("splatnet_token_invalid");
   throw Error("splatnet_query_rejected");
+ }
+ if(Array.isArray(d.errors)&&d.errors.length){
+  const errors=d.errors.slice(0,3).map(error=>({
+   code:typeof error?.extensions?.code==="string"?error.extensions.code:"",
+   path:Array.isArray(error?.path)?error.path.slice(0,4):[]
+  }));
+  const firstCode=String(d.errors[0]?.extensions?.code||"").toUpperCase();
+  console.warn("[splatnet] GraphQL returned partial data",{queryId:id,errorCount:d.errors.length,errors});
+  if(firstCode.includes("RATE_LIMIT")||firstCode==="TOO_MANY_REQUESTS")throw Error("splatnet_rate_limited");
+  if(["UNAUTHENTICATED","UNAUTHORIZED","INVALID_TOKEN","TOKEN_EXPIRED"].includes(firstCode))throw Error("splatnet_token_invalid");
  }
  return d.data;
 }
