@@ -13,10 +13,10 @@ export function convertBattleDetailId(id,modeId){
   const mode=MODE_NAMES[modeNumber(modeId)];if(!mode)throw Error("unsupported_battle_mode");
   return btoa(decoded.replace("RECENT",mode));
  }
- const embeddedMode=/:((REGULAR|BANKARA|XMATCH|LEAGUE|PRIVATE|FEST)):\d{8}T/.exec(decoded)?.[1];
- if(!embeddedMode)throw Error("invalid_battle_id_format");
- const expectedMode=MODE_NAMES[modeNumber(modeId)];
- if(expectedMode&&expectedMode!==embeddedMode)throw Error("invalid_battle_id_format");
+ // History IDs are opaque Relay IDs returned by SplatNet. Do not reject an
+ // otherwise valid ID because its embedded mode label differs from the
+ // summary's mode metadata; older feeds can omit or disagree on that label.
+ // Only RECENT placeholders need conversion before the detail query.
  return id;
 }
 export function isSalmonWaveCleared(resultWave,waveNumber){
