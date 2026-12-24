@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
 <link rel="stylesheet" href="./css/base.css"></head><body>
 <div class="app-shell">
-<header class="topbar"><div></div><div class="heading"><h1 id="page-title">プレイヤー</h1><small id="updated-at">読み込み中</small></div>
+<header class="topbar"><div></div><div class="heading"><h1 id="page-title">プレイヤー</h1></div>
 <div class="top-actions"><button class="icon-button" id="refresh-button" aria-label="データ更新" title="データ更新"><span class="material-symbols-rounded">refresh</span></button><button class="icon-button" id="settings-button" aria-label="設定" title="設定"><span class="material-symbols-rounded">settings</span></button></div></header>
 <main id="main-content" aria-live="polite"><div class="empty">読み込み中…</div></main>
 <nav class="tabbar" aria-label="メインメニュー">
@@ -18,5 +18,5 @@
 <button class="tab-button" data-tab="analysis"><span class="material-symbols-rounded">analytics</span><span>分析</span></button>
 </nav></div>
 <input id="restore-file" type="file" accept="application/json,.json,application/zip,.zip" hidden><div id="sync-progress" class="sync-progress" role="status" aria-live="polite" hidden><div class="sync-progress-head"><b data-sync-title>データを同期しています</b><strong data-sync-percent>0%</strong></div><div class="sync-progress-track"><i class="sync-progress-fill"></i></div><small data-sync-detail>通信を開始しています</small></div><div id="toast" role="status" aria-live="polite"></div>
-<script>window.addEventListener("error",function(e){const m=document.getElementById("main-content");if(m&&m.textContent.includes("読み込み中"))m.innerHTML='<div class="empty">アプリの起動に失敗しました。ページを再読み込みしてください。<br><small>'+String(e.message||"JavaScript error").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+'</small></div>';});</script><script src="./js/app.js?v=draw-missing-k-back-arrow-v25"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+<script>window.addEventListener("error",function(e){const m=document.getElementById("main-content");if(m&&m.textContent.includes("読み込み中"))m.innerHTML='<div class="empty">アプリの起動に失敗しました。ページを再読み込みしてください。<br><small>'+String(e.message||"JavaScript error").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+'</small></div>';});</script><script src="./js/app.js?v=manual-incremental-sync-auth-status-v26"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 </body></html>
