@@ -61,3 +61,20 @@ test("Horagai Bay ZIP entries are CRC-checked before JSON import",async()=>{
  Object.defineProperty(corrupt,"name",{value:"corrupt.zip"});
  await assert.rejects(()=>readHoragaiBayBackup(corrupt),/JSON検証/);
 });
+
+test("Horagai import can stage each unique record while keeping raw details out of the result",async()=>{
+ const file=zipFile([{name:"battles/1.json",value:battle},{name:"battles/duplicate.json",value:battle},{name:"coops/1.json",value:coop}]);
+ Object.defineProperty(file,"name",{value:"horagai-staged.zip"});
+ const staged=[];
+ const result=await readHoragaiBayBackup(file,()=>{},async row=>staged.push(row));
+ assert.equal(result.recognized,true);
+ assert.equal(result.staged,true);
+ assert.equal(result.battles.length,1);
+ assert.equal(result.jobs.length,1);
+ assert.deepEqual(result.battleDetails,{});
+ assert.deepEqual(result.coopDetails,{});
+ assert.equal(staged.length,2);
+ assert.equal(staged.filter(row=>row.kind==="battle").length,1);
+ assert.equal(staged.filter(row=>row.kind==="salmon").length,1);
+ assert.ok(staged.every(row=>row.detail&&row.summary.id===row.id));
+});
