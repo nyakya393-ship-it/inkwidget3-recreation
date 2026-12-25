@@ -2,6 +2,6 @@
  "name":"inkwidget3-recreation",
  "private":true,
  "type":"module",
- "scripts":{"test":"node --test","check":"node --check src/worker.js && node --check src/auth.js && node --check src/splatnet.js && node --check src/sync-utils.js && node --check src/znca.js && node --check js/app.js && node --check sw.js"},
+ "scripts":{"test":"node --test","check":"node --check src/worker.js && node --check src/auth.js && node --check src/splatnet.js && node --check src/sync-utils.js && node --check src/horagai-import.js && node --check src/znca.js && node --check js/app.js && node --check sw.js"},
  "engines":{"node":">=20"}
 }

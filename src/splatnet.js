@@ -186,6 +186,11 @@ function mapBattleDetail(summary,d){
  record.detailStatus=isBattleDetailIncomplete(record)?"partial":"complete";
  return record;
 }
+export function mapHoragaiBattleDetail(payload){
+ const item=payload?.vsHistoryDetail;
+ if(!item||typeof item!=="object")return null;
+ return mapBattleDetail(battleSummary({},item),payload);
+}
 function mapSalmonDetail(summary,d){
  const x=d?.coopHistoryDetail;if(!x)return{...summary,detailStatus:"pending"};
  const asList=value=>Array.isArray(value)?value:nodes(value);
@@ -207,6 +212,11 @@ function mapSalmonDetail(summary,d){
  const record={...summary,detailPayload:d,date:date(x.playedTime,summary.date),stage:x.coopStage?.name||summary.stage,stageImage:x.coopStage?.image?.url||"",result:resultWave===null?"":resultWave===0?"成功":"失敗",resultWave,danger:x.dangerRate??null,dangerLevel:x.dangerRate??null,score:x.jobScore??x.jobPoint??null,jobScore:x.jobScore??null,jobPoint:x.jobPoint??null,jobRate:x.jobRate??null,rule:x.rule||summary.rule||"",supplyWeapons:asList(x.weapons).map(mapWeapon).filter(Boolean),afterGradePoint:x.afterGradePoint??null,jobBonus:x.jobBonus??null,smellMeter:x.smellMeter??null,scenarioCode:x.scenarioCode||"",scale:x.scale?{gold:x.scale.gold??null,silver:x.scale.silver??null,bronze:x.scale.bronze??null}:null,evaluation:x.afterGrade?.name||"",gold:x.myResult?.goldenDeliverCount??null,red:x.myResult?.deliverCount??null,teamGold,teamRed,rescue:x.myResult?.rescueCount??null,players:[...mine,...members],waves,bossResult:x.bossResult?.boss?.name||"",bossResultImage:x.bossResult?.boss?.image?.url||"",bossDefeated:!!x.bossResult?.hasDefeatBoss,bossStats,bosses,previousHistoryDetailId:x.previousHistoryDetail?.id||null,nextHistoryDetailId:x.nextHistoryDetail?.id||null,historyLinksAvailable:linksAvailable,historyLinkVersion:linksAvailable?2:1,detailStatus:"complete"};
  record.detailStatus=isCoopDetailIncomplete(record)?"partial":"complete";
  return record;
+}
+export function mapHoragaiCoopDetail(payload){
+ const item=payload?.coopHistoryDetail;
+ if(!item||typeof item!=="object")return null;
+ return mapSalmonDetail(salmonSummary({},item),payload);
 }
 export function salmonSpecialNames(summary,detailPayload=null){
  let record=summary||{};
