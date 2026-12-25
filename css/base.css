@@ -1175,3 +1175,53 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .player-equipment-power.is-sub{width:20px;height:20px}
  .player-equipment-powers{gap:1px}
 }
+
+/* Compact player detail panel (about two-thirds of the previous footprint). */
+.player-detail-overlay{align-items:center!important;padding:12px!important}
+.player-detail-overlay-panel{width:min(66.7vw,520px)!important;max-height:72dvh!important;border-radius:18px!important}
+.player-detail-overlay-content{border-radius:18px}
+.player-detail-profile{padding:20px 7.2% 26px}
+.player-detail-profile .player-nameplate{height:clamp(112px,18vw,146px);min-height:112px!important}
+.player-equipment-section{padding:22px 7.2% 18px}
+.player-equipment-heading{font-size:20px;margin-bottom:12px}
+.player-equipment-weapon{grid-template-columns:minmax(0,1fr) 54px;gap:3px;min-height:124px;padding:0 3%}
+.player-equipment-main{height:116px}
+.player-equipment-main .player-item-image,.player-equipment-main .player-item-fallback{max-height:116px}
+.player-equipment-support{gap:5px;transform:translateX(-5px)}
+.player-equipment-sub,.player-equipment-special{width:48px;height:48px;border-radius:12px}
+.player-equipment-gear-image{height:112px}
+.player-equipment-gear{gap:12px}
+.player-equipment-power.is-primary{width:40px;height:40px}
+.player-equipment-power.is-sub{width:27px;height:27px}
+.player-detail-footer-close{height:76px;font-size:21px}
+@media(max-width:600px){
+ .player-detail-overlay{padding:10px!important}
+ .player-detail-overlay-panel{width:min(82vw,430px)!important;max-height:76dvh!important}
+ .player-detail-profile{padding:16px 7.2% 20px}
+ .player-detail-profile .player-nameplate{height:clamp(104px,26vw,132px);min-height:104px!important}
+ .player-equipment-section{padding:18px 7.2% 15px}
+ .player-equipment-heading{font-size:17px;margin-bottom:9px}
+ .player-equipment-weapon{grid-template-columns:minmax(0,1fr) 44px;gap:0;min-height:102px;padding:0 2%}
+ .player-equipment-main{height:98px}
+ .player-equipment-main .player-item-image,.player-equipment-main .player-item-fallback{max-height:98px}
+ .player-equipment-support{gap:4px;transform:translateX(-7px)}
+ .player-equipment-sub,.player-equipment-special{width:40px;height:40px;border-radius:10px}
+ .player-equipment-gear-image{height:clamp(76px,20vw,100px)}
+ .player-equipment-gear{gap:9px}
+ .player-equipment-powers{gap:1px;min-height:32px}
+ .player-equipment-power.is-primary{width:clamp(27px,7vw,34px);height:clamp(27px,7vw,34px)}
+ .player-equipment-power.is-sub{width:clamp(19px,4.8vw,24px);height:clamp(19px,4.8vw,24px)}
+ .player-detail-footer-close{height:62px;font-size:18px}
+}
+/* Light appearance for the floating player detail panel. */
+body:not(.dark) .player-detail-overlay-panel,
+body:not(.dark) .player-detail-overlay-content{background:#f3f4f6!important;color:#252830}
+body:not(.dark) .player-detail-profile{background:#f3f4f6!important}
+body:not(.dark) .player-equipment-section{background:#e4e7eb!important}
+body:not(.dark) .player-equipment-heading{color:#242831}
+body:not(.dark) .player-equipment-main .player-item-fallback,
+body:not(.dark) .player-equipment-gear-image .player-item-fallback{color:#505660}
+body:not(.dark) .player-detail-footer-close{background:#d3d7dd!important;color:#252a32!important}
+body:not(.dark) .player-equipment-power,
+body:not(.dark) .player-equipment-sub,
+body:not(.dark) .player-equipment-special{background:#171a20}
