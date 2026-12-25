@@ -1231,3 +1231,23 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 @media(max-width:600px){
  .player-detail-profile .player-nameplate-badge{width:clamp(20px,4vw,29px)!important;height:clamp(20px,4vw,29px)!important}
 }
+
+/* Keep gear artwork fully inside its slot with a little breathing room. */
+.player-equipment-gear-image .player-item-image,
+.player-equipment-gear-image .player-item-fallback{
+ width:88%!important;height:88%!important;max-width:140px!important;max-height:132px!important;
+ object-fit:contain!important;justify-self:center;align-self:center
+}
+/* Bring the sub/special column right up beside the main weapon without overlap. */
+.player-equipment-weapon{grid-template-columns:minmax(0,1fr) 54px!important;column-gap:0!important;padding-left:3%!important;padding-right:3%!important}
+.player-equipment-main{min-width:0;overflow:hidden}
+.player-equipment-main .player-item-image,
+.player-equipment-main .player-item-fallback{width:94%!important;max-width:230px!important;justify-self:center}
+.player-equipment-support{transform:none!important;margin:0!important;position:relative;z-index:1}
+@media(max-width:600px){
+ .player-equipment-weapon{grid-template-columns:minmax(0,1fr) 44px!important;column-gap:0!important;padding-left:2%!important;padding-right:2%!important}
+ .player-equipment-main .player-item-image,
+ .player-equipment-main .player-item-fallback{width:92%!important}
+ .player-equipment-gear-image .player-item-image,
+ .player-equipment-gear-image .player-item-fallback{width:86%!important;height:86%!important;max-height:94px!important}
+}
