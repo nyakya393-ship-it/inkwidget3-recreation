@@ -1469,3 +1469,5 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-player-tag{flex-basis:34px;width:34px;max-width:34px;height:31px}
  .iw3-salmon-player-equipment{gap:3px}
 }
+
+.iw3-salmon-pager{display:flex;justify-content:space-between;gap:10px;margin:0 0 12px}.iw3-salmon-pager .back-button{flex:1;justify-content:center;min-height:38px}.iw3-salmon-pager .back-button:disabled{opacity:.35;cursor:not-allowed}
