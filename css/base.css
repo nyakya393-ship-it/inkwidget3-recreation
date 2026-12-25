@@ -2120,3 +2120,10 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 
 /* Apply the shared vertical-size preference to both history list types. */
 .battle-record-list .battle-record{height:var(--battle-record-height,55px);box-sizing:border-box}
+
+
+/* Match Tricolor challenge numbers to kill numbers, and Tricolor percentage labels to count labels. */
+.iw3-battle-player-stats .tricolor-challenge{font-size:inherit!important;line-height:inherit!important;vertical-align:baseline!important}
+.iw3-battle-player-stats .tricolor-challenge b{font-size:inherit!important;line-height:inherit!important}
+.iw3-battle-score-bar-three>i>b{font-size:18px!important;line-height:1!important}
+@media(max-width:390px){.iw3-battle-score-bar-three>i>b{font-size:15px!important}}
