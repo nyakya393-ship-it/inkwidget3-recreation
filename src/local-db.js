@@ -185,8 +185,9 @@ export async function ensureAccountMigrated(db, accountId) {
   const stateKey = String(accountId) + ":record-store-v4";
   let state = await getState(db, stateKey);
   if (state?.status === "complete") return state;
-  for (const dataset of DATASETS) {
-    state = await migrateDataset(db, accountId, dataset, state, stateKey);
+  const resumeIndex = state?.dataset ? Math.max(0, DATASETS.findIndex(dataset => dataset.key === state.dataset)) : 0;
+  for (let index = resumeIndex; index < DATASETS.length; index++) {
+    state = await migrateDataset(db, accountId, DATASETS[index], state, stateKey);
   }
   const counts = {};
   for (const dataset of DATASETS) {
@@ -286,5 +287,19 @@ export async function writeAccountsAtomically(db, updates, accountList) {
       for (const row of values) store.put(row);
     }
   }
+  await transactionDone(tx);
+}
+
+
+export async function cleanupStaleImportStages(db, maxAgeMs = 24 * 60 * 60 * 1000) {
+  const cutoff = Date.now() - maxAgeMs;
+  const tx = db.transaction("import_staging", "readwrite");
+  const request = tx.objectStore("import_staging").openCursor();
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) return;
+    if (!Number.isFinite(Number(cursor.value.createdAt)) || Number(cursor.value.createdAt) < cutoff) cursor.delete();
+    cursor.continue();
+  };
   await transactionDone(tx);
 }
