@@ -953,3 +953,13 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-power-item b,.iw3-battle-meta-row>b{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
 .iw3-battle-meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:390px){.iw3-battle-toolbar>b{font-size:10px}.iw3-battle-power-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.iw3-battle-extra{padding:11px 12px}}
+
+
+/* Keep battle timestamp exactly centered regardless of side-button widths. */
+.iw3-battle-toolbar{position:relative;grid-template-columns:1fr 1fr}
+.iw3-battle-toolbar>.back-button{grid-column:1;justify-self:start}
+.iw3-battle-toolbar>b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 118px);text-align:center;white-space:nowrap}
+.iw3-battle-toolbar>div{grid-column:2;justify-self:end}
+.iw3-battle-extra{display:flex;flex-direction:column;gap:5px;margin:12px 0 18px;padding:0;border:0;border-radius:0;background:transparent}
+.iw3-battle-meta-line{font-size:13px;line-height:1.5;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:390px){.iw3-battle-toolbar>b{font-size:9px;max-width:calc(100% - 105px)}.iw3-battle-meta-line{font-size:12px}}
