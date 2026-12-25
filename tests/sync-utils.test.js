@@ -416,7 +416,9 @@ test("Salmon Run player detail includes full nameplate identity and work suit in
  assert.match(app,/player-nameplate-badges/);
  assert.match(app,/const nameWidth=.*nameScale=/);
  assert.match(app,/player-nameplate-name[^\\n]*--iw3-player-name-scale/);
- assert.match(app,/const suitSection=isSalmon&&suit\?/);\n assert.match(app,/player-equipment-weapon/);\n assert.match(app,/そうびしていたつなぎ/);
+ assert.match(app,/const suitSection=isSalmon&&suit\?/);
+ assert.match(app,/player-equipment-weapon/);
+ assert.match(app,/そうびしていたつなぎ/);
 });
 
 test("player nameplate font size scales with name length on both battle and Salmon Run",async()=>{
