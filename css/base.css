@@ -1251,3 +1251,28 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .player-equipment-gear-image .player-item-image,
  .player-equipment-gear-image .player-item-fallback{width:86%!important;height:86%!important;max-height:94px!important}
 }
+
+/* Final spacing correction: allocate adjacent, non-overlapping columns. */
+.player-equipment-weapon{
+ grid-template-columns:minmax(0,calc(100% - 66px)) 54px!important;
+ column-gap:0!important;padding-left:0!important;padding-right:12px!important;
+ justify-content:center!important
+}
+.player-equipment-main{width:100%!important;min-width:0!important}
+.player-equipment-main .player-item-image,
+.player-equipment-main .player-item-fallback{
+ width:100%!important;max-width:none!important;justify-self:stretch!important
+}
+.player-equipment-support{
+ width:54px!important;transform:none!important;margin:0!important;
+ justify-self:start!important;position:relative;left:0!important
+}
+@media(max-width:600px){
+ .player-equipment-weapon{
+  grid-template-columns:minmax(0,calc(100% - 52px)) 44px!important;
+  column-gap:0!important;padding-left:0!important;padding-right:8px!important
+ }
+ .player-equipment-support{width:44px!important}
+ .player-equipment-main .player-item-image,
+ .player-equipment-main .player-item-fallback{width:100%!important}
+}
