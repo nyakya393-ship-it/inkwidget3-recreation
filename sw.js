@@ -1,5 +1,5 @@
-const CACHE="inkwidget3-shell-v106",IMAGE_CACHE="inkwidget3-images-v1",FONT_CACHE="inkwidget3-fonts-v1";
-const FILES=["./","./index.html","./manifest.webmanifest","./css/base.css","./js/app.js","./assets/icon.svg","./js/sync-utils.js","./src/splatnet.js","./src/sync-utils.js","./assets/mode-icons.svg"];
+const CACHE="inkwidget3-shell-v107",IMAGE_CACHE="inkwidget3-images-v1",FONT_CACHE="inkwidget3-fonts-v1";
+const FILES=["./","./index.html","./manifest.webmanifest","./css/base.css","./js/app.js","./assets/icon.svg","./js/sync-utils.js","./src/splatnet.js","./src/sync-utils.js","./assets/mode-icons.svg","./assets/regular.svg","./assets/anarchy.svg","./assets/xmatch.svg","./assets/event.svg","./assets/fest.svg","./assets/private.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("inkwidget3-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

@@ -963,3 +963,12 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-extra{display:flex;flex-direction:column;gap:5px;margin:12px 0 18px;padding:0;border:0;border-radius:0;background:transparent}
 .iw3-battle-meta-line{font-size:13px;line-height:1.5;font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:390px){.iw3-battle-toolbar>b{font-size:9px;max-width:calc(100% - 105px)}.iw3-battle-meta-line{font-size:12px}}
+
+
+/* Use the six locally supplied mode emblems in battle history and center the power/time lines. */
+.battle-mode-label{display:flex;align-items:center;gap:5px;min-width:0}
+.battle-mode-icon{width:17px;height:17px;flex:none;object-fit:contain}
+.battle-mode-label>span{min-width:0;overflow-wrap:anywhere}
+.iw3-battle-extra{align-items:center;text-align:center}
+.iw3-battle-meta-line{width:100%;text-align:center}
+@media(max-width:390px){.battle-mode-icon{width:15px;height:15px}}

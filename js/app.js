@@ -158,6 +158,15 @@ function filterBar(kind){
   (filterPanelOpen?'<div class="filter-sheet-backdrop" data-action="close-filter"></div><section class="filter-sheet" role="dialog" aria-modal="true" aria-label="バトルの絞り込み"><div class="filter-sheet-grabber"></div><div class="filter-sheet-header"><b>絞り込み</b><button class="mini-icon" data-action="close-filter" aria-label="閉じる">'+icon('close')+'</button></div><div class="filter-sheet-body">'+categories+
    '<details class="filter-group" data-filter-group="date" '+(filterOpenGroups.has('date')?'open':'')+'><summary><span>日付</span><small>'+(filterDraft.dateFrom||filterDraft.dateTo?'指定あり':'指定なし')+'</small></summary><div class="filter-date-range"><label>開始日<input type="date" data-filter-date="dateFrom" value="'+esc(filterDraft.dateFrom||'')+'"></label><label>終了日<input type="date" data-filter-date="dateTo" value="'+esc(filterDraft.dateTo||'')+'"></label></div></details></div><div class="filter-sheet-actions"><button class="filter-clear" data-action="clear-filter">条件をクリア</button><button class="filter-apply" data-action="apply-filter">この条件で絞り込む</button></div></section>':'');
 }
+function battleModeAsset(type,rule=''){
+ const value=String(type||'')+' '+String(rule||'');
+ if(/Xマッチ|X[_ -]?MATCH|XMATCH/i.test(value))return 'xmatch.svg';
+ if(/フェス|FEST|トリカラ|TRI[_ -]?COLOR/i.test(value))return 'fest.svg';
+ if(/バンカラ|BANKARA/i.test(value))return 'anarchy.svg';
+ if(/イベント|LEAGUE|CHALLENGE/i.test(value))return 'event.svg';
+ if(/プライベート|PRIVATE/i.test(value))return 'private.svg';
+ return 'regular.svg';
+}
 function recordRow(r,k){
  const result=String(r.result||'');
  const win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
@@ -165,6 +174,7 @@ function recordRow(r,k){
  const own=k==='salmon'?salmonOwnPlayer(r):null;
  const stage=r.stage||r.stageName||'';
  const label=k==='battle'?[r.battleType||r.mode,r.rule].filter(Boolean).join(' ・ '):[r.type||r.jobType||r.mode,r.danger!==undefined&&r.danger!==null?'危険度 '+fmt(r.danger)+'%':null].filter(Boolean).join(' ・ ');
+ const battleModeIcon=k==='battle'?'<img class="battle-mode-icon" src="./assets/'+battleModeAsset(r.battleType||r.mode,r.rule||r.ruleName)+'" alt="" loading="lazy">':'';
  const gold=own?(own.gold??own.goldEggs??own.goldenEggs??own.golden_eggs):null;
  const red=own?(own.red??own.redEggs??own.powerEggs??own.red_eggs):null;
  const asPercent=value=>{if(value===null||value===undefined||value===''||!Number.isFinite(Number(value)))return null;const n=Number(value);return Math.max(0,Math.min(100,n>=0&&n<=1?n*100:n));};
@@ -187,7 +197,7 @@ function recordRow(r,k){
  const weapon=k==='battle'?battleWeaponInfo(r):null;
  const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
  const battleResult=k==='battle'?'<span class="record-result-text '+(win?'win':lose?'lose':draw?'draw':'')+'">'+fmt(resultLabel)+'</span>':'';
- return '<button class="record record-rich '+(k==='battle'?'battle-record':'')+'" data-open="'+k+'" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small>'+fmt(label)+'</small><span class="record-score">'+fmt(score)+'</span>'+(k==='battle'?'':'<small>'+fmt(secondary)+'</small>')+'</span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
+ return '<button class="record record-rich '+(k==='battle'?'battle-record':'')+'" data-open="'+k+'" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label">'+(k==='battle'?battleModeIcon:'')+'<span>'+fmt(label)+'</span></small><span class="record-score">'+fmt(score)+'</span>'+(k==='battle'?'':'<small>'+fmt(secondary)+'</small>')+'</span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
 }
 function listPage(k){
  header(k==='battle'?'バトル':'サーモンラン');
@@ -314,8 +324,8 @@ function battleDetail(r){
  const awardHtml=awardNames.length?'<div class="iw3-battle-awards">'+awardNames.map(name=>'<span>'+icon('military_tech')+'<b>'+fmt(name)+'</b></span>').join('')+'</div>':'';
  const eventTitle=String(r.eventTitle||r.eventName||r.challengeName||r.leagueMatchEvent?.name||'').trim();
  const matchLabel=String(battleType||'バトル').includes('イベントマッチ')?'イベントマッチ'+(eventTitle?'（'+eventTitle+'）':''):String(battleType||'バトル');
- const modeIconFile=/Xマッチ|X_MATCH|XMATCH/i.test(battleType)?'mode-x':/バンカラ|BANKARA/i.test(battleType)?'mode-anarchy':/フェス|FEST/i.test(battleType)?'mode-fest':/イベント|LEAGUE|CHALLENGE/i.test(battleType)?'mode-event':/プライベート|PRIVATE/i.test(battleType)?'mode-private':'mode-regular';
- const modeIcon='<svg class="iw3-battle-match-icon" aria-hidden="true"><use href="./assets/mode-icons.svg#'+modeIconFile+'"></use></svg>';
+ const modeIconFile=battleModeAsset(battleType,rule).replace('.svg','');
+ const modeIcon='<img class="iw3-battle-match-icon" src="./assets/'+modeIconFile+'.svg" alt="" loading="lazy">';
  const stageCard='<section class="iw3-battle-stage" style="--iw3-my-ink:'+myColor+';--iw3-enemy-ink:'+enemyColor+'"><div class="iw3-battle-stage-header">'+(result?'<b class="iw3-battle-result '+(win?'win':lose?'lose':'')+'">'+(win?'WIN!':lose?'LOSE...':fmt(result))+'</b>':'<span></span>')+'<div class="iw3-battle-stage-top"><span class="iw3-battle-match">'+modeIcon+'<b>'+fmt(matchLabel)+'</b></span><span class="iw3-battle-mode">'+(rule?'/ '+fmt(rule):'')+'</span></div></div><div class="iw3-battle-stage-visual">'+stageImage+'<div class="iw3-battle-stage-shade"></div><div class="iw3-battle-stage-name '+(score?'has-score':'')+'">'+fmt(r.stage||'ステージ情報なし')+'</div>'+(score?'<div class="iw3-battle-stage-score">'+score+'</div>':'')+'</div></section>';
  const powerSource=r.powerStats||{};const powerEntries=[['ブキチャレパワー',powerSource.weaponChallenge??r.weaponChallengePower],['Xパワー',powerSource.xMatch??r.xMatch?.lastXPower??r.xMatch?.entireXPower],['バンカラパワー',powerSource.bankara??r.bankaraPower],['イベントパワー',powerSource.event??r.eventPower],['フェスパワー',powerSource.fest??r.festMatch?.myFestPower]].filter(([,v])=>v!==null&&v!==undefined&&v!=='');
  const powerHtml=powerEntries.map(([label,value])=>'<div class="iw3-battle-meta-line">'+label+'：'+fmt(formatBattlePower(value))+'</div>').join('');
