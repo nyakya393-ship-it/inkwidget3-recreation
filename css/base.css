@@ -1892,3 +1892,8 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-total-stats>div>img{width:17px;height:17px}
  .iw3-salmon-total-stats>div>b{font-size:11px}
 }
+
+
+/* Center incomplete Salmon Run WAVE groups around the horizontal midpoint. */
+.iw3-salmon-wave-grid.one-wave{grid-template-columns:minmax(0,1fr)!important;width:27%!important;max-width:215px!important;margin-left:auto!important;margin-right:auto!important}
+.iw3-salmon-wave-grid.two-waves{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:54%!important;max-width:430px!important;margin-left:auto!important;margin-right:auto!important}
