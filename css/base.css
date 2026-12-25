@@ -1928,3 +1928,11 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-boss-row>strong>small{font-size:11px!important}
  .iw3-salmon-boss-row>span{font-size:11px!important}
 }
+
+
+/* Keep battle history display controls visible and independently clickable. */
+.battle-list-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:center!important;gap:8px!important;visibility:visible!important;opacity:1!important}
+.battle-list-option{min-width:0;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;visibility:visible!important;opacity:1!important}
+.battle-list-option>span{display:block!important;min-width:0;color:var(--ink)!important;font-size:11px!important;font-weight:800!important;line-height:1.3!important}
+.battle-list-option>.group-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;min-width:62px!important;min-height:34px!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important}
+@media(max-width:480px){.battle-list-options{grid-template-columns:1fr!important;gap:7px!important}.battle-list-option>span{font-size:12px!important}.battle-list-option>.group-toggle{min-width:72px!important;min-height:36px!important}}
