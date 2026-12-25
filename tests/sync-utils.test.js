@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete,normalizePaintPercent} from "../src/sync-utils.js";
-import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapCoopPager,mapSalmonDetail,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
+import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapCoopPager,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are passed through unchanged as opaque Relay IDs",()=>{
  const ids=[b64("VsHistoryDetail-RECENT:example"),b64("VsHistoryDetail-REGULAR:example"),b64("VsHistoryDetail-BANKARA:example"),"opaque-relay-id-from-history"];
@@ -374,4 +374,19 @@ test("paint ratios accept both fractional ratios and percentage values without m
  assert.equal(normalizePaintPercent(null),null);
  assert.equal(normalizePaintPercent("not-a-number"),null);
  assert.equal(normalizePaintPercent(125),100);
+});
+
+
+test("Salmon Run special filter names are read from separately persisted detail payloads",()=>{
+ const summary={id:"coop-special-filter",type:"レギュラー",players:[],detailStatus:"pending"};
+ const payload={coopHistoryDetail:{playedTime:"2026-12-24T00:00:00.000Z",resultWave:0,dangerRate:180,coopStage:{name:"アラマキ砦"},myResult:{player:{name:"自分",isMyself:true},weapons:[{name:"スプラシューター"}],specialWeapon:{name:"ジェットパック"}},memberResults:[{player:{name:"仲間1"},weapons:[{name:"わかばシューター"}],specialWeapon:{name:"ナイスダマ"}},{player:{name:"仲間2"},specialWeapon:{name:"メガホンレーザー5.1ch"} }]}};
+ assert.deepEqual(salmonSpecialNames(summary,payload),["ジェットパック","ナイスダマ","メガホンレーザー5.1ch"]);
+ assert.deepEqual(salmonSpecialNames({...summary,players:[{special:{name:"サメライド"}}]}),["サメライド"]);
+});
+test("Salmon Run legacy and API job types are normalized for filter labels",()=>{
+ assert.equal(normalizeSalmonJobType("レギュラー"),"通常バイト");
+ assert.equal(normalizeSalmonJobType("REGULAR"),"通常バイト");
+ assert.equal(normalizeSalmonJobType({name:"レギュラー"}),"通常バイト");
+ assert.equal(normalizeSalmonJobType("BIG_RUN"),"ビッグラン");
+ assert.equal(normalizeSalmonJobType("TEAM_CONTEST"),"バイトチームコンテスト");
 });

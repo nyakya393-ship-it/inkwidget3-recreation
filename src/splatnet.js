@@ -55,7 +55,15 @@ function canonicalBattleHistoryId(id,modeId){
   return mode?btoa(decoded.replace("RECENT",mode)):id;
  }catch{return id;}
 }
-const salmonTypeName=v=>({REGULAR:"通常バイト",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
+export function normalizeSalmonJobType(value){
+ const raw=typeof value==='object'&&value!==null?String(value.name||value.id||value.mode||value.label||''):String(value??'');
+ const code=raw.toUpperCase().replace(/[\s_-]/g,'');
+ if(/REGULAR/.test(code)||/レギュラー|通常/.test(raw))return '通常バイト';
+ if(/BIGRUN/.test(code)||/ビッグラン/.test(raw))return 'ビッグラン';
+ if(/TEAMCONTEST/.test(code)||/バイトチームコンテスト|バチコン/.test(raw))return 'バイトチームコンテスト';
+ return raw||'サーモンラン';
+}
+const salmonTypeName=normalizeSalmonJobType;
 async function query(id,variables,ctx,languageOverride=null){
  if(!ctx?.webServiceToken||!ctx?.bulletToken)throw Error("splatnet_tokens_missing");
  const language=languageOverride||ctx.language||"ja-JP",country=languageOverride?String(languageOverride).slice(-2):(ctx.country||"JP");
@@ -199,6 +207,17 @@ function mapSalmonDetail(summary,d){
  const record={...summary,detailPayload:d,date:date(x.playedTime,summary.date),stage:x.coopStage?.name||summary.stage,stageImage:x.coopStage?.image?.url||"",result:resultWave===null?"":resultWave===0?"成功":"失敗",resultWave,danger:x.dangerRate??null,dangerLevel:x.dangerRate??null,score:x.jobScore??x.jobPoint??null,jobScore:x.jobScore??null,jobPoint:x.jobPoint??null,jobRate:x.jobRate??null,rule:x.rule||summary.rule||"",supplyWeapons:asList(x.weapons).map(mapWeapon).filter(Boolean),afterGradePoint:x.afterGradePoint??null,jobBonus:x.jobBonus??null,smellMeter:x.smellMeter??null,scenarioCode:x.scenarioCode||"",scale:x.scale?{gold:x.scale.gold??null,silver:x.scale.silver??null,bronze:x.scale.bronze??null}:null,evaluation:x.afterGrade?.name||"",gold:x.myResult?.goldenDeliverCount??null,red:x.myResult?.deliverCount??null,teamGold,teamRed,rescue:x.myResult?.rescueCount??null,players:[...mine,...members],waves,bossResult:x.bossResult?.boss?.name||"",bossResultImage:x.bossResult?.boss?.image?.url||"",bossDefeated:!!x.bossResult?.hasDefeatBoss,bossStats,bosses,previousHistoryDetailId:x.previousHistoryDetail?.id||null,nextHistoryDetailId:x.nextHistoryDetail?.id||null,historyLinksAvailable:linksAvailable,historyLinkVersion:linksAvailable?2:1,detailStatus:"complete"};
  record.detailStatus=isCoopDetailIncomplete(record)?"partial":"complete";
  return record;
+}
+export function salmonSpecialNames(summary,detailPayload=null){
+ let record=summary||{};
+ if(detailPayload){try{record=mapSalmonDetail(record,detailPayload);}catch{record=summary||{};}}
+ const names=new Set(),add=value=>{
+  const raw=typeof value==='string'?value:value&&typeof value==='object'?(value.name||value.weaponName||value.label||value.id||''):'';
+  const name=String(raw||'').trim();if(name)names.add(name);
+ };
+ for(const player of Array.isArray(record.players)?record.players:[])add(player?.special??player?.specialWeapon??player?.assignedSpecial);
+ add(record.special);add(record.specialWeapon);
+ return [...names];
 }
 export {mapSalmonDetail};
 export function mapCoopPager(pagerData){

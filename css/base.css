@@ -1992,7 +1992,9 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 @media(max-width:380px){.list-load-more{min-width:190px;padding:10px 13px!important}}
 .iw3-kd-ratio.is-disconnected{color:var(--muted)!important;font-weight:900!important}
 
-/* Keep the date filter divider single and pin the apply/clear actions above the sheet edge. */
+/* The filter sheet has a fixed viewport height so its action buttons never shrink out of view. */
+.filter-sheet{height:82vh!important;height:min(82dvh,760px)!important;max-height:min(82dvh,760px)!important;box-sizing:border-box!important}
+.filter-sheet-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
 .filter-group[data-filter-group="date"]{border-bottom:0!important}
-.filter-sheet-actions{flex:0 0 auto!important;position:relative;z-index:2;background:var(--paper)!important}
-.filter-sheet-actions .filter-apply{display:block!important;visibility:visible!important;opacity:1!important;min-width:0}
+.filter-sheet-actions{display:flex!important;flex:0 0 auto!important;position:sticky;bottom:0;z-index:2;background:var(--paper)!important;border-top:1px solid var(--line)!important;padding-top:9px!important}
+.filter-sheet-actions .filter-apply{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 auto!important;min-width:0;min-height:44px!important}
