@@ -149,7 +149,7 @@ function mapBattleDetail(summary,d){
  const isMineTeam=team=>team?.isMyTeam===true||team?.isMyself===true||String(team?.teamType||team?.side||"").toUpperCase()==="MY"||asList(team?.players||team?.members).some(player=>player?.isMyself===true);
  const my=x.myTeam||teamCollection.find(isMineTeam)||{};
  const others=listedOther.length?listedOther:teamCollection.filter(team=>team!==my&&!isMineTeam(team));
- const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...asList(g.additionalGearPowers).map(v=>v?.name)].filter(Boolean)}:null;
+ const gearPower=v=>v?{name:v.name||v.id||"",image:v.image?.url||v.icon?.url||v.imageUrl||v.image_url||""}:null; const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[gearPower(g.primaryGearPower),...asList(g.additionalGearPowers).map(gearPower)].filter(Boolean)}:null;
  const playerStat=(p,keys)=>{for(const source of [p?.result,p?.stats,p?.battleResult,p?.playerResult,p])for(const key of keys){const value=source?.[key];if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value)))return Number(value);}return null;};
  const mapPlayer=(p,team,teamIndex,faction="",tricolorRole="")=>({
   name:p?.name||"",title:p?.byname||"",number:p?.nameId??p?.number??p?.playerNumber??p?.player_number??p?.profile?.nameId??p?.profile?.number??p?.player?.nameId??p?.player?.number??p?.playerInfo?.nameId??p?.playerInfo?.number??null,festGrade:p?.festGrade||"",isMyself:!!p?.isMyself,team,teamIndex,faction:faction||"",tricolorRole:tricolorRole||"",
