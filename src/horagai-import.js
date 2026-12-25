@@ -44,7 +44,8 @@ async function readEntry(file,entry){
  if(entry.method===0)raw=packed;
  else{
   if(typeof DecompressionStream==="undefined")throw Error("このブラウザーは圧縮ZIPの展開に対応していません");
-  raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+  try{raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();}
+  catch{throw Error("ZIP内のJSON検証に失敗しました");}
  }
  const bytes=new Uint8Array(raw);
  if(bytes.length!==entry.uncompressedSize||crc32(bytes)!==entry.crc)throw Error("ZIP内のJSON検証に失敗しました");
