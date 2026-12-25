@@ -313,7 +313,8 @@ function battleDetail(r){
    const weaponImage=weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url):'';
    const festCrownType=String(p.festDragonCert||'').toUpperCase();
    const crownType=/DOUBLE_DRAGON|333/.test(festCrownType)?'fest-333':/DRAGON|100/.test(festCrownType)?'fest-100':p.crown===true?'x-top500':'';
-   const crownMarkup=crownType?'<span class="iw3-battle-weapon-crown '+crownType+'" role="img" aria-label="'+(crownType==='fest-333'?'333倍マッチ勝利':crownType==='fest-100'?'100倍マッチ勝利':'Xマッチ上位500位')+'"><svg viewBox="0 0 36 28" aria-hidden="true"><path d="M3 6 10 13 17 3 24 13 33 6 29 23H7Z"/><path class="crown-base" d="M7 24H29V27H7Z"/>'+(crownType==='fest-333'?'<path class="crown-mark" d="M13 18h10"/>':crownType==='fest-100'?'<circle class="crown-mark" cx="18" cy="17" r="2"/>':'<path class="crown-mark" d="m14 17 3 3 6-7"/>')+'</svg></span>':'';
+   const crownAsset=crownType==='fest-333'?'crown-333.png':crownType==='fest-100'?'crown-100.png':crownType==='x-top500'?'crown-x-top500.png':'';
+   const crownMarkup=crownType?'<img class="iw3-battle-weapon-crown '+crownType+'" src="./assets/battle/'+crownAsset+'" alt="" role="img" aria-label="'+(crownType==='fest-333'?'333倍マッチ勝利':crownType==='fest-100'?'100倍マッチ勝利':'Xマッチ上位500位')+'">':'';
    const special=p.weapon?.specialWeapon||p.specialWeapon||p.special_weapon;
    const specialImage=special&&typeof special==='object'?(special.image||special.imageUrl||special.image_url):'';
    const title=p.title||p.epithet||'';
