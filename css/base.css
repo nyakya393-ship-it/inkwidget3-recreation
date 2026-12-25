@@ -1987,3 +1987,7 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-player-stats b{font-size:10px!important}
 }
 \n/* Align the defeated-boss heading with the other Salmon Run section headings. */\n.iw3-salmon-boss-section>.iw3-salmon-section-heading{text-align:left!important;justify-content:flex-start!important;color:var(--ink)!important;font-size:15px!important;font-weight:950!important;margin:18px 2px 9px!important}\n
+/* Center the load-more control and give it a visible outline on both history tabs. */
+.list-load-more{display:flex!important;width:max-content!important;max-width:100%;min-width:220px;justify-content:center!important;align-items:center!important;margin:18px auto 8px!important;padding:11px 18px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--paper)!important;color:var(--ink)!important;text-align:center!important;font-size:11px!important;font-weight:850!important;box-shadow:0 1px 2px #0000000a}
+@media(max-width:380px){.list-load-more{min-width:190px;padding:10px 13px!important}}
+.iw3-kd-ratio.is-disconnected{color:var(--muted)!important;font-weight:900!important}
