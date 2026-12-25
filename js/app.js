@@ -180,10 +180,10 @@ function recordRow(r,k){
  const myPaint=asPercent(r.myPercent??r.myTeam?.result?.paintRatio??r.result?.myTeam?.paintRatio),opponentPaint=asPercent(r.opponentPercent??r.opponentTeam?.result?.paintRatio??r.result?.opponentTeam?.paintRatio),paintTotal=(myPaint??0)+(opponentPaint??0),hasPaint=myPaint!==null&&opponentPaint!==null&&paintTotal>0;
  const isTurf=k==='battle'&&/ナワバリ|TURF/i.test([r.battleType,r.mode,r.rule,r.ruleName].filter(Boolean).join(' '));
  const isBankara=k==='battle'&&/バンカラ|BANKARA|CHALLENGE|OPEN/i.test(String(r.battleType||r.mode||''));
- const tricolorScore=isTricolor&&tricolorPaint.length===3&&tricolorPaint.every(v=>v!==null)?tricolorPaint.map(v=>v.toFixed(1)+'%').join(' / '):null;
+ const tricolorScore=isTricolor&&tricolorPaint.length===3&&tricolorPaint.every(v=>v!==null)?tricolorPaint.map(v=>v.toFixed(1)+'%').join(' - '):null;
  const score=k==='battle'
-  ?(isTricolor?(tricolorScore||'ー / ー / ー')
-   :isTurf?(myPaint!==null?myPaint.toFixed(1)+'%':'ー%')
+  ?(isTricolor?(tricolorScore||'ー - ー - ー')
+   :isTurf?'自分 '+(myPaint!==null?myPaint.toFixed(1)+'%':'ー%')+' - 相手 '+(opponentPaint!==null?opponentPaint.toFixed(1)+'%':'ー%')
    :isDraw?'ー'
    :(r.myCount!==undefined&&r.myCount!==null
      ?fmt(r.myCount)+'カウント - '+fmt(r.opponentCount)+'カウント'
