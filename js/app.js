@@ -988,16 +988,10 @@ function render(){document.documentElement.style.setProperty('--battle-record-he
 function back(){if(detail?.parent){detail=detail.parent;render();return;}if(detail){detail=null;render();window.scrollTo({top:listScrollTop,behavior:'auto'});return;}settings=false;render();}
 function downloadJSON(){const blob=new Blob([JSON.stringify({format:'InkWidget3',version:1,accountId:ACCOUNT,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='InkWidget3_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('バックアップを作成しました');}
 function setHoragaiProgress(progress){
- const panel=$('#sync-progress');if(!panel)return;
- panel.hidden=false;
  const percent=progress.total?Math.min(100,Math.round(progress.done/progress.total*100)):0;
- const title=panel.querySelector('[data-sync-title]'),value=panel.querySelector('[data-sync-percent]'),detail=panel.querySelector('[data-sync-detail]'),fill=panel.querySelector('.sync-progress-fill');
- if(title)title.textContent='ほらがいべいのバックアップを読み込んでいます';
- if(value)value.textContent=percent+'%';
- if(detail)detail.textContent=progress.stage+' '+progress.done+'/'+progress.total;
- if(fill)fill.style.width=percent+'%';
+ updateSyncProgress(percent,'ほらがいべいのバックアップを読み込んでいます',progress.stage+' '+progress.done+'/'+progress.total);
 }
-function hideHoragaiProgress(){const panel=$('#sync-progress');if(panel)panel.hidden=true;}
+function hideHoragaiProgress(){hideSyncProgress();}
 function mergeImportedValue(existing,incoming,key=''){
  const empty=value=>value===null||value===undefined||value===''||(Array.isArray(value)&&value.length===0);
  if(key==='detailStatus'&&existing!=='complete'&&incoming==='complete')return incoming;
