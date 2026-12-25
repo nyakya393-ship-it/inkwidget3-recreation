@@ -997,7 +997,7 @@ function mergeImportedValue(existing,incoming,key=''){
  if(key==='detailStatus'&&existing!=='complete'&&incoming==='complete')return incoming;
  if(empty(existing))return incoming;
  if(incoming===null||incoming===undefined)return existing;
- if(Array.isArray(existing)&&Array.isArray(incoming)){const out=[...existing];incoming.forEach((value,index)=>{if(index<out.length)out[index]=mergeImportedValue(out[index],value);else out.push(value);});return out;}
+ if(Array.isArray(existing)&&Array.isArray(incoming))return existing.length?existing:incoming;
  if(existing&&incoming&&typeof existing==='object'&&typeof incoming==='object'&&!Array.isArray(existing)&&!Array.isArray(incoming)){
   const out={...existing};for(const [name,value] of Object.entries(incoming))out[name]=mergeImportedValue(existing[name],value,name);return out;
  }
