@@ -426,6 +426,7 @@ function salmonDetail(r){
  const specialJob=!!(r.isBigRun||r.isTeamContest)||/BIG[_\s-]*RUN|BIGRUN|TEAM[_\s-]*CONTEST|ビッグラン|バチコン|バイトチームコンテスト/i.test(jobType+' '+String(r.eventType||''));
  const waves=rawWaves.slice(0,specialJob?5:4);
  const success=/成功|クリア|clear|success/i.test(String(r.result||''));
+ const failure=/失敗|failed|failure|lose|敗北/i.test(String(r.result||''));
  const num=(...values)=>{for(const v of values)if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);return null;};
  const first=(obj,keys)=>{for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=='')return obj[k];return null;};
  const label=x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.weaponName||x.label||x.title||'—'):'—');
@@ -433,7 +434,7 @@ function salmonDetail(r){
  const image=(url,cls)=>url?'<img class="'+cls+'" src="'+esc(url)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
  const players=listSalmonPlayers(r);
  const stageImage=img(r.stageImage||r.stageImageUrl||r.stageThumbnail||r.stage?.image||r.stage?.imageUrl);
- const resultLabel=success?'CLEAR!!':String(r.result||'');
+ const resultLabel=success?'Clear!!':failure?'Failure':String(r.result||'');
  const stageName=first(r,['stageName','stage'])||'ステージ情報なし';
  const dateText=r.date?formatBattleDate(r.date):'';
  const rawHazard=num(r.danger,r.dangerRate,r.hazardLevel,r.danger_level);
