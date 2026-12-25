@@ -1716,3 +1716,57 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 /* Final Salmon Run visual corrections: remove the gray wave-egg band. */
 .iw3-salmon-wave-eggs{background:transparent!important;padding-top:4px!important}
 .iw3-salmon-wave-eggs:before{display:none!important;content:none!important}
+
+
+/* Final requested Salmon Run corrections: mirror Battle score bar geometry,
+   keep the danger fill proportional, use black special tiles, and remove the egg band. */
+.iw3-salmon-danger-bar{
+  height:43px!important;
+  background:transparent!important;
+  border-radius:0 0 15px 15px!important;
+}
+.iw3-salmon-danger-bar>i{
+  width:auto!important;
+  flex:0 0 auto;
+  min-width:0;
+  height:100%;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  overflow:hidden;
+  padding:0 clamp(2px,1.2vw,8px);
+  border-radius:0 0 0 15px;
+  background:#f28a24!important;
+}
+.iw3-salmon-danger-bar>i:last-child{border-bottom-right-radius:15px}
+.iw3-salmon-danger-bar>i>b{
+  color:#fff;
+  font-size:18px;
+  font-weight:950;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  text-shadow:none;
+}
+.iw3-salmon-wave-specials .iw3-salmon-weapon-icon{
+  background:#000!important;
+  border-radius:5px!important;
+}
+.iw3-salmon-wave-eggs{
+  background:transparent!important;
+  padding-top:4px!important;
+}
+.iw3-salmon-wave-eggs:before{
+  display:none!important;
+  content:none!important;
+}
+.iw3-salmon-stat-icon{width:22px;height:22px}
+.iw3-salmon-player-stats .iw3-salmon-stat-icon{width:19px;height:19px}
+.iw3-salmon-wave-egg-icon{width:23px;height:23px}
+@media(max-width:480px){
+  .iw3-salmon-player-stats .iw3-salmon-stat-icon{width:18px;height:18px}
+}
+@media(max-width:390px){
+  .iw3-salmon-danger-bar{height:39px!important}
+  .iw3-salmon-danger-bar>i>b{font-size:15px}
+}
