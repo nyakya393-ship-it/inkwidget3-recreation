@@ -1042,3 +1042,5 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .player-detail-inline-heading>b{font-size:15px;font-weight:900;text-align:center}
 .player-detail-inline-heading>.mini-icon{position:absolute;right:0;top:0}
 @media(max-width:520px){.player-detail-overlay{padding:10px 8px 18px}.player-detail-overlay-panel{max-height:calc(100dvh - 28px);padding:10px;border-radius:12px}}
+
+.player-detail-overlay-backdrop{position:fixed;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:default;z-index:0}.player-detail-overlay-panel{position:relative;z-index:1}
