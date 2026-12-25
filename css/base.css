@@ -1897,3 +1897,8 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 /* Center incomplete Salmon Run WAVE groups around the horizontal midpoint. */
 .iw3-salmon-wave-grid.one-wave{grid-template-columns:minmax(0,1fr)!important;width:27%!important;max-width:215px!important;margin-left:auto!important;margin-right:auto!important}
 .iw3-salmon-wave-grid.two-waves{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:54%!important;max-width:430px!important;margin-left:auto!important;margin-right:auto!important}
+
+
+/* Rescue stat uses its supplied horizontal rectangular artwork; enlarge without squashing. */
+.iw3-salmon-player-stats .iw3-salmon-rescue-icon{width:29px;height:19px;object-fit:contain;flex:0 0 auto}
+@media(max-width:480px){.iw3-salmon-player-stats .iw3-salmon-rescue-icon{width:25px;height:17px}}
