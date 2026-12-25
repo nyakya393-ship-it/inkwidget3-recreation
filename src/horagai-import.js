@@ -3,6 +3,7 @@ import {mapHoragaiBattleDetail,mapHoragaiCoopDetail} from "./splatnet.js";
 const MAX_ARCHIVE_BYTES=1024*1024*1024;
 const MAX_TOTAL_UNCOMPRESSED=1024*1024*1024;
 const MAX_ENTRY_BYTES=32*1024*1024;
+const MAX_COMPRESSED_ENTRY_BYTES=64*1024*1024;
 const MAX_ENTRIES=20000;
 const decoder=new TextDecoder();
 const crcTable=(()=>{const table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);table[n]=c>>>0;}return table;})();
@@ -27,7 +28,7 @@ async function directory(file){
   if(flags&1)throw Error("暗号化ZIPには対応していません");
   if(startDisk||compressedSize===0xffffffff||uncompressedSize===0xffffffff||localOffset===0xffffffff)throw Error("未対応のZIP形式です");
   if(method!==0&&method!==8)throw Error("未対応のZIP圧縮方式です");
-  if(uncompressedSize>MAX_ENTRY_BYTES||(total+=uncompressedSize)>MAX_TOTAL_UNCOMPRESSED)throw Error("ZIP展開後のデータが上限を超えています");
+  if(uncompressedSize>MAX_ENTRY_BYTES||compressedSize>MAX_COMPRESSED_ENTRY_BYTES||(total+=uncompressedSize)>MAX_TOTAL_UNCOMPRESSED)throw Error("ZIP内のファイルサイズが上限を超えています");
   if(name.startsWith("__MACOSX/")||name.endsWith("/")||!name.toLowerCase().endsWith(".json"))continue;
   entries.push({name,flags,method,crc,compressedSize,uncompressedSize,localOffset});
  }
