@@ -437,7 +437,7 @@ test("Legend Salmon Run evaluation keeps raw points while the bar is capped at 1
 test("Salmon Run detail uses four job-type icons and keeps uniforms out of player rows",async()=>{
  const fs=await import("node:fs/promises");
  const app=await fs.readFile(new URL("../js/app.js",import.meta.url),"utf8");
- for(const asset of ["regular.svg","big-run.svg","team-contest.svg","private.svg"])assert.ok(app.includes("salmon-run/"+asset));
+ for(const asset of ["regular.png","big-run.png","team-contest.png","private.png"])assert.ok(app.includes("salmon-run/"+asset));
  const detail=app.slice(app.indexOf("function salmonDetail(r){"),app.indexOf("function avg(rows,k)"));
  assert.match(detail,/jobModeIcon/);
  assert.doesNotMatch(detail,/const suitTag=/);
