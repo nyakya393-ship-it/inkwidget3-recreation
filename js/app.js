@@ -382,7 +382,7 @@ function playerDetail(p){
   return '<div class="player-equipment-gear"><div class="player-equipment-gear-image">'+imageOrIcon(image(item),'checkroom')+'</div><div class="player-equipment-powers">'+powerIcon(primary,'is-primary')+subs.map(x=>powerIcon(x,'is-sub')).join('')+'</div></div>';
  }).join('');
  const gearSection=!isSalmon?'<div class="player-equipment-section"><div class="player-equipment-heading">そうびしていたギア</div><div class="player-equipment-gear-grid">'+gearCards+'</div></div>':'';
- const salmonFields=[['金イクラ',pick(p,['gold','goldEggs','goldenEggs','golden_eggs']),'egg'],['赤イクラ',pick(p,['red','redEggs','powerEggs','red_eggs']),'water_drop'],['救助数',pick(p,['rescue','rescues','revive','revives']),'favorite'],['デス数',pick(p,['death','deaths']),'close']];
+ const salmonFields=[['金イクラ',pick(p,['gold']),'egg'],['赤イクラ',pick(p,['red']),'water_drop'],['救助数',pick(p,['rescue']),'favorite'],['デス数',pick(p,['death']),'close']];
  const boss=p.bosses||p.bossCounts||p.bossDefeats||{};
  const bossEntries=boss&&typeof boss==='object'&&!Array.isArray(boss)?Object.entries(boss):[];
  const personalBoss=pick(p,['bossCount','bossKills','defeatedBosses']);
