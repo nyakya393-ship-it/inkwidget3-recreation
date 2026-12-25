@@ -55,7 +55,7 @@ function canonicalBattleHistoryId(id,modeId){
   return mode?btoa(decoded.replace("RECENT",mode)):id;
  }catch{return id;}
 }
-const salmonTypeName=v=>({REGULAR:"通常",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
+const salmonTypeName=v=>({REGULAR:"通常バイト",BIG_RUN:"ビッグラン",TEAM_CONTEST:"バイトチームコンテスト"}[String(v||"").toUpperCase()]||String(v||"サーモンラン"));
 async function query(id,variables,ctx,languageOverride=null){
  if(!ctx?.webServiceToken||!ctx?.bulletToken)throw Error("splatnet_tokens_missing");
  const language=languageOverride||ctx.language||"ja-JP",country=languageOverride?String(languageOverride).slice(-2):(ctx.country||"JP");
