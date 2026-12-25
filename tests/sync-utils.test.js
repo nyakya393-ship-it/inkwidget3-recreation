@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete} from "../src/sync-utils.js";
+import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete,normalizePaintPercent} from "../src/sync-utils.js";
 import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapCoopPager,mapSalmonDetail,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are passed through unchanged as opaque Relay IDs",()=>{
@@ -364,4 +364,14 @@ test("Battle detail uses GraphQL partial data when optional fields report errors
   assert.equal(result[0].players.length,8);
   assert.equal(result[0].result,"WIN");
  }finally{global.fetch=originalFetch;}
+});
+
+
+test("paint ratios accept both fractional ratios and percentage values without multiplying percentages twice",()=>{
+ assert.equal(normalizePaintPercent(0.421),42.1);
+ assert.equal(normalizePaintPercent(42.1),42.1);
+ assert.equal(normalizePaintPercent(1),100);
+ assert.equal(normalizePaintPercent(null),null);
+ assert.equal(normalizePaintPercent("not-a-number"),null);
+ assert.equal(normalizePaintPercent(125),100);
 });

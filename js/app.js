@@ -164,7 +164,8 @@ function recordRow(r,k){
  const label=k==='battle'?[r.battleType||r.mode,r.rule].filter(Boolean).join(' ・ '):[r.type||r.jobType||r.mode,r.danger!==undefined&&r.danger!==null?'危険度 '+fmt(r.danger)+'%':null].filter(Boolean).join(' ・ ');
  const gold=own?(own.gold??own.goldEggs??own.goldenEggs??own.golden_eggs):null;
  const red=own?(own.red??own.redEggs??own.powerEggs??own.red_eggs):null;
- const score=k==='battle'?(r.myPercent!==undefined&&r.myPercent!==null?fmt(r.myPercent)+'% : '+fmt(r.opponentPercent)+'%':(r.myCount!==undefined&&r.myCount!==null?fmt(r.myCount)+' - '+fmt(r.opponentCount):(r.kill!==undefined&&r.kill!==null?'K '+fmt(r.kill)+' / D '+fmt(r.death):'—'))):(gold!==null&&gold!==undefined?fmt(gold)+' 金イクラ':'—');
+ const myPaint=Number(r.myPercent),opponentPaint=Number(r.opponentPercent),paintTotal=myPaint+opponentPaint,hasPaint=r.myPercent!==null&&r.myPercent!==undefined&&r.opponentPercent!==null&&r.opponentPercent!==undefined&&Number.isFinite(myPaint)&&Number.isFinite(opponentPaint)&&paintTotal>0;
+ const score=k==='battle'?(hasPaint?(myPaint/paintTotal*100).toFixed(1)+'% : '+(opponentPaint/paintTotal*100).toFixed(1)+'%':(r.myCount!==undefined&&r.myCount!==null?fmt(r.myCount)+' - '+fmt(r.opponentCount):(r.kill!==undefined&&r.kill!==null?'K '+fmt(r.kill)+' / D '+fmt(r.death):'—'))):(gold!==null&&gold!==undefined?fmt(gold)+' 金イクラ':'—');
  const secondary=k==='battle'?'K '+fmt(r.kill)+'　D '+fmt(r.death)+'　SP '+fmt(r.specials):'WAVE '+(Array.isArray(r.waves)?r.waves.length:'—')+'　赤イクラ '+fmt(red);
  const weapon=k==='battle'?battleWeaponInfo(r):null;
  const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
@@ -253,11 +254,13 @@ function battleDetail(r){
  const leftWidth=total?leftNum/total*100:0;
  const rightWidth=total?rightNum/total*100:0;
  const tricolor=Array.isArray(r.teamPaint)&&r.teamPaint.length>=3&&r.teamPaint.every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v)));
+ const tricolorValues=tricolor?r.teamPaint.slice(0,3).map(v=>Math.max(0,Number(v)||0)):[];
+ const tricolorTotal=tricolorValues.reduce((sum,value)=>sum+value,0);
  const knockoutFlag=r.isKnockout===true||r.knockout===true||r.knockout===1||r.is_knockout===true||/ノックアウト|KNOCKOUT/i.test(result);
  const knockout= !percent&&!tricolor&&(knockoutFlag||((leftNum===100||rightNum===100)&&(win||lose)));
  const winnerColor=win?myColor:lose?enemyColor:null;
- const leftLabel=knockout?'':fmt(left)+(percent?'%':'カウント');
- const rightLabel=knockout?'':fmt(right)+(percent?'%':'カウント');
+ const leftLabel=knockout?'':percent?(total?(leftNum/total*100).toFixed(1):'0.0')+'%':fmt(left)+'カウント';
+ const rightLabel=knockout?'':percent?(total?(rightNum/total*100).toFixed(1):'0.0')+'%':fmt(right)+'カウント';
  const knockoutLabel=knockout&&winnerColor
   ?'<b class="iw3-battle-knockout" style="'+(win?'left:0':'right:0')+';background:'+winnerColor+'">ノックアウト！</b>':'';
  const leftSegment=leftNum>0
@@ -265,7 +268,7 @@ function battleDetail(r){
  const rightSegment=rightNum>0
   ?'<i style="width:'+rightWidth+'%;background:'+enemyColor+'"><b>'+rightLabel+'</b></i>':'';
  const score=tricolor
-  ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+r.teamPaint.slice(0,3).map((v,i)=>Number(v)>0?'<i style="width:'+Math.max(0,Math.min(100,Number(v)||0))+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+fmt(v)+'%</b></i>':'').join('')+'</div>'
+  ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+tricolorValues.map((v,i)=>{const width=tricolorTotal>0?v/tricolorTotal*100:0;return width>0?'<i style="width:'+width+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+width.toFixed(1)+'%</b></i>':'';}).join('')+'</div>'
   :hasScore?'<div class="iw3-battle-score-bar">'+
    leftSegment+rightSegment+knockoutLabel+'</div>':'';
  const roster=players.length?teams.map((team,t)=>{
@@ -377,6 +380,7 @@ function salmonDetail(r){
  const success=/成功|クリア/i.test(String(r.result||''));
  const num=(...values)=>{for(const v of values)if(v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v)))return Number(v);return null;};
  const first=(obj,keys)=>{for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=='')return obj[k];return null;};
+ const label=x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.weaponName||x.label||x.title||'—'):'—');
  const players=listSalmonPlayers(r);
  const playerRow=(p,wi,pi)=>{const weapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]),special=first(p,['special','specialWeapon','assignedSpecial']),defeated=num(p.defeatEnemyCount,p.enemyDefeats,p.totalEnemyDefeats),stats=[['egg',first(p,['gold','goldEggs','goldenEggs','golden_eggs'])],['water_drop',first(p,['red','redEggs','powerEggs','red_eggs'])],['favorite',first(p,['rescue','rescues','revive','revives'])],['close',first(p,['revives','deaths'])]],tags=[...weapons.map(x=>'<span class="ikaring-player-tag">'+fmt(label(x))+'</span>'),...(special?['<span class="ikaring-player-tag special">'+fmt(label(special))+'</span>']:[])].join('');return '<button class="ikaring-result-player" data-job-wave-player="'+wi+':'+pi+'"><span class="ikaring-result-player-main"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b><small>'+(defeated!==null?'シャケ撃破数 '+fmt(defeated):'プレイヤー成績')+'</small></span><span class="ikaring-result-equipment">'+(tags||'<span class="ikaring-player-tag">ブキ情報なし</span>')+'</span><span class="ikaring-result-stats">'+stats.map(([ic,v])=>'<span>'+icon(ic)+'<b>'+fmt(v)+'</b></span>').join('')+'</span></button>';};
  const topMetrics=[['バイトスコア',first(r,['score','jobScore','job_score'])],['評価レート',first(r,['evaluation','rating','grade'])],['クリアボーナス',first(r,['clearBonus','clear_bonus','bonus'])]].filter(x=>x[1]!==null);

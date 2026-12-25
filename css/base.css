@@ -906,3 +906,12 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 
 /* Acquisition audit: display persisted, verified record counts. */
 .sync-audit-card{margin:12px 0 18px;padding:14px 16px}.sync-audit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.sync-audit-heading>b{font-size:15px}.sync-audit-status{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--surface-2,#eee);color:var(--text,#222)}.sync-audit-status.partial,.sync-audit-status.failed{background:#fff0d8;color:#925500}.sync-audit-status.complete{background:#e3f5e9;color:#176b37}.sync-audit-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid var(--border,#ddd);font-size:13px}.sync-audit-row span{color:var(--muted,#666)}.sync-audit-row b{text-align:right;font-variant-numeric:tabular-nums}.sync-audit-error{display:block;margin-top:8px;color:#b42318}.sync-audit-updated{display:block;margin-top:9px;color:var(--muted,#777);font-size:11px}
+
+
+/* Keep Turf War and Tricolor percentage bars inside the stage image. */
+.iw3-battle-stage-visual{overflow:hidden;max-width:100%;min-width:0}
+.iw3-battle-stage-score{width:100%;max-width:100%;min-width:0;overflow:hidden}
+.iw3-battle-score-bar{width:100%;max-width:100%;min-width:0;display:flex;flex-wrap:nowrap;overflow:hidden;box-sizing:border-box}
+.iw3-battle-score-bar>i{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;padding:0 clamp(2px,1.2vw,8px)}
+.iw3-battle-score-bar-three>i{justify-content:center}
+.iw3-battle-score-bar-three>i>b{font-size:clamp(9px,2.6vw,14px);white-space:nowrap;overflow:hidden;text-overflow:clip}

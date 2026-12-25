@@ -67,3 +67,12 @@ export function isCoopDetailIncomplete(item){
  const missingJobInfo=!String(item.stage||"").trim()||item.resultWave===null||item.resultWave===undefined||item.danger===null||item.danger===undefined;
  return missingPlayers||missingWaves||missingJobInfo;
 }
+
+
+export function normalizePaintPercent(value){
+ if(value===null||value===undefined||value==="")return null;
+ const number=Number(value);
+ if(!Number.isFinite(number))return null;
+ const percent=number>=0&&number<=1?number*100:number;
+ return Math.max(0,Math.min(100,percent));
+}
