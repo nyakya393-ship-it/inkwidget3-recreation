@@ -777,8 +777,8 @@ async function syncGameData(silent=false){
   if(!await saveAll()){data=previous;return false;}
   const MAX_BATTLE_DETAILS_PER_SYNC=2000,MAX_COOP_DETAILS_PER_SYNC=2000;
   let detailFailures=0,stopBattleDetails=false,stopCoopDetails=false,battleDetailsFetched=0,coopDetailsFetched=0;
-  updateSyncProgress(20,'履歴を保存しました','不足している詳細と前後の履歴を取得しています');
-  const battleQueue=data.battles.filter(item=>needsBattleDetail(item)||(item?.detailStatus==='complete'&&item.historyLinkVersion!==2)||!data.battleDetails?.[String(item.id)]).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  updateSyncProgress(20,'履歴を保存しました','データが不足している記録の詳細だけを取得しています');
+  const battleQueue=data.battles.filter(item=>needsBattleDetail(item)).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
   const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
   while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopBattleDetails){
@@ -817,7 +817,7 @@ async function syncGameData(silent=false){
   }
   const battleHistoryContinuation=battleQueue.length>0;
   // Salmon Run details are processed independently; one battle failure must not skip them.
-  const coopQueue=data.jobs.filter(item=>needsCoopDetail(item)||(item?.detailStatus==='complete'&&item.historyLinkVersion!==2)||!data.coopDetails?.[String(item.id)]).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  const coopQueue=data.jobs.filter(item=>needsCoopDetail(item)).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedCoopIds=new Set(coopQueue.map(item=>String(item.id)));
   const knownCoopIds=new Set(data.jobs.map(item=>String(item.id)));
   while(coopQueue.length&&coopDetailsFetched<MAX_COOP_DETAILS_PER_SYNC&&!stopCoopDetails){
