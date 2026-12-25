@@ -205,7 +205,7 @@ function recordRow(r,k){
   const status=clear?'Clear!!':failed?'Failure':resultLabel;
   const evaluation=r.evaluation||r.afterGrade?.name||r.grade?.name||r.grade||'';
   const evaluationPoints=r.afterGradePoint;
-  const rankLine=[evaluation,evaluationPoints!==undefined&&evaluationPoints!==null&&evaluationPoints!==''?'評価ポイント '+fmt(evaluationPoints):''].filter(Boolean).join(' ');
+  const rankLine=[evaluation,evaluationPoints!==undefined&&evaluationPoints!==null&&evaluationPoints!==''?fmt(evaluationPoints):''].filter(Boolean).join(' ');
   const danger=r.danger??r.dangerLevel;
   const dangerText=danger!==undefined&&danger!==null&&danger!==''?String(Number.isFinite(Number(danger))?Number(danger):danger):'';
   const detailLine=[salmonTypeLabel(r),dangerText!==''?'危険度 '+fmt(dangerText)+'%':null].filter(Boolean).join(' ・ ');
