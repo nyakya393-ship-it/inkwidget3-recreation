@@ -172,7 +172,14 @@ function recordRow(r,k){
  const isTurf=k==='battle'&&/ナワバリ|TURF/i.test(String(r.battleType||r.mode||r.rule||''));
  const isBankara=k==='battle'&&/バンカラ|BANKARA|CHALLENGE|OPEN/i.test(String(r.battleType||r.mode||''));
  const tricolorScore=isTricolor&&tricolorPaint.length===3&&tricolorPaint.every(v=>v!==null)?tricolorPaint.map(v=>v.toFixed(1)+'%').join(' / '):null;
- const score=k==='battle'?(isDraw?'ー':isTricolor?(tricolorScore||'ー / ー / ー'):isTurf&&hasPaint?(myPaint/paintTotal*100).toFixed(1)+'% : '+(opponentPaint/paintTotal*100).toFixed(1)+'%':(r.myCount!==undefined&&r.myCount!==null?fmt(r.myCount)+'カウント - '+fmt(r.opponentCount)+'カウント:(r.kill!==undefined&&r.kill!==null?'K '+fmt(r.kill)+' / D '+fmt(r.death):'—'))):(gold!==null&&gold!==undefined?fmt(gold)+' 金イクラ':'—');
+ const score=k==='battle'
+  ?(isDraw?'ー'
+   :isTricolor?(tricolorScore||'ー / ー / ー')
+   :isTurf&&hasPaint?(myPaint/paintTotal*100).toFixed(1)+'% : '+(opponentPaint/paintTotal*100).toFixed(1)+'%'
+   :(r.myCount!==undefined&&r.myCount!==null
+     ?fmt(r.myCount)+'カウント - '+fmt(r.opponentCount)+'カウント'
+     :(r.kill!==undefined&&r.kill!==null?'K '+fmt(r.kill)+' / D '+fmt(r.death):'—')))
+  :(gold!==null&&gold!==undefined?fmt(gold)+' 金イクラ':'—');
  const secondary=k==='battle'?'':'WAVE '+(Array.isArray(r.waves)?r.waves.length:'—')+'　赤イクラ '+fmt(red);
  const weapon=k==='battle'?battleWeaponInfo(r):null;
  const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
