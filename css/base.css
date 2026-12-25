@@ -1795,3 +1795,57 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 @media(max-width:390px){
   .iw3-salmon-danger-bar{height:39px!important}
 }
+
+
+/* Use the entire dark panel below the Salmon Run stage image as the danger graph. */
+.iw3-salmon-danger-strip{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:min(94%,760px)!important;
+  height:62px!important;
+  min-height:62px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:0 0 16px 16px!important;
+  background:#15191f!important;
+  box-shadow:none!important;
+}
+.iw3-salmon-danger-info{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+}
+.iw3-salmon-danger-bar{
+  display:flex!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0 0 16px 16px!important;
+  background:#15191f!important;
+}
+.iw3-salmon-danger-bar>i{
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:100%!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  border-radius:0!important;
+  background:#f28a24!important;
+}
+.iw3-salmon-danger-bar>i>b{
+  font-size:clamp(16px,3vw,22px)!important;
+  line-height:1!important;
+}
+@media(max-width:430px){
+  .iw3-salmon-danger-strip{width:100%!important;height:58px!important;min-height:58px!important;border-radius:0 0 13px 13px!important}
+  .iw3-salmon-danger-bar{border-radius:0 0 13px 13px!important}
+}
