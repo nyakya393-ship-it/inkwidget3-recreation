@@ -44,7 +44,7 @@ test("Horagai Bay ZIP entries are CRC-checked before JSON import",async()=>{
  const file=zipFile([{name:"battles/1.json",value:battle}]);
  Object.defineProperty(file,"name",{value:"corrupt.zip"});
  const bytes=new Uint8Array(await file.arrayBuffer());
- bytes[31]^=1;
+ bytes[30+encoder.encode("battles/1.json").length]^=1;
  const corrupt=new Blob([bytes],{type:"application/zip"});
  Object.defineProperty(corrupt,"name",{value:"corrupt.zip"});
  await assert.rejects(()=>readHoragaiBayBackup(corrupt),/JSON検証/);
