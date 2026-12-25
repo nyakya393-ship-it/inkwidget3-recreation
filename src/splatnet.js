@@ -166,7 +166,7 @@ function mapBattleDetail(summary,d){
   badges:asList(p?.nameplate?.badges).map(b=>({name:b?.id||"",image:b?.image?.url||""})),
   gear:{head:gearItem(p?.headGear),clothes:gearItem(p?.clothingGear),shoes:gearItem(p?.shoesGear)},
   kill:playerStat(p,["kill","kills","killCount","splatCount"]),assist:playerStat(p,["assist","assists","assistCount"]),death:playerStat(p,["death","deaths","deathCount"]),specials:playerStat(p,["special","specials","specialCount","specialCountUsed","specialsUsed"]),
-  ultraSignal:p?.result?.noroshiTry??null,paint:playerStat(p,["paint","paintPoint","paintPoints","paintPointCount"]),isDisconnected:p?.isDisconnected===true||p?.disconnected===true||String(p?.connectionState||p?.status||"").toUpperCase()==="DISCONNECTED"
+  ultraSignal:p?.result?.noroshiTry??p?.noroshiTry??p?.stats?.noroshiTry??p?.battleResult?.noroshiTry??p?.playerResult?.noroshiTry??null,paint:playerStat(p,["paint","paintPoint","paintPoints","paintPointCount"]),isDisconnected:p?.isDisconnected===true||p?.disconnected===true||String(p?.connectionState||p?.status||"").toUpperCase()==="DISCONNECTED"
  });
  const myPlayers=asList(my.players||my.members).map(p=>mapPlayer(p,"my",0,my.festTeamName||"",my.tricolorRole||""));
  const mappedOthers=others.map((team,index)=>({result:{score:team.result?.score??null,paintRatio:team.result?.paintRatio??null},color:color(team.color),faction:team.festTeamName||"",tricolorRole:team.tricolorRole||"",players:asList(team.players||team.members).map(p=>mapPlayer(p,"opponent",index+1,team.festTeamName||"",team.tricolorRole||""))}));
