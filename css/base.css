@@ -1700,3 +1700,11 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-danger-bar{height:39px}
  .iw3-salmon-danger-bar>i>b{font-size:15px}
 }
+
+
+/* Salmon Run detail refinements: integer points, neutral danger gauge,
+   larger player weapon icons, and a theme-independent black special tile. */
+.iw3-salmon-danger-bar>i{width:100%!important;background:#8b929b!important;border-radius:0 0 15px 15px}
+.iw3-salmon-player-tag,.iw3-salmon-player-tag.special{flex:0 0 44px;width:44px;max-width:44px;min-width:44px;height:44px}
+.iw3-salmon-player-tag.special{background:#000!important;color:#fff}
+@media(max-width:480px){.iw3-salmon-player-tag,.iw3-salmon-player-tag.special{flex-basis:36px;width:36px;max-width:36px;min-width:36px;height:36px}}
