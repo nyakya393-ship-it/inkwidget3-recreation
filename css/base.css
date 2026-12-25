@@ -1225,3 +1225,9 @@ body:not(.dark) .player-detail-footer-close{background:#d3d7dd!important;color:#
 body:not(.dark) .player-equipment-power,
 body:not(.dark) .player-equipment-sub,
 body:not(.dark) .player-equipment-special{background:#171a20}
+
+/* Reduce player nameplate badges to two-thirds of their previous size. */
+.player-detail-profile .player-nameplate-badge{width:32px!important;height:32px!important}
+@media(max-width:600px){
+ .player-detail-profile .player-nameplate-badge{width:clamp(20px,4vw,29px)!important;height:clamp(20px,4vw,29px)!important}
+}
