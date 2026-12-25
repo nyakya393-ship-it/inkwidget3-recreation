@@ -7,7 +7,7 @@ const MAX_ENTRIES=20000;
 const decoder=new TextDecoder();
 const crcTable=(()=>{const table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);table[n]=c>>>0;}return table;})();
 function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
-function safeName(name){return !!name&&!name.startsWith("/")&&!name.includes("\\")&&!name.split("/").some(x=>x===".."||x==="")&&!/^[A-Za-z]:/.test(name);}
+function safeName(name){const path=name?.endsWith("/")?name.slice(0,-1):name;return !!path&&!path.startsWith("/")&&!path.includes("\\")&&!path.split("/").some(x=>x===".."||x==="")&&!/^[A-Za-z]:/.test(path);}
 async function directory(file){
  if(file.size>MAX_ARCHIVE_BYTES)throw Error("ZIPファイルが1GBを超えています");
  const tailStart=Math.max(0,file.size-65557),tail=new Uint8Array(await file.slice(tailStart).arrayBuffer()),tv=new DataView(tail.buffer);let end=-1;
