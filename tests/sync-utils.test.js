@@ -479,7 +479,7 @@ test("battle player row renders distinct Festival and X Match crowns above the w
 });
 
 import {readFileSync} from "node:fs";
-test("Salmon Run history uses a three-column result, stage and egg summary layout",()=>{
+test("Salmon Run history uses neutral list rows and shares battle row height",()=>{
  const app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8");
  const css=readFileSync(new URL("../css/base.css",import.meta.url),"utf8");
  assert.match(app,/salmon-history-record/);
@@ -487,6 +487,9 @@ test("Salmon Run history uses a three-column result, stage and egg summary layou
  assert.match(app,/Failure/);
  assert.match(app,/golden-egg\.png/);
  assert.match(app,/power-egg\.png/);
- assert.match(css,/\.salmon-history-record\.is-clear/);
- assert.match(css,/\.salmon-history-record\.is-failure/);
+ assert.match(app,/バトル・サーモンラン一覧の縦幅/);
+ assert.doesNotMatch(app,/バトル一覧の横幅|battle-record-width/);
+ assert.match(app,/html\+=recordRow\(r,k\)/);
+ assert.match(css,/\.battle-record-list \.salmon-history-record\{[^}]*height:var\(--battle-record-height,55px\)/);
+ assert.match(css,/\.battle-record-list \.salmon-history-record\.is-clear,[^}]*background:var\(--paper\)/);
 });
