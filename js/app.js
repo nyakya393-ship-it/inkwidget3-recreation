@@ -206,12 +206,13 @@ function recordRow(r,k){
   const clear=win,failed=lose;
   const status=clear?'Clear!!':failed?'Failure':resultLabel;
   const evaluation=r.evaluation||r.afterGrade?.name||r.grade?.name||r.grade||'';
-  const jobScore=r.jobScore??r.jobPoint??r.score;
-  const rankLine=[evaluation,jobScore!==undefined&&jobScore!==null&&jobScore!==''?fmt(jobScore):''].filter(Boolean).join(' ');
+  const evaluationPoints=r.afterGradePoint;
+  const rankLine=[evaluation,evaluationPoints!==undefined&&evaluationPoints!==null&&evaluationPoints!==''?'評価ポイント '+fmt(evaluationPoints):''].filter(Boolean).join(' ');
   const danger=r.danger??r.dangerLevel;
-  const detailLine=[salmonTypeLabel(r),danger!==undefined&&danger!==null?'危険度 '+fmt(danger)+'%':null].filter(Boolean).join(' ・ ');
-  const egg=(asset,value,label)=>'<span class="salmon-history-egg"><img src="./assets/'+asset+'" alt="" loading="lazy"><b>'+fmt(value)+'</b><small>'+label+'</small></span>';
-  return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(stage||'ステージ不明')+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong>'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold,'金イクラ')+egg('salmon-run/power-egg.png',red,'赤イクラ')+'</span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
+  const dangerText=danger!==undefined&&danger!==null&&danger!==''?String(Number.isFinite(Number(danger))?Number(danger):danger):'';
+  const detailLine=[salmonTypeLabel(r),dangerText!==''?'危険度 '+fmt(dangerText)+'%':null].filter(Boolean).join(' ・ ');
+  const egg=(asset,value)=>'<span class="salmon-history-egg"><img src="./assets/'+asset+'" alt="" loading="lazy"><b>×'+fmt(value)+'</b></span>';
+  return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(stage||'ステージ不明')+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong>'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold)+egg('salmon-run/power-egg.png',red)+'</span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
  }
   return '<button class="record record-rich battle-record" data-open="battle" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score">'+tricolorChallenge+fmt(score)+'</span></span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
 }
