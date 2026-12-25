@@ -1007,7 +1007,7 @@ function importRecordFingerprint(item,kind){
  const time=Date.parse(item?.date||'');
  const stage=String(item?.stage||'').trim().toLowerCase();
  const players=Array.isArray(item?.players)?item.players:[];
- if(!Number.isFinite(time)||!stage||players.length<4)return '';
+ if(!Number.isFinite(time)||!stage||players.length<(kind==='battle'?2:4))return '';
  const names=players.map(player=>{
   const name=String(player?.name||'').trim().toLowerCase();
   if(!name)return '';
