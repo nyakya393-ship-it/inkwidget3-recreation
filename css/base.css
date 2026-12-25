@@ -972,3 +972,19 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-extra{align-items:center;text-align:center}
 .iw3-battle-meta-line{width:100%;text-align:center}
 @media(max-width:390px){.battle-mode-icon{width:15px;height:15px}}
+
+/* Player detail: compose the identity elements directly on the in-game nameplate. */
+.player-nameplate{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:100%;min-height:112px;box-sizing:border-box;overflow:hidden;padding:15px 13px;border-radius:12px;background:linear-gradient(125deg,#263a50,#687c8c 52%,#283d52);color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}
+.player-nameplate-background{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+.player-nameplate-avatar{width:58px;height:58px;flex:none;object-fit:cover;border:3px solid #fff;border-radius:50%;background:#d9e4e8;box-shadow:0 2px 8px #0005}
+.player-nameplate-avatar-fallback{display:grid;place-items:center;color:#456}
+.player-nameplate-avatar-fallback .material-symbols-rounded{font-size:30px}
+.player-nameplate-copy{min-width:0;flex:1;text-shadow:0 1px 3px #000b}
+.player-nameplate-title{font-size:11px;line-height:1.25;font-weight:850;overflow-wrap:anywhere}
+.player-nameplate-name{margin-top:4px;font-size:18px;line-height:1.15;font-weight:950;overflow-wrap:anywhere}
+.player-nameplate-number{margin-top:5px;font-size:9px;line-height:1.2;font-weight:750;letter-spacing:.06em;opacity:.92}
+.player-nameplate-badges{position:absolute;right:10px;bottom:8px;display:flex;align-items:center;gap:4px}
+.player-nameplate-badge{width:25px;height:25px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#152334aa;border:1px solid #ffffffb8;box-shadow:0 1px 4px #0006}
+.player-nameplate-badge img{width:100%;height:100%;object-fit:contain}
+.player-nameplate-badge .material-symbols-rounded{font-size:16px;color:#fff}
+@media(max-width:390px){.player-nameplate{min-height:100px;gap:9px;padding:12px 10px}.player-nameplate-avatar{width:48px;height:48px}.player-nameplate-name{font-size:16px}.player-nameplate-badge{width:22px;height:22px}}

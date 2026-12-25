@@ -152,7 +152,7 @@ function mapBattleDetail(summary,d){
  const gearItem=g=>g?{name:g.name||"",image:g.thumbnailImage?.url||g.originalImage?.url||"",powers:[g.primaryGearPower?.name,...asList(g.additionalGearPowers).map(v=>v?.name)].filter(Boolean)}:null;
  const playerStat=(p,keys)=>{for(const source of [p?.result,p?.stats,p?.battleResult,p?.playerResult,p])for(const key of keys){const value=source?.[key];if(value!==undefined&&value!==null&&value!==""&&Number.isFinite(Number(value)))return Number(value);}return null;};
  const mapPlayer=(p,team,teamIndex,faction="",tricolorRole="")=>({
-  name:p?.name||"",title:p?.byname||"",festGrade:p?.festGrade||"",isMyself:!!p?.isMyself,team,teamIndex,faction:faction||"",tricolorRole:tricolorRole||"",
+  name:p?.name||"",title:p?.byname||"",number:p?.number??p?.playerNumber??p?.playerCode??p?.code??p?.discriminator??null,festGrade:p?.festGrade||"",isMyself:!!p?.isMyself,team,teamIndex,faction:faction||"",tricolorRole:tricolorRole||"",
   weapon:p?.weapon?{id:p.weapon.id||"",name:p.weapon.name||"",image:p.weapon.image2d?.url||p.weapon.image?.url||"",subWeapon:p.weapon.subWeapon?{name:p.weapon.subWeapon.name||"",image:p.weapon.subWeapon.image?.url||""}:null,specialWeapon:p.weapon.specialWeapon?{name:p.weapon.specialWeapon.name||"",image:p.weapon.specialWeapon.image?.url||""}:null}:null,
   icon:p?.userIcon?.url||p?.icon?.url||"",plate:p?.nameplate?.background?{name:p.nameplate.background.id||"",image:p.nameplate.background.image?.url||""}:null,
   badges:asList(p?.nameplate?.badges).map(b=>({name:b?.id||"",image:b?.image?.url||""})),

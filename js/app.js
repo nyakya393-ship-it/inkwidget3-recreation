@@ -174,7 +174,6 @@ function recordRow(r,k){
  const own=k==='salmon'?salmonOwnPlayer(r):null;
  const stage=r.stage||r.stageName||'';
  const label=k==='battle'?[r.battleType||r.mode,r.rule].filter(Boolean).join(' ・ '):[r.type||r.jobType||r.mode,r.danger!==undefined&&r.danger!==null?'危険度 '+fmt(r.danger)+'%':null].filter(Boolean).join(' ・ ');
- const battleModeIcon=k==='battle'?'<img class="battle-mode-icon" src="./assets/'+battleModeAsset(r.battleType||r.mode,r.rule||r.ruleName)+'" alt="" loading="lazy">':'';
  const gold=own?(own.gold??own.goldEggs??own.goldenEggs??own.golden_eggs):null;
  const red=own?(own.red??own.redEggs??own.powerEggs??own.red_eggs):null;
  const asPercent=value=>{if(value===null||value===undefined||value===''||!Number.isFinite(Number(value)))return null;const n=Number(value);return Math.max(0,Math.min(100,n>=0&&n<=1?n*100:n));};
@@ -345,10 +344,13 @@ function playerDetail(p){
  const plate=p.plate&&typeof p.plate==='object'?p.plate:null;
  const plateName=plate?label(plate):p.plate;
  const plateImage=image(plate)||image(p.plateImage)||image(p.nameplate);
- const badgeRows=badgeList.map(x=>'<span class="player-badge">'+imageOrIcon(image(x),'military_tech')+'<b>'+fmt(label(x))+'</b></span>').join('');
  const titleText=pick(p,['title','epithet']);
- const profile=card('<div class="player-profile player-profile-expanded">'+imageOrIcon(image(p.icon)||image(p.playerIcon)||image(p.avatar),'person')+'<div><div class="eyebrow">PLAYER</div><h2>'+fmt(name)+'</h2>'+(titleText?'<p>'+fmt(titleText)+'</p>':'')+'</div></div>'+
-  '<div class="player-cosmetics"><div><small>プレート</small><div class="player-plate">'+imageOrIcon(plateImage,'style')+'<b>'+fmt(plateName)+'</b></div></div><div><small>バッジ</small><div class="player-badges">'+(badgeRows||'<span class="player-unknown">—</span>')+'</div></div></div>');
+ const playerNumber=pick(p,['number','playerNumber','playerCode','code','discriminator']);
+ const badgeRows=badgeList.slice(0,3).map((x,i)=>'<span class="player-nameplate-badge" title="'+esc(label(x))+'">'+(image(x)?'<img src="'+esc(image(x))+'" alt="'+esc(label(x))+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'<span>'+icon('military_tech')+'</span>')+'</span>').join('');
+ const plateBackground=plateImage?'<img class="player-nameplate-background" src="'+esc(plateImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
+ const avatarImage=image(p.icon)||image(p.playerIcon)||image(p.avatar);
+ const plateAvatar=avatarImage?'<img class="player-nameplate-avatar" src="'+esc(avatarImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'<span class="player-nameplate-avatar player-nameplate-avatar-fallback">'+icon('person')+'</span>';
+ const profile=card('<div class="player-nameplate">'+plateBackground+plateAvatar+'<div class="player-nameplate-copy">'+(titleText?'<div class="player-nameplate-title">'+fmt(titleText)+'</div>':'')+'<div class="player-nameplate-name">'+fmt(name)+'</div>'+(playerNumber!==null?'<div class="player-nameplate-number">No. '+fmt(playerNumber)+'</div>':'')+'</div>'+(badgeRows?'<div class="player-nameplate-badges">'+badgeRows+'</div>':'')+'</div>');
  const battleFields=[['キル',pick(p,['kill','kills']),'swords'],['デス',pick(p,['death','deaths']),'close'],['スペシャル',pick(p,['specials','specialCount','specialsUsed']),'bolt'],['塗りポイント',pick(p,['paint','paintPoint','paintPoints','inked']),'format_paint']];
  const battleValues=battleFields.filter(x=>x[1]!==null);
  const battleSection=!isSalmon&&battleValues.length?title('このバトルの成績')+card('<div class="metric-grid">'+battleValues.map(x=>'<div class="metric"><span>'+icon(x[2])+'</span><small>'+x[0]+'</small><b>'+fmt(x[1])+'</b></div>').join('')+'</div>'):'';
