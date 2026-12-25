@@ -60,29 +60,31 @@ async function readEntry(file,entry){
  if(bytes.length!==entry.uncompressedSize||crc32(bytes)!==entry.crc)throw Error("ZIP内のJSON検証に失敗しました");
  return JSON.parse(decoder.decode(bytes));
 }
-export async function readHoragaiBayBackup(file,onProgress=()=>{}){
+export async function readHoragaiBayBackup(file,onProgress=()=>{},onRecord=null){
  if(!file||!file.name?.toLowerCase().endsWith(".zip"))return null;
  const entries=await directory(file);if(entries.some(entry=>entry.name.toLowerCase()==="manifest.json"))return{recognized:false};
- const battles=new Map(),coops=new Map();let processed=0,recognized=0,skipped=0;
+ const battles=new Map(),coops=new Map(),battleRows=[],jobRows=[],seenBattles=new Set(),seenCoops=new Set();let processed=0,recognized=0,skipped=0;
  for(const entry of entries){
   const payload=await readEntry(file,entry);
   if(payload?.vsHistoryDetail&&typeof payload.vsHistoryDetail==="object"){
    const mapped=mapHoragaiBattleDetail(payload);
-   if(mapped?.id){recognized++;if(!battles.has(String(mapped.id))){const {detailPayload,...summary}=mapped;battles.set(String(summary.id),{summary,raw:detailPayload});}}
+   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenBattles.has(id)){seenBattles.add(id);const {detailPayload,...summary}=mapped;battleRows.push(summary);await onRecord({kind:"battle",id,summary,detail:detailPayload});}}else if(!battles.has(id)){const {detailPayload,...summary}=mapped;battles.set(id,{summary,raw:detailPayload});}}
    else skipped++;
   }else if(payload?.coopHistoryDetail&&typeof payload.coopHistoryDetail==="object"){
    const mapped=mapHoragaiCoopDetail(payload);
-   if(mapped?.id){recognized++;if(!coops.has(String(mapped.id))){const {detailPayload,...summary}=mapped;coops.set(String(summary.id),{summary,raw:detailPayload});}}
+   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenCoops.has(id)){seenCoops.add(id);const {detailPayload,...summary}=mapped;jobRows.push(summary);await onRecord({kind:"salmon",id,summary,detail:detailPayload});}}else if(!coops.has(id)){const {detailPayload,...summary}=mapped;coops.set(id,{summary,raw:detailPayload});}}
    else skipped++;
   }else skipped++;
   processed++;
   if(processed===entries.length||processed%10===0)onProgress({done:processed,total:entries.length,stage:"JSONを検査・変換しています"});
  }
  if(!recognized)return{recognized:false};
- const battleRows=[],jobRows=[],battleDetails={},coopDetails={};
- for(const [id,value] of battles){battleRows.push(value.summary);battleDetails[id]=value.raw;}
- for(const [id,value] of coops){jobRows.push(value.summary);coopDetails[id]=value.raw;}
+ const battleDetails={},coopDetails={};
+ if(!onRecord){
+  for(const [id,value] of battles){battleRows.push(value.summary);battleDetails[id]=value.raw;}
+  for(const [id,value] of coops){jobRows.push(value.summary);coopDetails[id]=value.raw;}
+ }
  const byDate=(a,b)=>String(b.date||"").localeCompare(String(a.date||""));
  battleRows.sort(byDate);jobRows.sort(byDate);
- return{recognized:true,battles:battleRows,jobs:jobRows,battleDetails,coopDetails,sourceFiles:entries.length,skipped};
+ return{recognized:true,battles: battleRows,jobs:jobRows,battleDetails,coopDetails,sourceFiles:entries.length,skipped,staged:!!onRecord};
 }
