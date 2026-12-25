@@ -2100,3 +2100,6 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .salmon-history-egg b{font-size:10px}
  .salmon-history-egg small{font-size:6px}
 }
+
+/* Raise battle crowns slightly farther above weapon artwork. */
+.iw3-battle-weapon-crown{top:-22px}
