@@ -358,8 +358,8 @@ function playerDetail(p){
  const profile=card('<div class="player-nameplate">'+plateBackground+'<div class="player-nameplate-copy">'+(titleText?'<div class="player-nameplate-title">'+fmt(titleText)+'</div>':'')+'<div class="player-nameplate-name">'+fmt(name)+'</div>'+(playerNumber!==null?'<div class="player-nameplate-number">#'+fmt(playerNumber)+'</div>':'')+'</div>'+(badgeRows?'<div class="player-nameplate-badges">'+badgeRows+'</div>':'')+'</div>');
  const battleSection='';
  const mainWeapon=pick(p,['weapon','mainWeapon','main_weapon']);
- const subWeapon=pick(p,['sub','subWeapon','sub_weapon']);
- const specialWeapon=pick(p,['specialWeapon','special_weapon','special']);
+ const subWeapon=pick(p,['sub','subWeapon','sub_weapon'])||mainWeapon?.subWeapon||mainWeapon?.sub_weapon;
+ const specialWeapon=pick(p,['specialWeapon','special_weapon','special'])||mainWeapon?.specialWeapon||mainWeapon?.special_weapon;
  const weaponVisual=(value,ic,cls)=>value?'<div class="'+cls+'">'+imageOrIcon(image(value),ic)+'</div>':'';
  const weaponSection=!isSalmon?(title('そうびしていたブキ')+card('<div class="player-equipment-weapon">'+
   weaponVisual(mainWeapon,'sports_esports','player-equipment-main')+
@@ -370,14 +370,14 @@ function playerDetail(p){
  const gearSlots=[{name:'頭',keys:['head','headgear','headGear']},{name:'服',keys:['clothes','clothing','cloth']},{name:'靴',keys:['shoes','footwear']}];
  const gearCards=gearSlots.map(slot=>{
   const g=pick(gear,slot.keys),item=g&&typeof g==='object'?g:{};
-  if(!g)return '<div class="player-equipment-gear is-empty"><div class="player-equipment-gear-image"><span class="player-item-fallback">'+icon('checkroom')+'</span></div></div>';
+  if(!g)return '<div class="player-equipment-gear is-empty"><div class="player-equipment-gear-image"></div></div>';
   const powers=pick(item,['powers','abilities','gearPowers','additionalAbilities']);
   const powerList=Array.isArray(powers)?powers:(powers?[powers]:[]);
   const powerIcons=powerList.map(x=>{
    const src=image(x);
    return src?'<span class="player-equipment-power" title="'+esc(label(x))+'"><img src="'+esc(src)+'" alt="'+esc(label(x))+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>':'<span class="player-equipment-power is-text" title="'+esc(label(x))+'">'+fmt(label(x))+'</span>';
   }).join('');
-  return '<div class="player-equipment-gear"><div class="player-equipment-gear-image">'+imageOrIcon(image(item),'checkroom')+'</div><div class="player-equipment-powers">'+(powerIcons||'')+'</div></div>';
+  return '<div class="player-equipment-gear"><div class="player-equipment-gear-image">'+imageOrIcon(image(item),'checkroom')+'</div><div class="player-equipment-powers">'+powerIcons+'</div></div>';
  }).join('');
  const gearSection=!isSalmon?(title('そうびしていたギア')+card('<div class="player-equipment-gear-grid">'+gearCards+'</div>')):'';
  const salmonFields=[['金イクラ',pick(p,['gold','goldEggs','goldenEggs','golden_eggs']),'egg'],['赤イクラ',pick(p,['red','redEggs','powerEggs','red_eggs']),'water_drop'],['救助数',pick(p,['rescue','rescues','revive','revives']),'favorite'],['デス数',pick(p,['death','deaths']),'close']];
