@@ -1862,3 +1862,33 @@ body:not(.dark) .player-equipment-special{background:#171a20}
   text-align:left!important;
   white-space:nowrap!important;
 }
+
+
+/* Salmon Run summary: compact icon × count team totals and rank progress. */
+.iw3-salmon-total-stats{grid-template-columns:repeat(auto-fit,minmax(58px,1fr));align-items:center;gap:8px 5px}
+.iw3-salmon-total-stats>div{min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px}
+.iw3-salmon-total-stats>div>img{width:19px;height:19px;flex:0 0 auto;object-fit:contain}
+.iw3-salmon-total-stats>div>b{font-size:clamp(11px,2.8vw,15px);white-space:nowrap}
+.iw3-salmon-grade-track{width:100%;height:10px;overflow:hidden;border-radius:20px;background:var(--soft);box-shadow:inset 0 1px 2px #0002}
+.iw3-salmon-grade-track>i{display:block;height:100%;max-width:100%;border-radius:inherit;background:linear-gradient(90deg,#a6ce36,#d5e85a)}
+.iw3-salmon-stage{min-height:0;padding:8px 0 0;background:transparent;box-shadow:none}
+.iw3-salmon-stage .iw3-battle-stage-header{width:84%;margin:0 auto 5px}
+.iw3-salmon-stage .iw3-battle-stage-visual{height:clamp(105px,28vw,155px)}
+.iw3-salmon-stage .iw3-battle-stage-name{font-size:11px}
+.iw3-salmon-stage .iw3-battle-stage-name.has-score{bottom:43px}
+.iw3-salmon-supplied-weapons{position:absolute;z-index:2;top:7px;left:7px;max-width:58%;padding:3px 5px;border-radius:6px;background:#1119}
+.iw3-salmon-supplied-weapons .iw3-salmon-weapon-icon{width:30px;height:26px}
+.iw3-salmon-boss-gauge{position:absolute;z-index:2;top:7px;right:7px;display:flex;align-items:center;gap:4px;padding:4px 7px;border-radius:7px;background:#111c;color:#fff;font-size:13px;font-weight:950;font-variant-numeric:tabular-nums}
+.iw3-salmon-boss-gauge img{width:23px;height:23px;object-fit:contain}
+.iw3-salmon-danger-score{height:35px;border-radius:0 0 13px 13px;background:#15191f}
+.iw3-salmon-danger-bar{height:35px!important;min-height:35px!important;border-radius:0 0 13px 13px!important;background:#15191f!important}
+.iw3-salmon-danger-bar>i{height:35px!important;max-width:100%;background:#f28a24!important}
+.iw3-salmon-danger-bar>i>b{font-size:clamp(17px,3vw,21px)!important}
+@media(max-width:430px){
+ .iw3-salmon-stage .iw3-battle-stage-header{width:84%}
+ .iw3-salmon-stage .iw3-battle-stage-visual{height:clamp(100px,29vw,125px)}
+ .iw3-salmon-danger-score,.iw3-salmon-danger-bar,.iw3-salmon-danger-bar>i{height:35px!important;min-height:35px!important}
+ .iw3-salmon-total-stats{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px 2px}
+ .iw3-salmon-total-stats>div>img{width:17px;height:17px}
+ .iw3-salmon-total-stats>div>b{font-size:11px}
+}
