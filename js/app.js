@@ -485,12 +485,13 @@ function salmonDetail(r){
   const special=first(p,['special','specialWeapon','assignedSpecial']);
   const defeated=num(p.defeatEnemyCount,p.enemyDefeats,p.totalEnemyDefeats);
   const gold=first(p,['gold','goldEggs','goldenEggs','golden_eggs']);
+  const goldenAssist=first(p,['goldenAssist','goldAssist','goldenAssistCount']);
   const red=first(p,['red','redEggs','powerEggs','red_eggs']);
   const rescues=first(p,['rescue','rescues','revive','revives']);
   const deaths=first(p,['death','deaths']);
   const equipment=[...weapons,...(special?[special]:[])].slice(0,5);
   const tags=equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
-  const stats=[['egg',gold],['skull',defeated],['water_drop',red],['favorite',rescues??deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
+  const stats=[['egg',gold===null||gold===undefined?gold:fmt(gold)+(goldenAssist!==null&&goldenAssist!==undefined?' ('+fmt(goldenAssist)+')':'')],['skull',defeated],['water_drop',red],['favorite',rescues??deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
   const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
   return '<button class="iw3-salmon-player '+(self?'is-self':'')+'" data-job-wave-player="-1:'+pi+'">'+
    '<span class="iw3-salmon-player-main"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b><small>'+(defeated!==null?'オオモノシャケ x'+fmt(defeated):'プレイヤー成績')+'</small></span>'+
@@ -508,8 +509,8 @@ function salmonDetail(r){
  }).join('')+'</div><small class="iw3-salmon-boss-note">※カッコ内の数字は自分で倒した数です</small></section>':'';
  const hero='<section class="iw3-salmon-hero">'+
   '<div class="iw3-salmon-hero-head"><b class="iw3-salmon-result '+(success?'success':'failed')+'">'+fmt(resultLabel||'—')+'</b><span>'+fmt(jobType)+'</span></div>'+
-  '<div class="iw3-salmon-stage-visual">'+(stageImage?image(stageImage,'iw3-salmon-stage-image'):'')+'<div class="iw3-salmon-stage-shade"></div><div class="iw3-salmon-stage-name">'+fmt(stageName)+'</div>'+(Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<div class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</div>':'')+'</div>'+
-  '<div class="iw3-salmon-danger-strip">'+(dateText?'<small class="iw3-salmon-stage-date">'+fmt(dateText)+'</small>':'')+(hazard!==null?'<div class="iw3-salmon-danger-info"><span>キケン度</span><div class="iw3-battle-score-bar iw3-salmon-danger-bar"><i style="width:'+hazardWidth+'%"><b>'+hazardText+'%</b></i></div></div>':'')+'</div></section>';
+  '<div class="iw3-salmon-stage-visual">'+(stageImage?image(stageImage,'iw3-salmon-stage-image'):'')+'<div class="iw3-salmon-stage-shade"></div><div class="iw3-salmon-stage-name">'+fmt(stageName)+'</div></div>'+
+  '<div class="iw3-salmon-danger-strip">'+(dateText?'<small class="iw3-salmon-stage-date">'+fmt(dateText)+'</small>':'')+(Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<div class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</div>':'')+(hazard!==null?'<div class="iw3-salmon-danger-info"><span>キケン度</span><div class="iw3-battle-score-bar iw3-salmon-danger-bar"><i style="width:'+hazardWidth+'%"><b>'+hazardText+'%</b></i></div></div>':'')+'</div></section>';
  const previousId=r.previousHistoryDetailId||null,nextId=r.nextHistoryDetailId||null;
  return '<div class="detail-toolbar iw3-battle-toolbar"><button class="back-button" data-action="back" aria-label="戻る" title="戻る">'+icon('arrow_back')+'</button><b>'+fmt(dateText||'バイト詳細')+'</b><div><button class="mini-icon" data-action="salmon-prev" '+(!previousId?'disabled':'')+' aria-label="前のバイト">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="salmon-next" '+(!nextId?'disabled':'')+' aria-label="次のバイト">'+icon('chevron_right')+'</button></div></div>'+
   hero+summary+
