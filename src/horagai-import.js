@@ -16,7 +16,7 @@ async function directory(file){
  const disk=tv.getUint16(end+4,true),centralDisk=tv.getUint16(end+6,true),diskCount=tv.getUint16(end+8,true),count=tv.getUint16(end+10,true),size=tv.getUint32(end+12,true),offset=tv.getUint32(end+16,true),comment=tv.getUint16(end+20,true);
  if(disk||centralDisk||diskCount!==count)throw Error("複数ディスク形式には対応していません");
  if(count===0xffff||size===0xffffffff||offset===0xffffffff)throw Error("ZIP64形式には現在対応していません");
- if(count>MAX_ENTRIES||offset+size>file.size||end+22+comment>tail.length+tailStart)throw Error("ZIP目録が不正です");
+ if(count>MAX_ENTRIES||size>64*1024*1024||offset+size>file.size||end+22+comment>tail.length+tailStart)throw Error("ZIP目録が不正です");
  const bytes=new Uint8Array(await file.slice(offset,offset+size).arrayBuffer()),v=new DataView(bytes.buffer),entries=[],seen=new Set();let p=0,total=0;
  for(let i=0;i<count;i++){
   if(p+46>bytes.length||v.getUint32(p,true)!==0x02014b50)throw Error("ZIP目録が壊れています");
