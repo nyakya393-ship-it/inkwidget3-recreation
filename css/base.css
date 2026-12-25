@@ -1954,3 +1954,11 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-salmon-boss-list{border:1px solid var(--line)!important;background:var(--paper)!important}
 .iw3-salmon-boss-row{color:var(--ink)!important}
 .iw3-salmon-boss-row.has-personal-defeat>strong,.iw3-salmon-boss-row.has-personal-defeat>span{color:var(--ink)!important}
+
+
+/* Match the Salmon Run evaluation card height to the egg/scale totals plus boss meter. */
+.iw3-salmon-summary{align-items:stretch!important}
+.iw3-salmon-summary>.iw3-salmon-rank,.iw3-salmon-summary>.iw3-salmon-stats-stack{height:100%!important;min-height:0!important;box-sizing:border-box!important}
+.iw3-salmon-summary>.iw3-salmon-stats-stack{justify-content:space-between!important}
+.iw3-salmon-summary .iw3-salmon-total-stats{flex:1 1 auto;min-height:0}
+.iw3-salmon-summary .iw3-salmon-boss-meter{flex:0 0 auto;width:100%!important;box-sizing:border-box!important}
