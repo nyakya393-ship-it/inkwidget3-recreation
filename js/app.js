@@ -351,10 +351,8 @@ function playerDetail(p){
  const plateName=plate?label(plate):p.plate;
  const plateImage=image(plate)||image(p.plateImage)||image(p.nameplate);
  const titleText=pick(p,['title','epithet']);
- const playerNumber=pick(p,['number','playerNumber','player_number','playerCode','player_code','code','discriminator']));
- const badgeRows=badgeList.slice(0,3).map((x,i)=>'<span class="player-nameplate-badge" title="'+esc(label(x))+'">'+(image(x)?'<img src="'+esc(image(x))+'" alt="'+esc(label(x))+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'<span>'+icon('military_tech')+'</span>')+'</span>').join('');
- const plateBackground=plateImage?'<img class="player-nameplate-background" src="'+esc(plateImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
- const avatarImage=image(p.icon)||image(p.playerIcon)||image(p.avatar);
+ const playerNumber=pick(p,['number','playerNumber','player_number','playerCode','player_code','code','discriminator']);
+ const badgeRows=badgeList.slice(0,3).map(x=>'<span class="player-nameplate-badge" title="'+esc(label(x))+'">'+(image(x)?'<img src="'+esc(image(x))+'" alt="'+esc(label(x))+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'<span>'+icon('military_tech')+'</span>')+'</span>').join('');
  const plateBackground=plateImage?'<img class="player-nameplate-background" src="'+esc(plateImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
  const profile=card('<div class="player-nameplate">'+plateBackground+'<div class="player-nameplate-copy">'+(titleText?'<div class="player-nameplate-title">'+fmt(titleText)+'</div>':'')+'<div class="player-nameplate-name">'+fmt(name)+'</div>'+(playerNumber!==null?'<div class="player-nameplate-number">#'+fmt(playerNumber)+'</div>':'')+'</div>'+(badgeRows?'<div class="player-nameplate-badges">'+badgeRows+'</div>':'')+'</div>');
  const battleFields=[['キル',pick(p,['kill','kills']),'swords'],['デス',pick(p,['death','deaths']),'close'],['スペシャル',pick(p,['specials','specialCount','specialsUsed']),'bolt'],['塗りポイント',pick(p,['paint','paintPoint','paintPoints','inked']),'format_paint']];
