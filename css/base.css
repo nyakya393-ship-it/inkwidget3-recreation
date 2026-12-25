@@ -1770,3 +1770,28 @@ body:not(.dark) .player-equipment-special{background:#171a20}
   .iw3-salmon-danger-bar{height:39px!important}
   .iw3-salmon-danger-bar>i>b{font-size:15px}
 }
+
+
+/* Danger meter spans the complete row; no separate label column. */
+.iw3-salmon-danger-info{
+  display:block!important;
+  width:100%!important;
+}
+.iw3-salmon-danger-info>span{display:none!important}
+.iw3-salmon-danger-bar{
+  display:flex!important;
+  width:100%!important;
+  height:43px!important;
+  background:transparent!important;
+  border-radius:0 0 15px 15px!important;
+}
+.iw3-salmon-danger-bar>i{
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:100%;
+  height:100%;
+  background:#f28a24!important;
+}
+@media(max-width:390px){
+  .iw3-salmon-danger-bar{height:39px!important}
+}
