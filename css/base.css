@@ -1521,3 +1521,89 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-player-main>b{font-size:10px}
  .iw3-salmon-player-tag{max-width:38px;height:27px}
 }
+
+
+/* Salmon Run detail — match the supplied reference layout. */
+.iw3-salmon-wave-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 2px;align-items:start;max-width:900px;margin:0 auto 22px;overflow:visible}
+.iw3-salmon-wave-grid.is-special-job{grid-template-columns:repeat(3,minmax(0,1fr))}
+.iw3-salmon-wave-item{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;overflow:visible}
+.iw3-salmon-wave{position:relative;min-width:0;min-height:220px;box-sizing:border-box;overflow:visible;padding:0 5px 9px;border-radius:0;background:#d9df4c;color:#111;box-shadow:none;border-right:1px solid #403b22}
+.iw3-salmon-wave-item:first-child .iw3-salmon-wave{border-radius:13px 0 0 13px}
+.iw3-salmon-wave-item:last-child .iw3-salmon-wave{border-radius:0 13px 13px 0;border-right:0}
+.iw3-salmon-wave.is-fail{background:#d9df4c}
+.iw3-salmon-wave-head{height:36px;display:flex;align-items:center;justify-content:center;padding:0;margin:0 -5px 0;background:#e8ed55;border-bottom:0}
+.iw3-salmon-wave-head>b{font-size:clamp(10px,2.8vw,15px);font-weight:1000;letter-spacing:-.035em;white-space:nowrap}
+.iw3-salmon-wave-result{position:absolute;top:-15px;left:50%;z-index:2;transform:translateX(-50%);min-width:42px;padding:2px 5px;border-radius:15px 15px 0 0;background:#052e2b;color:#5dffe0;font-size:12px;font-weight:1000;text-align:center}
+.iw3-salmon-wave-result.is-fail{background:#4b211c;color:#ff5b42}
+.iw3-salmon-wave-delivery{min-height:53px;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.iw3-salmon-wave-delivery>strong{font-size:clamp(18px,4.1vw,27px);font-weight:1000;white-space:nowrap}
+.iw3-salmon-wave-delivery>strong>small{font-size:.76em}
+.iw3-salmon-wave-boss{min-height:53px;display:flex;align-items:center;justify-content:center;padding:0 1px;text-align:center}
+.iw3-salmon-wave-boss>b{font-size:clamp(12px,3vw,18px);font-weight:1000;overflow-wrap:anywhere}
+.iw3-salmon-wave-boss .iw3-salmon-boss-image{display:none}
+.iw3-salmon-wave-meta{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:7px 1px 4px;border-top:1px solid #332d1d55;text-align:center}
+.iw3-salmon-wave-meta>b{font-size:clamp(10px,2.7vw,15px);font-weight:950;line-height:1.25;overflow-wrap:anywhere}
+.iw3-salmon-wave-eggs{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;margin:auto -5px 0;padding:8px 1px 0;font-size:clamp(11px,2.7vw,15px);font-weight:950;text-align:center}
+.iw3-salmon-wave-eggs:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:20px;background:radial-gradient(18px 10px at 18px 0,#b8c53b 98%,transparent 100%) repeat-x;background-size:36px 20px}
+.iw3-salmon-wave-eggs .material-symbols-rounded{font-size:17px;color:#7c9d19}
+.iw3-salmon-wave-eggs small{flex-basis:100%;font-size:9px;line-height:1.1}
+.iw3-salmon-wave-specials{min-height:38px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin:0;padding:6px 2px 0;border:0}
+.iw3-salmon-wave-specials .iw3-salmon-weapon-icon{width:29px;height:27px;padding:2px;border-radius:7px;background:#17132a;object-fit:contain}
+.iw3-salmon-wave-specials>span{font-size:9px;font-weight:850}
+.iw3-salmon-player-list{max-width:900px;margin:0 auto 22px;gap:2px;padding:0 0 3px;border-radius:13px;overflow:hidden}
+.iw3-salmon-player{width:100%;min-height:88px;box-sizing:border-box;display:grid;grid-template-columns:minmax(92px,1fr) minmax(110px,1.1fr) minmax(118px,1fr);align-items:center;gap:7px;padding:9px 10px;border:0;border-bottom:1px solid #9c342a;border-radius:0;background:#e84e36;color:#fff;text-align:left;box-shadow:none}
+.iw3-salmon-player:last-child{border-bottom:0}
+.iw3-salmon-player.is-self{background:#e84e36;box-shadow:inset 0 0 0 2px #ffe08a}
+.iw3-salmon-player-main{min-width:0;display:flex;flex-direction:column;gap:5px}
+.iw3-salmon-player-main>b{font-size:clamp(13px,3.2vw,19px);font-weight:1000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iw3-salmon-player-main>small{font-size:clamp(9px,2.2vw,12px);font-weight:850;opacity:.88}
+.iw3-salmon-player-equipment{min-width:0;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:4px;overflow:visible}
+.iw3-salmon-player-tag{flex:0 0 31px;width:31px;max-width:31px;height:31px;min-width:31px;box-sizing:border-box;display:grid;place-items:center;overflow:visible;padding:0;border-radius:50%;background:#09090d;color:#fff}
+.iw3-salmon-player-tag.special{background:#09090d}
+.iw3-salmon-player-item-image{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;overflow:visible}
+.iw3-salmon-player-tag>span{display:none}
+.iw3-salmon-player-stats{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px;justify-content:stretch;padding:7px 8px;border-radius:25px;background:#65291f;color:#fff}
+.iw3-salmon-player-stats>span{min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:3px;white-space:nowrap}
+.iw3-salmon-player-stats .material-symbols-rounded{flex:none;font-size:15px;color:#f4e44b}
+.iw3-salmon-player-stats b{min-width:0;font-size:clamp(10px,2.4vw,14px);font-weight:1000;font-variant-numeric:tabular-nums}
+.iw3-salmon-danger-info{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px}
+.iw3-salmon-danger-info>span{font-size:11px;color:#fff;font-weight:850;white-space:nowrap}
+.iw3-salmon-danger-bar{height:12px;min-width:0;display:flex;overflow:hidden;border-radius:99px;background:#17191d}
+.iw3-salmon-danger-bar>i{height:100%;min-width:0;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;padding:0 4px;border-radius:inherit;background:#f28a24}
+.iw3-salmon-danger-bar>i>b{display:block;color:#fff;font-size:9px;line-height:1;font-weight:1000;white-space:nowrap;text-shadow:0 1px 2px #7c3300}
+.iw3-salmon-danger-strip{gap:9px}
+.iw3-salmon-supplied-weapons{flex:0 0 auto;gap:2px;margin-left:0}
+.iw3-salmon-weapon-icon{width:30px;height:26px;object-fit:contain}
+@media(max-width:430px){
+ .iw3-salmon-wave-grid{gap:0 1px}
+ .iw3-salmon-wave{min-height:190px;padding-left:3px;padding-right:3px}
+ .iw3-salmon-wave-head{height:32px;margin-left:-3px;margin-right:-3px}
+ .iw3-salmon-wave-head>b{font-size:clamp(9px,2.5vw,12px)}
+ .iw3-salmon-wave-result{top:-13px;min-width:35px;font-size:10px}
+ .iw3-salmon-wave-delivery{min-height:46px}
+ .iw3-salmon-wave-delivery>strong{font-size:clamp(15px,4vw,19px)}
+ .iw3-salmon-wave-meta{min-height:67px;gap:4px;padding-top:6px}
+ .iw3-salmon-wave-meta>b{font-size:clamp(9px,2.6vw,12px)}
+ .iw3-salmon-wave-eggs{margin-left:-3px;margin-right:-3px;padding-top:7px;font-size:11px}
+ .iw3-salmon-wave-specials{min-height:33px;gap:3px;padding-top:5px}
+ .iw3-salmon-wave-specials .iw3-salmon-weapon-icon{width:25px;height:24px}
+ .iw3-salmon-player{grid-template-columns:minmax(78px,.9fr) minmax(84px,1fr) minmax(102px,1.05fr);gap:4px;min-height:78px;padding:8px 6px}
+ .iw3-salmon-player-main>b{font-size:clamp(11px,3.1vw,15px)}
+ .iw3-salmon-player-main>small{font-size:8px}
+ .iw3-salmon-player-equipment{gap:3px}
+ .iw3-salmon-player-tag{flex-basis:27px;width:27px;max-width:27px;height:27px;min-width:27px}
+ .iw3-salmon-player-stats{gap:4px 3px;padding:6px 5px;border-radius:18px}
+ .iw3-salmon-player-stats .material-symbols-rounded{font-size:12px}
+ .iw3-salmon-player-stats b{font-size:9px}
+ .iw3-salmon-danger-strip{gap:7px;padding:7px 8px}
+ .iw3-salmon-danger-info{gap:5px}
+ .iw3-salmon-danger-info>span{font-size:9px}
+ .iw3-salmon-danger-bar{height:10px}
+ .iw3-salmon-danger-bar>i>b{font-size:8px}
+}
+@media(max-width:350px){
+ .iw3-salmon-player{grid-template-columns:minmax(68px,.85fr) minmax(70px,.9fr) minmax(91px,1fr);gap:3px;padding:7px 4px}
+ .iw3-salmon-player-tag{flex-basis:23px;width:23px;max-width:23px;height:23px;min-width:23px}
+ .iw3-salmon-player-stats{padding:5px 4px}
+ .iw3-salmon-player-stats b{font-size:8px}
+}
