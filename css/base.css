@@ -1690,3 +1690,13 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-player-stats .material-symbols-rounded{font-size:12px}
  .iw3-salmon-player-stats b{font-size:8px}
 }
+
+/* Salmon Run danger gauge uses the same dimensions and segment treatment as Battle detail. */
+.iw3-salmon-danger-bar{height:43px;border-radius:0 0 15px 15px;background:#292e35}
+.iw3-salmon-danger-bar>i{padding:0 clamp(2px,1.2vw,8px);border-radius:0 0 0 15px}
+.iw3-salmon-danger-bar>i:last-child{border-bottom-right-radius:15px}
+.iw3-salmon-danger-bar>i>b{font-size:18px}
+@media(max-width:390px){
+ .iw3-salmon-danger-bar{height:39px}
+ .iw3-salmon-danger-bar>i>b{font-size:15px}
+}
