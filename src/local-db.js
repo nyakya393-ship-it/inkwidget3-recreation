@@ -29,7 +29,7 @@ export function diffRecords(previousRows, nextRows) {
   const deleteIds = [];
   for (const [id, row] of next) {
     const old = previous.get(id);
-    if (!old || JSON.stringify(old) !== JSON.stringify(row)) upsert.push(row);
+    if (!old || (!Object.is(old, row) && JSON.stringify(old) !== JSON.stringify(row))) upsert.push(row);
   }
   for (const id of previous.keys()) if (!next.has(id)) deleteIds.push(id);
   return { upsert, deleteIds };
@@ -41,7 +41,7 @@ export function diffDetails(previousDetails, nextDetails) {
   const upsert = [];
   const deleteIds = [];
   for (const [id, value] of Object.entries(next)) {
-    if (!Object.prototype.hasOwnProperty.call(previous, id) || JSON.stringify(previous[id]) !== JSON.stringify(value)) upsert.push([id, value]);
+    if (!Object.prototype.hasOwnProperty.call(previous, id) || (!Object.is(previous[id], value) && JSON.stringify(previous[id]) !== JSON.stringify(value))) upsert.push([id, value]);
   }
   for (const id of Object.keys(previous)) if (!Object.prototype.hasOwnProperty.call(next, id)) deleteIds.push(id);
   return { upsert, deleteIds };
@@ -96,6 +96,13 @@ async function getAccountRows(db, storeName, accountId) {
   const rows = await requestResult(tx.objectStore(storeName).index("by_account").getAll(IDBKeyRange.only(accountId)));
   await transactionDone(tx);
   return rows || [];
+}
+
+async function countAccountRows(db, storeName, accountId) {
+  const tx = db.transaction(storeName, "readonly");
+  const count = await requestResult(tx.objectStore(storeName).index("by_account").count(IDBKeyRange.only(accountId)));
+  await transactionDone(tx);
+  return count;
 }
 
 async function putBatch(db, storeName, rows) {
@@ -183,7 +190,7 @@ export async function ensureAccountMigrated(db, accountId) {
   }
   const counts = {};
   for (const dataset of DATASETS) {
-    counts[dataset.key] = (await getAccountRows(db, dataset.store, accountId)).length;
+    counts[dataset.key] = await countAccountRows(db, dataset.store, accountId);
   }
   const expected = {};
   for (const dataset of DATASETS) {
