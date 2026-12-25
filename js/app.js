@@ -468,7 +468,7 @@ function salmonDetail(r){
   const extra=first(w,['event','eventName','specialWave','special_wave']);
   return '<section class="iw3-salmon-wave '+(cleared?'is-clear':'is-fail')+'">'+
    '<div class="iw3-salmon-wave-head"><b>'+(w.isExWave||w.waveType==='EX'?'EX-WAVE':'WAVE '+(w.waveNumber||i+1))+'</b><span class="'+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span></div>'+
-   '<div class="iw3-salmon-wave-delivery"><strong>'+fmt(delivered)+'<small> / '+fmt(quota)+'</small></strong><span>納品数 / ノルマ</span></div>'+
+   (w.isExWave||w.waveType==='EX'?'<div class="iw3-salmon-wave-boss"><small>出現したオカシラシャケ</small><b>'+fmt(r.bossResult||r.bossName||'—')+'</b>'+(r.bossResultImage?image(r.bossResultImage,'iw3-salmon-boss-image'):'')+'</div>':'<div class="iw3-salmon-wave-delivery"><strong>'+fmt(delivered)+'<small> / '+fmt(quota)+'</small></strong><span>納品数 / ノルマ</span></div>')+
    '<div class="iw3-salmon-wave-meta"><span><small>水位</small><b>'+fmt(tide)+'</b></span>'+(special||extra?'<span><small>特殊WAVE</small><b>'+fmt(special||extra)+'</b></span>':'')+'</div>'+
    (waveEggs!==null?'<div class="iw3-salmon-wave-eggs">'+icon('egg')+' '+fmt(waveEggs)+'</div>':'')+
    (Array.isArray(w.specialWeapons)&&w.specialWeapons.length?'<div class="iw3-salmon-wave-specials">'+w.specialWeapons.map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<span>'+fmt(label(x))+'</span>').join('')+'</div>':'')+
@@ -502,12 +502,10 @@ function salmonDetail(r){
  }).join('')+'</div><small class="iw3-salmon-boss-note">※カッコ内の数字は自分で倒した数です</small></section>':'';
  const hero='<section class="iw3-salmon-hero">'+
   '<div class="iw3-salmon-hero-head"><b class="iw3-salmon-result '+(success?'success':'failed')+'">'+fmt(resultLabel||'—')+'</b><span>'+fmt(jobType)+'</span></div>'+
-  '<div class="iw3-salmon-stage-visual">'+(stageImage?image(stageImage,'iw3-salmon-stage-image'):'')+'<div class="iw3-salmon-stage-shade"></div><div class="iw3-salmon-stage-name">'+fmt(stageName)+'</div>'+(dateText?'<small class="iw3-salmon-stage-date">'+fmt(dateText)+'</small>':'')+'</div>'+
-  '<div class="iw3-salmon-danger-strip">'+(hazard!==null?'<div class="iw3-salmon-danger-info"><span>キケン度</span><b>'+hazardText+'%</b><div class="iw3-salmon-danger-track"><i style="width:'+hazardWidth+'%"></i></div></div>':'')+
-   (Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<span class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</span>':'')+'</div></section>';
+  '<div class="iw3-salmon-stage-visual">'+(stageImage?image(stageImage,'iw3-salmon-stage-image'):'')+'<div class="iw3-salmon-stage-shade"></div><div class="iw3-salmon-stage-name">'+fmt(stageName)+'</div>'+(Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<div class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</div>':'')+'</div>'+
+  '<div class="iw3-salmon-danger-strip">'+(dateText?'<small class="iw3-salmon-stage-date">'+fmt(dateText)+'</small>':'')+(hazard!==null?'<div class="iw3-salmon-danger-info"><span>キケン度</span><b>'+hazardText+'%</b><div class="iw3-salmon-danger-track"><i style="width:'+hazardWidth+'%"></i></div></div>':'')+'</div></section>';
  const previousId=r.previousHistoryDetailId||null,nextId=r.nextHistoryDetailId||null;
- const pager='<div class="iw3-salmon-pager"><button class="back-button" data-action="salmon-prev" '+(!previousId?'disabled':'')+'>'+icon('chevron_left')+' 前のバイト</button><button class="back-button" data-action="salmon-next" '+(!nextId?'disabled':'')+'>次のバイト '+icon('chevron_right')+'</button></div>';
- return '<div class="detail-toolbar iw3-battle-toolbar"><button class="back-button" data-action="back" aria-label="戻る" title="戻る">'+icon('arrow_back')+'</button><b>'+fmt(dateText||'バイト詳細')+'</b><div></div></div>'+pager+
+ return '<div class="detail-toolbar iw3-battle-toolbar"><button class="back-button" data-action="back" aria-label="戻る" title="戻る">'+icon('arrow_back')+'</button><b>'+fmt(dateText||'バイト詳細')+'</b><div><button class="mini-icon" data-action="salmon-prev" '+(!previousId?'disabled':'')+' aria-label="前のバイト">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="salmon-next" '+(!nextId?'disabled':'')+' aria-label="次のバイト">'+icon('chevron_right')+'</button></div></div>'+
   hero+summary+
   '<div class="iw3-salmon-section-heading">WAVE情報</div><div class="iw3-salmon-wave-grid">'+(waveCards||'<div class="empty">WAVE情報がありません</div>')+'</div>'+
   '<div class="iw3-salmon-section-heading">プレイヤー情報</div><section class="iw3-salmon-player-list">'+(players.length?players.map(playerRow).join(''):'<div class="empty">プレイヤー情報がありません</div>')+'</section>'+bossSection;
