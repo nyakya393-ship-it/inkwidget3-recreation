@@ -577,6 +577,7 @@ function hasValidRecordDate(item){
 function needsBattleDetail(item){return isBattleDetailIncomplete(item);}
 function needsCoopDetail(item){return isCoopDetailIncomplete(item);}
 async function syncGameData(silent=false){
+ let shouldReloadAfterSync=false;
  if(syncBusy){if(!silent)toast('現在データを同期しています。完了するまでお待ちください。');return false;}
  syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=false;button.setAttribute('aria-busy','true');}updateSyncProgress(3,'データを同期しています','SplatNet 3に接続しています');
  try{
@@ -731,12 +732,13 @@ async function syncGameData(silent=false){
    toast((hasFailures?'同期一部未完了：':'同期完了：')+fetchedSummary+'（'+savedSummary+'）'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
    if(detailFailures||incomplete)toast('詳細を取得できなかった記録は、次回の更新時にも再取得します。');
   }
+  shouldReloadAfterSync=true;
   return !hasFailures;
  }catch(error){
   syncAudit={...(syncAudit||{}),status:'failed',updatedAt:new Date().toLocaleString('ja-JP'),error:String(error?.message||'network_error')};try{if(db)await dbPut(ACCOUNT+':__sync_audit__',syncAudit);else localStorage.setItem(ACCOUNT+':__sync_audit__',JSON.stringify(syncAudit));}catch{}render();
   if(!silent)toast('データを更新できませんでした：'+fmt(error.message||'network_error'));
   return false;
- }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}setTimeout(hideSyncProgress,1800);if(syncRequested){syncRequested=false;queueMicrotask(()=>syncGameData(false));}}
+ }finally{syncBusy=false;const b=$('#refresh-button');if(b){b.disabled=false;b.removeAttribute('aria-busy');}setTimeout(hideSyncProgress,1800);if(shouldReloadAfterSync){window.location.reload();return;}if(syncRequested){syncRequested=false;queueMicrotask(()=>syncGameData(false));}}
 }
 async function startNintendoAuth(){
  if(!authConsentChecked||authLoginBusy||!authStatus.canStart)return;
