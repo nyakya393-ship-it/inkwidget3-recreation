@@ -183,7 +183,7 @@ function recordRow(r,k){
  const tricolorScore=isTricolor&&tricolorPaint.length===3&&tricolorPaint.every(v=>v!==null)?tricolorPaint.map(v=>v.toFixed(1)+'%').join(' - '):null;
  const score=k==='battle'
   ?(isTricolor?(tricolorScore||'ー - ー - ー')
-   :isTurf?'自分 '+(myPaint!==null?myPaint.toFixed(1)+'%':'ー%')+' - 相手 '+(opponentPaint!==null?opponentPaint.toFixed(1)+'%':'ー%')
+   :isTurf?(myPaint!==null?myPaint.toFixed(1)+'%':'ー%')+' - '+(opponentPaint!==null?opponentPaint.toFixed(1)+'%':'ー%')
    :isDraw?'ー'
    :(r.myCount!==undefined&&r.myCount!==null
      ?fmt(r.myCount)+'カウント - '+fmt(r.opponentCount)+'カウント'
@@ -296,7 +296,7 @@ function battleDetail(r){
   ?'<i style="width:'+rightWidth+'%;background:'+enemyColor+'"><b>'+rightLabel+'</b></i>':'';
  const score=tricolor
   ?'<div class="iw3-battle-score-bar iw3-battle-score-bar-three">'+tricolorValues.map((v,i)=>{const width=tricolorTotal>0?v/tricolorTotal*100:0;return width>0?'<i style="width:'+width+'%;background:'+(r.teamColors?.[i]||'#888')+'"><b>'+width.toFixed(1)+'%</b></i>':'';}).join('')+'</div>'
-  :hasScore?'<div class="iw3-battle-score-bar">'+
+  :hasScore?'<div class="iw3-battle-score-bar'+(percent?' iw3-battle-score-bar-percent':'')+'">'+
    leftSegment+rightSegment+knockoutLabel+'</div>':'';
  const roster=players.length?teams.map((team,t)=>{
   const color=r.teamColors?.[t]||(t===0?myColor:enemyColor);

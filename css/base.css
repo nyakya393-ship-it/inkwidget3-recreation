@@ -2054,3 +2054,7 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 #main-content .filter-sheet-actions{display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;position:sticky!important;bottom:0!important;z-index:5!important;min-height:58px!important;align-items:center!important;padding:9px 0 max(4px,env(safe-area-inset-bottom))!important;margin:0!important;background:var(--paper)!important;border-top:1px solid var(--line)!important;visibility:visible!important;opacity:1!important}
 #main-content .filter-sheet-actions .filter-clear{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-height:44px!important}
 #main-content .filter-sheet-actions button.filter-apply{display:inline-flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:44px!important;padding:10px 12px!important;border:0!important;border-radius:9px!important;background:#ed3989!important;color:#fff!important;font-size:12px!important;font-weight:900!important;white-space:normal!important;visibility:visible!important;opacity:1!important}
+
+/* Turf War paint labels use the same typography as Bankara count labels. */
+.iw3-battle-score-bar-percent>i>b{font-size:18px!important;font-weight:950!important;line-height:1!important}
+@media(max-width:390px){.iw3-battle-score-bar-percent>i>b{font-size:15px!important}}
