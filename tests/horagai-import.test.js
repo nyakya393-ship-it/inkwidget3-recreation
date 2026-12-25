@@ -10,8 +10,10 @@ function zipFile(entries,method=8,dataDescriptor=false){
  const locals=[],centrals=[];let offset=0;
  for(const entry of entries){
   const name=encoder.encode(entry.name),body=encoder.encode(JSON.stringify(entry.value)),packed=method===8?deflateRawSync(body):body,crc=crc32(body);
-  const local=new Uint8Array(30+name.length+packed.length),lv=new DataView(local.buffer);
-  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint16(8,method,true);lv.setUint32(14,crc,true);lv.setUint32(18,packed.length,true);lv.setUint32(22,body.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);local.set(packed,30+name.length);locals.push(local);
+  const descriptor=dataDescriptor?new Uint8Array(16):new Uint8Array(0);
+  if(dataDescriptor){const dv=new DataView(descriptor.buffer);dv.setUint32(0,0x08074b50,true);dv.setUint32(4,crc,true);dv.setUint32(8,packed.length,true);dv.setUint32(12,body.length,true);}
+  const local=new Uint8Array(30+name.length+packed.length+descriptor.length),lv=new DataView(local.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,dataDescriptor?8:0,true);lv.setUint16(8,method,true);lv.setUint32(14,dataDescriptor?0:crc,true);lv.setUint32(18,dataDescriptor?0:packed.length,true);lv.setUint32(22,dataDescriptor?0:body.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);local.set(packed,30+name.length);local.set(descriptor,30+name.length+packed.length);locals.push(local);
   const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
   cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,dataDescriptor?8:0,true);cv.setUint16(10,method,true);cv.setUint32(16,crc,true);cv.setUint32(20,packed.length,true);cv.setUint32(24,body.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);central.set(name,46);centrals.push(central);offset+=local.length;
  }
