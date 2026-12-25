@@ -447,6 +447,9 @@ function salmonDetail(r){
  const scaleBronze=num(r.scale?.bronze,r.bronzeScale,r.bronzeScales,r.bronze_scale);
  const bossGaugeRaw=num(r.smellMeter,r.bossGauge,r.bossMeter,r.boss_meter);
  const bossGauge=bossGaugeRaw===null?null:Math.max(0,Math.min(5,Math.floor(bossGaugeRaw)));
+ const bossName=String(r.bossResult||r.bossName||r.detailPayload?.bossResult?.boss?.name||'');
+ const bossMeterPrefix=/タツ|Horrorboros/i.test(bossName)?'Horo Meter':/ジョー|Megalodontia/i.test(bossName)?'Megalo Meter':/オカシラ連合|Triumvirate/i.test(bossName)?'Triumvirate':'Coho Meter';
+ const bossGaugeImage=bossGauge===null?'':'./assets/salmon-run/'+encodeURIComponent(bossMeterPrefix+' '+bossGauge+'.png');
  const score=num(r.jobScore,r.jobPoint,r.score);
  const evaluation=first(r,['evaluation','afterGrade','grade','rank']);
  const evaluationPoint=num(r.afterGradePoint,r.level,r.rankPoint,r.rank_point);
@@ -520,7 +523,7 @@ function salmonDetail(r){
   '<div class="iw3-battle-stage-header"><b class="iw3-battle-result '+(success?'win':'lose')+'">'+fmt(resultLabel||'—')+'</b><div class="iw3-battle-stage-top"><span class="iw3-battle-match"><b>'+fmt(jobType)+'</b></span></div></div>'+
   '<div class="iw3-battle-stage-visual">'+(stageImage?image(stageImage,'iw3-battle-stage-image'):'')+'<div class="iw3-battle-stage-shade"></div><div class="iw3-battle-stage-name '+(hazard!==null?'has-score':'')+'">'+fmt(stageName)+'</div>'+
   (Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<div class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</div>':'')+
-  (bossGauge!==null?'<div class="iw3-salmon-boss-gauge"><img src="./assets/salmon-run/boss-gauge.png" alt="" onerror="this.hidden=true"><b>×'+fmt(bossGauge)+'</b></div>':'')+
+  (bossGauge!==null?'<div class="iw3-salmon-boss-gauge"><img src="'+esc(bossGaugeImage)+'" alt="" onerror="this.hidden=true"><b>×'+fmt(bossGauge)+'</b></div>':'')+
   (hazard!==null?'<div class="iw3-battle-stage-score iw3-salmon-danger-score"><div class="iw3-battle-score-bar iw3-salmon-danger-bar"><i style="flex:0 0 '+hazardWidth+'% !important;background:#f28a24"><b>'+hazardText+'%</b></i></div></div>':'')+
   '</div></section></section>';
  const previousId=r.previousHistoryDetailId||null,nextId=r.nextHistoryDetailId||null;
