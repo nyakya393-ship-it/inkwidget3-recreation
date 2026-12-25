@@ -178,13 +178,13 @@ function recordRow(r,k){
  const isTricolor=k==='battle'&&(r.tricolor===true||/トリカラ|TRI[_ -]?COLOR/i.test(String(r.battleType||r.mode||r.rule||'')));
  const tricolorPaint=isTricolor?(Array.isArray(r.teamPaint)&&r.teamPaint.length>=3?r.teamPaint.slice(0,3).map(asPercent):[asPercent(r.myPercent),...(Array.isArray(r.otherTeams)?r.otherTeams.slice(0,2).map(team=>asPercent(team?.result?.paintRatio??team?.paintRatio)):[]) ]):[];
  const isDraw=k==='battle'&&/DRAW|ドロー|引き分け/i.test(String(r.result||''));
- const myPaint=asPercent(r.myPercent),opponentPaint=asPercent(r.opponentPercent),paintTotal=(myPaint??0)+(opponentPaint??0),hasPaint=myPaint!==null&&opponentPaint!==null&&paintTotal>0;
- const isTurf=k==='battle'&&/ナワバリ|TURF/i.test(String(r.battleType||r.mode||r.rule||''));
+ const myPaint=asPercent(r.myPercent??r.myTeam?.result?.paintRatio??r.result?.myTeam?.paintRatio),opponentPaint=asPercent(r.opponentPercent??r.opponentTeam?.result?.paintRatio??r.result?.opponentTeam?.paintRatio),paintTotal=(myPaint??0)+(opponentPaint??0),hasPaint=myPaint!==null&&opponentPaint!==null&&paintTotal>0;
+ const isTurf=k==='battle'&&/ナワバリ|TURF/i.test([r.battleType,r.mode,r.rule,r.ruleName].filter(Boolean).join(' '));
  const isBankara=k==='battle'&&/バンカラ|BANKARA|CHALLENGE|OPEN/i.test(String(r.battleType||r.mode||''));
  const tricolorScore=isTricolor&&tricolorPaint.length===3&&tricolorPaint.every(v=>v!==null)?tricolorPaint.map(v=>v.toFixed(1)+'%').join(' / '):null;
  const score=k==='battle'
   ?(isTricolor?(tricolorScore||'ー / ー / ー')
-   :isTurf?(hasPaint?myPaint.toFixed(1)+'% : '+opponentPaint.toFixed(1)+'%':'ー : ー')
+   :isTurf?(myPaint!==null?myPaint.toFixed(1)+'%':'ー%')
    :isDraw?'ー'
    :(r.myCount!==undefined&&r.myCount!==null
      ?fmt(r.myCount)+'カウント - '+fmt(r.opponentCount)+'カウント'
@@ -246,7 +246,7 @@ function listPage(k){
   let last=null;
   for(const r of visibleRows){const day=String(r.date||'').slice(0,10)||'日付不明';if(grouping&&day!==last){html+=title(day);last=day;}html+=card(recordRow(r,k),'record-card');}
  }
- if(rows.length>visibleRows.length)html+='<button class="wide-button list-load-more" data-action="load-more-'+(k==='battle'?'battles':'salmon')+'">さらに100件読み込む（残り'+(rows.length-visibleRows.length)+'件）</button>';
+ if(rows.length>visibleRows.length)html+='<button type="button" class="wide-button list-load-more" data-action="load-more-'+(k==='battle'?'battles':'salmon')+'">さらに100件読み込む（残り'+(rows.length-visibleRows.length)+'件）</button>';
  if(!rows.length)html+=card(source.length?'条件に一致する記録がありません':(k==='battle'?'バトルデータがありません':'サーモンランのデータがありません')+'。Nintendo Account連携後、取得できた記録がここに表示されます。','empty-state-card');
  return html;
 }
@@ -310,7 +310,9 @@ function battleDetail(r){
    const kills=p.kill??p.kills,assists=p.assist??p.assists,deaths=p.death??p.deaths,specials=p.specials??p.specialCount??p.specialsUsed??p.special_count??p.specialCountUsed??((typeof p.special==='number'||(typeof p.special==='string'&&p.special.trim()!==''&&Number.isFinite(Number(p.special))))?p.special:null),paint=p.paint??p.paintPoint??p.paintPoints;
    const hasKills=kills!==undefined&&kills!==null&&Number.isFinite(Number(kills)),hasDeaths=deaths!==undefined&&deaths!==null&&Number.isFinite(Number(deaths)),hasAssists=assists!==undefined&&assists!==null&&Number.isFinite(Number(assists)),hasPaint=paint!==undefined&&paint!==null&&Number.isFinite(Number(paint));
    const kd=hasKills&&hasDeaths?(Number(deaths)>0?(Number(kills)/Number(deaths)).toFixed(1):Number(kills)>0?fmt(kills):'0.0'):null;
-   const stats=['<b class="iw3-kd-kills">'+(hasKills?fmt(kills):'ー')+' <small>&lt;'+(hasAssists?fmt(assists):'ー')+'&gt;</small>k</b>','<b class="iw3-kd-deaths">'+(hasDeaths?fmt(deaths):'ー')+'d</b>',kd!==null?'<b class="iw3-kd-ratio">'+kd+' k/d</b>':'','<b>'+(hasPaint?fmt(paint):'ー')+'p</b>'].filter(Boolean).join('');
+   const disconnected=p.isDisconnected===true||p.disconnected===true||String(p.connectionState||p.status||'').toUpperCase()==='DISCONNECTED';
+   const kdMarkup=kd!==null?'<b class="iw3-kd-ratio">'+kd+' k/d</b>':disconnected?'<b class="iw3-kd-ratio is-disconnected">-k/d</b>':'';
+   const stats=['<b class="iw3-kd-kills">'+(hasKills?fmt(kills):'ー')+' <small>&lt;'+(hasAssists?fmt(assists):'ー')+'&gt;</small>k</b>','<b class="iw3-kd-deaths">'+(hasDeaths?fmt(deaths):'ー')+'d</b>',kdMarkup,'<b>'+(hasPaint?fmt(paint):'ー')+'p</b>'].filter(Boolean).join('');
    return '<button class="iw3-battle-player '+(self?'is-self':'')+'" data-player="'+i+'">'+
     '<span class="iw3-battle-player-weapon">'+(image(weaponImage,'iw3-battle-weapon-image')||'<span class="material-symbols-rounded">sports_esports</span>')+'</span>'+
     '<span class="iw3-battle-player-name"><span class="iw3-battle-player-name-line"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+(p.faction?'<em class="iw3-battle-player-faction">'+fmt(p.faction)+'</em>':'')+'</span>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
