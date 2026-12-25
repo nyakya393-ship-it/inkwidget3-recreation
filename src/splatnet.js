@@ -12,8 +12,8 @@ export const SPLATNET_QUERY_IDS={
  private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
  battleDetail:"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46",
  battlePager:"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d",
- coop:"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f",
- coopDetail:"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602",
+ coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
+ coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8",
  coopPager:"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446"
 };
 const Q=SPLATNET_QUERY_IDS;
@@ -216,7 +216,7 @@ export async function fetchSplatnetSummaries(ctx){
   ["xmatch",()=>query(Q.xmatch,{},ctx)],
   ["event",()=>query(Q.event,{},ctx)],
   ["private",()=>query(Q.private,{},ctx)],
-  ["coop",()=>query(Q.coop,{},ctx,"en-US")]
+  ["coop",()=>query(Q.coop,{},ctx)]
  ];
  // Keep a small number of requests in flight and retry transient failures with backoff.
  const settled=await mapLimit(requests,2,async([key,run])=>{try{return{key,status:"fulfilled",value:await withRateLimitRetry(run)};}catch(error){return{key,status:"rejected",error};}});
@@ -314,14 +314,14 @@ export async function fetchSplatnetDetails(ctx,kind,items){
   return mapLimit(items,2,async(item)=>{
    const summary={id:String(item.id||""),detailStatus:"pending"};
    try{
-    const detailData=await pacedQuery(Q.coopDetail,{coopHistoryDetailId:summary.id},"en-US");
+    const detailData=await pacedQuery(Q.coopDetail,{coopHistoryDetailId:summary.id});
     const detailNode=detailData?.coopHistoryDetail;
     if(!detailNode)throw Error("coop_detail_missing");
     const hasEmbeddedLinks=Object.prototype.hasOwnProperty.call(detailNode,"previousHistoryDetail")&&Object.prototype.hasOwnProperty.call(detailNode,"nextHistoryDetail");
     let fullDetail=detailData,linkError="";
     if(!hasEmbeddedLinks){
      try{
-      const pagerData=await pacedQuery(Q.coopPager,{id:summary.id},"en-US");
+      const pagerData=await pacedQuery(Q.coopPager,{id:summary.id});
       const pager=mapCoopPager(pagerData);
       fullDetail={...detailData,coopHistoryDetail:{...detailNode,...pager}};
      }catch(error){
