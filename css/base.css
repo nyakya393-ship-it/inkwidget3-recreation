@@ -1114,3 +1114,64 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .player-equipment-gear-image{height:82px}
  .player-equipment-power{width:22px;height:22px;flex-basis:22px}
 }
+
+/* Exact player-detail equipment composition based on the supplied reference. */
+.player-detail-overlay-panel{padding:0!important;overflow:hidden auto!important;background:#191c21!important;border-radius:24px!important}
+.player-detail-overlay-content{width:100%;overflow:hidden;border-radius:24px;background:#191c21}
+.player-detail-profile{padding:32px 7.2% 44px;background:#191c21}
+.player-detail-profile .player-nameplate{position:relative;min-height:184px!important;height:184px;overflow:hidden;border-radius:6px;background:#36b46a}
+.player-detail-profile .player-nameplate-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.player-detail-profile .player-nameplate-copy{position:absolute;inset:0;z-index:1}
+.player-detail-profile .player-nameplate-title{position:absolute;top:10px!important;left:14px!important;right:14px!important;font-size:17px!important;text-align:left}
+.player-detail-profile .player-nameplate-name{position:absolute;left:50%;top:50%;width:calc(100% - 40px)!important;transform:translate(-50%,-50%);font-size:clamp(36px,5vw,58px)!important;text-align:center;white-space:nowrap}
+.player-detail-profile .player-nameplate-number{position:absolute;left:14px!important;bottom:10px!important;font-size:15px!important}
+.player-detail-profile .player-nameplate-badges{position:absolute;right:10px!important;bottom:8px!important;z-index:2;display:flex;align-items:center;gap:5px}
+.player-detail-profile .player-nameplate-badge{width:48px!important;height:48px!important}
+.player-equipment-section{padding:34px 7.2% 28px;background:#292e34}
+.player-equipment-heading{margin:0 0 18px;text-align:center;color:#fff;font-size:25px;font-weight:950;line-height:1.25}
+.player-equipment-weapon{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;justify-items:center;gap:14px;min-height:170px;width:100%;padding:0 8%;box-sizing:border-box}
+.player-equipment-main{width:100%;height:150px;display:grid;place-items:center;overflow:hidden}
+.player-equipment-main .player-item-image,.player-equipment-main .player-item-fallback{width:100%;height:100%;max-width:250px;max-height:150px;object-fit:contain;border:0;border-radius:0;background:transparent}
+.player-equipment-main .player-item-fallback{font-size:60px}
+.player-equipment-support{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.player-equipment-sub,.player-equipment-special{width:64px;height:64px;display:grid;place-items:center;overflow:hidden;border-radius:15px;background:#050609}
+.player-equipment-sub .player-item-image,.player-equipment-special .player-item-image,.player-equipment-sub .player-item-fallback,.player-equipment-special .player-item-fallback{width:100%;height:100%;object-fit:contain;border:0;border-radius:0;background:transparent}
+.player-equipment-gear-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;width:100%;padding:0;box-sizing:border-box}
+.player-equipment-gear{display:flex;min-width:0;flex-direction:column;align-items:center;gap:20px}
+.player-equipment-gear-image{width:100%;height:150px;display:grid;place-items:center;overflow:hidden}
+.player-equipment-gear-image .player-item-image,.player-equipment-gear-image .player-item-fallback{width:100%;height:100%;max-width:160px;object-fit:contain;border:0;border-radius:0;background:transparent}
+.player-equipment-powers{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:3px}
+.player-equipment-power{display:grid;place-items:center;flex:none;overflow:hidden;border-radius:50%;background:#050609}
+.player-equipment-power.is-primary{width:48px;height:48px}
+.player-equipment-power.is-sub{width:32px;height:32px}
+.player-equipment-power img{display:block;width:100%;height:100%;object-fit:contain}
+.player-equipment-gear.is-empty .player-equipment-gear-image{visibility:hidden}
+.player-detail-footer-close{display:flex;width:100%;height:118px;align-items:center;justify-content:center;border:0;border-radius:0 0 24px 24px;background:#3c424b;color:#fff;font-size:26px;font-weight:500;cursor:pointer}
+@media(max-width:600px){
+ .player-detail-overlay{padding:12px 8px 16px}
+ .player-detail-overlay-panel{width:100%;max-height:calc(100dvh - 28px)!important;border-radius:24px!important}
+ .player-detail-profile{padding:20px 7.2% 34px}
+ .player-detail-profile .player-nameplate{height:clamp(132px,23vw,184px);min-height:132px!important}
+ .player-detail-profile .player-nameplate-title{font-size:clamp(13px,2.7vw,17px)!important}
+ .player-detail-profile .player-nameplate-name{font-size:clamp(30px,7.2vw,50px)!important}
+ .player-detail-profile .player-nameplate-number{font-size:13px!important}
+ .player-detail-profile .player-nameplate-badge{width:clamp(30px,6vw,44px)!important;height:clamp(30px,6vw,44px)!important}
+ .player-equipment-section{padding:28px 7.2% 24px}
+ .player-equipment-heading{font-size:clamp(19px,4.2vw,25px);margin-bottom:12px}
+ .player-equipment-weapon{grid-template-columns:minmax(0,1fr) 56px;gap:8px;min-height:140px;padding:0 5%}
+ .player-equipment-main{height:130px}
+ .player-equipment-main .player-item-image,.player-equipment-main .player-item-fallback{max-height:130px}
+ .player-equipment-sub,.player-equipment-special{width:54px;height:54px;border-radius:13px}
+ .player-equipment-gear-grid{gap:3px}
+ .player-equipment-gear{gap:12px}
+ .player-equipment-gear-image{height:clamp(92px,18vw,132px)}
+ .player-equipment-powers{gap:2px;min-height:40px}
+ .player-equipment-power.is-primary{width:clamp(34px,7vw,44px);height:clamp(34px,7vw,44px)}
+ .player-equipment-power.is-sub{width:clamp(23px,4.8vw,30px);height:clamp(23px,4.8vw,30px)}
+ .player-detail-footer-close{height:92px;font-size:23px}
+}
+@media(max-width:370px){
+ .player-equipment-power.is-primary{width:30px;height:30px}
+ .player-equipment-power.is-sub{width:20px;height:20px}
+ .player-equipment-powers{gap:1px}
+}
