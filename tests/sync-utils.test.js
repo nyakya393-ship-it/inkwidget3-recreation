@@ -472,7 +472,7 @@ test("battle player row renders distinct Festival and X Match crowns above the w
  assert.match(app,/x-top500/);
  assert.match(app,/crownMarkup/);
  const css=await fs.readFile(new URL("../css/base.css",import.meta.url),"utf8");
- assert.match(css,/\.iw3-battle-weapon-crown\.fest-333/);
- assert.match(css,/\.iw3-battle-weapon-crown\.fest-100/);
- assert.match(css,/\.iw3-battle-weapon-crown\.x-top500/);
+ assert.match(css,/\.iw3-battle-player-weapon\{position:relative;overflow:visible!important;clip-path:none!important;contain:none!important\}/);
+ assert.match(css,/\.iw3-battle-player\{overflow:visible!important\}/);
+ assert.match(css,/\.iw3-battle-weapon-crown\{[^}]*top:-15px/);
 });

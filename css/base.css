@@ -2065,6 +2065,8 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .player-detail-profile .player-nameplate-name{max-width:100%;box-sizing:border-box}
 
 
-/* Player crowns sit above the weapon image: Festival multipliers and X Match top 500. */
-.iw3-battle-player-weapon{position:relative;overflow:visible!important}
-.iw3-battle-weapon-crown{position:absolute;z-index:3;top:-11px;left:50%;width:31px;height:24px;object-fit:contain;transform:translateX(-50%);display:block;filter:drop-shadow(0 1px 1px #0008);pointer-events:none}
+/* Keep crown artwork outside the weapon tile and above the weapon image. */
+.iw3-battle-roster{overflow:visible!important}
+.iw3-battle-player{overflow:visible!important}
+.iw3-battle-player-weapon{position:relative;overflow:visible!important;clip-path:none!important;contain:none!important}
+.iw3-battle-weapon-crown{position:absolute;z-index:5;top:-15px;left:50%;width:35px;height:27px;max-width:none;object-fit:contain;transform:translateX(-50%);display:block;overflow:visible;filter:drop-shadow(0 1px 1px #0008);pointer-events:none}
