@@ -938,3 +938,18 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .battle-record .record-copy>small{font-size:9px}
  .battle-record .record-copy .record-score{font-size:11px}
 }
+
+
+/* Battle detail layout: center timestamp, readable missing stats, and compact result metadata. */
+.iw3-battle-toolbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.iw3-battle-toolbar>.back-button{justify-self:start}
+.iw3-battle-toolbar>b{justify-self:center;min-width:max-content;max-width:none;overflow:visible;text-overflow:clip;font-size:12px;letter-spacing:0}
+.iw3-battle-toolbar>div{justify-self:end}
+.iw3-battle-special-count.is-empty{visibility:visible;color:var(--muted)}
+.iw3-battle-extra{margin:12px 0 18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.iw3-battle-power-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;padding-bottom:10px}
+.iw3-battle-power-item{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 10px;border-radius:9px;background:var(--soft)}
+.iw3-battle-power-item small,.iw3-battle-meta-row>span{font-size:10px;color:var(--muted);font-weight:700}
+.iw3-battle-power-item b,.iw3-battle-meta-row>b{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.iw3-battle-meta-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:390px){.iw3-battle-toolbar>b{font-size:10px}.iw3-battle-power-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.iw3-battle-extra{padding:11px 12px}}
