@@ -1642,3 +1642,6 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-wave-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .iw3-salmon-wave-grid.has-ex-wave{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Match the reference: three standard WAVE cards form a centered group. */
+.iw3-salmon-wave-grid.three-waves{width:80%;max-width:645px;margin-left:auto;margin-right:auto}
