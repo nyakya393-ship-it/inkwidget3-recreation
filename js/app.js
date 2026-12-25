@@ -451,11 +451,11 @@ function salmonDetail(r){
  const earnedPointsDisplay=earnedPoints!==null?Math.round(earnedPoints):null;
  const scoreEquation=score!==null||rate!==null||bonus!==null
   ?'<div class="iw3-salmon-equation">'+(score!==null?fmt(score):'—')+' × '+(rate!==null?fmt(rate):'—')+(bonus!==null?' + '+fmt(bonus):'')+'</div>':'';
- const summaryStats=[['金イクラ',totalGold,'egg'],['赤イクラ',totalPower,'water_drop']].filter(x=>x[1]!==null);
+ const summaryStats=[['金イクラ',totalGold,'golden-egg.png'],['赤イクラ',totalPower,'power-egg.png']].filter(x=>x[1]!==null);
  const specialCounts=Array.isArray(r.specialCounts)?r.specialCounts:[];
  const summary='<section class="iw3-salmon-summary">'+
   '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluation||'—')+'</b><span>'+(evaluationPoint!==null?'評価ポイント '+fmt(evaluationPoint)+'p':'')+'</span></div>'+
-  '<div class="iw3-salmon-total-stats">'+summaryStats.map(([name,value,ic])=>'<div><small>'+icon(ic)+name+'</small><b>'+fmt(value)+'</b></div>').join('')+
+  '<div class="iw3-salmon-total-stats">'+summaryStats.map(([name,value,asset])=>'<div><small><img class="iw3-salmon-stat-icon" src="./assets/salmon-run/'+asset+'" alt="">'+name+'</small><b>'+fmt(value)+'</b></div>').join('')+
   (specialCounts.length?'<div class="iw3-salmon-special-counts">'+specialCounts.map(x=>'<span>'+fmt(x)+'</span>').join('')+'</div>':'')+'</div>'+
   '<div class="iw3-salmon-points"><small>獲得ポイント</small><b>'+fmt(earnedPointsDisplay!==null?earnedPointsDisplay:'—')+'<small>p</small></b>'+scoreEquation+'</div></section>';
  const waveCards=waves.map((w,i)=>{
@@ -492,12 +492,12 @@ function salmonDetail(r){
   const deaths=first(p,['death','deaths']);
   const equipment=[...weapons,...(special?[special]:[])].slice(0,5);
   const tags=equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
-  const stats=[['egg',gold===null||gold===undefined?gold:fmt(gold)+(goldenAssist!==null&&goldenAssist!==undefined?' ('+fmt(goldenAssist)+')':'')],['water_drop',red],['favorite',rescues],['skull',deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
+  const stats=[['golden-egg.png',gold===null||gold===undefined?gold:fmt(gold)+(goldenAssist!==null&&goldenAssist!==undefined?' ('+fmt(goldenAssist)+')':'')],['power-egg.png',red],['favorite',rescues],['skull',deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
   const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
   return '<button class="iw3-salmon-player '+(self?'is-self':'')+'" data-job-wave-player="-1:'+pi+'">'+
    '<span class="iw3-salmon-player-main"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b><small>'+(defeated!==null?'オオモノシャケ x'+fmt(defeated):'プレイヤー成績')+'</small></span>'+
    '<span class="iw3-salmon-player-equipment">'+(tags||'<span class="iw3-salmon-player-tag">ブキ情報なし</span>')+'</span>'+
-   '<span class="iw3-salmon-player-stats">'+stats.map(([ic,v])=>'<span>'+icon(ic)+'<b>'+fmt(v)+'</b></span>').join('')+'</span>'+
+   '<span class="iw3-salmon-player-stats">'+stats.map(([ic,v])=>'<span>'+(ic.endsWith('.png')?'<img class="iw3-salmon-stat-icon" src="./assets/salmon-run/'+ic+'" alt="">':icon(ic))+'<b>'+fmt(v)+'</b></span>').join('')+'</span>'+
    '</button>';
  };
  const bossRows=Array.isArray(r.bossStats)?r.bossStats:[];
