@@ -1305,8 +1305,9 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-salmon-total-stats>div{display:flex;flex-direction:column;gap:3px}
 .iw3-salmon-total-stats small{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:9px;font-weight:750}
 .iw3-salmon-total-stats small .material-symbols-rounded{font-size:14px}
-.iw3-salmon-stat-icon{width:14px;height:14px;display:inline-block;object-fit:contain;flex:0 0 auto;vertical-align:middle}
-.iw3-salmon-player-stats .iw3-salmon-stat-icon{width:12px;height:12px}
+.iw3-salmon-stat-icon{width:17px;height:17px;display:inline-block;object-fit:contain;flex:0 0 auto;vertical-align:middle}
+.iw3-salmon-player-stats .iw3-salmon-stat-icon{width:15px;height:15px}
+.iw3-salmon-wave-egg-icon{width:17px;height:17px}
 .iw3-salmon-total-stats b{font-size:17px;font-weight:950;font-variant-numeric:tabular-nums}
 .iw3-salmon-special-counts{grid-column:1/-1;display:flex!important;flex-direction:row!important;gap:5px!important;flex-wrap:wrap}
 .iw3-salmon-special-counts>span{padding:3px 7px;border-radius:6px;background:var(--soft);font-size:10px;font-weight:850}
@@ -1706,7 +1707,12 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 
 /* Salmon Run detail refinements: integer points, neutral danger gauge,
    larger player weapon icons, and a theme-independent black special tile. */
-.iw3-salmon-danger-bar>i{width:100%!important;background:#8b929b!important;border-radius:0 0 15px 15px}
+.iw3-salmon-danger-bar{background:#f28a24!important}
+.iw3-salmon-danger-bar>i{width:100%!important;background:#f28a24!important;border-radius:0 0 15px 15px}
 .iw3-salmon-player-tag,.iw3-salmon-player-tag.special{flex:0 0 44px;width:44px;max-width:44px;min-width:44px;height:44px}
 .iw3-salmon-player-tag.special{background:#000!important;color:#fff}
 @media(max-width:480px){.iw3-salmon-player-tag,.iw3-salmon-player-tag.special{flex-basis:36px;width:36px;max-width:36px;min-width:36px;height:36px}}
+
+/* Final Salmon Run visual corrections: remove the gray wave-egg band. */
+.iw3-salmon-wave-eggs{background:transparent!important;padding-top:4px!important}
+.iw3-salmon-wave-eggs:before{display:none!important;content:none!important}
