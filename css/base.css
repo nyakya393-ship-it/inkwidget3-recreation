@@ -915,3 +915,11 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-score-bar>i{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;padding:0 clamp(2px,1.2vw,8px)}
 .iw3-battle-score-bar-three>i{justify-content:center}
 .iw3-battle-score-bar-three>i>b{font-size:clamp(9px,2.6vw,14px);white-space:nowrap;overflow:hidden;text-overflow:clip}
+
+
+/* Battle list height, matching score typography, and cleanly clipped stage artwork. */
+.battle-record-list .battle-record{min-height:var(--battle-record-height,55px)}
+.iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i>b{font-size:18px}
+.iw3-battle-stage-visual{overflow:hidden;clip-path:inset(0 round 15px);background:#252832}
+.iw3-battle-stage-visual .iw3-battle-stage-image,.iw3-battle-stage-visual .iw3-battle-stage-shade{clip-path:inset(0 round 15px)}
+@media(max-width:390px){.battle-record-list .battle-record{min-height:var(--battle-record-height,55px)}.iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i>b{font-size:15px}.iw3-battle-stage-visual,.iw3-battle-stage-visual .iw3-battle-stage-image,.iw3-battle-stage-visual .iw3-battle-stage-shade{clip-path:inset(0 round 14px)}}
