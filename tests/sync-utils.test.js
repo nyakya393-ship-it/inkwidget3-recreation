@@ -448,3 +448,31 @@ test("Salmon Run player detail presents the uniform in the battle weapon layout"
  const app=await fs.readFile(new URL("../js/app.js",import.meta.url),"utf8");
  assert.match(app,/そうびしていたつなぎ[\s\S]*?player-equipment-weapon[\s\S]*?player-equipment-main/);
 });
+
+
+test("battle player mapping preserves Festival victory crowns and X Match top-500 crown flags",()=>{
+ const result=mapBattleDetail({id:"crowns-1",mode:"FEST",modeId:b64("VsMode-6"),detailStatus:"pending"},{vsHistoryDetail:{
+  playedTime:"2026-12-24T00:00:00.000Z",vsMode:{mode:"FEST",id:b64("VsMode-6")},vsRule:{name:"ナワバリバトル",rule:"TURF_WAR"},judgement:"WIN",
+  myTeam:{players:[
+   {name:"100倍勝利",isMyself:true,festDragonCert:"DRAGON",weapon:{name:"スプラシューター"}},
+   {name:"333倍勝利",festDragonCert:"DOUBLE_DRAGON",weapon:{name:"わかばシューター"}}
+  ]},
+  otherTeams:[{players:[{name:"X上位500",crown:true,weapon:{name:"N-ZAP85"}}]}],
+  festMatch:{dragonMatchType:"DRAGON",contribution:100,myFestPower:null}
+ }});
+ assert.equal(result.players[0].festDragonCert,"DRAGON");
+ assert.equal(result.players[1].festDragonCert,"DOUBLE_DRAGON");
+ assert.equal(result.players[2].crown,true);
+});
+test("battle player row renders distinct Festival and X Match crowns above the weapon image",async()=>{
+ const fs=await import("node:fs/promises");
+ const app=await fs.readFile(new URL("../js/app.js",import.meta.url),"utf8");
+ assert.match(app,/fest-333/);
+ assert.match(app,/fest-100/);
+ assert.match(app,/x-top500/);
+ assert.match(app,/crownMarkup/);
+ const css=await fs.readFile(new URL("../css/base.css",import.meta.url),"utf8");
+ assert.match(css,/\.iw3-battle-weapon-crown\.fest-333/);
+ assert.match(css,/\.iw3-battle-weapon-crown\.fest-100/);
+ assert.match(css,/\.iw3-battle-weapon-crown\.x-top500/);
+});

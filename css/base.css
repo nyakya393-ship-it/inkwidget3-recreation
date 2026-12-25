@@ -2063,3 +2063,17 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-salmon-player-tag.suit .material-symbols-rounded{font-size:21px;color:#fff}
 .iw3-salmon-player-tag.suit .iw3-salmon-player-item-image{width:100%;height:100%;object-fit:contain}
 .player-detail-profile .player-nameplate-name{max-width:100%;box-sizing:border-box}
+
+
+/* Player crowns sit above the weapon image: Festival multipliers and X Match top 500. */
+.iw3-battle-player-weapon{position:relative;overflow:visible!important}
+.iw3-battle-weapon-crown{position:absolute;z-index:3;top:-11px;left:50%;width:31px;height:24px;transform:translateX(-50%);display:block;filter:drop-shadow(0 1px 1px #0008);pointer-events:none}
+.iw3-battle-weapon-crown svg{display:block;width:100%;height:100%;overflow:visible}
+.iw3-battle-weapon-crown svg path:first-child{fill:#f4c542;stroke:#7d4b08;stroke-width:1.2;stroke-linejoin:round}
+.iw3-battle-weapon-crown .crown-base{fill:#d99522;stroke:#7d4b08;stroke-width:.8}
+.iw3-battle-weapon-crown .crown-mark{fill:none;stroke:#fff5c4;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.iw3-battle-weapon-crown.fest-333 svg path:first-child{fill:#d9a4ff;stroke:#6935a5}
+.iw3-battle-weapon-crown.fest-333 .crown-base{fill:#9b65d2;stroke:#6935a5}
+.iw3-battle-weapon-crown.fest-100 svg path:first-child{fill:#ffd34f;stroke:#9a5b0a}
+.iw3-battle-weapon-crown.x-top500 svg path:first-child{fill:#83dcff;stroke:#17638f}
+.iw3-battle-weapon-crown.x-top500 .crown-base{fill:#299dcc;stroke:#17638f}

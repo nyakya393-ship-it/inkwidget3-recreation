@@ -311,6 +311,9 @@ function battleDetail(r){
    const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
    const weapon=p.weapon||p.mainWeapon||p.weaponName;
    const weaponImage=weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url):'';
+   const festCrownType=String(p.festDragonCert||'').toUpperCase();
+   const crownType=/DOUBLE_DRAGON|333/.test(festCrownType)?'fest-333':/DRAGON|100/.test(festCrownType)?'fest-100':p.crown===true?'x-top500':'';
+   const crownMarkup=crownType?'<span class="iw3-battle-weapon-crown '+crownType+'" role="img" aria-label="'+(crownType==='fest-333'?'333倍マッチ勝利':crownType==='fest-100'?'100倍マッチ勝利':'Xマッチ上位500位')+'"><svg viewBox="0 0 36 28" aria-hidden="true"><path d="M3 6 10 13 17 3 24 13 33 6 29 23H7Z"/><path class="crown-base" d="M7 24H29V27H7Z"/>'+(crownType==='fest-333'?'<path class="crown-mark" d="M13 18h10"/>':crownType==='fest-100'?'<circle class="crown-mark" cx="18" cy="17" r="2"/>':'<path class="crown-mark" d="m14 17 3 3 6-7"/>')+'</svg></span>':'';
    const special=p.weapon?.specialWeapon||p.specialWeapon||p.special_weapon;
    const specialImage=special&&typeof special==='object'?(special.image||special.imageUrl||special.image_url):'';
    const title=p.title||p.epithet||'';
@@ -321,7 +324,7 @@ function battleDetail(r){
    const kdMarkup=kd!==null?'<b class="iw3-kd-ratio">'+kd+' k/d</b>':disconnected?'<b class="iw3-kd-ratio is-disconnected">-k/d</b>':'';
    const stats=['<b class="iw3-kd-kills">'+(hasKills?fmt(kills):'ー')+' <small>&lt;'+(hasAssists?fmt(assists):'ー')+'&gt;</small>k</b>','<b class="iw3-kd-deaths">'+(hasDeaths?fmt(deaths):'ー')+'d</b>',kdMarkup,'<b>'+(hasPaint?fmt(paint):'ー')+'p</b>'].filter(Boolean).join('');
    return '<button class="iw3-battle-player '+(self?'is-self':'')+'" data-player="'+i+'">'+
-    '<span class="iw3-battle-player-weapon">'+(image(weaponImage,'iw3-battle-weapon-image')||'<span class="material-symbols-rounded">sports_esports</span>')+'</span>'+
+    '<span class="iw3-battle-player-weapon">'+(image(weaponImage,'iw3-battle-weapon-image')||'<span class="material-symbols-rounded">sports_esports</span>')+crownMarkup+'</span>'+
     '<span class="iw3-battle-player-name"><span class="iw3-battle-player-name-line"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+(p.faction?'<em class="iw3-battle-player-faction">'+fmt(p.faction)+'</em>':'')+'</span>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
     '<span class="iw3-battle-player-stats">'+(stats||'<small>成績情報なし</small>')+'</span>'+
     '<span class="iw3-battle-player-special">'+(image(specialImage,'iw3-battle-special-image')||'<span class="material-symbols-rounded">bolt</span>')+'</span>'+(specials!==undefined&&specials!==null?'<b class="iw3-battle-special-count">'+fmt(specials)+'</b>':'<b class="iw3-battle-special-count is-empty">ー</b>')+
