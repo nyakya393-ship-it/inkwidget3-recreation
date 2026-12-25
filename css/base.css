@@ -1986,3 +1986,4 @@ body:not(.dark) .player-equipment-special{background:#171a20}
  .iw3-salmon-player-stats .material-symbols-rounded{font-size:14px!important}
  .iw3-salmon-player-stats b{font-size:10px!important}
 }
+\n/* Align the defeated-boss heading with the other Salmon Run section headings. */\n.iw3-salmon-boss-section>.iw3-salmon-section-heading{text-align:left!important;justify-content:flex-start!important;color:var(--ink)!important;font-size:15px!important;font-weight:950!important;margin:18px 2px 9px!important}\n
