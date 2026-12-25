@@ -3,5 +3,6 @@
 src/*
 !src/splatnet.js
 !src/sync-utils.js
+!src/horagai-import.js
 wrangler.jsonc
 .assetsignore
