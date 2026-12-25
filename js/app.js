@@ -1003,15 +1003,57 @@ function mergeImportedValue(existing,incoming,key=''){
  }
  return existing;
 }
-function mergeImportedRows(existing,incoming,normalize=x=>x){
- const rows=(Array.isArray(existing)?existing:[]).map(normalize),indices=new Map();
- rows.forEach((item,index)=>{if(item?.id)indices.set(String(item.id),index);});
+function importRecordFingerprint(item,kind){
+ const time=Date.parse(item?.date||'');
+ const stage=String(item?.stage||'').trim().toLowerCase();
+ const players=Array.isArray(item?.players)?item.players:[];
+ if(!Number.isFinite(time)||!stage||players.length<4)return '';
+ const names=players.map(player=>{
+  const name=String(player?.name||'').trim().toLowerCase();
+  if(!name)return '';
+  const weapon=kind==='battle'?(player?.weapon?.id||player?.weapon?.name||''):(Array.isArray(player?.weapons)?player.weapons.map(w=>typeof w==='string'?w:(w?.id||w?.name||'')).sort().join(','):'');
+  return name+'@'+String(weapon||'').trim().toLowerCase();
+ }).sort();
+ if(names.some(name=>name.startsWith('@')))return '';
+ if(kind==='battle'){
+  const mode=String(item.modeId||item.mode||'').trim().toLowerCase(),rule=String(item.ruleCode||item.rule||'').trim().toLowerCase(),result=String(item.result||'').trim().toLowerCase();
+  if(!mode||!rule||!result)return '';
+  return JSON.stringify([time,mode,rule,stage,result,names]);
+ }
+ const type=String(item.type||item.jobType||item.rule||'').trim().toLowerCase(),resultWave=item.resultWave;
+ if(!type||resultWave===null||resultWave===undefined||resultWave==='')return '';
+ return JSON.stringify([time,type,stage,String(resultWave),names]);
+}
+function planImportedRows(existing,incoming,kind,normalize=x=>x){
+ const rows=(Array.isArray(existing)?existing:[]).map(normalize),indices=new Map(),fingerprints=new Map();
+ const addFingerprint=(item,index)=>{const key=importRecordFingerprint(item,kind);if(key){const list=fingerprints.get(key)||[];list.push(index);fingerprints.set(key,list);}};
+ rows.forEach((item,index)=>{if(item?.id)indices.set(String(item.id),index);addFingerprint(item,index);});
+ const idMap=new Map();let added=0,duplicates=0;
  for(const source of Array.isArray(incoming)?incoming:[]){
   const item=normalize(source);if(!item?.id)continue;
-  const id=String(item.id),at=indices.get(id);
-  if(at===undefined){indices.set(id,rows.length);rows.push(item);}else rows[at]=mergeImportedValue(rows[at],item);
+  const id=String(item.id);let at=indices.get(id);
+  if(at===undefined){
+   const fingerprint=importRecordFingerprint(item,kind),candidates=fingerprint?(fingerprints.get(fingerprint)||[]):[];
+   if(candidates.length===1)at=candidates[0];
+  }
+  if(at===undefined){
+   at=rows.length;rows.push(item);indices.set(id,at);addFingerprint(item,at);added++;
+   idMap.set(id,id);
+  }else{
+   const existingId=String(rows[at]?.id||id);idMap.set(id,existingId);
+   rows[at]=mergeImportedValue(rows[at],item);duplicates++;
+  }
  }
- return rows.sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return(Number.isFinite(right)?right:0)-(Number.isFinite(left)?left:0);});
+ rows.sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return(Number.isFinite(right)?right:0)-(Number.isFinite(left)?left:0);});
+ return{rows,idMap,added,duplicates};
+}
+function remapImportedDetailMap(incoming,idMap){
+ const out={};
+ for(const [id,value] of Object.entries(incoming||{})){
+  const target=idMap.get(String(id))||String(id);
+  out[target]=Object.prototype.hasOwnProperty.call(out,target)?mergeImportedValue(out[target],value):value;
+ }
+ return out;
 }
 function mergeImportedDetailMap(existing,incoming){
  const out=existing&&typeof existing==='object'&&!Array.isArray(existing)?{...existing}:{};
@@ -1020,20 +1062,19 @@ function mergeImportedDetailMap(existing,incoming){
 }
 async function importHoragaiData(imported){
  if(!db)return toast('端末ストレージが利用できないためインポートできません。IndexedDBを利用できる環境で開いてください。');
- const oldBattleIds=new Set((data.battles||[]).map(x=>String(canonicalBattleRecord(x)?.id||'')));
- const oldCoopIds=new Set((data.jobs||[]).map(x=>String(x?.id||'')));
- const newBattles=imported.battles.filter(x=>!oldBattleIds.has(String(x.id))).length;
- const newJobs=imported.jobs.filter(x=>!oldCoopIds.has(String(x.id))).length;
- const duplicateBattles=imported.battles.length-newBattles,duplicateJobs=imported.jobs.length-newJobs;
+ const battlePlan=planImportedRows(data.battles,imported.battles,'battle',canonicalBattleRecord);
+ const coopPlan=planImportedRows(data.jobs,imported.jobs,'salmon');
+ const newBattles=battlePlan.added,newJobs=coopPlan.added;
+ const duplicateBattles=battlePlan.duplicates,duplicateJobs=coopPlan.duplicates;
  const label=accountList.find(x=>x.id===ACCOUNT)?.label||'現在の保存領域';
  const message='ほらがいべいのバックアップを「'+label+'」に取り込みます。\n\nバトル：'+imported.battles.length+'件（新規 '+newBattles+'・重複 '+duplicateBattles+'）\nサーモンラン：'+imported.jobs.length+'件（新規 '+newJobs+'・重複 '+duplicateJobs+'）\n\n重複する記録は既存データを優先し、不足情報だけを補います。続行しますか？';
  if(!confirm(message))return;
  const before=data;
  data={...data,
-  battles:mergeImportedRows(data.battles,imported.battles,canonicalBattleRecord),
-  jobs:mergeImportedRows(data.jobs,imported.jobs),
-  battleDetails:mergeImportedDetailMap(data.battleDetails,imported.battleDetails),
-  coopDetails:mergeImportedDetailMap(data.coopDetails,imported.coopDetails)
+  battles:battlePlan.rows,
+  jobs:coopPlan.rows,
+  battleDetails:mergeImportedDetailMap(data.battleDetails,remapImportedDetailMap(imported.battleDetails,battlePlan.idMap)),
+  coopDetails:mergeImportedDetailMap(data.coopDetails,remapImportedDetailMap(imported.coopDetails,coopPlan.idMap))
  };
  if(!await saveAll()){data=before;render();return;}
  render();
