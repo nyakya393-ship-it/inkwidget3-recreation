@@ -414,7 +414,7 @@ test("Salmon Run player detail includes full nameplate identity and work suit in
  assert.match(app,/const profile=.*player-nameplate-title/);
  assert.match(app,/player-nameplate-number/);
  assert.match(app,/player-nameplate-badges/);
- assert.match(app,/const nameWidth=.*iw3-player-name-scale/);
+ assert.match(app,/const nameWidth=.*nameScale=/);\n assert.match(app,/player-nameplate-name[^\\n]*--iw3-player-name-scale/);
  assert.match(app,/const suitTag=.*iw3-salmon-player-tag suit/);
 });
 

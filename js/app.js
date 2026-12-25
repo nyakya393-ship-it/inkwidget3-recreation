@@ -158,9 +158,9 @@ function filterBar(kind){
 function salmonJobModeAsset(type){
  const value=String(type||'');
  if(/プライベート|PRIVATE/i.test(value))return 'salmon-run/private.svg';
- if(/ビッグラン|BIG[_ -]?RUN|BIGRUN/i.test(value))return 'salmon-run/big-run.svg';
- if(/バイトチームコンテスト|バチコン|TEAM[_ -]?CONTEST|TEAMCONTEST/i.test(value))return 'salmon-run/team-contest.svg';
- return 'salmon-run/regular.svg';
+ if(/ビッグラン|BIG[_ -]?RUN|BIGRUN/i.test(value))return 'salmon-run/big-run.png';
+ if(/バイトチームコンテスト|バチコン|TEAM[_ -]?CONTEST|TEAMCONTEST/i.test(value))return 'salmon-run/team-contest.png';
+ return 'salmon-run/regular.png';
 }
 function battleModeAsset(type,rule=''){
  const value=String(type||'')+' '+String(rule||'');
