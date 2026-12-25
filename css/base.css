@@ -1849,3 +1849,16 @@ body:not(.dark) .player-equipment-special{background:#171a20}
   .iw3-salmon-danger-strip{width:100%!important;height:58px!important;min-height:58px!important;border-radius:0 0 13px 13px!important}
   .iw3-salmon-danger-bar{border-radius:0 0 13px 13px!important}
 }
+
+
+/* Danger percentage: place the value at the left and make it easier to read. */
+.iw3-salmon-danger-bar>i{
+  justify-content:flex-start!important;
+  padding-left:clamp(12px,2vw,22px)!important;
+}
+.iw3-salmon-danger-bar>i>b{
+  font-size:clamp(22px,4vw,30px)!important;
+  line-height:1!important;
+  text-align:left!important;
+  white-space:nowrap!important;
+}
