@@ -1,0 +1,258 @@
+const BATCH_SIZE = 200;
+const LEGACY_STORE = "records";
+const STORE_DEFINITIONS = [
+  ["battle_records", ["accountId", "id"], [["by_account", "accountId"], ["by_account_date", ["accountId", "date"]]]],
+  ["salmon_records", ["accountId", "id"], [["by_account", "accountId"], ["by_account_date", ["accountId", "date"]]]],
+  ["battle_details", ["accountId", "id"], [["by_account", "accountId"]]],
+  ["salmon_details", ["accountId", "id"], [["by_account", "accountId"]]],
+  ["import_staging", ["jobId", "kind", "id"], [["by_job", "jobId"]]],
+  ["migration_state", "key", []]
+];
+
+const DATASETS = [
+  { key: "battles", store: "battle_records", kind: "rows" },
+  { key: "jobs", store: "salmon_records", kind: "rows" },
+  { key: "battleDetails", store: "battle_details", kind: "details" },
+  { key: "coopDetails", store: "salmon_details", kind: "details" }
+];
+
+export function chunkRows(rows, size = BATCH_SIZE) {
+  const chunks = [];
+  for (let index = 0; index < rows.length; index += size) chunks.push(rows.slice(index, index + size));
+  return chunks;
+}
+
+export function diffRecords(previousRows, nextRows) {
+  const previous = new Map((Array.isArray(previousRows) ? previousRows : []).filter(row => row?.id != null).map(row => [String(row.id), row]));
+  const next = new Map((Array.isArray(nextRows) ? nextRows : []).filter(row => row?.id != null).map(row => [String(row.id), row]));
+  const upsert = [];
+  const deleteIds = [];
+  for (const [id, row] of next) {
+    const old = previous.get(id);
+    if (!old || JSON.stringify(old) !== JSON.stringify(row)) upsert.push(row);
+  }
+  for (const id of previous.keys()) if (!next.has(id)) deleteIds.push(id);
+  return { upsert, deleteIds };
+}
+
+export function diffDetails(previousDetails, nextDetails) {
+  const previous = previousDetails && typeof previousDetails === "object" ? previousDetails : {};
+  const next = nextDetails && typeof nextDetails === "object" ? nextDetails : {};
+  const upsert = [];
+  const deleteIds = [];
+  for (const [id, value] of Object.entries(next)) {
+    if (!Object.prototype.hasOwnProperty.call(previous, id) || JSON.stringify(previous[id]) !== JSON.stringify(value)) upsert.push([id, value]);
+  }
+  for (const id of Object.keys(previous)) if (!Object.prototype.hasOwnProperty.call(next, id)) deleteIds.push(id);
+  return { upsert, deleteIds };
+}
+
+export function upgradeLocalDatabase(db) {
+  for (const [name, keyPath, indexes] of STORE_DEFINITIONS) {
+    if (!db.objectStoreNames.contains(name)) {
+      const store = db.createObjectStore(name, { keyPath });
+      for (const [indexName, path] of indexes) store.createIndex(indexName, path, { unique: false });
+    }
+  }
+}
+
+function requestResult(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("indexeddb_request_failed"));
+  });
+}
+
+function transactionDone(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error || new Error("indexeddb_transaction_failed"));
+    tx.onabort = () => reject(tx.error || new Error("indexeddb_transaction_aborted"));
+  });
+}
+
+async function getValue(db, storeName, key) {
+  const tx = db.transaction(storeName, "readonly");
+  const result = await requestResult(tx.objectStore(storeName).get(key));
+  await transactionDone(tx);
+  return result?.value;
+}
+
+async function putState(db, state) {
+  const tx = db.transaction("migration_state", "readwrite");
+  tx.objectStore("migration_state").put(state);
+  await transactionDone(tx);
+}
+
+async function getState(db, key) {
+  const tx = db.transaction("migration_state", "readonly");
+  const value = await requestResult(tx.objectStore("migration_state").get(key));
+  await transactionDone(tx);
+  return value;
+}
+
+async function getAccountRows(db, storeName, accountId) {
+  const tx = db.transaction(storeName, "readonly");
+  const rows = await requestResult(tx.objectStore(storeName).index("by_account").getAll(IDBKeyRange.only(accountId)));
+  await transactionDone(tx);
+  return rows || [];
+}
+
+async function putBatch(db, storeName, rows) {
+  if (!rows.length) return;
+  const tx = db.transaction(storeName, "readwrite");
+  const store = tx.objectStore(storeName);
+  for (const row of rows) store.put(row);
+  await transactionDone(tx);
+}
+
+async function deleteAccountRows(db, storeName, accountId) {
+  const tx = db.transaction(storeName, "readwrite");
+  const request = tx.objectStore(storeName).index("by_account").openCursor(IDBKeyRange.only(accountId));
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) return;
+    cursor.delete();
+    cursor.continue();
+  };
+  await transactionDone(tx);
+}
+
+async function deleteRecordIds(db, storeName, accountId, ids) {
+  for (const group of chunkRows(ids)) {
+    const tx = db.transaction(storeName, "readwrite");
+    const store = tx.objectStore(storeName);
+    for (const id of group) store.delete([accountId, String(id)]);
+    await transactionDone(tx);
+  }
+}
+
+function rowEntries(value, kind) {
+  if (kind === "rows") {
+    return (Array.isArray(value) ? value : []).map((row, index) => ({
+      id: String(row?.id ?? "__legacy_" + index),
+      date: String(row?.date ?? ""),
+      value: row
+    }));
+  }
+  return Object.entries(value && typeof value === "object" && !Array.isArray(value) ? value : {}).map(([id, detail]) => ({
+    id: String(id),
+    value: detail
+  }));
+}
+
+async function writeDataset(db, accountId, dataset, nextValue, previousValue) {
+  const entries = rowEntries(nextValue, dataset.kind);
+  const storeName = dataset.store;
+  if (previousValue !== undefined) {
+    const diff = dataset.kind === "rows" ? diffRecords(previousValue, nextValue) : diffDetails(previousValue, nextValue);
+    const upserts = dataset.kind === "rows"
+      ? diff.upsert.map(row => ({ accountId, id: String(row.id), date: String(row.date ?? ""), value: row }))
+      : diff.upsert.map(([id, value]) => ({ accountId, id: String(id), value }));
+    await deleteRecordIds(db, storeName, accountId, diff.deleteIds);
+    for (const group of chunkRows(upserts)) await putBatch(db, storeName, group);
+    return;
+  }
+  if (!entries.length) {
+    await deleteAccountRows(db, storeName, accountId);
+    return;
+  }
+  const rows = entries.map(row => ({ ...row, accountId }));
+  for (const group of chunkRows(rows)) await putBatch(db, storeName, group);
+}
+
+async function migrateDataset(db, accountId, dataset, state, stateKey) {
+  const legacy = await getValue(db, LEGACY_STORE, accountId + ":" + dataset.key);
+  const entries = rowEntries(legacy, dataset.kind);
+  let offset = state?.dataset === dataset.key ? Math.max(0, Number(state.offset) || 0) : 0;
+  for (let index = offset; index < entries.length; index += BATCH_SIZE) {
+    const rows = entries.slice(index, index + BATCH_SIZE).map(row => ({ ...row, accountId }));
+    await putBatch(db, dataset.store, rows);
+    await putState(db, { key: stateKey, status: "running", dataset: dataset.key, offset: Math.min(index + BATCH_SIZE, entries.length), updatedAt: Date.now() });
+  }
+  return { ...state, key: stateKey, status: "running", dataset: dataset.key, offset: entries.length, updatedAt: Date.now() };
+}
+
+export async function ensureAccountMigrated(db, accountId) {
+  if (!db || !accountId) throw new Error("account_required");
+  const stateKey = String(accountId) + ":record-store-v4";
+  let state = await getState(db, stateKey);
+  if (state?.status === "complete") return state;
+  for (const dataset of DATASETS) {
+    state = await migrateDataset(db, accountId, dataset, state, stateKey);
+  }
+  const counts = {};
+  for (const dataset of DATASETS) {
+    counts[dataset.key] = (await getAccountRows(db, dataset.store, accountId)).length;
+  }
+  const expected = {};
+  for (const dataset of DATASETS) {
+    const legacy = await getValue(db, LEGACY_STORE, accountId + ":" + dataset.key);
+    expected[dataset.key] = rowEntries(legacy, dataset.kind).length;
+    if (counts[dataset.key] < expected[dataset.key]) throw new Error("migration_validation_failed:" + dataset.key);
+  }
+  state = { key: stateKey, status: "complete", version: 4, counts, updatedAt: Date.now() };
+  await putState(db, state);
+  return state;
+}
+
+export async function readAccountData(db, accountId) {
+  await ensureAccountMigrated(db, accountId);
+  const [profile, friends, battles, jobs, battleRows, salmonRows] = await Promise.all([
+    getValue(db, LEGACY_STORE, accountId + ":profile"),
+    getValue(db, LEGACY_STORE, accountId + ":friends"),
+    getAccountRows(db, "battle_records", accountId),
+    getAccountRows(db, "salmon_records", accountId),
+    getAccountRows(db, "battle_details", accountId),
+    getAccountRows(db, "salmon_details", accountId)
+  ]);
+  const byDate = (a, b) => String(b.date || "").localeCompare(String(a.date || ""));
+  return {
+    profile: profile ?? null,
+    friends: Array.isArray(friends) ? friends : [],
+    battles: battles.map(row => row.value).sort(byDate),
+    jobs: jobs.map(row => row.value).sort(byDate),
+    battleDetails: Object.fromEntries(battleRows.map(row => [row.id, row.value])),
+    coopDetails: Object.fromEntries(salmonRows.map(row => [row.id, row.value]))
+  };
+}
+
+export async function writeAccountData(db, accountId, nextData, previousData) {
+  await ensureAccountMigrated(db, accountId);
+  const tx = db.transaction(LEGACY_STORE, "readwrite");
+  const store = tx.objectStore(LEGACY_STORE);
+  store.put({ key: accountId + ":profile", value: nextData.profile ?? null });
+  store.put({ key: accountId + ":friends", value: Array.isArray(nextData.friends) ? nextData.friends : [] });
+  await transactionDone(tx);
+  for (const dataset of DATASETS) {
+    await writeDataset(db, accountId, dataset, nextData[dataset.key], previousData ? previousData[dataset.key] : undefined);
+  }
+}
+
+export async function stageImportRows(db, jobId, rows) {
+  for (const group of chunkRows(rows)) {
+    const tx = db.transaction("import_staging", "readwrite");
+    const store = tx.objectStore("import_staging");
+    for (const row of group) store.put({ jobId, kind: row.kind, id: String(row.id), summary: row.summary, detail: row.detail });
+    await transactionDone(tx);
+  }
+}
+
+export async function readImportStage(db, jobId) {
+  const tx = db.transaction("import_staging", "readonly");
+  const rows = await requestResult(tx.objectStore("import_staging").index("by_job").getAll(IDBKeyRange.only(jobId)));
+  await transactionDone(tx);
+  return rows || [];
+}
+
+export async function clearImportStage(db, jobId) {
+  const tx = db.transaction("import_staging", "readwrite");
+  const request = tx.objectStore("import_staging").index("by_job").openCursor(IDBKeyRange.only(jobId));
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (!cursor) return;
+    cursor.delete();
+    cursor.continue();
+  };
+  await transactionDone(tx);
+}
