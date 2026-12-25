@@ -393,8 +393,7 @@ test("Salmon Run legacy and API job types are normalized for filter labels",()=>
 
 test("battle list displays both Turf War teams and hyphen-separated Tricolor percentages",async()=>{
  const app=await import("node:fs/promises").then(fs=>fs.readFile(new URL("../js/app.js",import.meta.url),"utf8"));
- assert.match(app,/isTurf\?'自分 '\+\(myPaint!==null\?myPaint\.toFixed\(1\)\+'%' :'ー%'/);
- assert.match(app,/opponentPaint!==null\?opponentPaint\.toFixed\(1\)\+'%' :'ー%'/);
- assert.match(app,/tricolorPaint\.map\(v=>v\.toFixed\(1\)\+'%'\)\.join\(' - '\)/);
- assert.match(app,/tricolorScore\|\|'ー - ー - ー'/);
+ assert.ok(app.includes(":isTurf?'自分 '+(myPaint!==null?myPaint.toFixed(1)+'%':'ー%')+' - 相手 '+(opponentPaint!==null?opponentPaint.toFixed(1)+'%':'ー%')"));
+ assert.ok(app.includes("tricolorPaint.map(v=>v.toFixed(1)+'%').join(' - ')"));
+ assert.ok(app.includes("tricolorScore||'ー - ー - ー'"));
 });
