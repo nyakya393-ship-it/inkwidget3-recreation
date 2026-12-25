@@ -199,7 +199,7 @@ function recordRow(r,k){
  const secondary=k==='battle'?'':'WAVE '+(Array.isArray(r.waves)?r.waves.length:'—')+'　赤イクラ '+fmt(red);
  const weapon=k==='battle'?battleWeaponInfo(r):null;
   const ownBattle=k==='battle'&&Array.isArray(r.players)?r.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(String(data.profile?.name||data.profile?.nickname||'').trim()&&String(p.name||p.playerName||'').trim()===String(data.profile?.name||data.profile?.nickname||'').trim()))):null;
-  const tricolorChallenge=isTricolor&&ownBattle?.ultraSignal!==undefined&&ownBattle?.ultraSignal!==null&&ownBattle?.ultraSignal!==''?'<span class="tricolor-challenge" aria-label="トリカラ取得チャレンジ数"><span class="material-symbols-rounded" aria-hidden="true">outlined_flag</span><b>'+fmt(ownBattle.ultraSignal)+'</b></span>':'';
+  const tricolorChallenge=isTricolor&&ownBattle?.ultraSignal!==undefined&&ownBattle?.ultraSignal!==null&&ownBattle?.ultraSignal!==''?'<span class="tricolor-challenge" aria-label="トリカラ取得チャレンジ数"><img src="./assets/battle/tricolor-signal.png" alt="" aria-hidden="true"><b>'+fmt(ownBattle.ultraSignal)+'</b></span>':'';
  const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
  const battleResult=k==='battle'?'<span class="record-result-text '+(win?'win':lose?'lose':draw?'draw':'')+'">'+fmt(resultLabel)+'</span>':'';
  if(k==='salmon'){
