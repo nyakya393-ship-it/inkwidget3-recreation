@@ -448,7 +448,7 @@ function salmonDetail(r){
  const scaleBronze=num(r.scale?.bronze,r.bronzeScale,r.bronzeScales,r.bronze_scale);
  const bossGaugeRaw=num(r.smellMeter,r.bossGauge,r.bossMeter,r.boss_meter);
  const bossGauge=Number.isInteger(bossGaugeRaw)&&bossGaugeRaw>=0&&bossGaugeRaw<=5?bossGaugeRaw:null;
- const bossName=String(r.bossResult||r.bossName||r.detailPayload?.bossResult?.boss?.name||'').trim().replace(/\\s+/g,'').toLowerCase();
+ const bossName=String(r.bossResult||r.bossName||r.detailPayload?.bossResult?.boss?.name||'').trim().replaceAll(' ','').toLowerCase();
  const bossMeterPrefix=({'ヨコヅナ':'Coho Meter','cohozuna':'Coho Meter','coho':'Coho Meter','タツ':'Horo Meter','horrorboros':'Horo Meter','ジョー':'Megalo Meter','megalodontia':'Megalo Meter','オカシラ連合':'Triumvirate','triumvirate':'Triumvirate'})[bossName]||'';
  const bossGaugeImage=bossGauge===null||!bossMeterPrefix?'':'./assets/salmon-run/'+encodeURIComponent(bossMeterPrefix+' '+bossGauge+'.png');
  const score=num(r.jobScore,r.jobPoint,r.score);
