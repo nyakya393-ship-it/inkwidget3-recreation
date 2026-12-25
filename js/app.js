@@ -1092,6 +1092,7 @@ async function restore(file){
  const isZip=file.name.toLowerCase().endsWith('.zip');
  if(isZip){
   if(!db){toast('大量データのZIPを安全に保存するにはIndexedDBが必要です。端末ストレージを利用できる環境で開いてください。');return;}
+  if(!confirm('ZIPの記録を読み込めた分から100件ずつ保存して画面に反映します。途中で読み込みが止まっても、保存済みの記録は残ります。続行しますか？'))return;
   let horagai=null,savedRecords=0,totals={addedBattles:0,addedJobs:0,duplicateBattles:0,duplicateJobs:0},batch=[];
   const flushBatch=async()=>{
    if(!batch.length)return;
@@ -1102,7 +1103,7 @@ async function restore(file){
    updateSyncProgress(0,'ほらがいべいの記録を順次保存しています','保存済み '+savedRecords+'件（バトル '+(totals.addedBattles+totals.duplicateBattles)+'・サーモンラン '+(totals.addedJobs+totals.duplicateJobs)+'）');
   };
   try{
-   horagai=await readHoragaiBayBackup(file,setHoragaiProgress,async row=>{batch.push(row);if(batch.length>=50)await flushBatch();});
+   horagai=await readHoragaiBayBackup(file,setHoragaiProgress,async row=>{batch.push(row);if(batch.length>=100)await flushBatch();});
    await flushBatch();
   }catch(e){
    try{await flushBatch();}catch{}
