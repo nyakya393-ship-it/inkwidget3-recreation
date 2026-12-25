@@ -87,6 +87,7 @@ test("battle detail mapper preserves stage art, team ink, players and weapon ico
   }
  });
  assert.equal(result.detailStatus,"partial");
+ assert.equal(result.detailPayload.vsHistoryDetail.vsStage.name,"ユノハナ大渓谷");
  assert.equal(isBattleDetailIncomplete(result),true);
  assert.equal(result.stageImage,"https://example.test/stage.png");
  assert.equal(result.players.length,2);
@@ -227,6 +228,7 @@ test("Salmon Run detail preserves all four players, weapons, uniforms, wave data
   previousHistoryDetail:{id:"coop-older"},nextHistoryDetail:{id:"coop-newer"}
  }});
  assert.equal(result.detailStatus,"complete");
+ assert.equal(result.detailPayload.coopHistoryDetail.resultWave,0);
  assert.equal(result.players.length,4);
  assert.equal(result.players[0].suit.image,"https://example.test/suit.png");
  assert.equal(result.players[0].weapons[0].image,"https://example.test/coop-weapon.png");
@@ -268,6 +270,7 @@ test("Battle detail uses the exact source Relay ID and is retained when the page
   assert.equal(result[0].detailStatus,"complete");
   assert.equal(result[0].players.length,8);
   assert.equal(result[0].result,"LOSE");
+  assert.deepEqual(result[0].detailPayload,detail);
   assert.equal(result[0].bankaraMatch.earnedUdemaePoint,3);
   assert.equal(result[0].leagueMatch.event.name,"イベント名");
   assert.equal(result[0].xMatch.entireXPower,2200);
