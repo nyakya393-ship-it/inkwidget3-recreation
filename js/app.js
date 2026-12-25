@@ -530,7 +530,7 @@ function salmonDetail(r){
  const previousId=r.previousHistoryDetailId||null,nextId=r.nextHistoryDetailId||null;
  return '<div class="detail-toolbar iw3-battle-toolbar"><button class="back-button" data-action="back" aria-label="戻る" title="戻る">'+icon('arrow_back')+'</button><b>'+fmt(dateText||'バイト詳細')+'</b><div><button class="mini-icon" data-action="salmon-prev" '+(!previousId?'disabled':'')+' aria-label="前のバイト">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="salmon-next" '+(!nextId?'disabled':'')+' aria-label="次のバイト">'+icon('chevron_right')+'</button></div></div>'+
   hero+summary+
-  '<div class="iw3-salmon-section-heading">WAVE情報</div><div class="iw3-salmon-wave-grid '+(waves.length>=4?'has-ex-wave':'three-waves')+'">'+(waveCards||'<div class="empty">WAVE情報がありません</div>')+'</div>'+
+  '<div class="iw3-salmon-section-heading">WAVE情報</div><div class="iw3-salmon-wave-grid '+(waves.length>=4?'has-ex-wave':waves.length===3?'three-waves':waves.length===2?'two-waves':'one-wave')+'">'+(waveCards||'<div class="empty">WAVE情報がありません</div>')+'</div>'+
   '<div class="iw3-salmon-section-heading">プレイヤー情報</div><section class="iw3-salmon-player-list">'+(players.length?players.map(playerRow).join(''):'<div class="empty">プレイヤー情報がありません</div>')+'</section>'+bossSection;
 }
 function avg(rows,k){const a=rows.map(x=>x[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'—';}
