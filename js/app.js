@@ -518,7 +518,8 @@ function salmonDetail(r){
   const total=b.defeatCount;
   const self=b.teamDefeatCount;
   const appearances=b.popCount;
-  return '<div class="iw3-salmon-boss-row">'+(img(b.image)?image(img(b.image),'iw3-salmon-boss-image'):'')+'<b>'+fmt(name)+'</b><strong>×'+fmt(total)+(self!==null&&self!==undefined?' <small>(×'+fmt(self)+')</small>':'')+'</strong>'+(appearances!==null&&appearances!==undefined?'<span>×'+fmt(appearances)+'</span>':'')+'</div>';
+  const personal=Number(self)>0;
+  return '<div class="iw3-salmon-boss-row'+(personal?' has-personal-defeat':'')+'">'+(img(b.image)?image(img(b.image),'iw3-salmon-boss-image'):'')+'<b>'+fmt(name)+'</b><strong>'+fmt(total)+(self!==null&&self!==undefined?' <small>('+fmt(self)+')</small>':'')+'</strong><span>/ 出現数×'+fmt(appearances)+'</span></div>';
  }).join('')+'</div><small class="iw3-salmon-boss-note">※カッコ内の数字は自分で倒した数です</small></section>':'';
  const hero='<section class="iw3-salmon-hero"><section class="iw3-battle-stage iw3-salmon-stage">'+
   '<div class="iw3-battle-stage-header"><b class="iw3-battle-result '+(success?'win':'lose')+'">'+fmt(resultLabel||'—')+'</b><div class="iw3-battle-stage-top"><span class="iw3-battle-match"><b>'+fmt(jobType)+'</b></span></div></div>'+
