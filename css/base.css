@@ -1033,3 +1033,12 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
  .player-nameplate-badge{width:34px!important;height:34px!important}
  .player-detail-inline{margin:10px auto 14px}
 }
+
+/* Player detail floats above the battle roster; dim the entire page behind it. */
+.player-detail-overlay{position:fixed;inset:0;z-index:9999;display:flex;justify-content:center;align-items:flex-start;padding:clamp(12px,4vh,36px) 14px 24px;box-sizing:border-box;overflow-y:auto;background:rgba(0,0,0,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.player-detail-overlay-panel{width:min(100%,720px);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;border-radius:14px;background:var(--panel,#17191e);box-shadow:0 18px 70px #000b; padding:14px}
+.player-detail-overlay-content{position:relative;width:100%}
+.player-detail-inline-heading{display:flex;align-items:center;justify-content:center;position:relative;min-height:36px;margin-bottom:10px}
+.player-detail-inline-heading>b{font-size:15px;font-weight:900;text-align:center}
+.player-detail-inline-heading>.mini-icon{position:absolute;right:0;top:0}
+@media(max-width:520px){.player-detail-overlay{padding:10px 8px 18px}.player-detail-overlay-panel{max-height:calc(100dvh - 28px);padding:10px;border-radius:12px}}
