@@ -155,6 +155,13 @@ function filterBar(kind){
   (filterPanelOpen?'<div class="filter-sheet-backdrop" data-action="close-filter"></div><section class="filter-sheet" data-filter-kind="'+kind+'" role="dialog" aria-modal="true" aria-label="'+(kind==='battle'?'バトル':'サーモンラン')+'の絞り込み"><div class="filter-sheet-grabber"></div><div class="filter-sheet-header"><b>絞り込み</b><button class="mini-icon" data-action="close-filter" aria-label="閉じる">'+icon('close')+'</button></div><div class="filter-sheet-body">'+categories+
    '<details class="filter-group" data-filter-group="date" '+(filterOpenGroups.has('date')?'open':'')+'><summary><span>日付</span><small>'+(filterDraft.dateFrom||filterDraft.dateTo?'指定あり':'指定なし')+'</small></summary><div class="filter-date-range"><label>開始日<input type="date" data-filter-date="dateFrom" value="'+esc(filterDraft.dateFrom||'')+'"></label><label>終了日<input type="date" data-filter-date="dateTo" value="'+esc(filterDraft.dateTo||'')+'"></label></div></details></div><div class="filter-sheet-actions"><button type="button" class="filter-clear" data-action="clear-filter">条件をクリア</button><button type="button" class="filter-apply" data-action="apply-filter">この条件で絞り込む</button></div></section>':'');
 }
+function salmonJobModeAsset(type){
+ const value=String(type||'');
+ if(/プライベート|PRIVATE/i.test(value))return 'salmon-run/private.svg';
+ if(/ビッグラン|BIG[_ -]?RUN|BIGRUN/i.test(value))return 'salmon-run/big-run.svg';
+ if(/バイトチームコンテスト|バチコン|TEAM[_ -]?CONTEST|TEAMCONTEST/i.test(value))return 'salmon-run/team-contest.svg';
+ return 'salmon-run/regular.svg';
+}
 function battleModeAsset(type,rule=''){
  const value=String(type||'')+' '+String(rule||'');
  if(/Xマッチ|X[_ -]?MATCH|XMATCH/i.test(value))return 'battle/xmatch.svg';
@@ -399,7 +406,7 @@ function playerDetail(p){
  const suit=pick(p,['suit','workSuit','uniform','salmonSuit']);
  const suitImage=image(suit)||image(p.suitImage);
  const suitName=label(suit);
- const suitSection=isSalmon&&suit?title('今回のつなぎ')+card('<div class="salmon-suit-card">'+imageOrIcon(suitImage,'checkroom')+'<div><small>支給つなぎ</small><b>'+fmt(suitName)+'</b></div></div>'):'';
+ const suitSection=isSalmon&&suit?'<div class="player-equipment-section"><div class="player-equipment-heading">そうびしていたつなぎ</div><div class="player-equipment-weapon"><div class="player-equipment-main">'+imageOrIcon(suitImage,'checkroom')+'</div></div></div>':'';
  const salmonWeapons=Array.isArray(p.weapons)?p.weapons:(mainWeapon?[mainWeapon]:[]);
  const salmonSpecial=pick(p,['assignedSpecial','special','specialWeapon']);
  const salmonEquipment=isSalmon?(salmonWeapons.length?title('今回のブキ')+card('<div class="salmon-weapon-list">'+salmonWeapons.map(x=>'<div class="weapon-tile">'+imageOrIcon(image(x),'sports_esports')+'<div><small>支給ブキ</small><b>'+fmt(label(x))+'</b></div></div>').join('')+'</div>'):'')+(salmonSpecial?title('支給スペシャル')+card('<div class="weapon-tile">'+imageOrIcon(image(salmonSpecial),'bolt')+'<div><small>スペシャルウェポン</small><b>'+fmt(label(salmonSpecial))+'</b></div></div>'):''):'';
@@ -452,7 +459,8 @@ function salmonDetail(r){
  const evaluationPoint=num(r.afterGradePoint,r.level,r.rankPoint,r.rank_point);
  const isLegend=/伝説|LEGEND/i.test(String(evaluation||''));
  const evaluationProgress=evaluationPoint===null?0:Math.max(0,Math.min(100,evaluationPoint));
- const evaluationPointDisplay=evaluationPoint===null?'—':String(evaluationProgress);
+ const evaluationPointDisplay=evaluationPoint===null?'—':String(evaluationPoint);
+ const evaluationPointSuffix=isLegend?' / 100%':' / 100p';
  const rate=num(r.jobRate,r.evaluationRate,r.ratingRate);
  const bonus=num(r.jobBonus,r.clearBonus,r.clear_bonus,r.bonus);
  const earnedPoints=score!==null&&rate!==null?score*rate+(bonus??0):null;
@@ -462,7 +470,7 @@ function salmonDetail(r){
  const summaryStats=[['golden-egg.png',totalGold],['power-egg.png',totalPower],['bronze-scale.png',scaleBronze],['silver-scale.png',scaleSilver],['gold-scale.png',scaleGold]].filter(x=>x[1]!==null);
  const specialCounts=Array.isArray(r.specialCounts)?r.specialCounts:[];
  const summary='<section class="iw3-salmon-summary">'+
-  '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluation||'—')+'</b><div class="iw3-salmon-grade-track" role="img" aria-label="評価ポイント '+evaluationPointDisplay+' / 100"><i style="width:'+evaluationProgress+'%"></i></div><span>評価ポイント '+evaluationPointDisplay+' / 100p</span></div>'+
+  '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluation||'—')+'</b><div class="iw3-salmon-grade-track" role="img" aria-label="評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'"><i style="width:'+evaluationProgress+'%"></i></div><span>評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'</span></div>'+
   '<div class="iw3-salmon-stats-stack"><div class="iw3-salmon-total-stats">'+summaryStats.map(([asset,value])=>'<div><img class="iw3-salmon-stat-icon" src="./assets/salmon-run/'+asset+'" alt="" onerror="this.hidden=true"><b>×'+fmt(value)+'</b></div>').join('')+
   (specialCounts.length?'<div class="iw3-salmon-special-counts">'+specialCounts.map(x=>'<span>'+fmt(x)+'</span>').join('')+'</div>':'')+'</div>'+bossGaugeMarkup+'</div>'+
   '<div class="iw3-salmon-points"><small>獲得ポイント</small><b>'+fmt(earnedPointsDisplay!==null?earnedPointsDisplay:'—')+'<small>p</small></b>'+scoreEquation+'</div></section>';
@@ -498,10 +506,8 @@ function salmonDetail(r){
   const red=first(p,['red','redEggs','powerEggs','red_eggs']);
   const rescues=first(p,['rescue','rescues','revive','revives']);
   const deaths=first(p,['death','deaths']);
-  const suit=first(p,['suit','workSuit','uniform','salmonSuit']);
-  const suitTag=suit?'<span class="iw3-salmon-player-tag suit" title="'+esc(label(suit))+'">'+(img(suit)?image(img(suit),'iw3-salmon-player-item-image'):'<span class="material-symbols-rounded">checkroom</span>')+'</span>':'';
   const equipment=[...weapons,...(special?[special]:[])].slice(0,4);
-  const tags=suitTag+equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
+  const tags=equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
   const stats=[['golden-egg.png',gold===null||gold===undefined?gold:String(gold)+(goldenAssist!==null&&goldenAssist!==undefined?' <'+String(goldenAssist)+'>':'')],['power-egg.png',red],['rescue.png',rescues],['death.png',deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
   const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
   return '<button class="iw3-salmon-player '+(self?'is-self':'')+'" data-job-wave-player="-1:'+pi+'">'+
@@ -519,8 +525,11 @@ function salmonDetail(r){
   const personal=Number(self)>0;
   return '<div class="iw3-salmon-boss-row'+(personal?' has-personal-defeat':'')+'">'+(img(b.image)?image(img(b.image),'iw3-salmon-boss-image'):'')+'<b>'+fmt(name)+'</b><strong>'+fmt(total)+(self!==null&&self!==undefined?' <small>('+fmt(self)+')</small>':'')+'</strong><span>/ 出現数×'+fmt(appearances)+'</span></div>';
  }).join('')+'</div><small class="iw3-salmon-boss-note">※カッコ内の数字は自分で倒した数です</small></section>':'';
+ const normalizedJobType=normalizeSalmonJobType(jobType);
+ const jobModeLabel=/プライベート|PRIVATE/i.test(jobType)?'プライベートバイト':normalizedJobType==='ビッグラン'?'ビッグラン':normalizedJobType==='バイトチームコンテスト'?'バイトチームコンテスト':'バイト';
+ const jobModeIcon='<img class="iw3-battle-match-icon" src="./assets/'+salmonJobModeAsset(jobType)+'" alt="" loading="lazy" onerror="this.hidden=true">';
  const hero='<section class="iw3-salmon-hero"><section class="iw3-battle-stage iw3-salmon-stage">'+
-  '<div class="iw3-battle-stage-header"><b class="iw3-battle-result '+(success?'win':'lose')+'">'+fmt(resultLabel||'—')+'</b><div class="iw3-battle-stage-top"><span class="iw3-battle-match"><b>'+fmt(jobType)+'</b></span></div></div>'+
+  '<div class="iw3-battle-stage-header"><b class="iw3-battle-result '+(success?'win':'lose')+'">'+fmt(resultLabel||'—')+'</b><div class="iw3-battle-stage-top"><span class="iw3-battle-match">'+jobModeIcon+'<b>'+fmt(jobModeLabel)+'</b></span></div></div>'+
   '<div class="iw3-battle-stage-visual">'+(stageImage?image(stageImage,'iw3-battle-stage-image'):'')+'<div class="iw3-battle-stage-shade"></div><div class="iw3-battle-stage-name '+(hazard!==null?'has-score':'')+'">'+fmt(stageName)+'</div>'+
   (Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<div class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</div>':'')+
 

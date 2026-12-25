@@ -424,3 +424,27 @@ test("player nameplate font size scales with name length on both battle and Salm
  assert.match(css,/font-size:calc\(clamp\(36px,5vw,58px\) \* var\(--iw3-player-name-scale,1\)\)!important/);
  assert.match(css,/font-size:calc\(clamp\(30px,7\.2vw,50px\) \* var\(--iw3-player-name-scale,1\)\)!important/);
 });
+
+
+test("Legend Salmon Run evaluation keeps raw points while the bar is capped at 100 percent",async()=>{
+ const fs=await import("node:fs/promises");
+ const app=await fs.readFile(new URL("../js/app.js",import.meta.url),"utf8");
+ assert.match(app,/evaluationProgress=evaluationPoint===null\?0:Math\.max\(0,Math\.min\(100,evaluationPoint\)\)/);
+ assert.match(app,/evaluationPointDisplay=evaluationPoint===null\?'—':String\(evaluationPoint\)/);
+ assert.match(app,/evaluationPointSuffix=isLegend\?' \/ 100%':' \/ 100p'/);
+});
+
+test("Salmon Run detail uses four job-type icons and keeps uniforms out of player rows",async()=>{
+ const fs=await import("node:fs/promises");
+ const app=await fs.readFile(new URL("../js/app.js",import.meta.url),"utf8");
+ for(const asset of ["regular.svg","big-run.svg","team-contest.svg","private.svg"])assert.ok(app.includes("salmon-run/"+asset));
+ const detail=app.slice(app.indexOf("function salmonDetail(r){"),app.indexOf("function avg(rows,k)"));
+ assert.match(detail,/jobModeIcon/);
+ assert.doesNotMatch(detail,/const suitTag=/);
+});
+
+test("Salmon Run player detail presents the uniform in the battle weapon layout",async()=>{
+ const fs=await import("node:fs/promises");
+ const app=await fs.readFile(new URL("../js/app.js",import.meta.url),"utf8");
+ assert.match(app,/そうびしていたつなぎ[\s\S]*?player-equipment-weapon[\s\S]*?player-equipment-main/);
+});
