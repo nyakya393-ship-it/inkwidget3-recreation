@@ -200,7 +200,18 @@ function recordRow(r,k){
  const weapon=k==='battle'?battleWeaponInfo(r):null;
  const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
  const battleResult=k==='battle'?'<span class="record-result-text '+(win?'win':lose?'lose':draw?'draw':'')+'">'+fmt(resultLabel)+'</span>':'';
- return '<button class="record record-rich '+(k==='battle'?'battle-record':'')+'" data-open="'+k+'" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score">'+fmt(score)+'</span>'+(k==='battle'?'':'<small>'+fmt(secondary)+'</small>')+'</span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
+ if(k==='salmon'){
+  const clear=win,failed=lose;
+  const status=clear?'Clear!!':failed?'Failure':resultLabel;
+  const evaluation=r.evaluation||r.afterGrade?.name||r.grade?.name||r.grade||'';
+  const jobScore=r.jobScore??r.jobPoint??r.score;
+  const rankLine=[evaluation,jobScore!==undefined&&jobScore!==null&&jobScore!==''?fmt(jobScore):''].filter(Boolean).join(' ');
+  const danger=r.danger??r.dangerLevel;
+  const detailLine=[salmonTypeLabel(r),danger!==undefined&&danger!==null?'危険度 '+fmt(danger)+'%':null].filter(Boolean).join(' ・ ');
+  const egg=(asset,value,label)=>'<span class="salmon-history-egg"><img src="./assets/'+asset+'" alt="" loading="lazy"><b>'+fmt(value)+'</b><small>'+label+'</small></span>';
+  return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(stage||'ステージ不明')+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong>'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold,'金イクラ')+egg('salmon-run/power-egg.png',red,'赤イクラ')+'</span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
+ }
+ return '<button class="record record-rich battle-record" data-open="battle" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score">'+fmt(score)+'</span></span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
 }
 function listPage(k){
  header(k==='battle'?'バトル':'サーモンラン');

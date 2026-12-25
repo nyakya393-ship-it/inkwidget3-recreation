@@ -477,3 +477,16 @@ test("battle player row renders distinct Festival and X Match crowns above the w
  assert.match(css,/\.iw3-battle-weapon-crown\{[^}]*top:-15px/);
  assert.match(css,/\.iw3-battle-weapon-crown\{[^}]*width:70px;height:54px/);
 });
+
+import {readFileSync} from "node:fs";
+test("Salmon Run history uses a three-column result, stage and egg summary layout",()=>{
+ const app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8");
+ const css=readFileSync(new URL("../css/base.css",import.meta.url),"utf8");
+ assert.match(app,/salmon-history-record/);
+ assert.match(app,/Clear!!/);
+ assert.match(app,/Failure/);
+ assert.match(app,/golden-egg\.png/);
+ assert.match(app,/power-egg\.png/);
+ assert.match(css,/\.salmon-history-record\.is-clear/);
+ assert.match(css,/\.salmon-history-record\.is-failure/);
+});
