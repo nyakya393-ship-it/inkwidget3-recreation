@@ -7,12 +7,12 @@ let deleteDialogOpen=false,backupDialogOpen=false,listScrollTop=0;
 let syncProgress={visible:false,percent:0,title:'同期を準備しています',detail:'通信を開始しています'};
 let syncBusy=false,syncRequested=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=true,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
 let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=false,analysisMode='battle',analysisDimension='all',filter={},filterDraft={},filterPanelOpen=false,filterSearchTimer=null,battleSortOrder='newest',filterOpenGroups=new Set(),theme=localStorage.getItem('iw3-theme')||'system',compact=localStorage.getItem('iw3-compact')==='true',animations=localStorage.getItem('iw3-animations')!=='false',battleRecordWidth=Math.max(80,Math.min(100,Number(localStorage.getItem('iw3-battle-record-width'))||100));
-let data={profile:null,friends:[],battles:[],jobs:[]};
+let data={profile:null,friends:[],battles:[],battleDetails:{},jobs:[],coopDetails:{}};
 let syncAudit=null;
 let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>',fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
-const demo=()=>({profile:null,friends:[],battles:[],jobs:[]});
+const demo=()=>({profile:null,friends:[],battles:[],battleDetails:{},jobs:[],coopDetails:{}});
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(Error('IndexedDB unavailable'));const q=indexedDB.open(DB,3);q.onupgradeneeded=()=>{const d=q.result;let st;if(!d.objectStoreNames.contains(STORE))st=d.createObjectStore(STORE,{keyPath:'key'});else st=q.transaction.objectStore(STORE);if(d.objectStoreNames.contains('kv')){const old=q.transaction.objectStore('kv');old.openCursor().onsuccess=e=>{const cur=e.target.result;if(cur){st.put({key:cur.key,value:cur.value});cur.continue();}}}};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);q.onblocked=()=>reject(Error('database blocked'));});}
 function dbGet(key){return new Promise((resolve,reject)=>{const q=db.transaction(STORE).objectStore(STORE).get(key);q.onsuccess=()=>resolve(q.result?.value);q.onerror=()=>reject(q.error);});}
 function dbPut(key,value){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).put({key,value});q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error);});}
