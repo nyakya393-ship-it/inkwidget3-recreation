@@ -397,3 +397,11 @@ test("battle list displays both Turf War teams and hyphen-separated Tricolor per
  assert.ok(app.includes("tricolorPaint.map(v=>v.toFixed(1)+'%').join(' - ')"));
  assert.ok(app.includes("tricolorScore||'ー - ー - ー'"));
 });
+
+test("analysis uses the reference red accent and filter apply action is forced visible",async()=>{
+ const fs=await import("node:fs/promises");
+ const css=await fs.readFile(new URL("../css/base.css",import.meta.url),"utf8");
+ assert.match(css,/#main-content \.iw-analysis-overview \.iw-overview-label b:first-child[\s\S]*?color:#ed4937!important/);
+ assert.match(css,/#main-content \.filter-sheet-actions button\.filter-apply[\s\S]*?background:#ed3989!important/);
+ assert.match(css,/#main-content \.filter-sheet-actions\{[^}]*flex-shrink:0!important/);
+});

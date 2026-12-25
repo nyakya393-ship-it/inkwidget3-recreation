@@ -2033,3 +2033,30 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-salmon-player.is-self{background:color-mix(in srgb,#ed4937 9%,var(--paper))!important}
 .iw3-salmon-player-stats .material-symbols-rounded,.iw3-salmon-wave-eggs .material-symbols-rounded{color:#ed4937!important}
 .iw3-salmon-boss-meter>i.is-filled{background:#ed4937!important;border-color:#ed4937!important;box-shadow:0 0 5px #ed493755!important}
+
+
+/* Restore the red-pink accent in Analysis and keep the filter action permanently visible. */
+#main-content .iw-analysis-overview .iw-overview-label b:first-child,
+#main-content .iw-analysis-overview .iw-breakdown-card .iw-award-icon,
+#main-content .iw-analysis-overview .metric>span,
+#main-content .iw-breakdown-card .iw-breakdown-win .iw-winloss-label b:first-child,
+#main-content .iw-breakdown-card .iw-winloss-bar .win-segment,
+#main-content .iw-analysis-overview .iw-winloss-bar .win-segment,
+#main-content .salmon-analysis-overview .iw-overview-label b:first-child,
+#main-content .salmon-analysis-overview .iw-breakdown-card .iw-award-icon,
+#main-content .salmon-analysis-overview .metric>span,
+#main-content .salmon-analysis-card .iw-breakdown-win .iw-winloss-label b:first-child,
+#main-content .salmon-analysis-card .iw-winloss-bar .win-segment{color:#ed4937!important;background-color:#ed4937!important}
+#main-content .iw-analysis-overview .iw-overview-label b:first-child,
+#main-content .iw-analysis-overview .iw-breakdown-card .iw-award-icon,
+#main-content .iw-analysis-overview .metric>span,
+#main-content .iw-breakdown-card .iw-breakdown-win .iw-winloss-label b:first-child,
+#main-content .salmon-analysis-overview .iw-overview-label b:first-child,
+#main-content .salmon-analysis-overview .iw-breakdown-card .iw-award-icon,
+#main-content .salmon-analysis-overview .metric>span,
+#main-content .salmon-analysis-card .iw-breakdown-win .iw-winloss-label b:first-child{color:#ed4937!important}
+#main-content .filter-sheet{display:flex!important;flex-direction:column!important;height:min(82dvh,760px)!important;max-height:min(82dvh,760px)!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important;overflow:hidden!important}
+#main-content .filter-sheet-body{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+#main-content .filter-sheet-actions{display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;position:sticky!important;bottom:0!important;z-index:5!important;min-height:58px!important;align-items:center!important;padding:9px 0 max(4px,env(safe-area-inset-bottom))!important;margin:0!important;background:var(--paper)!important;border-top:1px solid var(--line)!important;visibility:visible!important;opacity:1!important}
+#main-content .filter-sheet-actions .filter-clear{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-height:44px!important}
+#main-content .filter-sheet-actions button.filter-apply{display:inline-flex!important;flex:1 1 0!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:44px!important;padding:10px 12px!important;border:0!important;border-radius:9px!important;background:#ed3989!important;color:#fff!important;font-size:12px!important;font-weight:900!important;white-space:normal!important;visibility:visible!important;opacity:1!important}
