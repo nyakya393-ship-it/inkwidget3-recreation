@@ -2012,3 +2012,24 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 #main-content .filter-sheet-actions{display:flex!important;flex:0 0 auto!important;position:sticky!important;bottom:0!important;z-index:3!important;background:var(--paper)!important}
 #main-content .filter-sheet-actions button.filter-apply{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 auto!important;min-height:44px!important}
 @media(max-width:480px){#main-content .battle-list-options{grid-template-columns:1fr!important;gap:7px!important}#main-content .battle-filter-tools{grid-template-columns:minmax(0,1fr) auto!important}#main-content button.list-load-more{min-width:190px!important}}
+
+
+/* Rebuilt history controls with isolated selectors to avoid inherited style collisions. */
+#main-content .iw3-history-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;min-height:54px!important;margin:0 0 10px!important;padding:9px!important;box-sizing:border-box!important;border:1px solid var(--line)!important;border-radius:11px!important;background:var(--paper)!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important}
+#main-content .iw3-history-option{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;min-height:36px!important;visibility:visible!important;opacity:1!important}
+#main-content .iw3-history-option>span{display:block!important;color:var(--ink)!important;font-size:12px!important;font-weight:850!important;line-height:1.35!important}
+#main-content button.iw3-history-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;min-width:64px!important;min-height:36px!important;padding:6px 10px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--soft)!important;color:var(--ink)!important;font-size:11px!important;font-weight:900!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important}
+#main-content button.iw3-history-toggle.is-on{background:var(--pink)!important;border-color:var(--pink)!important;color:#fff!important}
+#main-content .iw3-history-filter-tools{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;gap:8px!important;width:100%!important;margin:0 0 10px!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important}
+#main-content .iw3-history-search{display:grid!important;gap:4px!important;min-width:0!important}
+#main-content .iw3-history-search>span{font-size:10px!important;font-weight:800!important;color:var(--muted)!important}
+#main-content .iw3-history-search input{display:block!important;width:100%!important;min-width:0!important;min-height:40px!important;box-sizing:border-box!important;padding:8px 10px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--paper)!important;color:var(--ink)!important;font-size:12px!important}
+#main-content button.iw3-history-filter-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:100px!important;min-height:40px!important;padding:8px 11px!important;border:1px solid var(--pink)!important;border-radius:9px!important;background:var(--pink)!important;color:#fff!important;font-size:11px!important;font-weight:900!important;white-space:nowrap!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important}
+@media(max-width:480px){#main-content .iw3-history-options{grid-template-columns:1fr!important;gap:6px!important}#main-content .iw3-history-option{min-height:38px!important}#main-content .iw3-history-filter-tools{grid-template-columns:minmax(0,1fr) auto!important}#main-content button.iw3-history-filter-button{min-width:94px!important;padding:7px 8px!important}}
+/* Restore the reference red tone in Salmon Run danger and player accents. */
+.iw3-salmon-danger-track>i,.iw3-salmon-danger-bar>i{background:#ed4937!important;box-shadow:0 0 8px #ed493755!important}
+.iw3-salmon-section-heading:before{background:#ed4937!important}
+.iw3-salmon-player{border-left-color:#ed4937!important}
+.iw3-salmon-player.is-self{background:color-mix(in srgb,#ed4937 9%,var(--paper))!important}
+.iw3-salmon-player-stats .material-symbols-rounded,.iw3-salmon-wave-eggs .material-symbols-rounded{color:#ed4937!important}
+.iw3-salmon-boss-meter>i.is-filled{background:#ed4937!important;border-color:#ed4937!important;box-shadow:0 0 5px #ed493755!important}
