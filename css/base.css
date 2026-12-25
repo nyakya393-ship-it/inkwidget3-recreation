@@ -1947,3 +1947,10 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 @media(max-width:430px){.iw3-salmon-stats-stack{gap:5px}.iw3-salmon-boss-meter{gap:4px;padding:6px 8px}.iw3-salmon-boss-meter>i{height:12px}}
 /* The boss meter is no longer overlaid on the stage image. */
 .iw3-salmon-boss-gauge{display:none!important}
+
+
+/* Restore the original neutral colors for the defeated Salmon Run boss list. */
+.iw3-salmon-boss-section>.iw3-salmon-section-heading{color:var(--ink)!important}
+.iw3-salmon-boss-list{border:1px solid var(--line)!important;background:var(--paper)!important}
+.iw3-salmon-boss-row{color:var(--ink)!important}
+.iw3-salmon-boss-row.has-personal-defeat>strong,.iw3-salmon-boss-row.has-personal-defeat>span{color:var(--ink)!important}
