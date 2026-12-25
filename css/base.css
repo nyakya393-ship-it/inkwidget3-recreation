@@ -1647,42 +1647,46 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-salmon-wave-grid.three-waves{width:80%;max-width:645px;margin-left:auto;margin-right:auto}
 
 
-/* Salmon Run WAVE and player panels: use the same neutral surface system as Battle. */
-.iw3-salmon-wave{
- background:var(--paper);
- color:var(--ink);
- border:1px solid var(--line);
- border-radius:11px;
- box-shadow:var(--shadow);
- overflow:hidden;
-}
+/* Salmon Run detail surfaces follow the Battle detail component system. */
+.iw3-salmon-wave-grid{gap:8px;align-items:stretch}
+.iw3-salmon-wave{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 .iw3-salmon-wave.is-fail{background:var(--paper);color:var(--ink)}
-.iw3-salmon-wave-head{
- background:var(--soft);
- border-bottom:1px solid var(--line);
- color:var(--ink);
-}
-.iw3-salmon-wave-head>b{color:var(--ink)}
-.iw3-salmon-wave-meta{border-top:1px solid var(--line)}
+.iw3-salmon-wave-item:first-child .iw3-salmon-wave,.iw3-salmon-wave-item:last-child .iw3-salmon-wave{border-radius:12px}
+.iw3-salmon-wave-head{height:35px;margin:0 -5px;padding:0 5px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line)}
+.iw3-salmon-wave-head>b{color:var(--ink);font-size:11px;font-weight:850}
+.iw3-salmon-wave-result{top:5px;left:auto;right:6px;transform:none;min-width:0;padding:3px 6px;border-radius:5px;background:#e8f6df;color:#4b9c26;font-size:9px}
+.iw3-salmon-wave-result.is-fail{background:#fce7ed;color:#d83b65}
+.iw3-salmon-wave-delivery{min-height:58px;padding:7px 0}
+.iw3-salmon-wave-delivery>strong{color:var(--ink);font-size:clamp(17px,3.8vw,23px)}
+.iw3-salmon-wave-boss{min-height:52px;color:var(--ink)}
+.iw3-salmon-wave-meta{min-height:65px;border-top:1px solid var(--line);color:var(--ink)}
+.iw3-salmon-wave-meta>b{color:var(--ink)}
+.iw3-salmon-wave-eggs{margin-left:-5px;margin-right:-5px;padding:8px 3px 0;color:var(--ink)}
 .iw3-salmon-wave-eggs:before{background:linear-gradient(90deg,var(--soft),var(--paper))}
-.iw3-salmon-wave-eggs .material-symbols-rounded{color:var(--accent)}
+.iw3-salmon-wave-eggs .material-symbols-rounded{color:var(--pink)}
 .iw3-salmon-wave-specials{border-top:1px solid var(--line)}
-.iw3-salmon-section-heading:before{background:var(--accent)}
-.iw3-salmon-player{
- background:var(--paper);
- color:var(--ink);
- border:0;
- border-left:4px solid var(--accent);
- border-bottom:1px solid var(--line);
- box-shadow:none;
-}
+.iw3-salmon-wave-specials .iw3-salmon-weapon-icon{background:var(--soft)}
+.iw3-salmon-section-heading{margin-top:19px;font-size:13px;font-weight:800}
+.iw3-salmon-section-heading:before{background:var(--pink)}
+.iw3-salmon-player-list{gap:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
+.iw3-salmon-player{min-height:68px;grid-template-columns:minmax(92px,1fr) minmax(90px,1fr) minmax(110px,1fr);gap:8px;padding:9px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);box-shadow:none}
 .iw3-salmon-player:last-child{border-bottom:0}
-.iw3-salmon-player.is-self{
- background:color-mix(in srgb,var(--accent) 8%,var(--paper));
- box-shadow:inset 0 0 0 1px var(--accent);
+.iw3-salmon-player.is-self{background:color-mix(in srgb,var(--pink) 7%,var(--paper));box-shadow:inset 3px 0 var(--pink)}
+.iw3-salmon-player-main>b{color:var(--ink);font-size:11px;font-weight:800}
+.iw3-salmon-player-main>small{color:var(--muted);font-size:9px;opacity:1}
+.iw3-salmon-player-equipment{justify-content:flex-start;gap:4px}
+.iw3-salmon-player-tag,.iw3-salmon-player-tag.special{flex:0 0 34px;width:34px;max-width:34px;min-width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--muted)}
+.iw3-salmon-player-item-image{object-fit:contain}
+.iw3-salmon-player-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 7px;padding:0;border-radius:0;background:transparent;color:var(--ink)}
+.iw3-salmon-player-stats .material-symbols-rounded{color:var(--pink);font-size:14px}
+.iw3-salmon-player-stats b{color:var(--ink);font-size:10px}
+@media(max-width:480px){
+ .iw3-salmon-wave-grid{gap:5px}
+ .iw3-salmon-wave{padding-left:4px;padding-right:4px}
+ .iw3-salmon-wave-head{margin-left:-4px;margin-right:-4px}
+ .iw3-salmon-player{grid-template-columns:minmax(66px,.85fr) minmax(68px,.8fr) minmax(88px,1fr);gap:4px;padding:8px 6px}
+ .iw3-salmon-player-tag,.iw3-salmon-player-tag.special{flex-basis:26px;width:26px;max-width:26px;min-width:26px;height:26px}
+ .iw3-salmon-player-stats{gap:3px}
+ .iw3-salmon-player-stats .material-symbols-rounded{font-size:12px}
+ .iw3-salmon-player-stats b{font-size:8px}
 }
-.iw3-salmon-player-main>small{color:var(--muted);opacity:1}
-.iw3-salmon-player-tag,
-.iw3-salmon-player-tag.special{background:#080808;color:#fff}
-.iw3-salmon-player-stats{background:var(--soft);color:var(--ink)}
-.iw3-salmon-player-stats .material-symbols-rounded{color:var(--accent)}
