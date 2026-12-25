@@ -198,8 +198,6 @@ function recordRow(r,k){
   :(gold!==null&&gold!==undefined?fmt(gold)+' 金イクラ':'—');
  const secondary=k==='battle'?'':'WAVE '+(Array.isArray(r.waves)?r.waves.length:'—')+'　赤イクラ '+fmt(red);
  const weapon=k==='battle'?battleWeaponInfo(r):null;
-  const ownBattle=k==='battle'&&Array.isArray(r.players)?r.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(String(data.profile?.name||data.profile?.nickname||'').trim()&&String(p.name||p.playerName||'').trim()===String(data.profile?.name||data.profile?.nickname||'').trim()))):null;
-  const tricolorChallenge=isTricolor&&ownBattle?.ultraSignal!==undefined&&ownBattle?.ultraSignal!==null&&ownBattle?.ultraSignal!==''?'<span class="tricolor-challenge" aria-label="トリカラ取得チャレンジ数"><img src="./assets/battle/tricolor-signal.png" alt="" aria-hidden="true"><b>'+fmt(ownBattle.ultraSignal)+'</b></span>':'';
  const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
  const battleResult=k==='battle'?'<span class="record-result-text '+(win?'win':lose?'lose':draw?'draw':'')+'">'+fmt(resultLabel)+'</span>':'';
  if(k==='salmon'){
@@ -214,7 +212,7 @@ function recordRow(r,k){
   const egg=(asset,value)=>'<span class="salmon-history-egg"><img src="./assets/'+asset+'" alt="" loading="lazy"><b>×'+fmt(value)+'</b></span>';
   return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(stage||'ステージ不明')+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong>'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold)+egg('salmon-run/power-egg.png',red)+'</span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
  }
-  return '<button class="record record-rich battle-record" data-open="battle" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score">'+tricolorChallenge+fmt(score)+'</span></span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
+  return '<button class="record record-rich battle-record" data-open="battle" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score">'+fmt(score)+'</span></span><span class="record-trailing">'+icon('chevron_right')+'</span></button>';
 }
 function listPage(k){
  header(k==='battle'?'バトル':'サーモンラン');
@@ -320,6 +318,8 @@ function battleDetail(r){
   const color=r.teamColors?.[t]||(t===0?myColor:enemyColor);
   return '<section class="iw3-battle-team" style="--iw3-team-color:'+color+'">'+team.map(({p,i})=>{
    const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
+   const tricolorPlayerChallenge=r.tricolor===true||/トリカラ|TRI[_ -]?COLOR/i.test(battleType+' '+rule);
+   const signalChallenge=tricolorPlayerChallenge&&self&&p.ultraSignal!==undefined&&p.ultraSignal!==null&&p.ultraSignal!==''?'<span class="tricolor-challenge" aria-label="シグナル取得チャレンジ回数"><img src="./assets/battle/tricolor-signal.png" alt="" aria-hidden="true"><b>'+fmt(p.ultraSignal)+'</b></span>':'';
    const weapon=p.weapon||p.mainWeapon||p.weaponName;
    const weaponImage=weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url):'';
    const festCrownType=String(p.festDragonCert||'').toUpperCase();
@@ -337,7 +337,7 @@ function battleDetail(r){
    const stats=['<b class="iw3-kd-kills">'+(hasKills?fmt(kills):'ー')+' <small>&lt;'+(hasAssists?fmt(assists):'ー')+'&gt;</small>k</b>','<b class="iw3-kd-deaths">'+(hasDeaths?fmt(deaths):'ー')+'d</b>',kdMarkup,'<b>'+(hasPaint?fmt(paint):'ー')+'p</b>'].filter(Boolean).join('');
    return '<button class="iw3-battle-player '+(self?'is-self':'')+'" data-player="'+i+'">'+
     '<span class="iw3-battle-player-weapon">'+(image(weaponImage,'iw3-battle-weapon-image')||'<span class="material-symbols-rounded">sports_esports</span>')+crownMarkup+'</span>'+
-    '<span class="iw3-battle-player-name"><span class="iw3-battle-player-name-line"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+(p.faction?'<em class="iw3-battle-player-faction">'+fmt(p.faction)+'</em>':'')+'</span>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
+    '<span class="iw3-battle-player-name"><span class="iw3-battle-player-name-line"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+signalChallenge+(p.faction?'<em class="iw3-battle-player-faction">'+fmt(p.faction)+'</em>':'')+'</span>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
     '<span class="iw3-battle-player-stats">'+(stats||'<small>成績情報なし</small>')+'</span>'+
     '<span class="iw3-battle-player-special">'+(image(specialImage,'iw3-battle-special-image')||'<span class="material-symbols-rounded">bolt</span>')+'</span>'+(specials!==undefined&&specials!==null?'<b class="iw3-battle-special-count">'+fmt(specials)+'</b>':'<b class="iw3-battle-special-count is-empty">ー</b>')+
     '<span class="material-symbols-rounded iw3-battle-chevron">chevron_right</span></button>';
