@@ -1671,7 +1671,7 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-salmon-player-list{gap:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
 .iw3-salmon-player{min-height:68px;grid-template-columns:minmax(92px,1fr) minmax(90px,1fr) minmax(110px,1fr);gap:8px;padding:9px 10px;border:0;border-left:3px solid #f28a24;border-bottom:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);box-shadow:none}
 .iw3-salmon-player:last-child{border-bottom:0}
-.iw3-salmon-player.is-self{background:color-mix(in srgb,#f28a24 9%,var(--paper));box-shadow:inset 3px 0 #f28a24}
+.iw3-salmon-player.is-self{background:color-mix(in srgb,#f28a24 9%,var(--paper));box-shadow:none}
 .iw3-salmon-player-main>b{color:var(--ink);font-size:11px;font-weight:800}
 .iw3-salmon-player-main>small{color:var(--muted);font-size:9px;opacity:1}
 .iw3-salmon-player-equipment{justify-content:flex-start;gap:4px}
