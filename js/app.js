@@ -236,7 +236,7 @@ function listPage(k){
  const visibleRows=rows.slice(0,visibleLimit);
  let html=dataNotice()+'<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件の記録</span></div><span>'+(k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>';
  if(rows.length>visibleRows.length)html+='<div class="list-visible-count">'+visibleRows.length+'件を表示中 / 全'+rows.length+'件</div>';
-  if(k==='battle')html+='<div class="battle-list-options"><div class="battle-list-option"><span>日付ごとの区切り</span><button type="button" class="group-toggle '+(battleGroupByDate?'is-on':'')+'" data-action="toggle-battle-group" aria-pressed="'+battleGroupByDate+'">'+(battleGroupByDate?'表示中':'非表示')+'</button></div><div class="battle-list-option"><span>並び順</span><button type="button" class="group-toggle" data-action="toggle-battle-sort">'+(battleSortOrder==='newest'?'新しい順':'古い順')+'</button></div></div>';
+  if(k==='battle')html+='<div class="battle-list-options"><div class="battle-list-option"><span>日付ごとの区切り</span><button type="button" class="group-toggle '+(battleGroupByDate?'is-on':'')+'" data-action="toggle-battle-group" aria-pressed="'+battleGroupByDate+'">'+(battleGroupByDate?'非表示':'表示')+'</button></div><div class="battle-list-option"><span>並び順</span><button type="button" class="group-toggle" data-action="toggle-battle-sort">'+(battleSortOrder==='newest'?'新しい順':'古い順')+'</button></div></div>';
  html+=filterBar(k);
  if(k==='battle'){
   let last=null,listOpen=false;
