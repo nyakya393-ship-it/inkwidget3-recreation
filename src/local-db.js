@@ -188,7 +188,8 @@ export async function ensureAccountMigrated(db, accountId) {
   const expected = {};
   for (const dataset of DATASETS) {
     const legacy = await getValue(db, LEGACY_STORE, accountId + ":" + dataset.key);
-    expected[dataset.key] = rowEntries(legacy, dataset.kind).length;
+    const entries = rowEntries(legacy, dataset.kind);
+    expected[dataset.key] = new Set(entries.map(row => row.id)).size;
     if (counts[dataset.key] < expected[dataset.key]) throw new Error("migration_validation_failed:" + dataset.key);
   }
   state = { key: stateKey, status: "complete", version: 4, counts, updatedAt: Date.now() };
@@ -233,7 +234,7 @@ export async function stageImportRows(db, jobId, rows) {
   for (const group of chunkRows(rows)) {
     const tx = db.transaction("import_staging", "readwrite");
     const store = tx.objectStore("import_staging");
-    for (const row of group) store.put({ jobId, kind: row.kind, id: String(row.id), summary: row.summary, detail: row.detail });
+    for (const row of group) store.put({ jobId, kind: row.kind, id: String(row.id), summary: row.summary, detail: row.detail, createdAt: Date.now() });
     await transactionDone(tx);
   }
 }
@@ -254,5 +255,29 @@ export async function clearImportStage(db, jobId) {
     cursor.delete();
     cursor.continue();
   };
+  await transactionDone(tx);
+}
+
+
+export async function writeAccountsAtomically(db, updates, accountList) {
+  const storeNames = [LEGACY_STORE, ...DATASETS.map(dataset => dataset.store)];
+  const tx = db.transaction(storeNames, "readwrite");
+  const legacy = tx.objectStore(LEGACY_STORE);
+  legacy.put({ key: "__accounts__", value: accountList });
+  for (const update of updates) {
+    legacy.put({ key: update.id + ":profile", value: update.data.profile ?? null });
+    legacy.put({ key: update.id + ":friends", value: Array.isArray(update.data.friends) ? update.data.friends : [] });
+    for (const dataset of DATASETS) {
+      const previous = update.previous?.[dataset.key];
+      const next = update.data[dataset.key];
+      const diff = dataset.kind === "rows" ? diffRecords(previous, next) : diffDetails(previous, next);
+      const store = tx.objectStore(dataset.store);
+      for (const id of diff.deleteIds) store.delete([update.id, String(id)]);
+      const values = dataset.kind === "rows"
+        ? diff.upsert.map(row => ({ accountId: update.id, id: String(row.id), date: String(row.date ?? ""), value: row }))
+        : diff.upsert.map(([id, value]) => ({ accountId: update.id, id: String(id), value }));
+      for (const row of values) store.put(row);
+    }
+  }
   await transactionDone(tx);
 }
