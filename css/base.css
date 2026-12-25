@@ -2127,3 +2127,10 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-battle-player-stats .tricolor-challenge b{font-size:inherit!important;line-height:inherit!important}
 .iw3-battle-score-bar-three>i>b{font-size:18px!important;line-height:1!important}
 @media(max-width:390px){.iw3-battle-score-bar-three>i>b{font-size:15px!important}}
+
+
+/* Keep the Tricolor challenge badge from shifting the kill text baseline. */
+.iw3-battle-player-stats .tricolor-challenge{display:inline-block!important;vertical-align:baseline!important;line-height:1.25!important}
+.iw3-battle-player-stats .tricolor-challenge img{vertical-align:-4px!important}
+.iw3-battle-player-stats .tricolor-challenge b{display:inline!important;vertical-align:baseline!important;line-height:1.25!important}
+@media(max-width:390px){.iw3-battle-player-stats .tricolor-challenge{line-height:1.2!important}.iw3-battle-player-stats .tricolor-challenge b{line-height:1.2!important}}
