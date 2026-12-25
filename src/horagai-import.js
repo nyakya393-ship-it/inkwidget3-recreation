@@ -73,11 +73,11 @@ export async function readHoragaiBayBackup(file,onProgress=()=>{},onRecord=null)
   const payload=await readEntry(file,entry);
   if(payload?.vsHistoryDetail&&typeof payload.vsHistoryDetail==="object"){
    const mapped=mapHoragaiBattleDetail(payload);
-   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenBattles.has(id)){seenBattles.add(id);const {detailPayload,...summary}=mapped;battleRows.push(summary);await onRecord({kind:"battle",id,summary,detail:detailPayload});}}else if(!battles.has(id)){const {detailPayload,...summary}=mapped;battles.set(id,{summary,raw:detailPayload});}}
+   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenBattles.has(id)){seenBattles.add(id);const {detailPayload,...summary}=mapped;await onRecord({kind:"battle",id,summary,detail:detailPayload});}}else if(!battles.has(id)){const {detailPayload,...summary}=mapped;battles.set(id,{summary,raw:detailPayload});}}
    else skipped++;
   }else if(payload?.coopHistoryDetail&&typeof payload.coopHistoryDetail==="object"){
    const mapped=mapHoragaiCoopDetail(payload);
-   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenCoops.has(id)){seenCoops.add(id);const {detailPayload,...summary}=mapped;jobRows.push(summary);await onRecord({kind:"salmon",id,summary,detail:detailPayload});}}else if(!coops.has(id)){const {detailPayload,...summary}=mapped;coops.set(id,{summary,raw:detailPayload});}}
+   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenCoops.has(id)){seenCoops.add(id);const {detailPayload,...summary}=mapped;await onRecord({kind:"salmon",id,summary,detail:detailPayload});}}else if(!coops.has(id)){const {detailPayload,...summary}=mapped;coops.set(id,{summary,raw:detailPayload});}}
    else skipped++;
   }else skipped++;
   processed++;

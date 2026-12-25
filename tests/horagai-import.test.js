@@ -71,8 +71,8 @@ test("Horagai import can stage each unique record while keeping raw details out 
  const result=await readHoragaiBayBackup(file,()=>{},async row=>staged.push(row));
  assert.equal(result.recognized,true);
  assert.equal(result.staged,true);
- assert.equal(result.battles.length,1);
- assert.equal(result.jobs.length,1);
+ assert.equal(result.battles.length,0);
+ assert.equal(result.jobs.length,0);
  assert.deepEqual(result.battleDetails,{});
  assert.deepEqual(result.coopDetails,{});
  assert.equal(staged.length,2);
@@ -107,4 +107,23 @@ test("a non-native manifest does not prevent Horagai JSON files from being impor
  assert.equal(result.recognized,true);
  assert.equal(result.battles.length,1);
  assert.equal(result.jobs.length,1);
+});
+
+test("streamed Horagai imports do not retain thousands of summaries in the parser result",async()=>{
+ const entries=Array.from({length:3000},(_,index)=>({
+  name:(index%2===0?"battles/":"coops/")+index+".json",
+  value:index%2===0
+   ?{vsHistoryDetail:{...battle.vsHistoryDetail,id:"battle-"+index}}
+   :{coopHistoryDetail:{...coop.coopHistoryDetail,id:"coop-"+index}}
+ }));
+ const file=zipFile(entries,0);
+ Object.defineProperty(file,"name",{value:"large-streamed-horagai.zip"});
+ let received=0;
+ const result=await readHoragaiBayBackup(file,()=>{},async()=>{received++;});
+ assert.equal(result.recognized,true);
+ assert.equal(received,3000);
+ assert.equal(result.battles.length,0);
+ assert.equal(result.jobs.length,0);
+ assert.deepEqual(result.battleDetails,{});
+ assert.deepEqual(result.coopDetails,{});
 });

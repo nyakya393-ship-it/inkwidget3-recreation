@@ -238,6 +238,30 @@ export async function writeAccountData(db, accountId, nextData, previousData) {
   }
 }
 
+
+export async function writeImportedBatch(db, accountId, batch) {
+  if (!db || !accountId) throw new Error("account_required");
+  const tx = db.transaction(["battle_records", "salmon_records", "battle_details", "salmon_details"], "readwrite");
+  const putRecords = (storeName, rows) => {
+    const store = tx.objectStore(storeName);
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (!row || row.id == null) continue;
+      store.put({ accountId, id: String(row.id), date: String(row.date ?? ""), value: row });
+    }
+  };
+  const putDetails = (storeName, details) => {
+    const store = tx.objectStore(storeName);
+    for (const [id, value] of Object.entries(details && typeof details === "object" ? details : {})) {
+      store.put({ accountId, id: String(id), value });
+    }
+  };
+  putRecords("battle_records", batch?.battles);
+  putRecords("salmon_records", batch?.jobs);
+  putDetails("battle_details", batch?.battleDetails);
+  putDetails("salmon_details", batch?.coopDetails);
+  await transactionDone(tx);
+}
+
 export async function stageImportRows(db, jobId, rows) {
   for (const group of chunkRows(rows)) {
     const tx = db.transaction("import_staging", "readwrite");

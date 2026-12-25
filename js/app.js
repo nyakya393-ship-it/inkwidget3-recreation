@@ -1,7 +1,7 @@
 import {isBattleDetailIncomplete,isCoopDetailIncomplete} from './sync-utils.js';
 import {readHoragaiBayBackup} from '../src/horagai-import.js';
 import {mapBattleDetail,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType} from '../src/splatnet.js';
-import {upgradeLocalDatabase,readAccountData as readStoredAccountData,writeAccountData as writeStoredAccountData,writeAccountsAtomically,stageImportRows,readImportStage,clearImportStage,cleanupStaleImportStages} from '../src/local-db.js';
+import {upgradeLocalDatabase,readAccountData as readStoredAccountData,writeAccountData as writeStoredAccountData,writeAccountsAtomically,writeImportedBatch,cleanupStaleImportStages} from '../src/local-db.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DB='inkwidget3-local',STORE='records';
 const ACCOUNT_KEY='iw3-active-account';
@@ -1061,45 +1061,61 @@ function mergeImportedDetailMap(existing,incoming){
  for(const [id,value] of Object.entries(incoming||{}))out[id]=Object.prototype.hasOwnProperty.call(out,id)?mergeImportedValue(out[id],value):value;
  return out;
 }
-async function importHoragaiData(imported,jobId=null){
- if(!db)return toast('端末ストレージが利用できないためインポートできません。IndexedDBを利用できる環境で開いてください。');
- if(jobId){try{const staged=await readImportStage(db,jobId);const battleDetails={...(imported.battleDetails||{})},coopDetails={...(imported.coopDetails||{})};for(const row of staged){if(row.kind==='battle'&&row.detail)battleDetails[row.id]=row.detail;if(row.kind==='salmon'&&row.detail)coopDetails[row.id]=row.detail;}imported={...imported,battleDetails,coopDetails};}catch{await clearImportStage(db,jobId).catch(()=>{});toast('インポート一時データを読み込めませんでした。既存データは変更していません');return;}}
- const battlePlan=planImportedRows(data.battles,imported.battles,'battle',canonicalBattleRecord);
- const coopPlan=planImportedRows(data.jobs,imported.jobs,'salmon');
- const newBattles=battlePlan.added,newJobs=coopPlan.added;
- const duplicateBattles=battlePlan.duplicates,duplicateJobs=coopPlan.duplicates;
- const label=accountList.find(x=>x.id===ACCOUNT)?.label||'現在の保存領域';
- const message='ほらがいべいのバックアップを「'+label+'」に取り込みます。\n\nバトル：'+imported.battles.length+'件（新規 '+newBattles+'・重複 '+duplicateBattles+'）\nサーモンラン：'+imported.jobs.length+'件（新規 '+newJobs+'・重複 '+duplicateJobs+'）\n\n重複する記録は既存データを優先し、不足情報だけを補います。続行しますか？';
- if(!confirm(message)){if(jobId)await clearImportStage(db,jobId);return;}
- const before=data;
- data={...data,
-  battles:battlePlan.rows,
-  jobs:coopPlan.rows,
-  battleDetails:mergeImportedDetailMap(data.battleDetails,remapImportedDetailMap(imported.battleDetails,battlePlan.idMap)),
-  coopDetails:mergeImportedDetailMap(data.coopDetails,remapImportedDetailMap(imported.coopDetails,coopPlan.idMap))
- };
- if(!await saveAll(before)){data=before;render();if(jobId)await clearImportStage(db,jobId);return;}
- if(jobId)await clearImportStage(db,jobId);
+async function commitHoragaiBatch(records){
+ const battleIncoming=records.filter(row=>row.kind==='battle').map(row=>row.summary);
+ const salmonIncoming=records.filter(row=>row.kind==='salmon').map(row=>row.summary);
+ const battlePlan=planImportedRows(data.battles,battleIncoming,'battle',canonicalBattleRecord);
+ const salmonPlan=planImportedRows(data.jobs,salmonIncoming,'salmon');
+ const battleTargetIds=new Set(battlePlan.idMap.values()),salmonTargetIds=new Set(salmonPlan.idMap.values());
+ const incomingBattleDetails={},incomingSalmonDetails={};
+ for(const row of records){
+  if(!row.detail)continue;
+  if(row.kind==='battle')incomingBattleDetails[row.id]=row.detail;
+  else if(row.kind==='salmon')incomingSalmonDetails[row.id]=row.detail;
+ }
+ const mappedBattleDetails=remapImportedDetailMap(incomingBattleDetails,battlePlan.idMap);
+ const mappedSalmonDetails=remapImportedDetailMap(incomingSalmonDetails,salmonPlan.idMap);
+ const battleDetails=mergeImportedDetailMap(data.battleDetails,mappedBattleDetails);
+ const coopDetails=mergeImportedDetailMap(data.coopDetails,mappedSalmonDetails);
+ const changedBattles=battlePlan.rows.filter(row=>battleTargetIds.has(String(row.id)));
+ const changedJobs=salmonPlan.rows.filter(row=>salmonTargetIds.has(String(row.id)));
+ const changedBattleDetails=Object.fromEntries([...battleTargetIds].filter(id=>Object.prototype.hasOwnProperty.call(battleDetails,id)).map(id=>[id,battleDetails[id]]));
+ const changedCoopDetails=Object.fromEntries([...salmonTargetIds].filter(id=>Object.prototype.hasOwnProperty.call(coopDetails,id)).map(id=>[id,coopDetails[id]]));
+ await writeImportedBatch(db,ACCOUNT,{battles:changedBattles,jobs:changedJobs,battleDetails:changedBattleDetails,coopDetails:changedCoopDetails});
+ data={...data,battles:battlePlan.rows,jobs:salmonPlan.rows,battleDetails,coopDetails};
  render();
- toast('インポート完了：バトル '+newBattles+'件・サーモンラン '+newJobs+'件を追加しました（重複 '+(duplicateBattles+duplicateJobs)+'件）');
+ return{addedBattles:battlePlan.added,addedJobs:salmonPlan.added,duplicateBattles:battlePlan.duplicates,duplicateJobs:salmonPlan.duplicates};
 }
 async function restoreFiles(files){for(const file of files)await restore(file);}
 async function restore(file){
  if(!file)return;
  const isZip=file.name.toLowerCase().endsWith('.zip');
  if(isZip){
-  let horagai=null,jobId=null;
+  if(!db){toast('大量データのZIPを安全に保存するにはIndexedDBが必要です。端末ストレージを利用できる環境で開いてください。');return;}
+  if(!confirm('ZIPの記録を読み込めた分から100件ずつ保存して画面に反映します。途中で読み込みが止まっても、保存済みの記録は残ります。続行しますか？'))return;
+  let horagai=null,savedRecords=0,totals={addedBattles:0,addedJobs:0,duplicateBattles:0,duplicateJobs:0},batch=[];
+  const flushBatch=async()=>{
+   if(!batch.length)return;
+   const current=batch;batch=[];
+   const result=await commitHoragaiBatch(current);
+   for(const key of Object.keys(totals))totals[key]+=result[key];
+   savedRecords+=current.length;
+   updateSyncProgress(0,'ほらがいべいの記録を順次保存しています','保存済み '+savedRecords+'件（バトル '+(totals.addedBattles+totals.duplicateBattles)+'・サーモンラン '+(totals.addedJobs+totals.duplicateJobs)+'）');
+  };
   try{
-   if(db)jobId='horagai-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
-   const stageBuffer=[];
-   const flushStage=async()=>{if(stageBuffer.length){const batch=stageBuffer.splice(0,stageBuffer.length);await stageImportRows(db,jobId,batch);}};
-   horagai=await readHoragaiBayBackup(file,setHoragaiProgress,db?async row=>{stageBuffer.push(row);if(stageBuffer.length>=100)await flushStage();}:null);
-   if(jobId)await flushStage();
+   horagai=await readHoragaiBayBackup(file,setHoragaiProgress,async row=>{batch.push(row);if(batch.length>=100)await flushBatch();});
+   await flushBatch();
+  }catch(e){
+   try{await flushBatch();}catch{}
+   hideHoragaiProgress();
+   toast('ZIPの読み込みが途中で止まりました。保存済み '+savedRecords+'件は残しています。'+(e.message||''));
+   return;
   }
-  catch(e){if(jobId)await clearImportStage(db,jobId).catch(()=>{});hideHoragaiProgress();toast('ZIPを読み取れませんでした：'+(e.message||'ファイルを確認してください'));return;}
   hideHoragaiProgress();
-  if(horagai?.recognized)return importHoragaiData(horagai,jobId);
-  if(jobId)await clearImportStage(db,jobId);
+  if(horagai?.recognized){
+   toast('インポート完了：新規 バトル '+totals.addedBattles+'件・サーモンラン '+totals.addedJobs+'件（重複 '+(totals.duplicateBattles+totals.duplicateJobs)+'件）。読み込んだ分から保存しました。');
+   return;
+  }
   if(file.size>50*1024*1024){toast('50MBを超えるZIPですが、ほらがいべい形式として認識できませんでした。');return;}
  }
  let parsed;try{parsed=isZip?await unzipRead(file):JSON.parse(await file.text());}catch(e){toast('バックアップを読み取れませんでした：'+(e.message||'ファイルを確認してください'));return;}
