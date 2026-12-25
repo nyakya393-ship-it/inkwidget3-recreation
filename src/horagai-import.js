@@ -35,19 +35,28 @@ async function directory(file){
  return entries;
 }
 async function readEntry(file,entry){
- const head=new DataView(await file.slice(entry.localOffset,entry.localOffset+30).arrayBuffer());
+ const headBytes=await file.slice(entry.localOffset,entry.localOffset+30).arrayBuffer(),head=new DataView(headBytes);
  if(head.byteLength!==30||head.getUint32(0,true)!==0x04034b50)throw Error("ZIP内のJSONヘッダーが壊れています");
  if(head.getUint16(6,true)!==entry.flags||head.getUint16(8,true)!==entry.method)throw Error("ZIPヘッダーが一致しません");
- const start=entry.localOffset+30+head.getUint16(26,true)+head.getUint16(28,true),end=start+entry.compressedSize;
+ const nameLength=head.getUint16(26,true),extraLength=head.getUint16(28,true),nameBytes=new Uint8Array(await file.slice(entry.localOffset+30,entry.localOffset+30+nameLength).arrayBuffer());
+ if(decoder.decode(nameBytes)!==entry.name)throw Error("ZIPヘッダーが一致しません");
+ const start=entry.localOffset+30+nameLength+extraLength,end=start+entry.compressedSize;
  if(end>file.size)throw Error("ZIP内のデータ範囲が不正です");
- const packed=await file.slice(start,end).arrayBuffer();let raw;
- if(entry.method===0)raw=packed;
+ const packed=await file.slice(start,end).arrayBuffer();let bytes;
+ if(entry.method===0)bytes=new Uint8Array(packed);
  else{
   if(typeof DecompressionStream==="undefined")throw Error("このブラウザーは圧縮ZIPの展開に対応していません");
-  try{raw=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();}
-  catch{throw Error("ZIP内のJSON検証に失敗しました");}
+  const reader=new Blob([packed]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+  bytes=new Uint8Array(entry.uncompressedSize);let offset=0;
+  try{
+   while(true){
+    const part=await reader.read();if(part.done)break;
+    if(offset+part.value.length>bytes.length){await reader.cancel();throw Error("ZIP内のJSON検証に失敗しました");}
+    bytes.set(part.value,offset);offset+=part.value.length;
+   }
+  }catch{throw Error("ZIP内のJSON検証に失敗しました");}
+  if(offset!==bytes.length)throw Error("ZIP内のJSON検証に失敗しました");
  }
- const bytes=new Uint8Array(raw);
  if(bytes.length!==entry.uncompressedSize||crc32(bytes)!==entry.crc)throw Error("ZIP内のJSON検証に失敗しました");
  return JSON.parse(decoder.decode(bytes));
 }
