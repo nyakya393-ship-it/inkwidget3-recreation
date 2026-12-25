@@ -2069,4 +2069,4 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-battle-roster{overflow:visible!important}
 .iw3-battle-player{overflow:visible!important}
 .iw3-battle-player-weapon{position:relative;overflow:visible!important;clip-path:none!important;contain:none!important}
-.iw3-battle-weapon-crown{position:absolute;z-index:5;top:-15px;left:50%;width:35px;height:27px;max-width:none;object-fit:contain;transform:translateX(-50%);display:block;overflow:visible;filter:drop-shadow(0 1px 1px #0008);pointer-events:none}
+.iw3-battle-weapon-crown{position:absolute;z-index:5;top:-15px;left:50%;width:70px;height:54px;max-width:none;object-fit:contain;transform:translateX(-50%);display:block;overflow:visible;filter:drop-shadow(0 1px 1px #0008);pointer-events:none}
