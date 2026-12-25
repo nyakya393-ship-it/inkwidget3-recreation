@@ -447,6 +447,7 @@ function salmonDetail(r){
  const evaluationPoint=num(r.afterGradePoint,r.level,r.rankPoint,r.rank_point);
  const rate=num(r.jobRate,r.evaluationRate,r.ratingRate);
  const bonus=num(r.jobBonus,r.clearBonus,r.clear_bonus,r.bonus);
+ const earnedPoints=score!==null&&rate!==null?score*rate+(bonus??0):null;
  const scoreEquation=score!==null||rate!==null||bonus!==null
   ?'<div class="iw3-salmon-equation">'+(score!==null?fmt(score):'—')+' × '+(rate!==null?fmt(rate):'—')+(bonus!==null?' + '+fmt(bonus):'')+'</div>':'';
  const summaryStats=[['金イクラ',totalGold,'egg'],['赤イクラ',totalPower,'water_drop']].filter(x=>x[1]!==null);
@@ -455,7 +456,7 @@ function salmonDetail(r){
   '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluation||'—')+'</b><span>'+(evaluationPoint!==null?'評価ポイント '+fmt(evaluationPoint)+'p':'')+'</span></div>'+
   '<div class="iw3-salmon-total-stats">'+summaryStats.map(([name,value,ic])=>'<div><small>'+icon(ic)+name+'</small><b>'+fmt(value)+'</b></div>').join('')+
   (specialCounts.length?'<div class="iw3-salmon-special-counts">'+specialCounts.map(x=>'<span>'+fmt(x)+'</span>').join('')+'</div>':'')+'</div>'+
-  '<div class="iw3-salmon-points"><small>獲得ポイント</small><b>'+fmt(r.afterGradePoint??'—')+'<small>p</small></b>'+scoreEquation+'</div></section>';
+  '<div class="iw3-salmon-points"><small>獲得ポイント</small><b>'+fmt(earnedPoints!==null?earnedPoints:'—')+'<small>p</small></b>'+scoreEquation+'</div></section>';
  const waveCards=waves.map((w,i)=>{
   const quota=num(w.quota,w.norm,w.deliverNorm,w.deliver_norm);
   const delivered=num(w.delivered,w.deliveries,w.deliveredEggs,w.goldEggs,w.gold,w.deliver_count);
