@@ -352,7 +352,8 @@ function playerDetail(p){
  const playerNumber=pick(p,['nameId','nameID','name_id','number','playerNumber','player_number','playerCode','player_code']);
  const badgeRows=badgeList.map(x=>{const src=image(x);return src?'<span class="player-nameplate-badge" title="'+esc(label(x))+'"><img src="'+esc(src)+'" alt="'+esc(label(x))+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>':'';}).filter(Boolean).join('');
  const plateBackground=plateImage?'<img class="player-nameplate-background" src="'+esc(plateImage)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';
- const profile='<div class="player-detail-profile"><div class="player-nameplate">'+plateBackground+'<div class="player-nameplate-copy"><div class="player-nameplate-name">'+fmt(name)+'</div>'+(isSalmon?'':(titleText?'<div class="player-nameplate-title">'+fmt(titleText)+'</div>':'')+(playerNumber!==null?'<div class="player-nameplate-number">#'+fmt(playerNumber)+'</div>':'')+(badgeRows?'<div class="player-nameplate-badges">'+badgeRows+'</div>':''))+'</div></div></div>';
+ const nameWidth=[...String(name)].reduce((sum,ch)=>sum+(/[A-Za-z0-9]/.test(ch)?0.62:1),0),nameScale=Math.max(0.48,Math.min(1,8.5/Math.max(1,nameWidth)));
+ const profile='<div class="player-detail-profile"><div class="player-nameplate">'+plateBackground+'<div class="player-nameplate-copy"><div class="player-nameplate-title">'+fmt(titleText||'')+'</div><div class="player-nameplate-name" style="--iw3-player-name-scale:'+nameScale.toFixed(3)+'">'+fmt(name)+'</div>'+(playerNumber!==null?'<div class="player-nameplate-number">#'+fmt(playerNumber)+'</div>':'')+(badgeRows?'<div class="player-nameplate-badges">'+badgeRows+'</div>':'')+'</div></div></div>';
  const battleSection='';
  const mainWeapon=pick(p,['weapon','mainWeapon','main_weapon']);
  const subWeapon=pick(p,['sub','subWeapon','sub_weapon'])||mainWeapon?.subWeapon||mainWeapon?.sub_weapon;
@@ -497,8 +498,10 @@ function salmonDetail(r){
   const red=first(p,['red','redEggs','powerEggs','red_eggs']);
   const rescues=first(p,['rescue','rescues','revive','revives']);
   const deaths=first(p,['death','deaths']);
-  const equipment=[...weapons,...(special?[special]:[])].slice(0,5);
-  const tags=equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
+  const suit=first(p,['suit','workSuit','uniform','salmonSuit']);
+  const suitTag=suit?'<span class="iw3-salmon-player-tag suit" title="'+esc(label(suit))+'">'+(img(suit)?image(img(suit),'iw3-salmon-player-item-image'):'<span class="material-symbols-rounded">checkroom</span>')+'</span>':'';
+  const equipment=[...weapons,...(special?[special]:[])].slice(0,4);
+  const tags=suitTag+equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
   const stats=[['golden-egg.png',gold===null||gold===undefined?gold:String(gold)+(goldenAssist!==null&&goldenAssist!==undefined?' <'+String(goldenAssist)+'>':'')],['power-egg.png',red],['rescue.png',rescues],['death.png',deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
   const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
   return '<button class="iw3-salmon-player '+(self?'is-self':'')+'" data-job-wave-player="-1:'+pi+'">'+

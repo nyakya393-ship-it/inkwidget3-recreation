@@ -406,3 +406,21 @@ test("analysis uses the reference red accent and filter apply action is forced v
  assert.match(css,/#main-content \.filter-sheet-actions button\.filter-apply[\s\S]*?background:#ed3989!important/);
  assert.match(css,/#main-content \.filter-sheet-actions\{[^}]*flex-shrink:0!important/);
 });
+
+
+test("Salmon Run player detail includes full nameplate identity and work suit in player equipment row",async()=>{
+ const fs=await import("node:fs/promises");
+ const app=await fs.readFile(new URL("../js/app.js",import.meta.url),"utf8");
+ assert.match(app,/const profile=.*player-nameplate-title/);
+ assert.match(app,/player-nameplate-number/);
+ assert.match(app,/player-nameplate-badges/);
+ assert.match(app,/const nameWidth=.*iw3-player-name-scale/);
+ assert.match(app,/const suitTag=.*iw3-salmon-player-tag suit/);
+});
+
+test("player nameplate font size scales with name length on both battle and Salmon Run",async()=>{
+ const fs=await import("node:fs/promises");
+ const css=await fs.readFile(new URL("../css/base.css",import.meta.url),"utf8");
+ assert.match(css,/font-size:calc\(clamp\(36px,5vw,58px\) \* var\(--iw3-player-name-scale,1\)\)!important/);
+ assert.match(css,/font-size:calc\(clamp\(30px,7\.2vw,50px\) \* var\(--iw3-player-name-scale,1\)\)!important/);
+});
