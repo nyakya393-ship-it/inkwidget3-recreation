@@ -1906,3 +1906,25 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 /* Salmon Run player rescue/death icons: preserve the wide source aspect ratio */
 .iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-rescue-icon,.iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-death-icon{width:38px!important;height:25px!important;max-width:none!important;object-fit:contain!important;flex:0 0 auto!important}
 @media(max-width:480px){.iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-rescue-icon,.iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-death-icon{width:34px!important;height:23px!important}}
+
+/* Reference-style Salmon Run defeated boss list */
+.iw3-salmon-boss-section{max-width:900px!important;margin:18px auto 24px!important}
+.iw3-salmon-boss-section>.iw3-salmon-section-heading{text-align:center!important;justify-content:center!important;color:#f05a45!important;font-size:18px!important;font-weight:1000!important;margin:0 0 12px!important}
+.iw3-salmon-boss-list{display:flex!important;flex-direction:column!important;overflow:hidden!important;border:0!important;border-radius:15px!important;background:rgba(67,27,12,.82)!important;box-shadow:none!important;padding:7px 10px!important}
+.iw3-salmon-boss-row{min-height:86px!important;display:grid!important;grid-template-columns:76px minmax(65px,1fr) auto auto!important;align-items:center!important;gap:8px!important;padding:7px 7px!important;border:0!important;border-bottom:0!important;background:transparent!important}
+.iw3-salmon-boss-image{width:70px!important;height:70px!important;object-fit:contain!important}
+.iw3-salmon-boss-row>b{font-size:16px!important;font-weight:950!important;white-space:nowrap!important}
+.iw3-salmon-boss-row>strong{font-size:17px!important;font-weight:1000!important;white-space:nowrap!important;font-variant-numeric:tabular-nums}
+.iw3-salmon-boss-row>strong>small{font-size:12px!important;color:inherit!important}
+.iw3-salmon-boss-row>span{font-size:13px!important;font-weight:850!important;color:var(--ink)!important;text-align:right!important;white-space:nowrap!important}
+.iw3-salmon-boss-row.has-personal-defeat>strong,.iw3-salmon-boss-row.has-personal-defeat>span{color:#eff044!important}
+.iw3-salmon-boss-note{display:block!important;margin:9px 4px!important;text-align:center!important;color:var(--muted)!important;font-size:11px!important}
+@media(max-width:480px){
+ .iw3-salmon-boss-list{padding:6px 7px!important}
+ .iw3-salmon-boss-row{min-height:82px!important;grid-template-columns:66px minmax(55px,1fr) auto auto!important;gap:5px!important;padding:6px 4px!important}
+ .iw3-salmon-boss-image{width:62px!important;height:62px!important}
+ .iw3-salmon-boss-row>b{font-size:14px!important}
+ .iw3-salmon-boss-row>strong{font-size:15px!important}
+ .iw3-salmon-boss-row>strong>small{font-size:11px!important}
+ .iw3-salmon-boss-row>span{font-size:11px!important}
+}
