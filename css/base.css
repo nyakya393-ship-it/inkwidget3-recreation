@@ -1902,3 +1902,7 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 /* Rescue stat uses its supplied horizontal rectangular artwork; enlarge without squashing. */
 .iw3-salmon-player-stats .iw3-salmon-rescue-icon{width:29px;height:19px;object-fit:contain;flex:0 0 auto}
 @media(max-width:480px){.iw3-salmon-player-stats .iw3-salmon-rescue-icon{width:25px;height:17px}}
+
+/* Salmon Run player rescue/death icons: preserve the wide source aspect ratio */
+.iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-rescue-icon,.iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-death-icon{width:38px!important;height:25px!important;max-width:none!important;object-fit:contain!important;flex:0 0 auto!important}
+@media(max-width:480px){.iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-rescue-icon,.iw3-salmon-player-stats .iw3-salmon-stat-icon.iw3-salmon-death-icon{width:34px!important;height:23px!important}}
