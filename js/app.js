@@ -440,8 +440,8 @@ function salmonDetail(r){
  const hazard=rawHazard===null?null:(rawHazard>0&&rawHazard<=5?rawHazard*100:rawHazard);
  const hazardText=hazard===null?'':(Number.isInteger(hazard)?String(hazard):hazard.toFixed(1));
  const hazardWidth=hazard===null?0:Math.max(0,Math.min(100,hazard/333.3*100));
- const totalGold=num(r.gold,r.goldEggs,r.goldenEggs,r.golden_eggs);
- const totalPower=num(r.red,r.redEggs,r.powerEggs,r.red_eggs);
+ const totalGold=num(r.teamGold,r.teamGoldenEggs,r.team_gold,r.gold,r.goldEggs,r.goldenEggs,r.golden_eggs);
+ const totalPower=num(r.teamRed,r.teamPowerEggs,r.team_red,r.red,r.redEggs,r.powerEggs,r.red_eggs);
  const score=num(r.jobScore,r.jobPoint,r.score);
  const evaluation=first(r,['evaluation','afterGrade','grade','rank']);
  const evaluationPoint=num(r.afterGradePoint,r.level,r.rankPoint,r.rank_point);
