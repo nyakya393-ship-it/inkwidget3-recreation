@@ -1,4 +1,5 @@
 import {isBattleDetailIncomplete,isCoopDetailIncomplete} from './sync-utils.js';
+import {readHoragaiBayBackup} from '../src/horagai-import.js';
 import {mapBattleDetail,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType} from '../src/splatnet.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DB='inkwidget3-local',STORE='records';
@@ -648,7 +649,7 @@ return '<div class="segmented"><button data-analysis="battle" class="active">バ
  title('セキュリティ')+
  card('<div class="settings-row"><div><b>アプリ専用パスワード</b><small>端末登録機能と合わせて実装予定です。</small></div><span class="pill">未設定</span></div><div class="settings-row"><div><b>端末セッション</b><small>サーバー認証セッションはまだ発行していません。</small></div><span class="pill">未接続</span></div>')+
  title('データ管理')+
- card('<div class="settings-row"><div><b>最終更新日時</b><small>'+fmt(data.profile?.updatedAt||'実データ未取得')+'</small></div>'+icon('schedule')+'</div><button class="wide-button" data-action="clear-image-cache">'+icon('image')+' 画像キャッシュを削除</button><button class="wide-button" data-action="export">'+icon('download')+' バックアップを書き出す</button><button class="wide-button" data-action="restore">'+icon('upload')+' JSON / ZIPから復元</button><button class="wide-button danger-text" data-action="delete">'+icon('delete')+' 保存データを削除</button>')+
+ card('<div class="settings-row"><div><b>最終更新日時</b><small>'+fmt(data.profile?.updatedAt||'実データ未取得')+'</small></div>'+icon('schedule')+'</div><button class="wide-button" data-action="clear-image-cache">'+icon('image')+' 画像キャッシュを削除</button><button class="wide-button" data-action="export">'+icon('download')+' バックアップを書き出す</button><button class="wide-button" data-action="restore">'+icon('upload')+' JSON / ZIPから復元・ほらがいべいをインポート</button><button class="wide-button danger-text" data-action="delete">'+icon('delete')+' 保存データを削除</button>')+
  title('表示設定')+
  card('<div class="settings-row"><div><b>テーマ</b><small>ライト・ダーク・端末設定に対応</small></div><select id="theme-select" class="filter-select">'+themeOptions+'</select></div><div class="settings-row"><div><b>バトル・サーモンラン一覧の縦幅</b><small>1件ごとの一覧行の高さを変更します</small></div><select id="battle-record-height-select" class="filter-select"><option value="55" '+(battleRecordHeight===55?'selected':'')+'>標準</option><option value="62" '+(battleRecordHeight===62?'selected':'')+'>少し広く</option><option value="69" '+(battleRecordHeight===69?'selected':'')+'>広く</option><option value="76" '+(battleRecordHeight===76?'selected':'')+'>かなり広く</option><option value="83" '+(battleRecordHeight===83?'selected':'')+'>最大</option></select></div><label class="settings-row settings-toggle"><span><b>コンパクト表示</b><small>カードや一覧の余白を小さくします</small></span><input id="compact-select" type="checkbox" '+(compact?'checked':'')+'></label><label class="settings-row settings-toggle"><span><b>アニメーション</b><small>画面切り替えなどの動きを有効にします</small></span><input id="animation-select" type="checkbox" '+(animations?'checked':'')+'></label>')+
  title('アプリ情報')+
@@ -986,8 +987,76 @@ function resolveStoredDetail(kind,item){if(!item)return item;const raw=(kind==='
 function render(){document.documentElement.style.setProperty('--battle-record-height',battleRecordHeight+'px');document.body.classList.toggle('dark',theme==='dark'||(theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));document.body.classList.toggle('compact',compact);document.body.classList.toggle('no-motion',!animations);$$('.tab-button').forEach(b=>b.classList.toggle('is-active',b.dataset.tab===mode));if(detail?.kind==='battle'||detail?.kind==='salmon')detail.item=resolveStoredDetail(detail.kind,detail.item);let h;if(settings)h=settingsPage();else if(detail?.kind==='battle')h=battleDetail(detail.item);else if(detail?.kind==='salmon')h=salmonDetail(detail.item);else if(detail?.kind==='player'&&['battle','salmon'].includes(detail.parent?.kind)){h=(detail.parent.kind==='battle'?battleDetail(detail.parent.item):salmonDetail(detail.parent.item))+'<div class="player-detail-overlay"><button class="player-detail-overlay-backdrop" data-action="close-player-detail" aria-label="プレイヤー詳細を閉じる"></button><div class="player-detail-overlay-panel" data-player-detail-panel>'+playerDetail(detail.item)+'</div></div>';}else if(detail?.kind==='player')h=playerDetail(detail.item);else if(mode==='player')h=playerPage();else if(mode==='battle'||mode==='salmon')h=listPage(mode);else h=analysisPage();$('#main-content').innerHTML=h;attachImageCache();const t=$('#theme-select');if(t)t.value=theme;}
 function back(){if(detail?.parent){detail=detail.parent;render();return;}if(detail){detail=null;render();window.scrollTo({top:listScrollTop,behavior:'auto'});return;}settings=false;render();}
 function downloadJSON(){const blob=new Blob([JSON.stringify({format:'InkWidget3',version:1,accountId:ACCOUNT,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='InkWidget3_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('バックアップを作成しました');}
+function setHoragaiProgress(progress){
+ const panel=$('#sync-progress');if(!panel)return;
+ panel.hidden=false;
+ const percent=progress.total?Math.min(100,Math.round(progress.done/progress.total*100)):0;
+ const title=panel.querySelector('[data-sync-title]'),value=panel.querySelector('[data-sync-percent]'),detail=panel.querySelector('[data-sync-detail]'),fill=panel.querySelector('.sync-progress-fill');
+ if(title)title.textContent='ほらがいべいのバックアップを読み込んでいます';
+ if(value)value.textContent=percent+'%';
+ if(detail)detail.textContent=progress.stage+' '+progress.done+'/'+progress.total;
+ if(fill)fill.style.width=percent+'%';
+}
+function hideHoragaiProgress(){const panel=$('#sync-progress');if(panel)panel.hidden=true;}
+function mergeImportedValue(existing,incoming,key=''){
+ const empty=value=>value===null||value===undefined||value===''||(Array.isArray(value)&&value.length===0);
+ if(key==='detailStatus'&&existing!=='complete'&&incoming==='complete')return incoming;
+ if(empty(existing))return incoming;
+ if(incoming===null||incoming===undefined)return existing;
+ if(Array.isArray(existing)&&Array.isArray(incoming))return existing.length?existing:incoming;
+ if(existing&&incoming&&typeof existing==='object'&&typeof incoming==='object'&&!Array.isArray(existing)&&!Array.isArray(incoming)){
+  const out={...existing};for(const [name,value] of Object.entries(incoming))out[name]=mergeImportedValue(existing[name],value,name);return out;
+ }
+ return existing;
+}
+function mergeImportedRows(existing,incoming,normalize=x=>x){
+ const rows=(Array.isArray(existing)?existing:[]).map(normalize),indices=new Map();
+ rows.forEach((item,index)=>{if(item?.id)indices.set(String(item.id),index);});
+ for(const source of Array.isArray(incoming)?incoming:[]){
+  const item=normalize(source);if(!item?.id)continue;
+  const id=String(item.id),at=indices.get(id);
+  if(at===undefined){indices.set(id,rows.length);rows.push(item);}else rows[at]=mergeImportedValue(rows[at],item);
+ }
+ return rows.sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return(Number.isFinite(right)?right:0)-(Number.isFinite(left)?left:0);});
+}
+function mergeImportedDetailMap(existing,incoming){
+ const out=existing&&typeof existing==='object'&&!Array.isArray(existing)?{...existing}:{};
+ for(const [id,value] of Object.entries(incoming||{}))out[id]=Object.prototype.hasOwnProperty.call(out,id)?mergeImportedValue(out[id],value):value;
+ return out;
+}
+async function importHoragaiData(imported){
+ if(!db)return toast('端末ストレージが利用できないためインポートできません。IndexedDBを利用できる環境で開いてください。');
+ const oldBattleIds=new Set((data.battles||[]).map(x=>String(canonicalBattleRecord(x)?.id||'')));
+ const oldCoopIds=new Set((data.jobs||[]).map(x=>String(x?.id||'')));
+ const newBattles=imported.battles.filter(x=>!oldBattleIds.has(String(x.id))).length;
+ const newJobs=imported.jobs.filter(x=>!oldCoopIds.has(String(x.id))).length;
+ const duplicateBattles=imported.battles.length-newBattles,duplicateJobs=imported.jobs.length-newJobs;
+ const label=accountList.find(x=>x.id===ACCOUNT)?.label||'現在の保存領域';
+ const message='ほらがいべいのバックアップを「'+label+'」に取り込みます。\n\nバトル：'+imported.battles.length+'件（新規 '+newBattles+'・重複 '+duplicateBattles+'）\nサーモンラン：'+imported.jobs.length+'件（新規 '+newJobs+'・重複 '+duplicateJobs+'）\n\n重複する記録は既存データを優先し、不足情報だけを補います。続行しますか？';
+ if(!confirm(message))return;
+ const before=data;
+ data={...data,
+  battles:mergeImportedRows(data.battles,imported.battles,canonicalBattleRecord),
+  jobs:mergeImportedRows(data.jobs,imported.jobs),
+  battleDetails:mergeImportedDetailMap(data.battleDetails,imported.battleDetails),
+  coopDetails:mergeImportedDetailMap(data.coopDetails,imported.coopDetails)
+ };
+ if(!await saveAll()){data=before;render();return;}
+ render();
+ toast('インポート完了：バトル '+newBattles+'件・サーモンラン '+newJobs+'件を追加しました（重複 '+(duplicateBattles+duplicateJobs)+'件）');
+}
 async function restore(file){
- if(!file)return;let parsed;try{parsed=file.name.toLowerCase().endsWith('.zip')?await unzipRead(file):JSON.parse(await file.text());}catch(e){toast('バックアップを読み取れませんでした：'+(e.message||'ファイルを確認してください'));return;}
+ if(!file)return;
+ const isZip=file.name.toLowerCase().endsWith('.zip');
+ if(isZip){
+  let horagai=null;
+  try{horagai=await readHoragaiBayBackup(file,setHoragaiProgress);}
+  catch(e){hideHoragaiProgress();toast('ZIPを読み取れませんでした：'+(e.message||'ファイルを確認してください'));return;}
+  hideHoragaiProgress();
+  if(horagai?.recognized)return importHoragaiData(horagai);
+  if(file.size>50*1024*1024){toast('50MBを超えるZIPですが、ほらがいべい形式として認識できませんでした。');return;}
+ }
+ let parsed;try{parsed=isZip?await unzipRead(file):JSON.parse(await file.text());}catch(e){toast('バックアップを読み取れませんでした：'+(e.message||'ファイルを確認してください'));return;}
  let targets;if(parsed?.format==='InkWidget3Accounts'&&parsed.version===1)targets=parsed.accounts;else if(parsed?.format==='InkWidget3'&&parsed.version===1&&parsed.data&&typeof parsed.data==='object')targets=[{id:parsed.accountId||ACCOUNT,label:parsed.accountLabel,data:parsed.data}];else{toast('対応していないバックアップ形式です。既存データは変更していません。');return;}
  if(!Array.isArray(targets)||!targets.length||targets.length>100)return toast('保存領域一覧が不正です');const ids=new Set(),validRows=x=>Array.isArray(x)&&x.every(v=>v&&typeof v==='object'&&!Array.isArray(v));
  for(const a of targets){if(!a||typeof a.id!=='string'||!/^[a-zA-Z0-9._-]{1,100}$/.test(a.id)||ids.has(a.id)||!a.data||typeof a.data!=='object'||Array.isArray(a.data))return toast('保存領域情報が不正です');ids.add(a.id);const ks=Object.keys(a.data);if(!ks.length||ks.some(k=>!BACKUP_KEYS.includes(k)))return toast('バックアップ対象が正しくありません');for(const k of ks){const v=a.data[k];if(k==='profile'?(!v||typeof v!=='object'||Array.isArray(v)):OBJECT_DATA_KEYS.has(k)?(!v||typeof v!=='object'||Array.isArray(v)):!validRows(v))return toast(k+'のデータ形式が正しくありません');}}
