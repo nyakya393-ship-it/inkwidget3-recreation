@@ -51,7 +51,8 @@ async function readEntry(file,entry){
 }
 export async function readHoragaiBayBackup(file,onProgress=()=>{}){
  if(!file||!file.name?.toLowerCase().endsWith(".zip"))return null;
- const entries=await directory(file),battles=new Map(),coops=new Map();let processed=0,recognized=0,skipped=0;
+ const entries=await directory(file);if(entries.some(entry=>entry.name.toLowerCase()==="manifest.json"))return{recognized:false};
+ const battles=new Map(),coops=new Map();let processed=0,recognized=0,skipped=0;
  for(const entry of entries){
   const payload=await readEntry(file,entry);
   if(payload?.vsHistoryDetail&&typeof payload.vsHistoryDetail==="object"){
