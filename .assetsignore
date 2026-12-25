@@ -1,5 +1,7 @@
 .git/
 .github/
-src/
+src/*
+!src/splatnet.js
+!src/sync-utils.js
 wrangler.jsonc
 .assetsignore
