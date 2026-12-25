@@ -1962,3 +1962,27 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .iw3-salmon-summary>.iw3-salmon-stats-stack{justify-content:space-between!important}
 .iw3-salmon-summary .iw3-salmon-total-stats{flex:1 1 auto;min-height:0}
 .iw3-salmon-summary .iw3-salmon-boss-meter{flex:0 0 auto;width:100%!important;box-sizing:border-box!important}
+
+
+/* Salmon Run player list: improve readability across names, equipment and stats. */
+.iw3-salmon-player-main>b{font-size:14px!important}
+.iw3-salmon-player-main>small{font-size:10px!important}
+.iw3-salmon-player-tag{font-size:9px!important}
+.iw3-salmon-player-stats .material-symbols-rounded{font-size:15px!important}
+.iw3-salmon-player-stats b{font-size:11px!important}
+.iw3-salmon-boss-section>.iw3-salmon-section-heading{
+ text-align:left!important;
+ justify-content:flex-start!important;
+ font-size:15px!important;
+ font-weight:950!important;
+ margin:18px 2px 9px!important;
+}
+@media(max-width:480px){
+ .iw3-salmon-player{grid-template-columns:minmax(88px,1fr) minmax(52px,.8fr) auto 16px!important;gap:5px!important;padding:9px 7px!important}
+ .iw3-salmon-player-main>b{font-size:13px!important}
+ .iw3-salmon-player-main>small{font-size:9px!important}
+ .iw3-salmon-player-tag{font-size:8px!important}
+ .iw3-salmon-player-stats{gap:3px 4px!important}
+ .iw3-salmon-player-stats .material-symbols-rounded{font-size:14px!important}
+ .iw3-salmon-player-stats b{font-size:10px!important}
+}
