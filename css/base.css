@@ -1645,3 +1645,44 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 
 /* Match the reference: three standard WAVE cards form a centered group. */
 .iw3-salmon-wave-grid.three-waves{width:80%;max-width:645px;margin-left:auto;margin-right:auto}
+
+
+/* Salmon Run WAVE and player panels: use the same neutral surface system as Battle. */
+.iw3-salmon-wave{
+ background:var(--paper);
+ color:var(--ink);
+ border:1px solid var(--line);
+ border-radius:11px;
+ box-shadow:var(--shadow);
+ overflow:hidden;
+}
+.iw3-salmon-wave.is-fail{background:var(--paper);color:var(--ink)}
+.iw3-salmon-wave-head{
+ background:var(--soft);
+ border-bottom:1px solid var(--line);
+ color:var(--ink);
+}
+.iw3-salmon-wave-head>b{color:var(--ink)}
+.iw3-salmon-wave-meta{border-top:1px solid var(--line)}
+.iw3-salmon-wave-eggs:before{background:linear-gradient(90deg,var(--soft),var(--paper))}
+.iw3-salmon-wave-eggs .material-symbols-rounded{color:var(--accent)}
+.iw3-salmon-wave-specials{border-top:1px solid var(--line)}
+.iw3-salmon-section-heading:before{background:var(--accent)}
+.iw3-salmon-player{
+ background:var(--paper);
+ color:var(--ink);
+ border:0;
+ border-left:4px solid var(--accent);
+ border-bottom:1px solid var(--line);
+ box-shadow:none;
+}
+.iw3-salmon-player:last-child{border-bottom:0}
+.iw3-salmon-player.is-self{
+ background:color-mix(in srgb,var(--accent) 8%,var(--paper));
+ box-shadow:inset 0 0 0 1px var(--accent);
+}
+.iw3-salmon-player-main>small{color:var(--muted);opacity:1}
+.iw3-salmon-player-tag,
+.iw3-salmon-player-tag.special{background:#080808;color:#fff}
+.iw3-salmon-player-stats{background:var(--soft);color:var(--ink)}
+.iw3-salmon-player-stats .material-symbols-rounded{color:var(--accent)}
