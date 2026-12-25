@@ -502,7 +502,7 @@ function salmonDetail(r){
   const deaths=first(p,['death','deaths']);
   const equipment=[...weapons,...(special?[special]:[])].slice(0,5);
   const tags=equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
-  const stats=[['golden-egg.png',gold===null||gold===undefined?gold:fmt(gold)+(goldenAssist!==null&&goldenAssist!==undefined?' ('+fmt(goldenAssist)+')':'')],['power-egg.png',red],['rescue.png',rescues],['death.png',deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
+  const stats=[['golden-egg.png',gold===null||gold===undefined?gold:String(gold)+(goldenAssist!==null&&goldenAssist!==undefined?' <'+String(goldenAssist)+'>':'')],['power-egg.png',red],['rescue.png',rescues],['death.png',deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
   const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
   return '<button class="iw3-salmon-player '+(self?'is-self':'')+'" data-job-wave-player="-1:'+pi+'">'+
    '<span class="iw3-salmon-player-main"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b><small>'+(defeated!==null?'オオモノシャケ ×'+fmt(defeated):'プレイヤー成績')+'</small></span>'+
@@ -513,8 +513,8 @@ function salmonDetail(r){
  const bossRows=Array.isArray(r.bossStats)?r.bossStats:[];
  const bossSection=bossRows.length?'<section class="iw3-salmon-boss-section"><div class="iw3-salmon-section-heading">倒したオオモノシャケ</div><div class="iw3-salmon-boss-list">'+bossRows.map(b=>{
   const name=b.name||'';
-  const total=b.defeatCount;
-  const self=b.teamDefeatCount;
+  const total=b.teamDefeatCount;
+  const self=b.defeatCount;
   const appearances=b.popCount;
   const personal=Number(self)>0;
   return '<div class="iw3-salmon-boss-row'+(personal?' has-personal-defeat':'')+'">'+(img(b.image)?image(img(b.image),'iw3-salmon-boss-image'):'')+'<b>'+fmt(name)+'</b><strong>'+fmt(total)+(self!==null&&self!==undefined?' <small>('+fmt(self)+')</small>':'')+'</strong><span>/ 出現数×'+fmt(appearances)+'</span></div>';
