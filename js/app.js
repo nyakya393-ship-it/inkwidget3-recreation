@@ -158,7 +158,7 @@ function filterBar(kind){
 function recordRow(r,k){
  const result=String(r.result||'');
  const win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
- const resultLabel=win?'WIN':lose?'LOSE':draw?'DRAW':result||'—';
+ const resultLabel=win?'WIN!':lose?'LOSE...':draw?'DRAW':result||'—';
  const own=k==='salmon'?salmonOwnPlayer(r):null;
  const stage=r.stage||r.stageName||'';
  const label=k==='battle'?[r.battleType||r.mode,r.rule].filter(Boolean).join(' ・ '):[r.type||r.jobType||r.mode,r.danger!==undefined&&r.danger!==null?'危険度 '+fmt(r.danger)+'%':null].filter(Boolean).join(' ・ ');
