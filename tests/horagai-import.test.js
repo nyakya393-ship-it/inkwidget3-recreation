@@ -41,6 +41,17 @@ test("native InkWidget3 ZIP manifest is not mistaken for a Horagai Bay backup",a
  Object.defineProperty(file,"name",{value:"native-backup.zip"});
  assert.deepEqual(await readHoragaiBayBackup(file),{recognized:false});
 });
+test("Horagai Bay ZIP decompression is capped by the declared uncompressed size",async()=>{
+ const file=zipFile([{name:"battles/1.json",value:battle}]);
+ Object.defineProperty(file,"name",{value:"oversized-output.zip"});
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ const centralOffset=bytes.findIndex((_,i)=>i+4<=bytes.length&&bytes[i]===0x50&&bytes[i+1]===0x4b&&bytes[i+2]===0x01&&bytes[i+3]===0x02);
+ assert.notEqual(centralOffset,-1);
+ new DataView(bytes.buffer).setUint32(centralOffset+24,1,true);
+ const corrupt=new Blob([bytes],{type:"application/zip"});
+ Object.defineProperty(corrupt,"name",{value:"oversized-output.zip"});
+ await assert.rejects(()=>readHoragaiBayBackup(corrupt),/JSON検証/);
+});
 test("Horagai Bay ZIP entries are CRC-checked before JSON import",async()=>{
  const file=zipFile([{name:"battles/1.json",value:battle}]);
  Object.defineProperty(file,"name",{value:"corrupt.zip"});
