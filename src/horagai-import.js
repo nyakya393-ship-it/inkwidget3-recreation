@@ -62,7 +62,12 @@ async function readEntry(file,entry){
 }
 export async function readHoragaiBayBackup(file,onProgress=()=>{},onRecord=null){
  if(!file||!file.name?.toLowerCase().endsWith(".zip"))return null;
- const entries=await directory(file);if(entries.some(entry=>entry.name.toLowerCase()==="manifest.json"))return{recognized:false};
+ const entries=await directory(file);
+ const manifest=entries.find(entry=>entry.name.toLowerCase()==="manifest.json");
+ if(manifest){
+  const metadata=await readEntry(file,manifest);
+  if(metadata?.format==="InkWidget3Accounts")return{recognized:false};
+ }
  const battles=new Map(),coops=new Map(),battleRows=[],jobRows=[],seenBattles=new Set(),seenCoops=new Set();let processed=0,recognized=0,skipped=0;
  for(const entry of entries){
   const payload=await readEntry(file,entry);
