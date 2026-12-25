@@ -638,7 +638,7 @@ async function syncGameData(silent=false){
    try{
     const details=await sendDetails('battle',batch);
     const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
-    const rawDetails={...(data.battleDetails||{})};for(const item of checkedDetails)if(item?.detailPayload&&item?.detailStatus==='complete')rawDetails[String(item.id)]=item.detailPayload;
+    const rawDetails={...(data.battleDetails||{})};for(const item of checkedDetails)if(item?.detailPayload)rawDetails[String(item.id)]=item.detailPayload;
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
     const merged=mergeSyncRecords(data.battles,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
@@ -677,7 +677,7 @@ async function syncGameData(silent=false){
    try{
     const details=await sendDetails('coop',batch);
     const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
-    const rawDetails={...(data.coopDetails||{})};for(const item of checkedDetails)if(item?.detailPayload&&item?.detailStatus==='complete')rawDetails[String(item.id)]=item.detailPayload;
+    const rawDetails={...(data.coopDetails||{})};for(const item of checkedDetails)if(item?.detailPayload)rawDetails[String(item.id)]=item.detailPayload;
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
     const merged=mergeSyncRecords(data.jobs,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
