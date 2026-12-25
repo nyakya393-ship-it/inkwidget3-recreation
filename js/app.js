@@ -448,9 +448,7 @@ function salmonDetail(r){
  const scaleBronze=num(r.scale?.bronze,r.bronzeScale,r.bronzeScales,r.bronze_scale);
  const bossGaugeRaw=num(r.smellMeter,r.bossGauge,r.bossMeter,r.boss_meter);
  const bossGauge=Number.isInteger(bossGaugeRaw)&&bossGaugeRaw>=0&&bossGaugeRaw<=5?bossGaugeRaw:null;
- const bossName=String(r.bossResult||r.bossName||r.detailPayload?.bossResult?.boss?.name||'').trim().replaceAll(' ','').toLowerCase();
- const bossMeterPrefix=({'ヨコヅナ':'Coho Meter','cohozuna':'Coho Meter','coho':'Coho Meter','タツ':'Horo Meter','horrorboros':'Horo Meter','ジョー':'Megalo Meter','megalodontia':'Megalo Meter','オカシラ連合':'Triumvirate','triumvirate':'Triumvirate'})[bossName]||'';
- const bossGaugeImage=bossGauge===null||!bossMeterPrefix?'':'./assets/salmon-run/'+encodeURIComponent(bossMeterPrefix+' '+bossGauge+'.png');
+ const bossGaugeMarkup=bossGauge===null?'':'<div class="iw3-salmon-boss-meter" role="img" aria-label="オカシラゲージ '+bossGauge+' / 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<bossGauge?'is-filled':'')+'"></i>').join('')+'</div>';
  const score=num(r.jobScore,r.jobPoint,r.score);
  const evaluation=first(r,['evaluation','afterGrade','grade','rank']);
  const evaluationPoint=num(r.afterGradePoint,r.level,r.rankPoint,r.rank_point);
@@ -467,8 +465,8 @@ function salmonDetail(r){
  const specialCounts=Array.isArray(r.specialCounts)?r.specialCounts:[];
  const summary='<section class="iw3-salmon-summary">'+
   '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluation||'—')+'</b><div class="iw3-salmon-grade-track" role="img" aria-label="評価ポイント '+evaluationPointDisplay+' / 100"><i style="width:'+evaluationProgress+'%"></i></div><span>評価ポイント '+evaluationPointDisplay+' / 100p</span></div>'+
-  '<div class="iw3-salmon-total-stats">'+summaryStats.map(([asset,value])=>'<div><img class="iw3-salmon-stat-icon" src="./assets/salmon-run/'+asset+'" alt="" onerror="this.hidden=true"><b>×'+fmt(value)+'</b></div>').join('')+
-  (specialCounts.length?'<div class="iw3-salmon-special-counts">'+specialCounts.map(x=>'<span>'+fmt(x)+'</span>').join('')+'</div>':'')+'</div>'+
+  '<div class="iw3-salmon-stats-stack"><div class="iw3-salmon-total-stats">'+summaryStats.map(([asset,value])=>'<div><img class="iw3-salmon-stat-icon" src="./assets/salmon-run/'+asset+'" alt="" onerror="this.hidden=true"><b>×'+fmt(value)+'</b></div>').join('')+
+  (specialCounts.length?'<div class="iw3-salmon-special-counts">'+specialCounts.map(x=>'<span>'+fmt(x)+'</span>').join('')+'</div>':'')+'</div>'+bossGaugeMarkup+'</div>'+
   '<div class="iw3-salmon-points"><small>獲得ポイント</small><b>'+fmt(earnedPointsDisplay!==null?earnedPointsDisplay:'—')+'<small>p</small></b>'+scoreEquation+'</div></section>';
  const waveCards=waves.map((w,i)=>{
   const quota=num(w.quota,w.norm,w.deliverNorm,w.deliver_norm);
@@ -525,7 +523,7 @@ function salmonDetail(r){
   '<div class="iw3-battle-stage-header"><b class="iw3-battle-result '+(success?'win':'lose')+'">'+fmt(resultLabel||'—')+'</b><div class="iw3-battle-stage-top"><span class="iw3-battle-match"><b>'+fmt(jobType)+'</b></span></div></div>'+
   '<div class="iw3-battle-stage-visual">'+(stageImage?image(stageImage,'iw3-battle-stage-image'):'')+'<div class="iw3-battle-stage-shade"></div><div class="iw3-battle-stage-name '+(hazard!==null?'has-score':'')+'">'+fmt(stageName)+'</div>'+
   (Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<div class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</div>':'')+
-  (bossGauge!==null&&bossMeterPrefix?'<div class="iw3-salmon-boss-gauge"><img src="'+esc(bossGaugeImage)+'" alt="" onerror="this.hidden=true"><b>×'+fmt(bossGauge)+'</b></div>':'')+
+
   (hazard!==null?'<div class="iw3-battle-stage-score iw3-salmon-danger-score"><div class="iw3-battle-score-bar iw3-salmon-danger-bar"><i style="flex:0 0 '+hazardWidth+'% !important;background:#f28a24"><b>'+hazardText+'%</b></i></div></div>':'')+
   '</div></section></section>';
  const previousId=r.previousHistoryDetailId||null,nextId=r.nextHistoryDetailId||null;
