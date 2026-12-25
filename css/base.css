@@ -893,8 +893,8 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .filter-apply{flex:1;min-height:40px;padding:8px 12px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:900}
 .battle-list-options{padding:7px 9px}
 .battle-list-options>label{display:flex;align-items:center;justify-content:space-between;gap:9px}
-.battle-record-list{margin:0 0 12px;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
-.battle-record-list .battle-record{width:var(--battle-record-width,100%);min-height:55px;margin:0;padding:5px 9px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:left}
+.battle-record-list{width:var(--battle-record-width,100%);margin:0 auto 12px;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.battle-record-list .battle-record{width:100%;min-height:55px;margin:0;padding:5px 9px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;text-align:left}
 .battle-record-list .battle-record:last-child{border-bottom:0}
 .battle-record-list .battle-record:active{background:var(--soft)}
 .iw3-battle-player-name{min-width:0}
@@ -923,3 +923,18 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-stage-visual{overflow:hidden;clip-path:inset(0 round 15px);background:#252832}
 .iw3-battle-stage-visual .iw3-battle-stage-image,.iw3-battle-stage-visual .iw3-battle-stage-shade{clip-path:inset(0 round 15px)}
 @media(max-width:390px){.battle-record-list .battle-record{min-height:var(--battle-record-height,55px)}.iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i>b{font-size:15px}.iw3-battle-stage-visual,.iw3-battle-stage-visual .iw3-battle-stage-image,.iw3-battle-stage-visual .iw3-battle-stage-shade{clip-path:inset(0 round 14px)}}
+
+
+/* Battle list readability: remove the K/D/SP line and give the main fields room. */
+.battle-record .record-result-text{width:54px;flex:none;font-size:15px;line-height:1.1;letter-spacing:-.025em}
+.battle-record .record-copy{gap:3px}
+.battle-record .record-copy>b{font-size:13px;line-height:1.25}
+.battle-record .record-copy>small{font-size:10px;line-height:1.25}
+.battle-record .record-copy .record-score{font-size:12px;line-height:1.25;font-weight:850}
+.battle-record-list .battle-record{width:100%}
+@media(max-width:390px){
+ .battle-record .record-result-text{width:46px;font-size:13px}
+ .battle-record .record-copy>b{font-size:12px}
+ .battle-record .record-copy>small{font-size:9px}
+ .battle-record .record-copy .record-score{font-size:11px}
+}
