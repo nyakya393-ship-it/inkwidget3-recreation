@@ -1936,3 +1936,14 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 .battle-list-option>span{display:block!important;min-width:0;color:var(--ink)!important;font-size:11px!important;font-weight:800!important;line-height:1.3!important}
 .battle-list-option>.group-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;min-width:62px!important;min-height:34px!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important}
 @media(max-width:480px){.battle-list-options{grid-template-columns:1fr!important;gap:7px!important}.battle-list-option>span{font-size:12px!important}.battle-list-option>.group-toggle{min-width:72px!important;min-height:36px!important}}
+
+
+/* Five-segment Salmon Run boss meter below the egg and scale totals. */
+.iw3-salmon-stats-stack{min-width:0;display:flex;flex-direction:column;gap:6px}
+.iw3-salmon-stats-stack>.iw3-salmon-total-stats{width:100%;box-sizing:border-box}
+.iw3-salmon-boss-meter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.iw3-salmon-boss-meter>i{display:block;height:13px;min-width:0;border-radius:3px;background:var(--soft);border:1px solid var(--line);box-sizing:border-box}
+.iw3-salmon-boss-meter>i.is-filled{background:#f28a24;border-color:#f28a24;box-shadow:0 0 5px #f28a2455}
+@media(max-width:430px){.iw3-salmon-stats-stack{gap:5px}.iw3-salmon-boss-meter{gap:4px;padding:6px 8px}.iw3-salmon-boss-meter>i{height:12px}}
+/* The boss meter is no longer overlaid on the stage image. */
+.iw3-salmon-boss-gauge{display:none!important}
