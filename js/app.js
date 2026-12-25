@@ -478,7 +478,7 @@ function salmonDetail(r){
    '<span class="iw3-salmon-wave-result '+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span>'+
    waveBody+
    '<div class="iw3-salmon-wave-meta"><b>'+fmt(tide)+'</b>'+(special||extra?'<b>'+fmt(special||extra)+'</b>':'<b>－</b>')+'</div>'+
-   (waveEggs!==null?'<div class="iw3-salmon-wave-eggs">'+icon('egg')+' <b>x'+fmt(waveEggs)+'</b><small>出現数</small></div>':'')+
+   (waveEggs!==null?'<div class="iw3-salmon-wave-eggs"><img class="iw3-salmon-stat-icon iw3-salmon-wave-egg-icon" src="./assets/salmon-run/golden-egg.png" alt=""> <b>x'+fmt(waveEggs)+'</b><small>出現数</small></div>':'')+
   '</section>'+waveSpecials+'</div>';
  }).join('');
  const playerRow=(p,pi)=>{
