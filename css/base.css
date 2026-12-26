@@ -2754,3 +2754,44 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .analysis-detail-panel .iw-total-score{margin-top:22px!important}
  #main-content .analysis-detail-panel .analysis-focus-back{top:18px!important;right:18px!important}
 }
+
+
+/* Focus header: keep the category artwork contained and place back on the left. */
+#main-content .analysis-detail-panel .analysis-focus-title{
+  position:relative!important;
+  padding-left:58px!important;
+  padding-right:2px!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image{
+  flex:0 0 64px!important;
+  width:64px!important;
+  height:64px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:visible!important;
+  background:transparent!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+#main-content .analysis-detail-panel .iw-analysis-category-image>.material-symbols-rounded{font-size:42px!important;line-height:1!important}
+#main-content .analysis-detail-panel .iw-analysis-category-image.image-fallback>img{display:none!important}
+#main-content .analysis-detail-panel .iw-analysis-category-image:not(.image-fallback)>img+.material-symbols-rounded{display:none!important}
+#main-content .analysis-detail-panel .analysis-focus-back{
+  left:28px!important;
+  right:auto!important;
+  top:28px!important;
+}
+@media(max-width:600px){
+ #main-content .analysis-detail-panel .analysis-focus-title{padding-left:48px!important;padding-right:0!important}
+ #main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image{flex-basis:48px!important;width:48px!important;height:48px!important}
+ #main-content .analysis-detail-panel .iw-analysis-category-image>.material-symbols-rounded{font-size:34px!important}
+ #main-content .analysis-detail-panel .analysis-focus-back{left:18px!important;right:auto!important;top:18px!important}
+}
