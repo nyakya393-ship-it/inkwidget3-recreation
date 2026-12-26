@@ -2949,3 +2949,26 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar{height:28px!important}
  #main-content .iw3-salmon-danger-score .iw3-salmon-danger-value{right:6px!important;font-size:15px!important;padding:3px 6px!important}
 }
+
+
+/* Salmon Run analysis: give the vertically shaped rescue/death icons a genuinely larger footprint. */
+#main-content .iw-analysis-overview .salmon-analysis-metrics>span:nth-child(n+3),
+#main-content .salmon-analysis-card .salmon-analysis-averages>span:nth-child(n+3){
+ min-height:40px!important;overflow:visible!important;
+}
+#main-content .iw-analysis-overview .salmon-analysis-metrics>span:nth-child(n+3) .iw-salmon-stat-icon,
+#main-content .salmon-analysis-card .salmon-analysis-averages>span:nth-child(n+3) .iw-salmon-stat-icon{
+ width:30px!important;height:38px!important;min-width:30px!important;min-height:38px!important;
+ flex:0 0 30px!important;object-fit:contain!important;object-position:center!important;
+}
+@media(max-width:600px){
+ #main-content .iw-analysis-overview .salmon-analysis-metrics>span:nth-child(n+3),
+ #main-content .salmon-analysis-card .salmon-analysis-averages>span:nth-child(n+3){
+  min-height:36px!important;
+ }
+ #main-content .iw-analysis-overview .salmon-analysis-metrics>span:nth-child(n+3) .iw-salmon-stat-icon,
+ #main-content .salmon-analysis-card .salmon-analysis-averages>span:nth-child(n+3) .iw-salmon-stat-icon{
+  width:28px!important;height:35px!important;min-width:28px!important;min-height:35px!important;
+  flex-basis:28px!important;
+ }
+}
