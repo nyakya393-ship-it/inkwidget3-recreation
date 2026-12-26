@@ -98,6 +98,48 @@ async function getAccountRows(db, storeName, accountId) {
   return rows || [];
 }
 
+async function getAccountRowsPage(db, storeName, accountId, offset = 0, limit = 100) {
+  const tx = db.transaction(storeName, "readonly");
+  const done = transactionDone(tx);
+  const index = tx.objectStore(storeName).index("by_account_date");
+  const range = IDBKeyRange.bound([accountId, ""], [accountId, "\uffff"]);
+  const rows = [];
+  let skipped = 0;
+  await new Promise((resolve, reject) => {
+    const request = index.openCursor(range, "prev");
+    request.onerror = () => reject(request.error || new Error("indexeddb_cursor_failed"));
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return resolve();
+      if (skipped < offset) { skipped++; cursor.continue(); return; }
+      if (rows.length < limit) { rows.push(cursor.value); cursor.continue(); return; }
+      resolve();
+    };
+  });
+  await done;
+  return rows;
+}
+
+async function getAccountDetailsForIds(db, storeName, accountId, ids) {
+  if (!ids.length) return {};
+  const tx = db.transaction(storeName, "readonly");
+  const done = transactionDone(tx);
+  const store = tx.objectStore(storeName);
+  const pairs = await Promise.all(ids.map(id => requestResult(store.get([accountId, String(id)]))));
+  await done;
+  return Object.fromEntries(pairs.filter(Boolean).map(row => [row.id, row.value]));
+}
+
+async function readAccountPage(db, accountId, dataset, offset, limit) {
+  const storeName = dataset === "battle" ? "battle_records" : "salmon_records";
+  const detailStore = dataset === "battle" ? "battle_details" : "salmon_details";
+  const rows = await getAccountRowsPage(db, storeName, accountId, offset, limit);
+  const details = await getAccountDetailsForIds(db, detailStore, accountId, rows.map(row => row.id));
+  const total = await countAccountRows(db, storeName, accountId);
+  return { rows: rows.map(row => row.value), details, hasMore: offset + rows.length < total, total };
+}
+
+
 async function countAccountRows(db, storeName, accountId) {
   const tx = db.transaction(storeName, "readonly");
   const count = await requestResult(tx.objectStore(storeName).index("by_account").count(IDBKeyRange.only(accountId)));
@@ -148,7 +190,7 @@ function rowEntries(value, kind) {
   }));
 }
 
-async function writeDataset(db, accountId, dataset, nextValue, previousValue) {
+async function writeDataset(db, accountId, dataset, nextValue, previousValue, preserveUnloaded = false) {
   const entries = rowEntries(nextValue, dataset.kind);
   const storeName = dataset.store;
   if (previousValue !== undefined) {
@@ -156,7 +198,7 @@ async function writeDataset(db, accountId, dataset, nextValue, previousValue) {
     const upserts = dataset.kind === "rows"
       ? diff.upsert.map(row => ({ accountId, id: String(row.id), date: String(row.date ?? ""), value: row }))
       : diff.upsert.map(([id, value]) => ({ accountId, id: String(id), value }));
-    await deleteRecordIds(db, storeName, accountId, diff.deleteIds);
+    if (!preserveUnloaded) await deleteRecordIds(db, storeName, accountId, diff.deleteIds);
     for (const group of chunkRows(upserts)) await putBatch(db, storeName, group);
     return;
   }
@@ -205,11 +247,31 @@ export async function ensureAccountMigrated(db, accountId) {
   return state;
 }
 
-export async function readAccountData(db, accountId) {
+export async function readAccountData(db, accountId, options = {}) {
   await ensureAccountMigrated(db, accountId);
-  const [profile, friends, battles, jobs, battleRows, salmonRows] = await Promise.all([
+  const [profile, friends] = await Promise.all([
     getValue(db, LEGACY_STORE, accountId + ":profile"),
-    getValue(db, LEGACY_STORE, accountId + ":friends"),
+    getValue(db, LEGACY_STORE, accountId + ":friends")
+  ]);
+  if (Number.isFinite(options.limit) && options.limit > 0) {
+    const [battlePage, salmonPage] = await Promise.all([
+      readAccountPage(db, accountId, "battle", 0, options.limit),
+      readAccountPage(db, accountId, "salmon", 0, options.limit)
+    ]);
+    return {
+      profile: profile ?? null,
+      friends: Array.isArray(friends) ? friends : [],
+      battles: battlePage.rows,
+      battleDetails: battlePage.details,
+      jobs: salmonPage.rows,
+      coopDetails: salmonPage.details,
+      battleHasMore: battlePage.hasMore,
+      salmonHasMore: salmonPage.hasMore,
+      battleTotalCount: battlePage.total,
+      salmonTotalCount: salmonPage.total
+    };
+  }
+  const [battles, jobs, battleRows, salmonRows] = await Promise.all([
     getAccountRows(db, "battle_records", accountId),
     getAccountRows(db, "salmon_records", accountId),
     getAccountRows(db, "battle_details", accountId),
@@ -226,7 +288,12 @@ export async function readAccountData(db, accountId) {
   };
 }
 
-export async function writeAccountData(db, accountId, nextData, previousData) {
+export async function readAccountDataPage(db, accountId, kind, offset, limit = 100) {
+  await ensureAccountMigrated(db, accountId);
+  return readAccountPage(db, accountId, kind, offset, limit);
+}
+
+export async function writeAccountData(db, accountId, nextData, previousData, options = {}) {
   await ensureAccountMigrated(db, accountId);
   const tx = db.transaction(LEGACY_STORE, "readwrite");
   const store = tx.objectStore(LEGACY_STORE);
@@ -234,7 +301,7 @@ export async function writeAccountData(db, accountId, nextData, previousData) {
   store.put({ key: accountId + ":friends", value: Array.isArray(nextData.friends) ? nextData.friends : [] });
   await transactionDone(tx);
   for (const dataset of DATASETS) {
-    await writeDataset(db, accountId, dataset, nextData[dataset.key], previousData ? previousData[dataset.key] : undefined);
+    await writeDataset(db, accountId, dataset, nextData[dataset.key], previousData ? previousData[dataset.key] : undefined, options.preserveUnloaded === true);
   }
 }
 
@@ -302,9 +369,14 @@ export async function writeAccountsAtomically(db, updates, accountList) {
     for (const dataset of DATASETS) {
       const previous = update.previous?.[dataset.key];
       const next = update.data[dataset.key];
-      const diff = dataset.kind === "rows" ? diffRecords(previous, next) : diffDetails(previous, next);
       const store = tx.objectStore(dataset.store);
-      for (const id of diff.deleteIds) store.delete([update.id, String(id)]);
+      const isEmpty = dataset.kind === "rows" ? !Array.isArray(next) || next.length === 0 : !next || typeof next !== "object" || Object.keys(next).length === 0;
+      if (isEmpty) {
+        const request = store.index("by_account").openCursor(IDBKeyRange.only(update.id));
+        request.onsuccess = () => { const cursor = request.result; if (!cursor) return; cursor.delete(); cursor.continue(); };
+        continue;
+      }
+      const diff = dataset.kind === "rows" ? diffRecords(previous, next) : diffDetails(previous, next);
       const values = dataset.kind === "rows"
         ? diff.upsert.map(row => ({ accountId: update.id, id: String(row.id), date: String(row.date ?? ""), value: row }))
         : diff.upsert.map(([id, value]) => ({ accountId: update.id, id: String(id), value }));
