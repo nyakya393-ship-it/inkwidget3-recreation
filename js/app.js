@@ -113,6 +113,24 @@ function salmonPersonalValue(r,keys){
 function salmonSpecials(r){
  return salmonSpecialNames(r,data.coopDetails?.[String(r?.id)]||r?.detailPayload||null);
 }
+function salmonSpecialImageForGroup(rows,name){
+ for(const row of rows||[]){
+  const payload=data.coopDetails?.[String(row?.id)]||row?.detailPayload||null;
+  if(!payload)continue;
+  let mapped=payload;
+  if(payload.coopHistoryDetail){try{mapped=mapSalmonDetail(row,payload);}catch{}}
+  const players=Array.isArray(mapped.players)?mapped.players:[];
+  const candidates=[
+   ...players.map(p=>p?.special),
+   ...(Array.isArray(mapped.supplyWeapons)?mapped.supplyWeapons:[]),
+   ...(Array.isArray(mapped.waves)?mapped.waves.flatMap(w=>Array.isArray(w.specialWeapons)?w.specialWeapons:[]):[])
+  ];
+  const found=candidates.find(item=>item&&typeof item==='object'&&String(item.name||item.weaponName||'').trim()===String(name||'').trim());
+  const src=found&&(found.image||found.imageUrl||found.image_url);
+  if(src)return imageURL(src)||'';
+ }
+ return '';
+}
 function salmonTypeLabel(r){
  return normalizeSalmonJobType(r?.type||r?.jobType||r?.mode||r?.rule);
 }
@@ -703,7 +721,7 @@ if(!battle){
  let groups=[];
  {const map=new Map();filtered.forEach(r=>{const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(dim==='type'?(r.type||r.jobType||r.mode||'未分類'):(r[dim]||'未分類'))];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
  if(analysisSortOrder==='game')analysisGameOrderGroups(groups,dim,false);else groups.sort((x,y)=>{const rate=g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length;return w+l?w/(w+l)*100:-1;};return analysisSortOrder==='win-desc'?rate(y)-rate(x):rate(x)-rate(y);});
- const cards=groups.map(g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length,d=w+l,wr=d?w/d*100:0,share=filtered.length?Math.round(g.rows.length/filtered.length*100):0;const avgs=fields.map(([label,keys,kind])=>'<span>'+metricIcon(kind)+'<b>'+avgV(g.rows,keys)+'</b></span>').join('');return '<section class="iw-breakdown-card salmon-analysis-card" data-analysis-group="'+esc(g.name)+'" data-analysis-group-dimension="'+esc(dim)+'"><div class="iw-breakdown-heading">'+(dim==='stage'?'':'<span class="iw-award-icon">'+icon(dim==='special'?'bolt':dim==='period'?'calendar_month':'sailing')+'</span>')+'<b>'+fmt(g.name)+'</b><small>'+g.rows.length+'件・'+share+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>成功率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+' 成功</b><b>'+l+' 失敗</b></div></div><div class="iw-average"><div class="iw-average-title">平均成績</div><div class="salmon-analysis-averages">'+avgs+'</div></div></div></section>';}).join('');
+ const cards=groups.map(g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length,d=w+l,wr=d?w/d*100:0,share=filtered.length?Math.round(g.rows.length/filtered.length*100):0;const avgs=fields.map(([label,keys,kind])=>'<span>'+metricIcon(kind)+'<b>'+avgV(g.rows,keys)+'</b></span>').join('');return '<section class="iw-breakdown-card salmon-analysis-card" data-analysis-group="'+esc(g.name)+'" data-analysis-group-dimension="'+esc(dim)+'"><div class="iw-breakdown-heading">'+(dim==='type'?analysisDimensionVisual('type',g.name,g.rows):dim==='special'?(salmonSpecialImageForGroup(g.rows,g.name)?'<span class="iw-analysis-category-image"><img src="'+esc(salmonSpecialImageForGroup(g.rows,g.name))+'" alt="" loading="eager"></span>':'<span class="iw-award-icon">'+icon('bolt')+'</span>'):dim==='stage'?'':'<span class="iw-award-icon">'+icon(dim==='period'?'calendar_month':'sailing')+'</span>')+'<b>'+fmt(g.name)+'</b><small>'+g.rows.length+'件・'+share+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>成功率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+' 成功</b><b>'+l+' 失敗</b></div></div><div class="iw-average"><div class="iw-average-title">平均成績</div><div class="salmon-analysis-averages">'+avgs+'</div></div></div></section>';}).join('');
   const activityHeatmap=buildActivityHeatmap(filtered);
  const overview=card('<div class="iw-analysis-top"><div class="analysis-overview-head"><div><small>保存したバイト数</small><strong>'+filtered.length+'<em>件</em></strong></div></div>'+activityHeatmap+'</div><div class="iw-overview-rate"><div><small>成功率</small><strong>'+(rate===null?'—':rate.toFixed(1)+'%')+'</strong></div><div class="iw-overview-result"><div class="iw-overview-label"><b>成功</b><b>失敗</b></div><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(decided?wins/decided*100:0)+'%"></i><i class="lose-segment" style="width:'+(decided?losses/decided*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+wins+'</b><b>'+losses+'</b></div></div></div><div class="iw-summary-score"><div class="iw-summary-label">平均スコア</div>'+averageScore+'</div><div class="iw-total-score"><div class="iw-summary-label">合計スコア</div>'+totalStats+'</div>','iw-analysis-overview');
  return '<div class="segmented"><button data-analysis="battle">バトル</button><button data-analysis="salmon" class="active">サーモンラン</button></div>'+overview+'<div class="iw-dimension-tabs">'+dimsSR.map(([key,label])=>'<button data-analysis-dimension="'+key+'" class="'+(dim===key?'active':'')+'">'+label+'</button>').join('')+'</div>'+analysisSortControl()+'<div class="iw-breakdown-list">'+(cards||'<div class="empty">分析できる記録がありません</div>')+'</div>';
