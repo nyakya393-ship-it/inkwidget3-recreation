@@ -2972,3 +2972,21 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
   flex-basis:28px!important;
  }
 }
+
+
+/* Salmon Run: target rescue/death artwork by its actual asset, not column position. */
+#main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="rescue"],
+#main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="rescue"],
+#main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="death"],
+#main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="death"]{
+ width:32px!important;height:40px!important;min-width:32px!important;min-height:40px!important;
+ flex:0 0 32px!important;object-fit:contain!important;object-position:center!important;
+}
+@media(max-width:600px){
+ #main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="rescue"],
+ #main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="rescue"],
+ #main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="death"],
+ #main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="death"]{
+  width:30px!important;height:38px!important;min-width:30px!important;min-height:38px!important;flex-basis:30px!important;
+ }
+}
