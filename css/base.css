@@ -2485,3 +2485,13 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  height:30px;
  flex:0 0 30px;
 }
+
+
+/* Large, icon-only history controls and page-level back-to-top shortcut. */
+#main-content .list-load-actions{display:flex;justify-content:center;align-items:center;gap:12px;margin:18px auto 10px}
+#main-content .list-load-icon{display:grid;place-items:center;width:52px;height:52px;min-width:52px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#main-content .list-load-icon .material-symbols-rounded{font-size:28px;line-height:1}
+#main-content .list-load-icon:active{transform:scale(.96);background:var(--soft)}
+#main-content .back-to-top{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--ink);color:var(--paper);box-shadow:0 3px 12px rgba(0,0,0,.22);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#main-content .back-to-top .material-symbols-rounded{font-size:30px;line-height:1}
+#main-content .back-to-top:active{transform:scale(.94)}
