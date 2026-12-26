@@ -247,6 +247,7 @@ function listPage(k){
  };
  const query=normalizeSearchText(filter.search||'').split(/\s+/).filter(Boolean);
  const hasActiveFilter=selectedFilterCount()>0||query.length>0;
+ if(hasActiveFilter&&!fullHistory[k])ensureFullHistory(k);
  if(hasActiveFilter&&!fullHistory[k]&&fullHistoryLoading[k]){
   const progress=historyLoadProgress[k]||{done:0,total:0};
   const progressText=progress.total?progress.done.toLocaleString('ja-JP')+' / '+progress.total.toLocaleString('ja-JP')+'件':'読み込みを準備しています';
