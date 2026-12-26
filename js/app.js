@@ -300,6 +300,10 @@ function listPage(k){
  header(k==='battle'?'バトル':'サーモンラン');
  const loadedSource=k==='battle'?data.battles:data.jobs;
  const sortOrder=k==='battle'?battleSortOrder:salmonSortOrder;
+ if(dataIsPartial&&sortOrder==='oldest'&&!fullHistory[k]&&!fullHistoryLoading[k]&&!historyLoadAllBusy[k]){
+  historyLoadAllBusy[k]=true;
+  ensureFullHistory(k).finally(()=>{historyLoadAllBusy[k]=false;render();});
+ }
  const valuesFor=(r,key)=>{
   if(key==='result')return [battleResultCategory(r)];
   if(key==='battleType')return [r.battleType||r.mode||''];
