@@ -215,7 +215,7 @@ function battleWeaponImageForGroup(rows,name){
 function analysisDimensionVisual(dimension,name,rows){
  if(dimension==='inkColor'){
   const color=String(name||'').trim();
-  const safeColor=/^#[0-9a-f]{3,8}$/i.test(color)||/^rgba?\\(\\s*[\\d.]+\\s*,\\s*[\\d.]+\\s*,\\s*[\\d.]+(?:\\s*,\\s*[\\d.]+)?\\s*\\)$/i.test(color)?color:'#888888';
+  const safeColor=/^#[0-9a-f]{3,8}$/i.test(color)||/^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*[\d.]+)?\s*\)$/i.test(color)?color:'#888888';
   return '<span class="iw-analysis-category-image iw-ink-color-swatch" aria-label="インク色 '+esc(color)+'"><i style="background-color:'+safeColor+'"></i></span>';
  }
  if(dimension==='stage')return '';
