@@ -641,6 +641,7 @@ if(!battle){
 const dims=[['all','すべて'],['period','期間'],['battleType','モード'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ'],['award','表彰'],['inkColor','インク色']];
 const dimension=dims.some(x=>x[0]===analysisDimension)?analysisDimension:'all';
 const dimensionLabel=(key)=>({period:'期間',battleType:'モード',rule:'ルール',stage:'ステージ',weapon:'ブキ',award:'表彰',inkColor:'チーム色'})[key]||key;
+const analysisLabel=value=>{if(value&&typeof value==='object')return String(value.name||value.label||value.title||value.rule||value.stage||value.value||value.id||'').trim();return String(value??'').trim();};
 let groups=[];
 if(dimension==='all'){const map=new Map();source.forEach(r=>{const name=String(r.battleType||r.mode||'未分類');if(!map.has(name))map.set(name,[]);map.get(name).push(r);});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}else if(dimension==='award'){
  const map=new Map();source.forEach(r=>{const awards=Array.isArray(r.myAwards)?r.myAwards:Array.isArray(r.selfAwards)?r.selfAwards:Array.isArray(r.awards)?r.awards:[];const names=[...new Set(awards.map(a=>typeof a==='string'?a:(a?.name||a?.title||a?.label||a?.awardName||a?.description||'')).map(x=>String(x||'').trim()).filter(Boolean))];names.forEach(name=>{if(!map.has(name))map.set(name,[]);map.get(name).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));
@@ -651,10 +652,12 @@ if(dimension==='all'){const map=new Map();source.forEach(r=>{const name=String(r
  const map=new Map();source.forEach(r=>{
   let values=[];
   if(key==='period')values=[String(r.date||'').slice(0,7)||'未分類'];
-  else if(key==='battleType')values=[r.battleType||r.mode||'未分類'];
+  else if(key==='battleType')values=[r.battleType||r.mode||r.matchType||'未分類'];
   else if(key==='weapon')values=battleWeaponNames(r);
+  else if(key==='rule')values=[r.rule||r.ruleName||r.vsRule||r.ruleType||'未分類'];
+  else if(key==='stage')values=[r.stageName||r.stage||r.vsStage||'未分類'];
   else values=[r[key]||'未分類'];
-  values=[...new Set(values.filter(Boolean))];if(!values.length)values=['未分類'];
+  values=[...new Set(values.map(analysisLabel).filter(Boolean))];if(!values.length)values=['未分類'];
   values.forEach(name=>{if(!map.has(name))map.set(name,[]);map.get(name).push(r);});
  });
  groups=[...map.entries()].map(([name,rows])=>({name,rows}));
@@ -670,7 +673,7 @@ const averageScore=(rows)=>{
 const groupCards=groups.map(g=>{
  const rows=g.rows,w=rows.filter(isWin).length,l=rows.filter(isLose).length,d=w+l,wr=d?w/d*100:0;
  const percent=total?Math.round(rows.length/total*100):0;
- return '<section class="iw-breakdown-card '+(dimension==='award'?'iw-award-breakdown-card':'')+'"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+icon(dimension==='award'?'workspace_premium':dimension==='inkColor'?'palette':'sports_esports')+'</span><b>'+fmt(g.name)+'</b><small>'+rows.length+'件・'+percent+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>勝率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+'</b><b>'+l+'</b></div></div>'+averageScore(rows)+'</div></section>';
+ return '<section class="iw-breakdown-card '+(dimension==='award'?'iw-award-breakdown-card':'')+'"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+icon(dimension==='award'?'workspace_premium':dimension==='inkColor'?'palette':dimension==='stage'?'landscape':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':'sports_esports')+'</span><b>'+fmt(g.name)+'</b><small>'+rows.length+'件・'+percent+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>勝率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+'</b><b>'+l+'</b></div></div>'+averageScore(rows)+'</div></section>';
 }).join('');
 const avgKill=average(source,['kill','kills']),avgAssist=average(source,['assist','assists']),avgDeath=average(source,['death','deaths']),avgSp=average(source,['specials','special']),avgPaint=average(source,['paint','paintPoint','paintPoints']);
 const totalStats='<div class="iw-total-row"><span>'+sum(source,['kill','kills'])+' <small>&lt;'+sum(source,['assist','assists'])+'&gt; k</small></span><span>'+sum(source,['death','deaths'])+' <small>d</small></span><span>'+sum(source,['specials','special'])+' <small>special</small></span><span>'+sum(source,['paint','paintPoint','paintPoints'])+' <small>point</small></span></div>';
