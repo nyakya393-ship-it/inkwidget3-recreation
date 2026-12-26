@@ -2143,3 +2143,4 @@ body.dark .tricolor-challenge,body.dark .tricolor-challenge b{color:#fff!importa
 /* Eggstra Work displays up to five standard waves, never as EX-WAVE. */
 .iw3-salmon-wave-grid.five-waves{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;max-width:900px!important;margin-left:auto!important;margin-right:auto!important}
 .iw3-salmon-wave-grid.five-waves .iw3-salmon-wave-item{min-width:0}
+.iw3-salmon-wave-grid.five-waves .iw3-salmon-wave-item:nth-child(4),.iw3-salmon-wave-grid.five-waves .iw3-salmon-wave-item:nth-child(5){transform:translateX(50%)}
