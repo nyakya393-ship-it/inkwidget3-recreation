@@ -775,7 +775,11 @@ function analysisFocusOverlay(groupMarkup=''){
  const visual=group?.querySelector('.iw-award-icon')?.innerHTML||'';
  const content=group?.querySelector('.iw-breakdown-content')?.outerHTML||'<div class="empty">この項目の分析データがありません</div>';
  const count=group?.querySelector('.iw-breakdown-heading small')?.textContent||'';
- return '<div class="player-detail-overlay analysis-detail-overlay"><button class="player-detail-overlay-backdrop" data-action="close-analysis-detail" aria-label="分析詳細を閉じる"></button><div class="player-detail-overlay-panel analysis-detail-panel"><div class="analysis-focus-head"><button data-action="close-analysis-detail" aria-label="戻る">'+icon('arrow_back')+'</button>'+(visual?'<span class="iw-analysis-category-image">'+visual+'</span>':'')+'<b>'+fmt(analysisFocus.name)+'</b><small>'+fmt(count||analysisFocus.dimensionLabel)+'</small></div>'+content+'</div></div>';
+ const battle=analysisMode==='battle',kind=battle?'battle':'salmon';
+ const source=analysisHistory[kind]||fullHistory[kind]||(battle?data.battles:data.jobs);
+ const rows=source.filter(row=>analysisGroupNames(row,analysisFocus.dimension,battle).includes(analysisFocus.name));
+ const heatmap='<div class="iw-analysis-top">'+buildActivityHeatmap(rows)+'</div>';
+ return '<div class="player-detail-overlay analysis-detail-overlay"><button class="player-detail-overlay-backdrop" data-action="close-analysis-detail" aria-label="分析詳細を閉じる"></button><div class="player-detail-overlay-panel analysis-detail-panel"><div class="analysis-focus-head"><button data-action="close-analysis-detail" aria-label="戻る">'+icon('arrow_back')+'</button>'+(visual?'<span class="iw-analysis-category-image">'+visual+'</span>':'')+'<b>'+fmt(analysisFocus.name)+'</b><small>'+fmt(count||analysisFocus.dimensionLabel)+'</small></div>'+heatmap+content+'</div></div>';
 }
 
 function analysisPage(){
