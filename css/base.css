@@ -2906,3 +2906,21 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
 }
 #main-content .salmon-analysis-overview .iw-overview-result .iw-winloss-label>b:first-child{text-align:left!important}
 #main-content .salmon-analysis-overview .iw-overview-result .iw-winloss-label>b:last-child{text-align:right!important}
+
+
+/* Rescue and death artwork is vertically oriented: size by height, not a square box. */
+#main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="rescue"],
+#main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="rescue"],
+#main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="death"],
+#main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="death"]{
+ width:22px!important;height:28px!important;flex:0 0 22px!important;
+ object-fit:contain!important;object-position:center!important;
+}
+@media(max-width:600px){
+ #main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="rescue"],
+ #main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="rescue"],
+ #main-content .iw-analysis-overview .iw-salmon-stat-icon[src*="death"],
+ #main-content .salmon-analysis-card .iw-salmon-stat-icon[src*="death"]{
+  width:20px!important;height:26px!important;flex-basis:20px!important;
+ }
+}
