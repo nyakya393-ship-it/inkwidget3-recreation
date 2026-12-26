@@ -21,50 +21,29 @@ export function isSalmonWaveCleared(resultWave,waveNumber){
 }
 
 export function isBattleDetailIncomplete(item){
+ // A detail is repairable when its core match record is absent or visibly truncated.
+ // Null player stats, weapon subfields, paint values and optional festival metadata
+ // can legitimately be omitted by SplatNet, so they must not trigger endless retries.
  if(item?.detailStatus!=="complete"||!item?.date||!Number.isFinite(Date.parse(String(item.date))))return true;
  const players=Array.isArray(item.players)?item.players:[];
- const own=players.find(player=>player?.isMyself);
- const missingPlayers=players.length!==8||players.some(player=>
-  !String(player?.name||"").trim()||
-  !(typeof player?.weapon==="string"?player.weapon:player?.weapon?.name)||
-  player?.paint===null||player?.paint===undefined
- );
- // SplatNet permits a null result for players whose battle stats are unavailable.
- // Only the signed-in player's result is essential to this record.
- const missingOwnStats=!own||own.kill===null||own.kill===undefined||
-  own.assist===null||own.assist===undefined||
-  own.death===null||own.death===undefined||
-  own.specials===null||own.specials===undefined;
+ const missingPlayers=players.length<8||players.some(player=>!String(player?.name||"").trim());
  const missingMatchInfo=!String(item.stage||"").trim()||!String(item.rule||"").trim();
- const festival=/FEST|フェス|トリカラ/i.test(String(item.mode||"")+" "+String(item.battleType||""));
- const missingFaction=festival&&players.some(player=>!String(player?.faction||"").trim());
- const tricolor=/TRICOLOR|トリカラ/i.test(String(item.mode||"")+" "+String(item.battleType||""));
- const missingTricolorTeams=tricolor&&new Set(players.map(player=>Number(player?.teamIndex)).filter(Number.isFinite)).size<3;
- return missingPlayers||missingOwnStats||missingMatchInfo||missingFaction||missingTricolorTeams;
+ return missingPlayers||missingMatchInfo;
 }
 export function isCoopDetailIncomplete(item){
+ // SplatNet legitimately returns null for some player stats, weapon assignments,
+ // danger rate and optional boss/wave values. Only check the structural essentials.
  if(item?.detailStatus!=="complete"||!item?.date||!Number.isFinite(Date.parse(String(item.date))))return true;
  const players=Array.isArray(item.players)?item.players:[];
  const waves=Array.isArray(item.waves)?item.waves:[];
- const missingPlayers=players.length!==4||players.some(player=>
-  !String(player?.name||"").trim()||
-  !Array.isArray(player?.weapons)||!player.weapons.length||
-  player.gold===null||player.gold===undefined||
-  player.red===null||player.red===undefined||
-  player.goldenAssist===null||player.goldenAssist===undefined||
-  player.rescue===null||player.rescue===undefined||
-  player.revives===null||player.revives===undefined||
-  player.defeatEnemyCount===null||player.defeatEnemyCount===undefined
- );
+ const missingPlayers=players.length<4||players.some(player=>!String(player?.name||"").trim());
  const resultWave=Number(item?.resultWave);
  const teamContest=/TEAM_CONTEST|TEAM[_ -]*CONTEST|バイトチームコンテスト|バチコン/i.test(String(item?.mode||"")+" "+String(item?.type||"")+" "+String(item?.jobType||"")+" "+String(item?.rule||""));
  const maxWaves=teamContest?5:3;
  const expectedWaves=Number.isFinite(resultWave)?(resultWave===0?maxWaves:Math.max(1,Math.min(maxWaves,resultWave))):maxWaves;
- // Failed shifts may legitimately contain fewer than the maximum number of waves.
- // Delivery quota and delivery totals are nullable in Nintendo's API.
+ // A failed shift can end before the maximum wave count.
  const missingWaves=waves.length<expectedWaves;
- // jobPoint/jobScore may be null for private shifts.
- const missingJobInfo=!String(item.stage||"").trim()||item.resultWave===null||item.resultWave===undefined||item.danger===null||item.danger===undefined;
+ const missingJobInfo=!String(item.stage||"").trim()||item.resultWave===null||item.resultWave===undefined||!Number.isFinite(resultWave);
  return missingPlayers||missingWaves||missingJobInfo;
 }
 
