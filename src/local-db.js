@@ -102,7 +102,7 @@ async function getAccountRowsPage(db, storeName, accountId, offset = 0, limit = 
   const tx = db.transaction(storeName, "readonly");
   const done = transactionDone(tx);
   const index = tx.objectStore(storeName).index("by_account_date");
-  const range = IDBKeyRange.bound([accountId, ""], [accountId, "\\uffff"]);
+  const range = IDBKeyRange.bound([accountId, ""], [accountId, "\uffff"]);
   const rows = [];
   let skipped = 0;
   await new Promise((resolve, reject) => {
