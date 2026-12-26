@@ -399,3 +399,16 @@ export async function cleanupStaleImportStages(db, maxAgeMs = 24 * 60 * 60 * 100
   };
   await transactionDone(tx);
 }
+
+export async function readAllAccountRecords(db, accountId, kind) {
+  await ensureAccountMigrated(db, accountId);
+  const storeName = kind === "battle" ? "battle_records" : "salmon_records";
+  const rows = await getAccountRows(db, storeName, accountId);
+  return rows.map(row => row.value).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+}
+
+export async function readAccountDetailsByIds(db, accountId, kind, ids) {
+  await ensureAccountMigrated(db, accountId);
+  const storeName = kind === "battle" ? "battle_details" : "salmon_details";
+  return getAccountDetailsForIds(db, storeName, accountId, (Array.isArray(ids) ? ids : []).map(String));
+}
