@@ -57,6 +57,8 @@ export default {
         await cache.put(cacheKey, response.clone());
         return response;
       } catch {
+        const stale = await cache.match(cacheKey);
+        if (stale) return stale;
         return json({ ok: false, error: "schedule_source_unavailable" }, 502);
       }
     }
