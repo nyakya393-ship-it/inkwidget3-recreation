@@ -2826,6 +2826,11 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
 #main-content .salmon-analysis-card .salmon-analysis-averages>span>b{font-weight:800!important}
 
 
+/* Align Salmon Run failure count to the right edge of its result bar. */
+#main-content .salmon-analysis-card .iw-breakdown-win .iw-winloss-label{grid-template-columns:1fr 1fr!important}
+#main-content .salmon-analysis-card .iw-breakdown-win .iw-winloss-label b:first-child{text-align:left!important}
+#main-content .salmon-analysis-card .iw-breakdown-win .iw-winloss-label b:last-child{text-align:right!important}
+
 /* Salmon Run analysis intentionally uses the shared battle-analysis styles.
    Keep only the salmon-specific artwork sizing; all card geometry is shared. */
 #main-content .iw-analysis-overview .iw-salmon-stat-icon{
