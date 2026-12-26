@@ -2795,3 +2795,32 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .analysis-detail-panel .iw-analysis-category-image>.material-symbols-rounded{font-size:34px!important}
  #main-content .analysis-detail-panel .analysis-focus-back{left:18px!important;right:auto!important;top:18px!important}
 }
+
+
+/* Salmon Run analysis: consistent overview layout and dedicated stat artwork. */
+#main-content .salmon-analysis-overview .iw-analysis-top{display:flex!important;flex-direction:column!important;gap:14px!important;align-items:stretch!important}
+#main-content .salmon-analysis-overview .analysis-overview-head{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:16px!important}
+#main-content .salmon-analysis-overview .iw-heatmap-wrap{width:100%!important;min-width:0!important}
+#main-content .salmon-analysis-overview .iw-summary-score,
+#main-content .salmon-analysis-overview .iw-total-score{margin-top:24px!important}
+#main-content .salmon-analysis-overview .metric-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+#main-content .salmon-analysis-overview .metric{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important}
+#main-content .salmon-analysis-overview .metric>span{width:28px!important;height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#main-content .salmon-analysis-overview .metric .iw-salmon-stat-icon{display:block!important;width:26px!important;height:26px!important;object-fit:contain!important}
+#main-content .salmon-analysis-overview .metric>span .material-symbols-rounded{font-size:25px!important}
+#main-content .salmon-analysis-overview .metric small{font-size:11px!important;text-align:center!important}
+#main-content .salmon-analysis-overview .metric b{font-size:19px!important;font-weight:800!important}
+@media(max-width:600px){
+ #main-content .salmon-analysis-overview .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px 10px!important}
+ #main-content .salmon-analysis-overview .metric b{font-size:17px!important}
+ #main-content .salmon-analysis-overview .iw-summary-score,#main-content .salmon-analysis-overview .iw-total-score{margin-top:20px!important}
+}
+
+
+#main-content .salmon-analysis-card .salmon-analysis-averages>span{
+ display:inline-flex!important;align-items:center!important;gap:5px!important;
+}
+#main-content .salmon-analysis-card .salmon-analysis-averages .iw-salmon-stat-icon{
+ width:17px!important;height:17px!important;object-fit:contain!important;vertical-align:middle!important;
+}
+#main-content .salmon-analysis-card .salmon-analysis-averages>span>b{font-weight:800!important}
