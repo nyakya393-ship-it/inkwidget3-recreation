@@ -100,6 +100,7 @@ async function getAccountRows(db, storeName, accountId) {
 
 async function getAccountRowsPage(db, storeName, accountId, offset = 0, limit = 100) {
   const tx = db.transaction(storeName, "readonly");
+  const done = transactionDone(tx);
   const index = tx.objectStore(storeName).index("by_account_date");
   const range = IDBKeyRange.bound([accountId, ""], [accountId, "\\uffff"]);
   const rows = [];
@@ -115,16 +116,17 @@ async function getAccountRowsPage(db, storeName, accountId, offset = 0, limit = 
       resolve();
     };
   });
-  await transactionDone(tx);
+  await done;
   return rows;
 }
 
 async function getAccountDetailsForIds(db, storeName, accountId, ids) {
   if (!ids.length) return {};
   const tx = db.transaction(storeName, "readonly");
+  const done = transactionDone(tx);
   const store = tx.objectStore(storeName);
   const pairs = await Promise.all(ids.map(id => requestResult(store.get([accountId, String(id)]))));
-  await transactionDone(tx);
+  await done;
   return Object.fromEntries(pairs.filter(Boolean).map(row => [row.id, row.value]));
 }
 
@@ -264,7 +266,9 @@ export async function readAccountData(db, accountId, options = {}) {
       jobs: salmonPage.rows,
       coopDetails: salmonPage.details,
       battleHasMore: battlePage.hasMore,
-      salmonHasMore: salmonPage.hasMore
+      salmonHasMore: salmonPage.hasMore,
+      battleTotalCount: battlePage.total,
+      salmonTotalCount: salmonPage.total
     };
   }
   const [battles, jobs, battleRows, salmonRows] = await Promise.all([
@@ -365,9 +369,14 @@ export async function writeAccountsAtomically(db, updates, accountList) {
     for (const dataset of DATASETS) {
       const previous = update.previous?.[dataset.key];
       const next = update.data[dataset.key];
-      const diff = dataset.kind === "rows" ? diffRecords(previous, next) : diffDetails(previous, next);
       const store = tx.objectStore(dataset.store);
-      for (const id of diff.deleteIds) store.delete([update.id, String(id)]);
+      const isEmpty = dataset.kind === "rows" ? !Array.isArray(next) || next.length === 0 : !next || typeof next !== "object" || Object.keys(next).length === 0;
+      if (isEmpty) {
+        const request = store.index("by_account").openCursor(IDBKeyRange.only(update.id));
+        request.onsuccess = () => { const cursor = request.result; if (!cursor) return; cursor.delete(); cursor.continue(); };
+        continue;
+      }
+      const diff = dataset.kind === "rows" ? diffRecords(previous, next) : diffDetails(previous, next);
       const values = dataset.kind === "rows"
         ? diff.upsert.map(row => ({ accountId: update.id, id: String(row.id), date: String(row.date ?? ""), value: row }))
         : diff.upsert.map(([id, value]) => ({ accountId: update.id, id: String(id), value }));
