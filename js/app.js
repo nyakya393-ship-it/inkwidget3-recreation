@@ -367,7 +367,7 @@ function battleDetail(r){
    const kd=hasKills&&hasDeaths?(Number(deaths)>0?(Number(kills)/Number(deaths)).toFixed(1):Number(kills)>0?fmt(kills):'0.0'):null;
    const disconnected=p.isDisconnected===true||p.disconnected===true||String(p.connectionState||p.status||'').toUpperCase()==='DISCONNECTED';
    const kdMarkup=kd!==null?'<b class="iw3-kd-ratio">'+kd+' k/d</b>':disconnected?'<b class="iw3-kd-ratio is-disconnected">-k/d</b>':'';
-   const stats=['<b class="iw3-kd-kills">'+signalChallenge+(hasKills?fmt(kills):'ー')+' <small>&lt;'+(hasAssists?fmt(assists):'ー')+'&gt;</small>k</b>','<b class="iw3-kd-deaths">'+(hasDeaths?fmt(deaths):'ー')+'d</b>',kdMarkup,'<b>'+(hasPaint?fmt(paint):'ー')+'p</b>'].filter(Boolean).join('');
+   const stats=['<b class="iw3-kd-kills">'+signalChallenge+(hasKills?fmt(kills):'ー')+'<small>&lt;'+(hasAssists?fmt(assists):'ー')+'&gt;</small>k</b>','<b class="iw3-kd-deaths">'+(hasDeaths?fmt(deaths):'ー')+'d</b>',kdMarkup,'<b>'+(hasPaint?fmt(paint):'ー')+'p</b>'].filter(Boolean).join('');
    return '<button class="iw3-battle-player '+(self?'is-self':'')+'" data-player="'+i+'">'+
     '<span class="iw3-battle-player-weapon">'+(image(weaponImage,'iw3-battle-weapon-image')||'<span class="material-symbols-rounded">sports_esports</span>')+crownMarkup+'</span>'+
     '<span class="iw3-battle-player-name"><span class="iw3-battle-player-name-line"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+(p.faction?'<em class="iw3-battle-player-faction">'+fmt(p.faction)+'</em>':'')+'</span>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
