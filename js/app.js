@@ -1035,6 +1035,7 @@ async function syncGameData(silent=false,mode='new'){
    return run(items);
   };
   const repairMode=mode==='repair';
+  const initialMode=mode==='initial';
   const previous=data;
   let initial={data:{profile:previous.profile,friends:previous.friends,battles:[],jobs:[]},partial:{}};
   let newBattleIds=new Set(),newJobIds=new Set();
@@ -1072,7 +1073,7 @@ async function syncGameData(silent=false,mode='new'){
    if(!await saveAll(beforeHydration)){data=beforeHydration;throw Error('local_save_failed');}
   }
   updateSyncProgress(20,'履歴を保存しました','不足している記録の詳細だけを取得しています');
-  const battleQueue=[...new Map(data.battles.filter(item=>needsBattleDetail(item)&&item?.id&&(repairMode||newBattleIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  const battleQueue=[...new Map(data.battles.filter(item=>!initialMode&&needsBattleDetail(item)&&item?.id&&(repairMode||newBattleIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
   const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
   while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopBattleDetails){
@@ -1111,7 +1112,7 @@ async function syncGameData(silent=false,mode='new'){
   }
   const battleHistoryContinuation=battleQueue.length>0;
   // Salmon Run details are processed independently; one battle failure must not skip them.
-  const coopQueue=[...new Map(data.jobs.filter(item=>needsCoopDetail(item)&&item?.id&&(repairMode||newJobIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  const coopQueue=[...new Map(data.jobs.filter(item=>!initialMode&&needsCoopDetail(item)&&item?.id&&(repairMode||newJobIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedCoopIds=new Set(coopQueue.map(item=>String(item.id)));
   const knownCoopIds=new Set(data.jobs.map(item=>String(item.id)));
   while(coopQueue.length&&coopDetailsFetched<MAX_COOP_DETAILS_PER_SYNC&&!stopCoopDetails){
@@ -1210,7 +1211,7 @@ async function startSplatnetAuth(){
  if(!authConsentChecked||authSplatnetBusy||!authStatus.splatnetCanStart)return;
  if(!confirm('CoralトークンとCoral APIの認証用データをnxapi-znca-apiへ送信してSplatNet 3用トークンを取得します。その後、SplatNet 3へ直接接続します。続行しますか？'))return;
  authSplatnetBusy=true;render();
- try{const r=await fetch('./api/auth/splatnet',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||'splatnet_auth_failed');authConsentChecked=false;await refreshAuthStatus();const synced=await syncGameData(true);toast(synced?'SplatNet 3認証と初回データ同期が完了しました。':'SplatNet 3認証が完了しました。更新ボタンからデータを同期できます。');}
+ try{const r=await fetch('./api/auth/splatnet',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.error||'splatnet_auth_failed');authConsentChecked=false;await refreshAuthStatus();const synced=await syncGameData(true,'initial');toast(synced?'SplatNet 3認証と初回データ同期が完了しました。':'SplatNet 3認証が完了しました。更新ボタンからデータを同期できます。');}
  catch(e){toast('SplatNet 3認証に失敗しました：'+fmt(e.message||'network_error'));}
  finally{authSplatnetBusy=false;if(authDialogOpen)render();}
 }
@@ -1419,4 +1420,4 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-analysis-sort]
 document.addEventListener('click',e=>{const group=e.target.closest('[data-analysis-group]');if(group){if(analysisFocus)return;const dimension=group.dataset.analysisGroupDimension,name=group.dataset.analysisGroup,labels={battleType:'モード',rule:'ルール',stage:'ステージ',weapon:'ブキ',award:'表彰',inkColor:'チーム色',period:'期間',type:'バイトの種類',special:'スペシャル'};analysisFocus={dimension,name,dimensionLabel:labels[dimension]||dimension};const root=document.querySelector('#main-content');if(!root)return;root.insertAdjacentHTML('beforeend',analysisFocusOverlay(true));const kind=analysisMode==='battle'?'battle':'salmon';ensureAnalysisHistory(kind).then(()=>{const overlay=root.querySelector('.analysis-detail-overlay');if(overlay&&analysisFocus)overlay.outerHTML=analysisFocusOverlay(false);}).catch(()=>{const panel=root.querySelector('.analysis-detail-panel');if(panel){const loading=panel.querySelector('.analysis-focus-loading');if(loading)loading.textContent='データを読み込めませんでした。もう一度お試しください。';}});return;}const d=e.target.closest('[data-analysis-dimension]');if(d){if(d.dataset.analysisDimension===analysisDimension)return;analysisDimension=d.dataset.analysisDimension;analysisDimensionLoading=true;const tabs=document.querySelector('#main-content .iw-dimension-tabs');if(tabs)tabs.querySelectorAll('[data-analysis-dimension]').forEach(button=>button.classList.toggle('active',button.dataset.analysisDimension===analysisDimension));const breakdown=document.querySelector('#main-content .iw-breakdown-list');if(breakdown)breakdown.innerHTML='<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';setTimeout(refreshAnalysisBreakdown,40);return;}const b=e.target.closest('[data-analysis]');if(b){analysisMode=b.dataset.analysis;analysisDimension='all';analysisDimensionLoading=false;render();}});
 $('#settings-button').addEventListener('click',()=>{settings=!settings;detail=null;analysisFocus=null;render();});
 $('#refresh-button').addEventListener('click',()=>syncGameData(false));
-render();window.__IW3_APP_READY__=true;let startupLoaded=false;const startupTimer=setTimeout(()=>{if(!startupLoaded){const refresh=$('#refresh-button');if(refresh)refresh.disabled=true;toast('端末データの読み込みが遅れています。保存領域を確認しています。');}},6000);load().then(async()=>{startupLoaded=true;clearTimeout(startupTimer);render();const refresh=$('#refresh-button');if(refresh)refresh.disabled=false;authStatusLoading=true;try{await refreshAuthStatus();}finally{authStatusLoading=false;render();}if(authStatus.splatnetAuthenticated)queueMicrotask(()=>syncGameData(true));}).catch(()=>{startupLoaded=true;clearTimeout(startupTimer);authStatusLoading=false;render();const refresh=$('#refresh-button');if(refresh)refresh.disabled=false;});
+render();window.__IW3_APP_READY__=true;let startupLoaded=false;const startupTimer=setTimeout(()=>{if(!startupLoaded){const refresh=$('#refresh-button');if(refresh)refresh.disabled=true;toast('端末データの読み込みが遅れています。保存領域を確認しています。');}},6000);load().then(async()=>{startupLoaded=true;clearTimeout(startupTimer);render();const refresh=$('#refresh-button');if(refresh)refresh.disabled=false;authStatusLoading=true;try{await refreshAuthStatus();}finally{authStatusLoading=false;render();}if(authStatus.splatnetAuthenticated)queueMicrotask(()=>syncGameData(true,'initial'));}).catch(()=>{startupLoaded=true;clearTimeout(startupTimer);authStatusLoading=false;render();const refresh=$('#refresh-button');if(refresh)refresh.disabled=false;});
