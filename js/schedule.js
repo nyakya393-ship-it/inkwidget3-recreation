@@ -89,9 +89,9 @@ const BATTLE_CATEGORIES=[
  ['fest-tricolor','フェスマッチ トリカラ','./assets/battle/fest.svg']
 ];
 const SALMON_CATEGORIES=[
- ['salmon-regular','バイト','./assets/salmon-run/regular.svg'],
- ['salmon-bigrun','ビッグラン','./assets/salmon-run/big-run.svg'],
- ['salmon-contest','バイトチームコンテスト','./assets/salmon-run/team-contest.svg']
+ ['salmon-regular','バイト','./assets/salmon-run/regular.png'],
+ ['salmon-bigrun','ビッグラン','./assets/salmon-run/big-run.png'],
+ ['salmon-contest','バイトチームコンテスト','./assets/salmon-run/team-contest.png']
 ];
 function stageThumbs(x){
  const stages=(arr(x?.stages).length?arr(x.stages):(x?.coopStage?[x.coopStage]:[])).slice(0,2);
