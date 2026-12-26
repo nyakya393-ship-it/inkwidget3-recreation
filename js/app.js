@@ -86,11 +86,11 @@ function playerPage(){
  const battleTitle=latestBattleSelf?.title||p.title||'';
  const battlePlate=latestBattleSelf?.plate||p.plate||null;
  const battlePlateImage=imageURL(battlePlate);
- const battleBadges=Array.isArray(latestBattleSelf?.badges)&&latestBattleSelf.badges.length?latestBattleSelf.badges:(Array.isArray(p.badges)?p.badges:[]);
+ const battleBadges=(Array.isArray(latestBattleSelf?.badges)&&latestBattleSelf.badges.length?latestBattleSelf.badges:(Array.isArray(p.badges)?p.badges:[])).filter(x=>x&&typeof x==='object');
  const badgeImages=battleBadges.map(x=>{const src=imageURL(x);return src?'<img src="'+esc(src)+'" alt="" title="'+fmt(x.name||x.description||'バッジ')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';}).join('');
  const levelValue=p.level??p.playerLevel??p.levelNumber??p.rankLevel??p.playerRank?.level??null;
  const rankValue=p.rank?.name??p.rank?.grade??p.rankName??p.udemae?.name??p.bankaraRank?.name??p.rank??null;
- const rankText=typeof rankValue==='object'?(rankValue.name||rankValue.label||rankValue.grade||''):rankValue;
+ const rankText=rankValue&&typeof rankValue==='object'?(rankValue.name||rankValue.label||rankValue.grade||''):rankValue;
  const salmonEvaluation=latestSalmonDetail?.evaluation||latestSalmonDetail?.afterGrade?.name||latestSalmon?.evaluation||'';
  const salmonEvaluationPoint=latestSalmonDetail?.afterGradePoint??latestSalmonDetail?.level??latestSalmon?.afterGradePoint??null;
  const salmonEvaluationText=salmonEvaluation?String(salmonEvaluation)+(salmonEvaluationPoint!==null&&salmonEvaluationPoint!==undefined?' '+String(salmonEvaluationPoint):''):'未取得';
