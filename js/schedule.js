@@ -62,7 +62,7 @@ function salmonSchedules(root){
 }
 function scheduleCard(x){
  const settings=x.setting||x;
- const stages=arr(x.stages||settings?.coopStage?[settings.coopStage]:[]);
+ const stages=arr(x.stages).length?arr(x.stages):(settings?.coopStage?[settings.coopStage]:[]);
  const stageHtml=stages.map(s=>'<div class="schedule-stage">'+(imageOf(s)?'<img src="'+esc(imageOf(s))+'" alt="" loading="lazy">':'')+esc(stageName(s))+'</div>').join('');
  const weapons=arr(x.weapons||settings.weapons).map(w=>localeText(w)||'').filter(Boolean);
  return '<article class="schedule-item"><div class="schedule-item-top"><span>'+esc(x.label||'スケジュール')+(x.rule?' ・ '+esc(x.rule):'')+'</span><time>'+esc(dateRange(x))+'</time></div>'+(stageHtml?'<div class="schedule-stages">'+stageHtml+'</div>':'')+(weapons.length?'<div class="schedule-weapons">ブキ：'+weapons.map(esc).join(' / ')+'</div>':'')+'</article>';
@@ -120,8 +120,8 @@ export function renderGearDetail(g){
  '<p class="schedule-credit">商品情報：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
 }
 export function handleScheduleClick(action,target,callbacks){
- if(action==='toggle-battle-schedules'){expanded.battle=!expanded.battle;return true;}
- if(action==='toggle-salmon-schedules'){expanded.salmon=!expanded.salmon;return true;}
+ if(action==='toggle-battle-schedules'){expanded.battle=!expanded.battle;callbacks.refresh();return true;}
+ if(action==='toggle-salmon-schedules'){expanded.salmon=!expanded.salmon;callbacks.refresh();return true;}
  if(action==='schedule-back'){callbacks.back();return true;}
  if(action==='open-gear'){
   const id=target.closest('[data-gear-id]')?.dataset.gearId;
