@@ -651,6 +651,24 @@ function analysisGroupNames(row,dimension,battle){
  if(dimension==='award'){const a=Array.isArray(row.myAwards)?row.myAwards:Array.isArray(row.selfAwards)?row.selfAwards:Array.isArray(row.awards)?row.awards:[];return [...new Set(a.map(x=>typeof x==='string'?x:(x?.name||x?.title||x?.label||x?.awardName||x?.description||'')).map(x=>String(x||'').trim()).filter(Boolean))];}
  if(dimension==='inkColor')return [row.myInkColor,row.opponentInkColor].filter(Boolean).map(String);return [String(row[dimension]||'未分類')];
 }
+const ANALYSIS_GAME_ORDERS={
+ battleType:['レギュラーマッチ','ナワバリバトル','フェスマッチ','トリカラバトル','バンカラマッチ','ガチマッチ','Xマッチ','イベントマッチ','プライベートマッチ'],
+ rule:['ナワバリバトル','ガチエリア','ガチヤグラ','ガチホコバトル','ガチアサリ','オープン','チャレンジ','トリカラバトル'],
+ stage:['ユノハナ大渓谷','ゴンズイ地区','ヤガラ市場','マテガイ放水路','ナメロウ金属','クサヤ温泉','ナンプラー遺跡','タラポートショッピングパーク','タカアシ経済特区','オヒョウ海運','バイガイ亭','カジキ空港','リュウグウターミナル','マサバ海峡大橋','キンメダイ美術館','マヒマヒリゾート＆スパ','ヒラメが丘団地','ネギトロ炭鉱','デカライン高架下','海女美術大学','チョウザメ造船','ザトウマーケット','スメーシーワールド','マンタマリア号','コンブトラック','グランドバンカラアリーナ'],
+ salmonStage:['アラマキ砦','ムニ・エール海洋発電所','シェケナダム','難破船ドン・ブラコ','すじこジャンクション跡','トキシラズいぶし工房','どんぴこ闘技場','スメーシーワールド','海女美術大学','マテガイ放水路','ナンプラー遺跡','タラポートショッピングパーク','ゴンズイ地区'],
+ type:['バイト','ビッグラン','バイトチームコンテスト','プライベートバイト']
+};
+function analysisGameOrderGroups(groups,dimension,battle){
+ const orderKey=!battle&&dimension==='stage'?'salmonStage':dimension;
+ const order=ANALYSIS_GAME_ORDERS[orderKey]||[];
+ const rank=new Map(order.map((name,index)=>[name,index]));
+ const aliases=value=>{const v=String(value||'').trim();if(dimension==='battleType'){if(/ナワバリ/.test(v))return 'ナワバリバトル';if(/トリカラ/.test(v))return 'トリカラバトル';if(/レギュラー/.test(v))return 'レギュラーマッチ';if(/バンカラ/.test(v))return 'バンカラマッチ';if(/^X/.test(v))return 'Xマッチ';if(/イベント/.test(v))return 'イベントマッチ';if(/プライベート/.test(v))return 'プライベートマッチ';}if(dimension==='rule'&&/ホコ/.test(v))return 'ガチホコバトル';if(dimension==='type'){if(/ビッグラン/.test(v))return 'ビッグラン';if(/チームコンテスト/.test(v))return 'バイトチームコンテスト';if(/プライベート/.test(v))return 'プライベートバイト';if(/通常|レギュラー|バイト/.test(v))return 'バイト';}return v;};
+ return groups.sort((a,b)=>{
+  if(dimension==='period')return a.name.localeCompare(b.name,'ja',{numeric:true});
+  const av=aliases(a.name),bv=aliases(b.name),ar=rank.has(av)?rank.get(av):Number.MAX_SAFE_INTEGER,br=rank.has(bv)?rank.get(bv):Number.MAX_SAFE_INTEGER;
+  return ar-br||a.name.localeCompare(b.name,'ja',{numeric:true,sensitivity:'base'});
+ });
+}
 function buildAnalysisPage(focus=null){
 header('分析');const battle=analysisMode==='battle';const rawSource=analysisHistory[battle?'battle':'salmon']||fullHistory[battle?'battle':'salmon']||(battle?data.battles:data.jobs);const source=focus?rawSource.filter(row=>analysisGroupNames(row,focus.dimension,battle).includes(focus.name)):rawSource;
 const validNumber=(v)=>v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v));
@@ -675,7 +693,7 @@ if(!battle){
  const dimsSR=[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル'],['period','期間']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'type';
  let groups=[];
  {const map=new Map();filtered.forEach(r=>{const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(dim==='type'?(r.type||r.jobType||r.mode||'未分類'):(r[dim]||'未分類'))];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
- if(analysisSortOrder!=='game')groups.sort((x,y)=>{const rate=g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length;return w+l?w/(w+l)*100:-1;};return analysisSortOrder==='win-desc'?rate(y)-rate(x):rate(x)-rate(y);});
+ if(analysisSortOrder==='game')analysisGameOrderGroups(groups,dim,false);else groups.sort((x,y)=>{const rate=g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length;return w+l?w/(w+l)*100:-1;};return analysisSortOrder==='win-desc'?rate(y)-rate(x):rate(x)-rate(y);});
  const cards=groups.map(g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length,d=w+l,wr=d?w/d*100:0,share=filtered.length?Math.round(g.rows.length/filtered.length*100):0;const avgs=fields.map(([label,keys])=>'<span>'+avgV(g.rows,keys)+' <small>'+label.replace('平均','')+'</small></span>').join('');return '<section class="iw-breakdown-card salmon-analysis-card" data-analysis-group="'+esc(g.name)+'" data-analysis-group-dimension="'+esc(dim)+'"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+icon(dim==='special'?'bolt':dim==='stage'?'landscape':dim==='period'?'calendar_month':'sailing')+'</span><b>'+fmt(g.name)+'</b><small>'+g.rows.length+'件・'+share+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>成功率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+' 成功</b><b>'+l+' 失敗</b></div></div><div class="iw-average"><div class="iw-average-title">平均成績</div><div class="salmon-analysis-averages">'+avgs+'</div></div></div></section>';}).join('');
   const mth=months[0]||'',activityHeatmap=buildActivityHeatmap(filtered);
  const overview=card('<div class="analysis-overview-head"><div><small>保存したバイト数</small><strong>'+filtered.length+'<em>件</em></strong></div><div class="analysis-month-label">'+(mth?mth.replace('-','年 ')+'月':'—')+'</div></div>'+activityHeatmap+'<div class="iw-overview-rate"><div><small>成功率</small><strong>'+(rate===null?'—':rate.toFixed(1)+'%')+'</strong></div><div class="iw-overview-result"><div class="iw-overview-label"><b>成功</b><b>失敗</b></div><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(decided?wins/decided*100:0)+'%"></i><i class="lose-segment" style="width:'+(decided?losses/decided*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+wins+'</b><b>'+losses+'</b></div></div></div><div class="iw-summary-score"><div class="iw-summary-label">平均成績</div><div class="metric-grid">'+metrics+'</div></div>','iw-analysis-overview salmon-analysis-overview');
@@ -705,7 +723,7 @@ if(dimension==='award'){
  });
  groups=[...map.entries()].map(([name,rows])=>({name,rows}));
 }
-if(analysisSortOrder!=='game')groups.sort((a,b)=>{const rate=g=>{const w=g.rows.filter(isWin).length,l=g.rows.filter(isLose).length;return w+l?w/(w+l)*100:-1;};return analysisSortOrder==='win-desc'?rate(b)-rate(a):rate(a)-rate(b);});
+if(analysisSortOrder==='game')analysisGameOrderGroups(groups,dimension,true);else groups.sort((a,b)=>{const rate=g=>{const w=g.rows.filter(isWin).length,l=g.rows.filter(isLose).length;return w+l?w/(w+l)*100:-1;};return analysisSortOrder==='win-desc'?rate(b)-rate(a):rate(a)-rate(b);});
 const averageScore=(rows)=>{
  const kill=average(rows,['kill','kills']),assist=average(rows,['assist','assists']),death=average(rows,['death','deaths']),sp=average(rows,['specials','special']),paint=average(rows,['paint','paintPoint','paintPoints']);
  const kd=totalRatio(rows,'kill','death'),spd=totalRatio(rows,'specials','death'),ptd=totalRatio(rows,'paint','death');
