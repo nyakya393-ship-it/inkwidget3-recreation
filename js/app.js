@@ -1068,7 +1068,7 @@ async function syncGameData(silent=false,mode='new'){
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
     const merged=mergeSyncRecords(data.battles,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
-     if(detail?.historyLinksAvailable!==true)continue;
+     if(!repairMode||detail?.historyLinksAvailable!==true)continue;
      const source=batch.find(item=>String(item.id)===String(detail?.id));
      const modeId=String(detail?.modeId||source?.modeId||'');
      for(const linkedId of [detail?.previousHistoryDetailId,detail?.nextHistoryDetailId]){
@@ -1086,7 +1086,7 @@ async function syncGameData(silent=false,mode='new'){
     battleQueue.push(...discovered);
     detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
     battleDetailsFetched+=batch.length;
-    updateSyncProgress(20+Math.round(48*battleDetailsFetched/MAX_BATTLE_DETAILS_PER_SYNC),'バトル履歴をたどっています','詳細 '+battleDetailsFetched+'件を確認・保存しました');
+    updateSyncProgress(20+Math.round(48*battleDetailsFetched/MAX_BATTLE_DETAILS_PER_SYNC),'バトル詳細を取得しています','詳細 '+battleDetailsFetched+'件を確認・保存しました');
    }catch(error){
     detailFailures+=batch.length;
     updateSyncProgress(20+Math.round(48*battleDetailsFetched/MAX_BATTLE_DETAILS_PER_SYNC),'バトル詳細の取得を一部中断しました','取得済みの記録は保存し、未取得分は次回再試行します');
@@ -1107,7 +1107,7 @@ async function syncGameData(silent=false,mode='new'){
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
     const merged=mergeSyncRecords(data.jobs,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
-     if(detail?.historyLinksAvailable!==true)continue;
+     if(!repairMode||detail?.historyLinksAvailable!==true)continue;
      for(const linkedId of [detail?.previousHistoryDetailId,detail?.nextHistoryDetailId]){
       const id=String(linkedId||'');if(!id||knownCoopIds.has(id)||queuedCoopIds.has(id))continue;
       knownCoopIds.add(id);queuedCoopIds.add(id);
@@ -1120,7 +1120,7 @@ async function syncGameData(silent=false,mode='new'){
     coopQueue.push(...discovered);
     detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
     coopDetailsFetched+=batch.length;
-    updateSyncProgress(70+Math.round(25*coopDetailsFetched/MAX_COOP_DETAILS_PER_SYNC),'サーモンラン履歴をたどっています','バイト詳細 '+coopDetailsFetched+'件を確認・保存しました');
+    updateSyncProgress(70+Math.round(25*coopDetailsFetched/MAX_COOP_DETAILS_PER_SYNC),'サーモンラン詳細を取得しています','バイト詳細 '+coopDetailsFetched+'件を確認・保存しました');
    }catch(error){
     detailFailures+=batch.length;
     updateSyncProgress(70+Math.round(25*coopDetailsFetched/MAX_COOP_DETAILS_PER_SYNC),'サーモンラン詳細の取得を一部中断しました','取得済みの記録は保存し、未取得分は次回再試行します');
