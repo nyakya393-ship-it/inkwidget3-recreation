@@ -13,6 +13,7 @@ let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=
 let data={profile:null,friends:[],battles:[],battleDetails:{},jobs:[],coopDetails:{}};
 let fullHistory={battle:null,salmon:null},fullHistoryLoading={battle:null,salmon:null},historyLoadProgress={battle:{done:0,total:0},salmon:{done:0,total:0}},historyLoadAllBusy={battle:false,salmon:false},detailLoads=new Set(),detailChecked=new Set();
 let analysisHtmlCache={battle:{},salmon:{}};
+let analysisHistory={battle:null,salmon:null},analysisHistoryLoading={battle:null,salmon:null};
 let analysisDimensionLoading=false;
 let syncAudit=null;
 let dataIsPartial=false,battleHasMore=false,salmonHasMore=false,battleTotalCount=0,salmonTotalCount=0;
@@ -31,7 +32,7 @@ function dbGet(key){return new Promise((resolve,reject)=>{const q=db.transaction
 function dbPut(key,value){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).put({key,value});q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error);});}
 function dbDelete(key){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).delete(key);q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error);});}
 async function loadAnalysisCache(id){analysisHtmlCache={battle:{},salmon:{}};if(!db)return;for(const kind of ['battle','salmon']){try{const saved=await dbGet(id+':analysis-cache:'+kind);if(saved?.version===1&&saved.entries&&typeof saved.entries==='object')analysisHtmlCache[kind]=saved.entries;}catch{}}}
-function invalidateAnalysisCache(kind=null,id=ACCOUNT){const kinds=kind?[kind]:['battle','salmon'];for(const key of kinds)analysisHtmlCache[key]={};if(db)for(const key of kinds)dbDelete(id+':analysis-cache:'+key).catch(()=>{});}
+function invalidateAnalysisCache(kind=null,id=ACCOUNT){const kinds=kind?[kind]:['battle','salmon'];for(const key of kinds){analysisHtmlCache[key]={};analysisHistory[key]=null;analysisHistoryLoading[key]=null;}if(db)for(const key of kinds)dbDelete(id+':analysis-cache:'+key).catch(()=>{});}
 async function refreshAccountList(){
  if(!db){accountList=[{id:ACCOUNT,label:'この端末の保存領域'}];return;}
  const saved=await dbGet('__accounts__'),map=new Map();
@@ -609,7 +610,7 @@ function totalRatio(rows,numerator,denominator){let n=0,d=0,count=0;for(const r 
 function buildAnalysisPage(){
 header('分析');
 const battle=analysisMode==='battle';
-const source=fullHistory[battle?'battle':'salmon']||(battle?data.battles:data.jobs);
+const source=analysisHistory[battle?'battle':'salmon']||fullHistory[battle?'battle':'salmon']||(battle?data.battles:data.jobs);
 const validNumber=(v)=>v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v));
 const sum=(rows,keys)=>{let n=0,found=false;rows.forEach(r=>{let v;for(const k of keys){if(validNumber(r[k])){v=Number(r[k]);break;}}if(v!==undefined){n+=v;found=true;}});return found?Math.round(n).toLocaleString('ja-JP'):'—';};
 const average=(rows,keys)=>{const a=[];rows.forEach(r=>{for(const k of keys){if(validNumber(r[k])){a.push(Number(r[k]));break;}}});return a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'—';};
@@ -682,11 +683,25 @@ return '<div class="segmented"><button data-analysis="battle" class="active">バ
 '<div class="iw-dimension-tabs">'+dims.map(([key,label])=>'<button data-analysis-dimension="'+key+'" class="'+(dimension===key?'active':'')+'">'+label+'</button>').join('')+'</div>'+
 '<div class="iw-breakdown-list">'+(groupCards||'<div class="empty">分析できる記録がありません</div>')+'</div>';
 }
+async function ensureAnalysisHistory(kind){
+ if(analysisHistory[kind])return analysisHistory[kind];
+ if(analysisHistoryLoading[kind])return analysisHistoryLoading[kind];
+ if(!db){analysisHistory[kind]=kind==='battle'?data.battles:data.jobs;return analysisHistory[kind];}
+ analysisHistoryLoading[kind]=(async()=>{
+  const rows=await readAllAccountRecords(db,ACCOUNT,kind);
+  analysisHistory[kind]=rows;
+  return rows;
+ })().catch(error=>{console.warn('[analysis] summary history load failed',error);return kind==='battle'?data.battles:data.jobs;}).finally(()=>{analysisHistoryLoading[kind]=null;});
+ return analysisHistoryLoading[kind];
+}
 function analysisPage(){
  const kind=analysisMode==='battle'?'battle':'salmon',dimension=analysisDimension||'all';
  const cached=analysisHtmlCache[kind]?.[dimension];
  if(typeof cached==='string'&&cached)return cached;
- if(db&&!fullHistory[kind])return '<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';
+ if(db&&!analysisHistory[kind]){
+  if(!analysisHistoryLoading[kind])ensureAnalysisHistory(kind).then(()=>{if(mode==='analysis'&&!settings&&!detail&&analysisMode===(kind==='battle'?'battle':'salmon'))render();});
+  return '<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';
+ }
  const html=buildAnalysisPage();
  if(!analysisHtmlCache[kind])analysisHtmlCache[kind]={};
  analysisHtmlCache[kind][dimension]=html;
@@ -699,9 +714,9 @@ function refreshAnalysisBreakdown(){
  if(!current)return;
  let html=analysisHtmlCache[kind]?.[dimension];
  if(typeof html!=='string'||!html){
-  if(db&&!fullHistory[kind]){
+  if(db&&!analysisHistory[kind]){
    current.innerHTML='<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';
-   ensureFullHistory(kind).then(()=>refreshAnalysisBreakdown());
+   ensureAnalysisHistory(kind).then(()=>refreshAnalysisBreakdown());
    return;
   }
   html=buildAnalysisPage();
@@ -1093,7 +1108,7 @@ async function createBackup(){const ids=$$('[data-backup-account]:checked').map(
 function recordImageMetadata(url,kind){if(!db||!url)return;dbGet('__image_meta__').then(rows=>{const list=Array.isArray(rows)?rows:[],next=[{url,kind,accessedAt:Date.now()},...list.filter(x=>x?.url!==url)].slice(0,5000);return dbPut('__image_meta__',next);}).catch(()=>{});}
 function attachImageCache(){const root=$('#main-content');if(!root)return;root.querySelectorAll('img[data-image-kind]').forEach(img=>{if(img.dataset.cacheBound)return;img.dataset.cacheBound='1';img.addEventListener('load',()=>recordImageMetadata(img.currentSrc||img.src,img.dataset.imageKind||'other'),{once:true});});}
 function resolveStoredDetail(kind,item){if(!item)return item;const raw=(kind==='battle'?data.battleDetails:data.coopDetails)?.[String(item.id)];if(!raw)return item;try{return kind==='battle'?mapBattleDetail(item,raw):mapSalmonDetail(item,raw);}catch(error){console.warn('[detail] stored payload could not be mapped',{kind,error:String(error?.message||'mapping_failed')});return item;}}
-function render(){document.documentElement.style.setProperty('--battle-record-height',battleRecordHeight+'px');document.body.classList.toggle('dark',theme==='dark'||(theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));document.body.classList.toggle('compact',compact);document.body.classList.toggle('no-motion',!animations);$$('.tab-button').forEach(b=>b.classList.toggle('is-active',b.dataset.tab===mode));if(detail?.kind==='battle'||detail?.kind==='salmon')detail.item=resolveStoredDetail(detail.kind,detail.item);let h;if(settings)h=settingsPage();else if(detail?.kind==='battle')h=battleDetail(detail.item);else if(detail?.kind==='salmon')h=salmonDetail(detail.item);else if(detail?.kind==='player'&&['battle','salmon'].includes(detail.parent?.kind)){h=(detail.parent.kind==='battle'?battleDetail(detail.parent.item):salmonDetail(detail.parent.item))+'<div class="player-detail-overlay"><button class="player-detail-overlay-backdrop" data-action="close-player-detail" aria-label="プレイヤー詳細を閉じる"></button><div class="player-detail-overlay-panel" data-player-detail-panel>'+playerDetail(detail.item)+'</div></div>';}else if(detail?.kind==='player')h=playerDetail(detail.item);else if(mode==='player')h=playerPage();else if(mode==='battle'||mode==='salmon')h=listPage(mode);else h=analysisPage();$('#main-content').innerHTML=h;attachImageCache();const t=$('#theme-select');if(t)t.value=theme;if(!settings&&!detail){const kind=mode==='battle'?'battle':mode==='salmon'?'salmon':mode==='analysis'?(analysisMode==='battle'?'battle':'salmon'):null;if(kind&&!fullHistory[kind]&&!fullHistoryLoading[kind]&&!(mode==='analysis'&&typeof analysisHtmlCache[kind]?.[analysisDimension||'all']==='string'))ensureFullHistory(kind);}}
+function render(){document.documentElement.style.setProperty('--battle-record-height',battleRecordHeight+'px');document.body.classList.toggle('dark',theme==='dark'||(theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));document.body.classList.toggle('compact',compact);document.body.classList.toggle('no-motion',!animations);$$('.tab-button').forEach(b=>b.classList.toggle('is-active',b.dataset.tab===mode));if(detail?.kind==='battle'||detail?.kind==='salmon')detail.item=resolveStoredDetail(detail.kind,detail.item);let h;if(settings)h=settingsPage();else if(detail?.kind==='battle')h=battleDetail(detail.item);else if(detail?.kind==='salmon')h=salmonDetail(detail.item);else if(detail?.kind==='player'&&['battle','salmon'].includes(detail.parent?.kind)){h=(detail.parent.kind==='battle'?battleDetail(detail.parent.item):salmonDetail(detail.parent.item))+'<div class="player-detail-overlay"><button class="player-detail-overlay-backdrop" data-action="close-player-detail" aria-label="プレイヤー詳細を閉じる"></button><div class="player-detail-overlay-panel" data-player-detail-panel>'+playerDetail(detail.item)+'</div></div>';}else if(detail?.kind==='player')h=playerDetail(detail.item);else if(mode==='player')h=playerPage();else if(mode==='battle'||mode==='salmon')h=listPage(mode);else h=analysisPage();$('#main-content').innerHTML=h;attachImageCache();const t=$('#theme-select');if(t)t.value=theme;if(!settings&&!detail){const kind=mode==='battle'?'battle':mode==='salmon'?'salmon':mode==='analysis'?(analysisMode==='battle'?'battle':'salmon'):null;if(mode==='analysis'&&!analysisHistory[kind]&&!analysisHistoryLoading[kind]&&typeof analysisHtmlCache[kind]?.[analysisDimension||'all']!=='string')ensureAnalysisHistory(kind).then(()=>{if(mode==='analysis'&&!settings&&!detail&&analysisMode===(kind==='battle'?'battle':'salmon'))render();});}}
 function back(){if(detail?.parent){detail=detail.parent;render();return;}if(detail){detail=null;render();window.scrollTo({top:listScrollTop,behavior:'auto'});return;}settings=false;render();}
 function downloadJSON(){const blob=new Blob([JSON.stringify({format:'InkWidget3',version:1,accountId:ACCOUNT,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='InkWidget3_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('バックアップを作成しました');}
 function setHoragaiProgress(progress){
