@@ -187,6 +187,39 @@ function battleModeAsset(type,rule=''){
  if(/プライベート|PRIVATE/i.test(value))return 'battle/private.svg';
  return 'battle/regular.svg';
 }
+function battleRuleAsset(value){
+ const v=String(value||'');
+ if(/トリカラ|TRI[_ -]?COLOR/i.test(v))return 'battle/rules/tricolor.png';
+ if(/ナワバリ|TURF/i.test(v))return 'battle/rules/turf-war.png';
+ if(/エリア|ZONE/i.test(v))return 'battle/rules/splat-zones.png';
+ if(/ヤグラ|TOWER/i.test(v))return 'battle/rules/tower-control.png';
+ if(/ホコ|RAINMAKER/i.test(v))return 'battle/rules/rainmaker.png';
+ if(/アサリ|CLAM/i.test(v))return 'battle/rules/clam-blitz.png';
+ return '';
+}
+function battleWeaponImageForGroup(rows,name){
+ for(const row of rows){
+  const own=battleWeaponInfo(row);
+  if(own.name===name){const url=imageURL(own.image);if(url)return url;}
+  const detail=data.battleDetails?.[String(row.id)]||row.detailPayload||{};
+  const players=Array.isArray(row.players)?row.players:Array.isArray(detail.players)?detail.players:[];
+  for(const player of players){
+   const weapon=player?.weapon||player?.mainWeapon||player?.weaponName;
+   if(weaponLabel(weapon)!==name)continue;
+   const url=imageURL(weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||weapon.iconUrl):player?.weaponImage||player?.weapon_image);
+   if(url)return url;
+  }
+ }
+ return '';
+}
+function analysisDimensionVisual(dimension,name,rows){
+ let src='',fallback=dimension==='award'?'workspace_premium':dimension==='inkColor'?'palette':dimension==='stage'?'landscape':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':'sports_esports';
+ if(dimension==='battleType')src='./assets/'+battleModeAsset(name);
+ else if(dimension==='rule')src='./assets/'+battleRuleAsset(name);
+ else if(dimension==='weapon')src=battleWeaponImageForGroup(rows,name);
+ if(src)return '<span class="iw-analysis-category-image"><img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="material-symbols-rounded" hidden>'+fallback+'</span></span>';
+ return '<span class="iw-analysis-category-image"><span class="material-symbols-rounded">'+fallback+'</span></span>';
+}
 function recordRow(r,k){
  const result=String(r.result||'');
  const win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
@@ -630,7 +663,7 @@ if(!battle){
  const avgV=(rows,keys)=>{const vals=rows.map(r=>salmonPersonalValue(r,keys)).filter(v=>v!==null);return vals.length?(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(1):'—';};
  const fields=[['平均金イクラ',['gold','goldEggs'],'egg'],['平均赤イクラ',['red','redEggs'],'water_drop'],['平均救助',['rescue','revives'],'favorite'],['平均デス',['death','deaths'],'close']];
  const metrics=fields.map(([label,keys,ic])=>'<div class="metric"><span>'+icon(ic)+'</span><small>'+label+'</small><b>'+avgV(filtered,keys)+'</b></div>').join('');
- const dimsSR=[['period','期間'],['type','バイトの種類'],['stage','ステージ'],['special','スペシャル']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'period';
+ const dimsSR=[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル'],['period','期間']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'period';
  let groups=[];
  {const map=new Map();filtered.forEach(r=>{const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(dim==='type'?(r.type||r.jobType||r.mode||'未分類'):(r[dim]||'未分類'))];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
  groups.sort((x,y)=>y.rows.length-x.rows.length);
@@ -639,7 +672,7 @@ if(!battle){
  const overview=card('<div class="analysis-overview-head"><div><small>保存したバイト数</small><strong>'+filtered.length+'<em>件</em></strong></div><div class="analysis-month-label">'+(mth?mth.replace('-','年 ')+'月':'—')+'</div></div>'+activityHeatmap+'<div class="iw-overview-rate"><div><small>成功率</small><strong>'+(rate===null?'—':rate.toFixed(1)+'%')+'</strong></div><div class="iw-overview-result"><div class="iw-overview-label"><b>成功</b><b>失敗</b></div><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(decided?wins/decided*100:0)+'%"></i><i class="lose-segment" style="width:'+(decided?losses/decided*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+wins+'</b><b>'+losses+'</b></div></div></div><div class="iw-summary-score"><div class="iw-summary-label">平均成績</div><div class="metric-grid">'+metrics+'</div></div>','iw-analysis-overview salmon-analysis-overview');
  return '<div class="segmented"><button data-analysis="battle">バトル</button><button data-analysis="salmon" class="active">サーモンラン</button></div>'+overview+'<div class="iw-dimension-tabs">'+dimsSR.map(([key,label])=>'<button data-analysis-dimension="'+key+'" class="'+(dim===key?'active':'')+'">'+label+'</button>').join('')+'</div><div class="iw-breakdown-list">'+(cards||'<div class="empty">分析できる記録がありません</div>')+'</div>';
 }
-const dims=[['period','期間'],['battleType','モード'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ'],['award','表彰'],['inkColor','チーム色']];
+const dims=[['battleType','モード'],['rule','ルール'],['stage','ステージ'],['weapon','ブキ'],['award','表彰'],['inkColor','チーム色'],['period','期間']];
 const dimension=dims.some(x=>x[0]===analysisDimension)?analysisDimension:'battleType';
 const dimensionLabel=(key)=>({period:'期間',battleType:'モード',rule:'ルール',stage:'ステージ',weapon:'ブキ',award:'表彰',inkColor:'チーム色'})[key]||key;
 const analysisLabel=value=>{if(value&&typeof value==='object')return String(value.name||value.label||value.title||value.rule||value.stage||value.value||value.id||'').trim();return String(value??'').trim();};
@@ -674,7 +707,7 @@ const averageScore=(rows)=>{
 const groupCards=groups.map(g=>{
  const rows=g.rows,w=rows.filter(isWin).length,l=rows.filter(isLose).length,dr=rows.filter(r=>String(r.result||'').toUpperCase()==='DRAW'||/引き分け|DRAW/i.test(String(r.result||''))).length,d=w+l,allOutcomes=Math.max(1,d+dr),wr=d?w/d*100:0;
  const percent=total?Math.round(rows.length/total*100):0;
- return '<section class="iw-breakdown-card '+(dimension==='award'?'iw-award-breakdown-card':'')+'"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+icon(dimension==='award'?'workspace_premium':dimension==='inkColor'?'palette':dimension==='stage'?'landscape':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':'sports_esports')+'</span><b>'+fmt(g.name)+'</b><small>'+rows.length+'件・'+percent+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>勝率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(w/allOutcomes*100)+'%"></i><i class="draw-segment" style="width:'+(dr/allOutcomes*100)+'%"></i><i class="lose-segment" style="width:'+(l/allOutcomes*100)+'%"></i></div><div class="iw-winloss-label"><b>'+w+'</b><b>'+dr+'</b><b>'+l+'</b></div></div>'+averageScore(rows)+'</div></section>';
+ return '<section class="iw-breakdown-card '+(dimension==='award'?'iw-award-breakdown-card':'')+'"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+analysisDimensionVisual(dimension,g.name,rows)+'</span><b>'+fmt(g.name)+'</b><small>'+rows.length+'件・'+percent+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>勝率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(w/allOutcomes*100)+'%"></i><i class="draw-segment" style="width:'+(dr/allOutcomes*100)+'%"></i><i class="lose-segment" style="width:'+(l/allOutcomes*100)+'%"></i></div><div class="iw-winloss-label"><b>'+w+'</b><b>'+dr+'</b><b>'+l+'</b></div></div>'+averageScore(rows)+'</div></section>';
 }).join('');
 const avgKill=average(source,['kill','kills']),avgAssist=average(source,['assist','assists']),avgDeath=average(source,['death','deaths']),avgSp=average(source,['specials','special']),avgPaint=average(source,['paint','paintPoint','paintPoints']);
 const totalStats='<div class="iw-total-row"><span>'+sum(source,['kill','kills'])+'<small>&lt;'+sum(source,['assist','assists'])+'&gt;k</small></span><span>'+sum(source,['death','deaths'])+' <small>d</small></span><span>'+sum(source,['specials','special'])+' <small>special</small></span><span>'+sum(source,['paint','paintPoint','paintPoints'])+' <small>point</small></span></div>';
