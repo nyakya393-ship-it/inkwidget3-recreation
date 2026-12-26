@@ -2815,3 +2815,12 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .salmon-analysis-overview .metric b{font-size:17px!important}
  #main-content .salmon-analysis-overview .iw-summary-score,#main-content .salmon-analysis-overview .iw-total-score{margin-top:20px!important}
 }
+
+
+#main-content .salmon-analysis-card .salmon-analysis-averages>span{
+ display:inline-flex!important;align-items:center!important;gap:5px!important;
+}
+#main-content .salmon-analysis-card .salmon-analysis-averages .iw-salmon-stat-icon{
+ width:17px!important;height:17px!important;object-fit:contain!important;vertical-align:middle!important;
+}
+#main-content .salmon-analysis-card .salmon-analysis-averages>span>b{font-weight:800!important}
