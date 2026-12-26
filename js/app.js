@@ -1097,7 +1097,7 @@ async function syncGameData(silent=false,mode='new'){
      }
     }
     const before=data;
-    data={...data,battles:mergeSyncRecords(merged,discovered),battleDetails:rawDetails};if(fullHistory.battle)fullHistory.battle=mergeBattleSyncRecords(fullHistory.battle,data.battles);
+    data={...data,battles:mergeBattleSyncRecords(merged,discovered),battleDetails:rawDetails};if(fullHistory.battle)fullHistory.battle=mergeBattleSyncRecords(fullHistory.battle,data.battles);
     if(!await saveAll(before)){data=before;throw Error('local_save_failed');}
     battleQueue.push(...discovered);
     detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
