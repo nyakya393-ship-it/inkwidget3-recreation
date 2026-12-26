@@ -3079,3 +3079,20 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
 #main-content .profile-self-stats>div:last-child{grid-column:span 2}
 #main-content .profile-self-stats b{font-size:12px}
 @media(max-width:430px){#main-content .profile-self-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#main-content .profile-self-stats>div:last-child{grid-column:auto}}
+
+/* Friends list: compact, full-width rows inspired by the reference */
+.friend-list-card{padding:0 14px;overflow:hidden}
+.friend-list .friend-row-reference{min-height:72px;padding:10px 2px;gap:12px;border-bottom:1px solid var(--line)}
+.friend-list .friend-row-reference:last-child{border-bottom:0}
+.friend-row-reference .avatar{width:42px;height:42px;border-radius:50%}
+.friend-row-reference .friend-info{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.friend-row-reference .friend-info b{font-size:13px;font-weight:760;line-height:1.25}
+.friend-row-reference .friend-info small{font-size:10px;line-height:1.2;color:var(--muted);margin:0}
+.friend-row-reference .friend-state{background:transparent;padding:4px 0 4px 6px;border-radius:0;font-size:11px;font-weight:850;max-width:42%;overflow-wrap:anywhere;text-align:right}
+.friend-row-reference .friend-state.on{color:#27a85b}
+.friend-row-reference .friend-state.off{color:#999;background:transparent}
+.friend-row-reference .friend-state.battle{color:#ed7624}
+.friend-row-reference .friend-state.salmon{color:#e47b22}
+.friend-row-reference .friend-state.playing{color:#a33ac2}
+body.dark .friend-row-reference .friend-state{background:transparent}
+@media(max-width:380px){.friend-list-card{padding:0 10px}.friend-list .friend-row-reference{min-height:66px;gap:9px}.friend-row-reference .avatar{width:38px;height:38px}.friend-row-reference .friend-state{font-size:10px;max-width:45%}}
