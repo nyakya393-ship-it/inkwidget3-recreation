@@ -894,13 +894,26 @@ function mergeSyncRecord(previous,next){
  if(previous?.detailStatus==="complete"&&next?.detailStatus!=="complete")merged.detailStatus="complete";
  return merged;
 }
-function mergeSyncRecords(previous,next){
- const records=new Map();
- for(const item of Array.isArray(previous)?previous:[])if(item?.id)records.set(String(item.id),item);
- for(const item of Array.isArray(next)?next:[])if(item?.id){
-  const id=String(item.id);records.set(id,mergeSyncRecord(records.get(id)||{},item));
- }
- return [...records.values()].sort((a,b)=>{
+function mergeSyncRecords(previous,next,kind=null){
+ const records=[],byId=new Map(),byFingerprint=new Map();
+ const add=item=>{
+  if(!item?.id)return;
+  const id=String(item.id);
+  let index=byId.get(id);
+  const fingerprint=kind?importRecordFingerprint(item,kind):"";
+  if(index===undefined&&fingerprint)index=byFingerprint.get(fingerprint);
+  if(index===undefined){
+   index=records.length;records.push(item);
+  }else{
+   records[index]=mergeSyncRecord(records[index]||{},item);
+  }
+  byId.set(id,index);
+  const mergedFingerprint=kind?importRecordFingerprint(records[index],kind):"";
+  if(mergedFingerprint&&!byFingerprint.has(mergedFingerprint))byFingerprint.set(mergedFingerprint,index);
+ };
+ for(const item of Array.isArray(previous)?previous:[])add(item);
+ for(const item of Array.isArray(next)?next:[])add(item);
+ return records.sort((a,b)=>{
   const left=Date.parse(a.date||"");const right=Date.parse(b.date||"");
   return (Number.isFinite(right)?right:0)-(Number.isFinite(left)?left:0);
  });
@@ -916,7 +929,10 @@ function canonicalBattleRecord(item){
  }catch{return item;}
 }
 function mergeBattleSyncRecords(previous,next){
- return mergeSyncRecords((Array.isArray(previous)?previous:[]).map(canonicalBattleRecord),(Array.isArray(next)?next:[]).map(canonicalBattleRecord));
+ return mergeSyncRecords((Array.isArray(previous)?previous:[]).map(canonicalBattleRecord),(Array.isArray(next)?next:[]).map(canonicalBattleRecord),"battle");
+}
+function mergeSalmonSyncRecords(previous,next){
+ return mergeSyncRecords(previous,next,"salmon");
 }
 function auditCounts(rows,checker){
  const list=Array.isArray(rows)?rows:[];
@@ -1032,12 +1048,12 @@ async function syncGameData(silent=false,mode='new'){
     profile:initial.data.profile?.name?{...previous.profile,...initial.data.profile}:previous.profile,
     friends:Array.isArray(initial.data.friends)?initial.data.friends:previous.friends,
     battles:mergeBattleSyncRecords(previous.battles,initial.data.battles),
-    jobs:mergeSyncRecords(previous.jobs,initial.data.jobs),
+    jobs:mergeSalmonSyncRecords(previous.jobs,initial.data.jobs),
     battleDetails:previous.battleDetails||{},
     coopDetails:previous.coopDetails||{}
    };
    if(fullHistory.battle)fullHistory.battle=mergeBattleSyncRecords(fullHistory.battle,initial.data.battles);
-   if(fullHistory.salmon)fullHistory.salmon=mergeSyncRecords(fullHistory.salmon,initial.data.jobs);
+   if(fullHistory.salmon)fullHistory.salmon=mergeSalmonSyncRecords(fullHistory.salmon,initial.data.jobs);
    if(!await saveAll(previous)){data=previous;return false;}
   }else{
    updateSyncProgress(8,'欠損データを修復しています','端末に保存済みの履歴を確認しています');
@@ -1066,7 +1082,7 @@ async function syncGameData(silent=false,mode='new'){
     const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
     const rawDetails={...(data.battleDetails||{})};for(const item of checkedDetails)if(item?.detailPayload)rawDetails[String(item.id)]=item.detailPayload;
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
-    const merged=mergeSyncRecords(data.battles,summaryDetails),discovered=[];
+    const merged=mergeBattleSyncRecords(data.battles,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
      if(!repairMode||detail?.historyLinksAvailable!==true)continue;
      const source=batch.find(item=>String(item.id)===String(detail?.id));
@@ -1081,7 +1097,7 @@ async function syncGameData(silent=false,mode='new'){
      }
     }
     const before=data;
-    data={...data,battles:mergeSyncRecords(merged,discovered),battleDetails:rawDetails};if(fullHistory.battle)fullHistory.battle=mergeBattleSyncRecords(fullHistory.battle,data.battles);
+    data={...data,battles:mergeBattleSyncRecords(merged,discovered),battleDetails:rawDetails};if(fullHistory.battle)fullHistory.battle=mergeBattleSyncRecords(fullHistory.battle,data.battles);
     if(!await saveAll(before)){data=before;throw Error('local_save_failed');}
     battleQueue.push(...discovered);
     detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
@@ -1105,7 +1121,7 @@ async function syncGameData(silent=false,mode='new'){
     const checkedDetails=details.map(detail=>detail?.historyLinksAvailable===true?{...detail,historyLinksChecked:true,historyLinkVersion:2}:detail);
     const rawDetails={...(data.coopDetails||{})};for(const item of checkedDetails)if(item?.detailPayload)rawDetails[String(item.id)]=item.detailPayload;
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
-    const merged=mergeSyncRecords(data.jobs,summaryDetails),discovered=[];
+    const merged=mergeSalmonSyncRecords(data.jobs,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
      if(!repairMode||detail?.historyLinksAvailable!==true)continue;
      for(const linkedId of [detail?.previousHistoryDetailId,detail?.nextHistoryDetailId]){
@@ -1115,7 +1131,7 @@ async function syncGameData(silent=false,mode='new'){
      }
     }
     const before=data;
-    data={...data,jobs:mergeSyncRecords(merged,discovered),coopDetails:rawDetails};if(fullHistory.salmon)fullHistory.salmon=mergeSyncRecords(fullHistory.salmon,data.jobs);
+    data={...data,jobs:mergeSalmonSyncRecords(merged,discovered),coopDetails:rawDetails};if(fullHistory.salmon)fullHistory.salmon=mergeSalmonSyncRecords(fullHistory.salmon,data.jobs);
     if(!await saveAll(before)){data=before;throw Error('local_save_failed');}
     coopQueue.push(...discovered);
     detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
