@@ -2458,3 +2458,30 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
   #main-content .iw-analysis-overview .iw-total-row>span{font-size:8px!important}
   #main-content .iw-analysis-overview .iw-total-row small{font-size:7px!important}
 }
+
+/* Analysis category artwork */
+#main-content .iw-analysis-category-image{
+ display:grid;
+ place-items:center;
+ flex:0 0 30px;
+ width:30px;
+ height:30px;
+ overflow:hidden;
+}
+#main-content .iw-analysis-category-image>img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+#main-content .iw-analysis-category-image>.material-symbols-rounded{
+ font-size:22px;
+ line-height:1;
+}
+#main-content .iw-breakdown-heading .iw-award-icon{
+ display:grid;
+ place-items:center;
+ width:30px;
+ height:30px;
+ flex:0 0 30px;
+}
