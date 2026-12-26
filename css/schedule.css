@@ -164,3 +164,66 @@ body.dark #main-content .gear-detail-footer{border-top-color:#45464d}
  #main-content .gear-detail-content{padding-top:13px}
  #main-content .gear-detail-footer{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
 }
+
+
+/* Gesotown screen rebuild: isolated classes avoid inherited legacy card styling. */
+#main-content .geso-detail-screen{width:100%;max-width:680px;margin:0 auto;padding-bottom:10px;color:var(--ink)}
+#main-content .geso-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px;padding:5px 8px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:700}
+#main-content .geso-back .material-symbols-rounded{font-size:18px}
+#main-content .geso-hero{position:relative;display:grid;place-items:center;width:calc(100% + 30px);height:242px;margin:0 -15px 0;overflow:hidden;background:#f4f4f4}
+#main-content .geso-hero-image{display:block;width:100%;height:100%;object-fit:contain}
+#main-content .geso-hero-slots{position:absolute;left:15px;bottom:13px;display:flex;align-items:center;min-height:35px;padding:3px 5px;border-radius:24px;background:rgba(255,255,255,.72);backdrop-filter:blur(5px)}
+#main-content .geso-hero-slots .gear-detail-slots{gap:5px}
+#main-content .geso-hero-slots .gear-slot{width:20px;height:20px;border:0;background:#c9cacc}
+#main-content .geso-info{padding:16px 1px 12px}
+#main-content .geso-name{margin:0 0 4px;font-size:19px;line-height:1.3;font-weight:850;letter-spacing:.01em}
+#main-content .geso-period{margin:0 0 23px;color:#777980;font-size:11px}
+#main-content .geso-brand{display:flex;flex-direction:column;gap:5px;margin:0 0 17px}
+#main-content .geso-brand>span{color:#888a90;font-size:11px;font-weight:650}
+#main-content .geso-brand>div{display:flex;align-items:center;gap:9px;min-height:28px}
+#main-content .geso-brand img{width:28px;height:28px;object-fit:contain}
+#main-content .geso-brand b{font-size:16px;font-weight:850}
+#main-content .geso-main-power{display:flex;align-items:center;gap:13px;min-height:82px;margin:0 0 14px;padding:12px 15px;border-radius:10px;background:#f1f1f2}
+#main-content .geso-power-icon{display:grid;place-items:center;width:43px;height:43px;flex:none;overflow:hidden;border-radius:50%;background:#fff}
+#main-content .geso-power-icon img{width:100%;height:100%;object-fit:contain}
+#main-content .geso-power-icon .material-symbols-rounded{font-size:26px;color:#777}
+#main-content .geso-power-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#main-content .geso-power-copy small{font-size:10px;color:#85868b}
+#main-content .geso-power-copy b{font-size:13px;font-weight:850}
+#main-content .geso-owned{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:76px;margin:13px 0 2px;padding:9px 12px;border:1px solid #d6d6d8;border-radius:9px;background:transparent;color:#8b8c91}
+#main-content .geso-owned>b{font-size:10px;font-weight:700}
+#main-content .geso-owned>div{display:flex;align-items:center;justify-content:center;gap:8px}
+#main-content .geso-owned>div>img{width:29px;height:29px;object-fit:contain}
+#main-content .geso-owned .gear-detail-slots{gap:5px}
+#main-content .geso-owned .gear-slot{width:19px;height:19px;border:0;background:#c9cacc}
+#main-content .geso-order-state{display:flex;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line);font-size:11px}
+#main-content .geso-purchase-bar{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:12px;margin:0 -15px;padding:9px 15px 8px;border-top:1px solid #e4e4e6;background:var(--paper)}
+#main-content .geso-purchase-bar>strong{flex:0 0 auto;color:#e8b91d;font-size:18px;font-weight:900}
+#main-content .geso-purchase-bar>strong small{font-size:12px}
+#main-content .geso-purchase-bar>button{flex:1;min-height:42px;border:0;border-radius:9px;background:#080808;color:#fff;font-size:12px;font-weight:850;opacity:1}
+#main-content .geso-purchase-bar>button:disabled{background:#080808;color:#fff;opacity:1}
+#main-content .geso-product-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin}
+#main-content .geso-product-card{display:flex;flex:0 0 148px;flex-direction:column;overflow:hidden;padding:0;border:0;border-radius:10px;background:#f1f1f2;color:var(--ink);text-align:left;scroll-snap-align:start}
+#main-content .geso-product-image{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#ededee}
+#main-content .geso-product-image img{width:100%;height:100%;object-fit:contain}
+#main-content .geso-product-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px 10px 10px}
+#main-content .geso-product-copy>b{display:-webkit-box;min-height:29px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:11px;font-weight:850;line-height:1.35}
+#main-content .geso-product-copy>small{color:var(--muted);font-size:9px}
+#main-content .geso-product-copy>strong{font-size:10px;font-weight:750}
+#main-content .geso-product-copy .gear-slots{gap:4px;margin-top:2px}
+#main-content .geso-product-copy .gear-slot{width:11px;height:11px;border:0;background:#c9cacc}
+body.dark #main-content .geso-hero{background:#292a30}
+body.dark #main-content .geso-hero-slots{background:rgba(35,36,42,.78)}
+body.dark #main-content .geso-hero-slots .gear-slot,body.dark #main-content .geso-owned .gear-slot,body.dark #main-content .geso-product-copy .gear-slot{background:#62646c}
+body.dark #main-content .geso-main-power,body.dark #main-content .geso-product-card{background:#292a30}
+body.dark #main-content .geso-power-icon{background:#3a3b43}
+body.dark #main-content .geso-power-icon .material-symbols-rounded{color:#d5d6da}
+body.dark #main-content .geso-period,body.dark #main-content .geso-brand>span{color:#a9abb2}
+body.dark #main-content .geso-owned{border-color:#555760;color:#a9abb2}
+body.dark #main-content .geso-purchase-bar{border-top-color:#45464d}
+@media(max-width:430px){
+ #main-content .geso-hero{height:235px;width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}
+ #main-content .geso-info{padding-top:15px}
+ #main-content .geso-purchase-bar{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+ #main-content .geso-product-card{flex-basis:140px}
+}
