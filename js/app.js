@@ -31,7 +31,7 @@ function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in windo
 function dbGet(key){return new Promise((resolve,reject)=>{const q=db.transaction(STORE).objectStore(STORE).get(key);q.onsuccess=()=>resolve(q.result?.value);q.onerror=()=>reject(q.error);});}
 function dbPut(key,value){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).put({key,value});q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error);});}
 function dbDelete(key){return new Promise((resolve,reject)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).delete(key);q.onsuccess=()=>resolve();q.onerror=()=>reject(q.error);});}
-async function loadAnalysisCache(id){analysisHtmlCache={battle:{},salmon:{}};if(!db)return;for(const kind of ['battle','salmon']){try{const saved=await dbGet(id+':analysis-cache:'+kind);if(saved?.version===1&&saved.entries&&typeof saved.entries==='object')analysisHtmlCache[kind]=saved.entries;}catch{}}}
+async function loadAnalysisCache(id){analysisHtmlCache={battle:{},salmon:{}};if(!db)return;for(const kind of ['battle','salmon']){try{const saved=await dbGet(id+':analysis-cache:'+kind);if(saved?.version===2&&saved.entries&&typeof saved.entries==='object')analysisHtmlCache[kind]=saved.entries;}catch{}}}
 function invalidateAnalysisCache(kind=null,id=ACCOUNT){const kinds=kind?[kind]:['battle','salmon'];for(const key of kinds){analysisHtmlCache[key]={};analysisHistory[key]=null;analysisHistoryLoading[key]=null;}if(db)for(const key of kinds)dbDelete(id+':analysis-cache:'+key).catch(()=>{});}
 async function refreshAccountList(){
  if(!db){accountList=[{id:ACCOUNT,label:'この端末の保存領域'}];return;}
@@ -214,11 +214,13 @@ function battleWeaponImageForGroup(rows,name){
 }
 function analysisDimensionVisual(dimension,name,rows){
  if(dimension==='inkColor'){
-  const color=String(name||'');
-  const safeColor=/^#[0-9a-f]{3,8}$/i.test(color)?color:'#888888';
+  const color=String(name||'').trim();
+  const safeColor=/^#[0-9a-f]{3,8}$/i.test(color)||/^rgba?\\(\\s*[\\d.]+\\s*,\\s*[\\d.]+\\s*,\\s*[\\d.]+(?:\\s*,\\s*[\\d.]+)?\\s*\\)$/i.test(color)?color:'#888888';
   return '<span class="iw-analysis-category-image iw-ink-color-swatch" aria-label="インク色 '+esc(color)+'"><i style="background-color:'+safeColor+'"></i></span>';
  }
- let src='',fallback=dimension==='award'?'workspace_premium':dimension==='stage'?'landscape':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':'sports_esports';
+ if(dimension==='stage')return '';
+ if(dimension==='period')return '<span class="iw-analysis-category-image"><span class="material-symbols-rounded">calendar_month</span></span>';
+ let src='',fallback=dimension==='award'?'workspace_premium':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':dimension==='special'?'bolt':'sports_esports';
  if(dimension==='battleType')src='./assets/'+battleModeAsset(name);
  else if(dimension==='rule')src='./assets/'+battleRuleAsset(name);
  else if(dimension==='weapon')src=battleWeaponImageForGroup(rows,name);
@@ -694,7 +696,7 @@ if(!battle){
  let groups=[];
  {const map=new Map();filtered.forEach(r=>{const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(dim==='type'?(r.type||r.jobType||r.mode||'未分類'):(r[dim]||'未分類'))];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
  if(analysisSortOrder==='game')analysisGameOrderGroups(groups,dim,false);else groups.sort((x,y)=>{const rate=g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length;return w+l?w/(w+l)*100:-1;};return analysisSortOrder==='win-desc'?rate(y)-rate(x):rate(x)-rate(y);});
- const cards=groups.map(g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length,d=w+l,wr=d?w/d*100:0,share=filtered.length?Math.round(g.rows.length/filtered.length*100):0;const avgs=fields.map(([label,keys])=>'<span>'+avgV(g.rows,keys)+' <small>'+label.replace('平均','')+'</small></span>').join('');return '<section class="iw-breakdown-card salmon-analysis-card" data-analysis-group="'+esc(g.name)+'" data-analysis-group-dimension="'+esc(dim)+'"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+icon(dim==='special'?'bolt':dim==='stage'?'landscape':dim==='period'?'calendar_month':'sailing')+'</span><b>'+fmt(g.name)+'</b><small>'+g.rows.length+'件・'+share+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>成功率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+' 成功</b><b>'+l+' 失敗</b></div></div><div class="iw-average"><div class="iw-average-title">平均成績</div><div class="salmon-analysis-averages">'+avgs+'</div></div></div></section>';}).join('');
+ const cards=groups.map(g=>{const w=g.rows.filter(ok).length,l=g.rows.filter(ng).length,d=w+l,wr=d?w/d*100:0,share=filtered.length?Math.round(g.rows.length/filtered.length*100):0;const avgs=fields.map(([label,keys])=>'<span>'+avgV(g.rows,keys)+' <small>'+label.replace('平均','')+'</small></span>').join('');return '<section class="iw-breakdown-card salmon-analysis-card" data-analysis-group="'+esc(g.name)+'" data-analysis-group-dimension="'+esc(dim)+'"><div class="iw-breakdown-heading">'+(dim==='stage'?'':'<span class="iw-award-icon">'+icon(dim==='special'?'bolt':dim==='period'?'calendar_month':'sailing')+'</span>')+'<b>'+fmt(g.name)+'</b><small>'+g.rows.length+'件・'+share+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>成功率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(d?w/d*100:0)+'%"></i><i class="lose-segment" style="width:'+(d?l/d*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+w+' 成功</b><b>'+l+' 失敗</b></div></div><div class="iw-average"><div class="iw-average-title">平均成績</div><div class="salmon-analysis-averages">'+avgs+'</div></div></div></section>';}).join('');
   const mth=months[0]||'',activityHeatmap=buildActivityHeatmap(filtered);
  const overview=card('<div class="analysis-overview-head"><div><small>保存したバイト数</small><strong>'+filtered.length+'<em>件</em></strong></div><div class="analysis-month-label">'+(mth?mth.replace('-','年 ')+'月':'—')+'</div></div>'+activityHeatmap+'<div class="iw-overview-rate"><div><small>成功率</small><strong>'+(rate===null?'—':rate.toFixed(1)+'%')+'</strong></div><div class="iw-overview-result"><div class="iw-overview-label"><b>成功</b><b>失敗</b></div><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(decided?wins/decided*100:0)+'%"></i><i class="lose-segment" style="width:'+(decided?losses/decided*100:0)+'%"></i></div><div class="iw-winloss-label"><b>'+wins+'</b><b>'+losses+'</b></div></div></div><div class="iw-summary-score"><div class="iw-summary-label">平均成績</div><div class="metric-grid">'+metrics+'</div></div>','iw-analysis-overview salmon-analysis-overview');
  return '<div class="segmented"><button data-analysis="battle">バトル</button><button data-analysis="salmon" class="active">サーモンラン</button></div>'+overview+'<div class="iw-dimension-tabs">'+dimsSR.map(([key,label])=>'<button data-analysis-dimension="'+key+'" class="'+(dim===key?'active':'')+'">'+label+'</button>').join('')+'</div>'+analysisSortControl()+'<div class="iw-breakdown-list">'+(cards||'<div class="empty">分析できる記録がありません</div>')+'</div>';
@@ -734,7 +736,7 @@ const averageScore=(rows)=>{
 const groupCards=groups.map(g=>{
  const rows=g.rows,w=rows.filter(isWin).length,l=rows.filter(isLose).length,dr=rows.filter(r=>String(r.result||'').toUpperCase()==='DRAW'||/引き分け|DRAW/i.test(String(r.result||''))).length,d=w+l,allOutcomes=Math.max(1,d+dr),wr=d?w/d*100:0;
  const percent=total?Math.round(rows.length/total*100):0;
- return '<section class="iw-breakdown-card '+(dimension==='award'?'iw-award-breakdown-card':'')+'" data-analysis-group="'+esc(g.name)+'" data-analysis-group-dimension="'+esc(dimension)+'"><div class="iw-breakdown-heading"><span class="iw-award-icon">'+analysisDimensionVisual(dimension,g.name,rows)+'</span><b>'+fmt(g.name)+'</b><small>'+rows.length+'件・'+percent+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>勝率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(w/allOutcomes*100)+'%"></i><i class="draw-segment" style="width:'+(dr/allOutcomes*100)+'%"></i><i class="lose-segment" style="width:'+(l/allOutcomes*100)+'%"></i></div><div class="iw-winloss-label"><b>'+w+'</b><b>'+dr+'</b><b>'+l+'</b></div></div>'+averageScore(rows)+'</div></section>';
+ return '<section class="iw-breakdown-card '+(dimension==='award'?'iw-award-breakdown-card':'')+'" data-analysis-group="'+esc(g.name)+'" data-analysis-group-dimension="'+esc(dimension)+'"><div class="iw-breakdown-heading">'+(dimension==='stage'?'':'<span class="iw-award-icon">'+analysisDimensionVisual(dimension,g.name,rows)+'</span>')+'<b>'+fmt(g.name)+'</b><small>'+rows.length+'件・'+percent+'%</small></div><div class="iw-breakdown-content"><div class="iw-breakdown-win"><small>勝率</small><strong>'+(d?wr.toFixed(1)+'%':'—')+'</strong><div class="iw-winloss-bar"><i class="win-segment" style="width:'+(w/allOutcomes*100)+'%"></i><i class="draw-segment" style="width:'+(dr/allOutcomes*100)+'%"></i><i class="lose-segment" style="width:'+(l/allOutcomes*100)+'%"></i></div><div class="iw-winloss-label"><b>'+w+'</b><b>'+dr+'</b><b>'+l+'</b></div></div>'+averageScore(rows)+'</div></section>';
 }).join('');
 const avgKill=average(source,['kill','kills']),avgAssist=average(source,['assist','assists']),avgDeath=average(source,['death','deaths']),avgSp=average(source,['specials','special']),avgPaint=average(source,['paint','paintPoint','paintPoints']);
 const totalStats='<div class="iw-total-row"><span>'+sum(source,['kill','kills'])+'<small>&lt;'+sum(source,['assist','assists'])+'&gt;k</small></span><span>'+sum(source,['death','deaths'])+' <small>d</small></span><span>'+sum(source,['specials','special'])+' <small>special</small></span><span>'+sum(source,['paint','paintPoint','paintPoints'])+' <small>point</small></span></div>';
@@ -766,7 +768,14 @@ async function ensureAnalysisHistory(kind){
  return analysisHistoryLoading[kind];
 }
 function analysisSortControl(){return '<label class="iw-analysis-sort"><span>並び順</span><select data-analysis-sort><option value="game" '+(analysisSortOrder==='game'?'selected':'')+'>ゲームの順番</option><option value="win-desc" '+(analysisSortOrder==='win-desc'?'selected':'')+'>勝率が高い順</option><option value="win-asc" '+(analysisSortOrder==='win-asc'?'selected':'')+'>勝率が低い順</option></select></label>';}
-function analysisFocusOverlay(){if(!analysisFocus)return '';const box=document.createElement('div');box.innerHTML=buildAnalysisPage(analysisFocus);const overview=box.querySelector('.iw-analysis-overview')?.outerHTML||'<div class="empty">分析データがありません</div>';return '<div class="player-detail-overlay analysis-detail-overlay"><button class="player-detail-overlay-backdrop" data-action="close-analysis-detail" aria-label="分析詳細を閉じる"></button><div class="player-detail-overlay-panel analysis-detail-panel"><div class="analysis-focus-head"><button data-action="close-analysis-detail" aria-label="戻る">'+icon('arrow_back')+'</button><b>'+fmt(analysisFocus.name)+'</b><small>'+fmt(analysisFocus.dimensionLabel)+'</small></div>'+overview+'</div></div>';}
+function analysisFocusOverlay(){
+ if(!analysisFocus)return '';
+ const box=document.createElement('div');box.innerHTML=buildAnalysisPage(analysisFocus);
+ const overview=box.querySelector('.iw-analysis-overview')?.outerHTML||'<div class="empty">分析データがありません</div>';
+ const battle=analysisMode==='battle',rows=(analysisHistory[battle?'battle':'salmon']||fullHistory[battle?'battle':'salmon']||(battle?data.battles:data.jobs)).filter(row=>analysisGroupNames(row,analysisFocus.dimension,battle).includes(analysisFocus.name));
+ const visual=analysisDimensionVisual(analysisFocus.dimension,analysisFocus.name,rows);
+ return '<div class="player-detail-overlay analysis-detail-overlay"><button class="player-detail-overlay-backdrop" data-action="close-analysis-detail" aria-label="分析詳細を閉じる"></button><div class="player-detail-overlay-panel analysis-detail-panel"><div class="analysis-focus-head"><button data-action="close-analysis-detail" aria-label="戻る">'+icon('arrow_back')+'</button>'+visual+'<b>'+fmt(analysisFocus.name)+'</b><small>'+fmt(analysisFocus.dimensionLabel)+'</small></div>'+overview+'</div></div>';
+}
 function analysisPage(){
  const kind=analysisMode==='battle'?'battle':'salmon',dimension=analysisDimension||'battleType';
  const cached=analysisHtmlCache[kind]?.[dimension];
@@ -778,7 +787,7 @@ function analysisPage(){
  const html=buildAnalysisPage();
  if(!analysisHtmlCache[kind])analysisHtmlCache[kind]={};
  analysisHtmlCache[kind][dimension]=html;
- if(db){const entries={...analysisHtmlCache[kind]};dbPut(ACCOUNT+':analysis-cache:'+kind,{version:1,entries,updatedAt:Date.now()}).catch(()=>{});}
+ if(db){const entries={...analysisHtmlCache[kind]};dbPut(ACCOUNT+':analysis-cache:'+kind,{version:2,entries,updatedAt:Date.now()}).catch(()=>{});}
  return html;
 }
 function refreshAnalysisBreakdown(){
@@ -795,7 +804,7 @@ function refreshAnalysisBreakdown(){
   html=buildAnalysisPage();
   if(!analysisHtmlCache[kind])analysisHtmlCache[kind]={};
   analysisHtmlCache[kind][dimension]=html;
-  if(db){const entries={...analysisHtmlCache[kind]};dbPut(ACCOUNT+':analysis-cache:'+kind,{version:1,entries,updatedAt:Date.now()}).catch(()=>{});}
+  if(db){const entries={...analysisHtmlCache[kind]};dbPut(ACCOUNT+':analysis-cache:'+kind,{version:2,entries,updatedAt:Date.now()}).catch(()=>{});}
  }
  const parsed=document.createElement('div');
  parsed.innerHTML=html;
