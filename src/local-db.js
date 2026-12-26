@@ -400,11 +400,31 @@ export async function cleanupStaleImportStages(db, maxAgeMs = 24 * 60 * 60 * 100
   await transactionDone(tx);
 }
 
-export async function readAllAccountRecords(db, accountId, kind) {
+export async function readAllAccountRecords(db, accountId, kind, onProgress) {
   await ensureAccountMigrated(db, accountId);
   const storeName = kind === "battle" ? "battle_records" : "salmon_records";
-  const rows = await getAccountRows(db, storeName, accountId);
-  return rows.map(row => row.value).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const total = await countAccountRows(db, storeName, accountId);
+  const tx = db.transaction(storeName, "readonly");
+  const done = transactionDone(tx);
+  const range = IDBKeyRange.only(accountId);
+  const rows = [];
+  let reported = 0;
+  await new Promise((resolve, reject) => {
+    const request = tx.objectStore(storeName).index("by_account").openCursor(range);
+    request.onerror = () => reject(request.error || new Error("indexeddb_cursor_failed"));
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) { if (typeof onProgress === "function") onProgress(rows.length, total); resolve(); return; }
+      rows.push(cursor.value.value);
+      if (typeof onProgress === "function" && (rows.length - reported >= 100 || rows.length === total)) {
+        reported = rows.length;
+        onProgress(rows.length, total);
+      }
+      cursor.continue();
+    };
+  });
+  await done;
+  return rows.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 }
 
 export async function readAccountDetailsByIds(db, accountId, kind, ids) {
