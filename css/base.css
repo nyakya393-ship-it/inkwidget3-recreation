@@ -2362,7 +2362,7 @@ body.dark #main-content .iw-analysis-overview .iw-total-row small{color:#a5a7ad!
   grid-template-columns:16px repeat(3,minmax(0,1fr))!important;
   align-items:center!important;
   justify-content:initial!important;
-  gap:7px!important;
+  gap:4px!important;
   margin:8px 0 0!important;
   padding:7px 0 0!important;
   border-top:1px solid rgba(0,0,0,.07)!important;
@@ -2394,7 +2394,7 @@ body.dark #main-content .iw-analysis-overview .iw-total-row small{color:#a5a7ad!
   min-width:0!important;
   text-align:center!important;
   white-space:nowrap!important;
-  font-size:10px!important;
+  font-size:9px!important;
   line-height:1.2!important;
   font-weight:800!important;
   color:#41444a!important;
