@@ -3002,3 +3002,66 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
   width:30px!important;height:38px!important;min-width:30px!important;min-height:38px!important;flex-basis:30px!important;
  }
 }
+
+
+/* Salmon Run danger meter: use the exact Battle score-bar silhouette. */
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar{
+ position:relative!important;
+ display:flex!important;
+ align-items:stretch!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ height:43px!important;
+ min-height:43px!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+ border:0!important;
+ border-radius:0 0 15px 15px!important;
+ background:#292e35!important;
+}
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar>i{
+ position:relative!important;
+ inset:auto!important;
+ display:block!important;
+ flex-shrink:0!important;
+ height:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+ border:0!important;
+ border-radius:0 0 0 15px!important;
+ background:#f28a24!important;
+}
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar>i[style*="width:100%"]{
+ border-bottom-right-radius:15px!important;
+}
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-value{
+ position:absolute!important;
+ z-index:3!important;
+ top:50%!important;
+ right:11px!important;
+ left:auto!important;
+ display:block!important;
+ margin:0!important;
+ padding:0!important;
+ transform:translateY(-50%)!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ color:#fff!important;
+ font-size:18px!important;
+ font-weight:950!important;
+ line-height:1!important;
+ font-variant-numeric:tabular-nums!important;
+ white-space:nowrap!important;
+ text-shadow:0 1px 3px #000!important;
+ pointer-events:none!important;
+}
+@media(max-width:390px){
+ #main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar{height:39px!important;min-height:39px!important}
+ #main-content .iw3-salmon-danger-score .iw3-salmon-danger-value{right:8px!important;font-size:15px!important}
+}
