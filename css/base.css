@@ -2151,3 +2151,7 @@ body.dark .tricolor-challenge,body.dark .tricolor-challenge b{color:#fff!importa
 .analysis-loading-spinner .material-symbols-rounded{font-size:46px;line-height:1;animation:analysis-spinner-rotate .8s linear infinite;will-change:transform}
 @keyframes analysis-spinner-rotate{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.analysis-loading-spinner .material-symbols-rounded{animation-duration:2s}}
+
+
+/* Progress indicator while loading the full history for filters. */
+.history-loading{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;color:var(--muted);text-align:center}.history-loading>.material-symbols-rounded{font-size:43px;line-height:1;animation:analysis-spinner-rotate .8s linear infinite;will-change:transform}.history-loading>b{font-size:12px;font-weight:850;color:var(--ink)}.history-loading>small{font-size:11px;font-variant-numeric:tabular-nums}@media(prefers-reduced-motion:reduce){.history-loading>.material-symbols-rounded{animation-duration:2s}}
