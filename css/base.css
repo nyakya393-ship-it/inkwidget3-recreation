@@ -2543,3 +2543,14 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .analysis-focus-head .iw-ink-color-swatch>i{width:30px;height:30px}
  #main-content .analysis-focus-head small{font-size:11px}
 }
+
+
+/* Analysis detail: content-sized panel, more comfortable edge spacing. */
+#main-content .analysis-detail-panel{height:auto;min-height:0;max-height:calc(100dvh - 28px);padding:28px 32px;}
+#main-content .analysis-focus-head{padding-left:6px;padding-right:6px;}
+#main-content .analysis-focus-head>button{margin-left:4px;flex:0 0 40px;}
+@media(max-width:520px){
+ #main-content .analysis-detail-panel{height:auto;min-height:0;max-height:calc(100dvh - 16px);padding:20px 22px;}
+ #main-content .analysis-focus-head{padding-left:4px;padding-right:4px;}
+ #main-content .analysis-focus-head>button{margin-left:3px;}
+}
