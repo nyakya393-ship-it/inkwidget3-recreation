@@ -27,7 +27,7 @@ function dateRange(x){
 }
 function settingList(nodesList){
  return nodesList.flatMap(n=>{
-  const settings=['regularMatchSetting','bankaraMatchSettings','xMatchSetting','eventMatchSetting','festMatchSettings','setting'].map(k=>n[k]).filter(Boolean);
+  const settings=['regularMatchSetting','bankaraMatchSettings','xMatchSetting','eventMatchSetting','festMatchSettings','setting'].flatMap(k=>{const v=n[k];return Array.isArray(v)?v:v?[v]:[];});
   if(settings.length)return settings.map(s=>({rotation:n,setting:s}));
   return [{rotation:n,setting:n}];
  });
