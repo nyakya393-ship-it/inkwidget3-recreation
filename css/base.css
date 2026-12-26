@@ -2138,3 +2138,8 @@ body:not(.dark) .player-equipment-special{background:#171a20}
 
 /* Keep Tricolor signal challenge count readable in dark theme. */
 body.dark .tricolor-challenge,body.dark .tricolor-challenge b{color:#fff!important}
+
+
+/* Eggstra Work displays up to five standard waves, never as EX-WAVE. */
+.iw3-salmon-wave-grid.five-waves{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;max-width:900px!important;margin-left:auto!important;margin-right:auto!important}
+.iw3-salmon-wave-grid.five-waves .iw3-salmon-wave-item{min-width:0}

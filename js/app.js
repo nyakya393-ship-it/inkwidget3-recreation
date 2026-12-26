@@ -449,8 +449,11 @@ function listSalmonPlayers(r){
 function salmonDetail(r){
  header('バイト詳細');
  const rawWaves=Array.isArray(r.waves)?r.waves:[];
- const jobType=String(r.type||r.jobType||r.mode||'');
- const specialJob=!!(r.isBigRun||r.isTeamContest)||/BIG[_\s-]*RUN|BIGRUN|TEAM[_\s-]*CONTEST|ビッグラン|バチコン|バイトチームコンテスト/i.test(jobType+' '+String(r.eventType||''));
+ const jobType=String(r.type||r.jobType||r.mode||r.rule||'');
+ const jobTypeText=jobType+' '+String(r.eventType||'')+' '+String(r.eventName||'');
+ const isTeamContest=!!r.isTeamContest||/TEAM[_\s-]*CONTEST|TEAMCONTEST|バチコン|バイトチームコンテスト/i.test(jobTypeText);
+ const isBigRun=!!r.isBigRun||/BIG[_\\s-]*RUN|BIGRUN|ビッグラン/i.test(jobTypeText);
+ const specialJob=isBigRun||isTeamContest;
  const waves=rawWaves.slice(0,specialJob?5:4);
  const success=/成功|クリア|clear|success/i.test(String(r.result||''));
  const failure=/失敗|failed|failure|lose|敗北/i.test(String(r.result||''));
@@ -502,7 +505,7 @@ function salmonDetail(r){
   const tide=first(w,['tide','waterLevel','water_level']);
   const waveEggs=num(w.gold,w.goldEggs,w.goldenEggs,w.deliveredEggs);
   const special=first(w,['special','specialWave','special_wave','eventWave','event_wave']);
-  const isEx=!!(w.isExWave||w.waveType==='EX');
+  const isEx=!isTeamContest&&!!(w.isExWave||String(w.waveType||'').toUpperCase()==='EX'||String(w.waveType||'').toUpperCase()==='EX_WAVE');
   const cleared=!!(w.cleared||w.isClear||w.success||w.clear)||(quota!==null&&delivered!==null&&delivered>=quota);
   const extra=first(w,['event','eventName','specialWave','special_wave','eventWave']);
   const waveBody=isEx
@@ -560,7 +563,7 @@ function salmonDetail(r){
  const previousId=r.previousHistoryDetailId||null,nextId=r.nextHistoryDetailId||null;
  return '<div class="detail-toolbar iw3-battle-toolbar"><button class="back-button" data-action="back" aria-label="戻る" title="戻る">'+icon('arrow_back')+'</button><b>'+fmt(dateText||'バイト詳細')+'</b><div><button class="mini-icon" data-action="salmon-prev" '+(!previousId?'disabled':'')+' aria-label="前のバイト">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="salmon-next" '+(!nextId?'disabled':'')+' aria-label="次のバイト">'+icon('chevron_right')+'</button></div></div>'+
   hero+summary+
-  '<div class="iw3-salmon-section-heading">WAVE情報</div><div class="iw3-salmon-wave-grid '+(waves.length>=4?'has-ex-wave':waves.length===3?'three-waves':waves.length===2?'two-waves':'one-wave')+'">'+(waveCards||'<div class="empty">WAVE情報がありません</div>')+'</div>'+
+  '<div class="iw3-salmon-section-heading">WAVE情報</div><div class="iw3-salmon-wave-grid '+(isTeamContest?'is-team-contest five-waves':waves.some((w)=>!!w.isExWave)?'has-ex-wave':waves.length===3?'three-waves':waves.length===2?'two-waves':'one-wave')+'">'+(waveCards||'<div class="empty">WAVE情報がありません</div>')+'</div>'+
   '<div class="iw3-salmon-section-heading">プレイヤー情報</div><section class="iw3-salmon-player-list">'+(players.length?players.map(playerRow).join(''):'<div class="empty">プレイヤー情報がありません</div>')+'</section>'+bossSection;
 }
 function avg(rows,k){const a=rows.map(x=>x[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);return a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'—';}
