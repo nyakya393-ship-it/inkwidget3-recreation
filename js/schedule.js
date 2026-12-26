@@ -10,14 +10,21 @@ function localeText(value){
  const root=unwrap(scheduleState.locale)||{},dict=root.data||root.locale||root;
  const resolve=id=>{
   if(!id||typeof id!=='string')return '';
-  const found=dict[id]??dict[id.replace(/^VsRule-/,'')];
-  if(typeof found==='string')return found;
-  if(found&&typeof found==='object')return found.name||found.text||found.label||'';
+  const keys=[id,id.replace(/^(VsRule|VsStage|Stage)-/,'')];
+  for(const key of keys){
+   const found=dict[key];
+   if(typeof found==='string')return found;
+   if(found&&typeof found==='object'){
+    const label=found.name||found.text||found.label||found.localizedName;
+    if(typeof label==='string'&&label)return label;
+   }
+  }
   return '';
  };
  if(typeof value==='string')return resolve(value)||value;
- const id=value.id??value.__splatoon3ink_id??value.key;
- return resolve(id)||value.name||value.text||value.label||'';
+ const candidates=[value.id,value.__splatoon3ink_id,value.key,value.name,value.text,value.label];
+ for(const candidate of candidates){const localized=typeof candidate==='string'?resolve(candidate):'';if(localized)return localized;}
+ return value.name||value.text||value.label||'';
 }
 function normalizedRule(value){
  const localized=localeText(value);
@@ -34,6 +41,16 @@ function normalizedRule(value){
  return raw.replace(/^VsRule-/,'').replace(/^RULE_/,'')||'';
 }
 function imageOf(x){return x?.image?.url||x?.image?.src||x?.imageUrl||x?.image_url||x?.thumbnail?.url||x?.url||''}
+function stageName(stage){
+ const candidates=[stage?.name,stage?.id,stage?.__splatoon3ink_id,stage?.key];
+ for(const candidate of candidates){
+  if(typeof candidate==='string'&&candidate){
+   const localized=localeText(candidate);
+   if(localized&&localized!==candidate)return localized;
+  }
+ }
+ return localeText(stage)||'ステージ';
+}
 function dateRange(x){
  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||'');
  if(!Number.isFinite(a)||!Number.isFinite(b))return '';
@@ -44,10 +61,10 @@ function formatDate(value){
  const d=value?new Date(value):null;
  return d&&!Number.isNaN(d.getTime())?new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'';
 }
-function settingList(list){
+function settingList(list,allowFallback=true){
  return list.flatMap(n=>{
   const settings=['regularMatchSetting','bankaraMatchSettings','xMatchSetting','eventMatchSetting','festMatchSettings','setting'].flatMap(k=>{const v=n[k];return Array.isArray(v)?v:v?[v]:[];});
-  return (settings.length?settings:[n]).map(setting=>({rotation:n,setting}));
+  return (settings.length?settings:(allowFallback?[n]:[])).filter(Boolean).map(setting=>({rotation:n,setting}));
  });
 }
 function battleSchedules(root){
@@ -58,10 +75,10 @@ function battleSchedules(root){
   ['event',nodes(d.eventSchedules)],
   ['fest',nodes(d.festSchedules)]
  ],all=[];
- for(const [source,list] of groups)for(const entry of settingList(list)){
+ for(const [source,list] of groups)for(const entry of settingList(list,source!=='fest')){
   const n=entry.rotation,s=entry.setting||{},mode=String(s.bankaraMode||s.festMode||s.mode||'').toUpperCase();
   let category=source,label='';
-  if(source==='regular'){category='regular';label='ナワバリバトル';}
+  if(source==='regular'){category='regular';label='レギュラーマッチ';}
   else if(source==='bankara'){category=mode.includes('CHALLENGE')?'bankara-challenge':'bankara-open';label=category==='bankara-challenge'?'バンカラマッチ（チャレンジ）':'バンカラマッチ（オープン）';}
   else if(source==='xmatch'){category='xmatch';label='Xマッチ';}
   else if(source==='event'){category='event';label='イベントマッチ';}
@@ -95,7 +112,7 @@ const SALMON_CATEGORIES=[
 ];
 function stageThumbs(x){
  const stages=(arr(x?.stages).length?arr(x.stages):(x?.coopStage?[x.coopStage]:[])).slice(0,2);
- return stages.map(s=>'<div class="schedule-home-stage">'+(imageOf(s)?'<img src="'+esc(imageOf(s))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<b>'+esc(localeText(s)||s?.name||'ステージ')+'</b></div>').join('');
+ return stages.map(s=>'<div class="schedule-home-stage">'+(imageOf(s)?'<img src="'+esc(imageOf(s))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<b>'+esc(stageName(s))+'</b></div>').join('');
 }
 function ruleIcon(rule){
  const v=String(rule||'');
@@ -158,7 +175,7 @@ export function renderScheduleList(category){
 export function renderGearDetail(g){
  const title=document.getElementById('page-title');if(title)title.textContent='ゲソタウン';
  const endText=formatDate(g.saleEndTime),startText=formatDate(g.saleStartTime),brand=localeText(g.brand)||'—',price=g.price,brandImage=imageOf(g.brand);
- return '<div class="gear-detail"><button class="gear-back-button" data-action="schedule-back"><span class="material-symbols-rounded">arrow_back</span>スケジュールに戻る</button><div class="gear-detail-hero">'+(gearImage(g)?'<img class="gear-detail-image" src="'+esc(gearImage(g))+'" alt="">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<div class="gear-detail-hero-slots">'+slots(slotCount(g),true)+'</div></div><div class="gear-detail-content"><h2 class="gear-detail-title">'+esc(gearName(g))+'</h2><p class="gear-detail-period">販売期間：'+(startText?esc(startText)+' ～ ':'～ ')+(endText?esc(endText):'—')+'</p><div class="gear-detail-brand"><span>ブランド</span><div>'+(brandImage?'<img src="'+esc(brandImage)+'" alt="">':'')+'<b>'+esc(brand)+'</b></div></div><section class="gear-power-panel"><span>メインギアパワー</span><b>'+esc(primaryPower(g))+'</b></section>'+(g.ownedGear?'<section class="gear-owned"><b>同じギアを所有しています</b></section>':'')+(g.isAlreadyOrdered!==undefined?'<div class="gear-detail-row"><b>注文状況</b><span>'+(g.isAlreadyOrdered?'注文済み':'未注文')+'</span></div>':'')+'</div><div class="gear-detail-footer">'+(price!==undefined?'<strong>'+esc(price)+' <small>G</small></strong>':'<strong>価格情報なし</strong>')+'<button type="button" disabled aria-disabled="true">注文する</button></div><p class="schedule-credit">商品情報：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
+ return '<div class="gear-detail"><button class="gear-back-button" data-action="schedule-back"><span class="material-symbols-rounded">arrow_back</span>スケジュールに戻る</button><div class="gear-detail-hero">'+(gearImage(g)?'<img class="gear-detail-image" src="'+esc(gearImage(g))+'" alt="">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<div class="gear-detail-hero-slots">'+slots(slotCount(g),true)+'</div></div><div class="gear-detail-content"><h2 class="gear-detail-title">'+esc(gearName(g))+'</h2><p class="gear-detail-period">販売期間：'+(startText?esc(startText)+' ～ ':'～ ')+(endText?esc(endText):'—')+'</p><div class="gear-detail-brand"><span>ブランド</span><div>'+(brandImage?'<img src="'+esc(brandImage)+'" alt="">':'')+'<b>'+esc(brand)+'</b></div></div><section class="gear-power-panel"><span>メインギアパワー</span><b>'+esc(primaryPower(g))+'</b></section>'+(g.ownedGear?'<section class="gear-owned"><b>同じギアを所有しています</b><div class="gear-owned-content">'+(typeof g.ownedGear==='object'&&gearImage(g.ownedGear)?'<img src="'+esc(gearImage(g.ownedGear))+'" alt="">':'')+slots(typeof g.ownedGear==='object'?slotCount(g.ownedGear):slotCount(g),true)+'</div></section>':'')+(g.isAlreadyOrdered!==undefined?'<div class="gear-detail-row"><b>注文状況</b><span>'+(g.isAlreadyOrdered?'注文済み':'未注文')+'</span></div>':'')+'</div><div class="gear-detail-footer">'+(price!==undefined?'<strong>'+esc(price)+' <small>G</small></strong>':'<strong>価格情報なし</strong>')+'<button type="button" disabled aria-disabled="true">注文する</button></div><p class="schedule-credit">商品情報：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
 }
 export function handleScheduleClick(action,target,callbacks){
  if(action==='open-schedule-list'){callbacks.setScheduleList(target.closest('[data-schedule-category]')?.dataset.scheduleCategory);return true;}
