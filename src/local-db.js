@@ -98,7 +98,7 @@ async function getAccountRows(db, storeName, accountId) {
   return rows || [];
 }
 
-async function getAccountRowsPage(db, storeName, accountId, offset = 0, limit = 100) {
+async function getAccountRowsPage(db, storeName, accountId, offset = 0, limit = 100, order = "newest") {
   const tx = db.transaction(storeName, "readonly");
   const done = transactionDone(tx);
   const index = tx.objectStore(storeName).index("by_account_date");
@@ -106,7 +106,7 @@ async function getAccountRowsPage(db, storeName, accountId, offset = 0, limit = 
   const rows = [];
   let skipped = 0;
   await new Promise((resolve, reject) => {
-    const request = index.openCursor(range, "prev");
+    const request = index.openCursor(range, order === "oldest" ? "next" : "prev");
     request.onerror = () => reject(request.error || new Error("indexeddb_cursor_failed"));
     request.onsuccess = () => {
       const cursor = request.result;
@@ -130,10 +130,10 @@ async function getAccountDetailsForIds(db, storeName, accountId, ids) {
   return Object.fromEntries(pairs.filter(Boolean).map(row => [row.id, row.value]));
 }
 
-async function readAccountPage(db, accountId, dataset, offset, limit) {
+async function readAccountPage(db, accountId, dataset, offset, limit, order = "newest") {
   const storeName = dataset === "battle" ? "battle_records" : "salmon_records";
   const detailStore = dataset === "battle" ? "battle_details" : "salmon_details";
-  const rows = await getAccountRowsPage(db, storeName, accountId, offset, limit);
+  const rows = await getAccountRowsPage(db, storeName, accountId, offset, limit, order);
   const details = await getAccountDetailsForIds(db, detailStore, accountId, rows.map(row => row.id));
   const total = await countAccountRows(db, storeName, accountId);
   return { rows: rows.map(row => row.value), details, hasMore: offset + rows.length < total, total };
@@ -255,8 +255,8 @@ export async function readAccountData(db, accountId, options = {}) {
   ]);
   if (Number.isFinite(options.limit) && options.limit > 0) {
     const [battlePage, salmonPage] = await Promise.all([
-      readAccountPage(db, accountId, "battle", 0, options.limit),
-      readAccountPage(db, accountId, "salmon", 0, options.limit)
+      readAccountPage(db, accountId, "battle", 0, options.limit, options.battleOrder || "newest"),
+      readAccountPage(db, accountId, "salmon", 0, options.limit, options.salmonOrder || "newest")
     ]);
     return {
       profile: profile ?? null,
@@ -288,9 +288,9 @@ export async function readAccountData(db, accountId, options = {}) {
   };
 }
 
-export async function readAccountDataPage(db, accountId, kind, offset, limit = 100) {
+export async function readAccountDataPage(db, accountId, kind, offset, limit = 100, options = {}) {
   await ensureAccountMigrated(db, accountId);
-  return readAccountPage(db, accountId, kind, offset, limit);
+  return readAccountPage(db, accountId, kind, offset, limit, options.order || "newest");
 }
 
 export async function writeAccountData(db, accountId, nextData, previousData, options = {}) {
