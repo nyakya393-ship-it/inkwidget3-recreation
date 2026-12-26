@@ -6,15 +6,22 @@ const unwrap=x=>x?.data??x;
 const arr=x=>Array.isArray(x)?x:[];
 const nodes=x=>arr(x?.nodes);
 function localeText(value){
- if(!value)return '';
- if(typeof value==='string')return value;
- const id=value.id??value.__splatoon3ink_id;
- const dict=unwrap(scheduleState.locale)||{};
- if(id&&dict[id])return typeof dict[id]==='string'?dict[id]:(dict[id].name||dict[id].text||'');
- return value.name||value.text||'';
+ if(value==null)return '';
+ const root=unwrap(scheduleState.locale)||{},dict=root.data||root.locale||root;
+ const resolve=id=>{
+  if(!id||typeof id!=='string')return '';
+  const found=dict[id]??dict[id.replace(/^VsRule-/,'')];
+  if(typeof found==='string')return found;
+  if(found&&typeof found==='object')return found.name||found.text||found.label||'';
+  return '';
+ };
+ if(typeof value==='string')return resolve(value)||value;
+ const id=value.id??value.__splatoon3ink_id??value.key;
+ return resolve(id)||value.name||value.text||value.label||'';
 }
 function normalizedRule(value){
- const raw=String(localeText(value)||value||'').trim(),v=raw.toUpperCase().replace(/[ _-]/g,'');
+ const localized=localeText(value);
+ const raw=String(localized||value||'').trim(),v=raw.toUpperCase().replace(/[ _-]/g,'');
  const rules=[
   [/TURFWAR|ナワバリ/,'ナワバリバトル'],
   [/SPLATZONES|ガチエリア|エリア/,'ガチエリア'],
@@ -26,7 +33,7 @@ function normalizedRule(value){
  for(const [pattern,label] of rules)if(pattern.test(v))return label;
  return raw.replace(/^VsRule-/,'').replace(/^RULE_/,'')||'';
 }
-function imageOf(x){return x?.image?.url||x?.imageUrl||x?.image_url||x?.url||''}
+function imageOf(x){return x?.image?.url||x?.image?.src||x?.imageUrl||x?.image_url||x?.thumbnail?.url||x?.url||''}
 function dateRange(x){
  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||'');
  if(!Number.isFinite(a)||!Number.isFinite(b))return '';
@@ -59,7 +66,7 @@ function battleSchedules(root){
   else if(source==='xmatch'){category='xmatch';label='Xマッチ';}
   else if(source==='event'){category='event';label='イベントマッチ';}
   else{category=mode.includes('TRICOLOR')?'fest-tricolor':'fest';label=category==='fest-tricolor'?'フェスマッチ（トリカラ）':'フェスマッチ';}
-  all.push({category,label,startTime:n.startTime,endTime:n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages),weapons:arr(s.weapons),raw:s});
+  all.push({category,label,startTime:n.startTime,endTime:n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),raw:s});
  }
  return all.filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now()).sort((a,b)=>Date.parse(a.startTime||0)-Date.parse(b.startTime||0));
 }
@@ -78,7 +85,8 @@ const BATTLE_CATEGORIES=[
  ['bankara-challenge','バンカラマッチ（チャレンジ）','military_tech'],
  ['xmatch','Xマッチ','workspace_premium'],
  ['event','イベントマッチ','celebration'],
- ['fest','フェスマッチ','festival'],\n ['fest-tricolor','フェスマッチ（トリカラ）','sports_kabaddi']
+ ['fest','フェスマッチ','festival'],
+ ['fest-tricolor','フェスマッチ（トリカラ）','sports_kabaddi']
 ];
 const SALMON_CATEGORIES=[
  ['salmon-regular','バイト','set_meal'],
@@ -87,7 +95,7 @@ const SALMON_CATEGORIES=[
 ];
 function stageThumbs(x){
  const stages=(arr(x?.stages).length?arr(x.stages):(x?.coopStage?[x.coopStage]:[])).slice(0,2);
- return stages.map(s=>'<div class="schedule-home-stage">'+(imageOf(s)?'<img src="'+esc(imageOf(s))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<b>'+esc(localeText(s)||'ステージ')+'</b></div>').join('');
+ return stages.map(s=>'<div class="schedule-home-stage">'+(imageOf(s)?'<img src="'+esc(imageOf(s))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<b>'+esc(localeText(s)||s?.name||'ステージ')+'</b></div>').join('');
 }
 function homeScheduleCard(category,label,iconName,item,kind='battle'){
  const rule=item?.rule||'';
