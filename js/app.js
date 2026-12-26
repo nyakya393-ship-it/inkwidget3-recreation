@@ -647,7 +647,7 @@ function salmonDetail(r){
   '<div class="iw3-battle-stage-visual">'+(stageImage?image(stageImage,'iw3-battle-stage-image'):'')+'<div class="iw3-battle-stage-shade"></div><div class="iw3-battle-stage-name '+(hazard!==null?'has-score':'')+'">'+fmt(stageName)+'</div>'+
   (Array.isArray(r.supplyWeapons)&&r.supplyWeapons.length?'<div class="iw3-salmon-supplied-weapons">'+r.supplyWeapons.slice(0,4).map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<b>'+fmt(label(x))+'</b>').join('')+'</div>':'')+
 
-  (hazard!==null?'<div class="iw3-battle-stage-score iw3-salmon-danger-score"><div class="iw3-battle-score-bar iw3-salmon-danger-bar"><i style="flex:0 0 '+hazardWidth+'% !important;background:#f28a24"></i><b class="iw3-salmon-danger-value">'+hazardText+'%</b></div></div>':'')+
+  (hazard!==null?'<div class="iw3-battle-stage-score iw3-salmon-danger-score"><div class="iw3-battle-score-bar iw3-salmon-danger-bar"><i style="width:'+hazardWidth+'% !important;background:#f28a24"></i><b class="iw3-salmon-danger-value">'+hazardText+'%</b></div></div>':'')+
   '</div></section></section>';
  const navigationIds=Array.isArray(detail.navigationIds)?detail.navigationIds.map(String):null;
  const navigationIndex=navigationIds?navigationIds.indexOf(String(r.id)):-1;
