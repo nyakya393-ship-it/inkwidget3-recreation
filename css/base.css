@@ -2178,3 +2178,48 @@ body.dark .iw-heat-cell.level-4{background:#ed3989}
 
 /* Award analysis cards follow the reference medal treatment. */
 #main-content .iw-award-breakdown-card .iw-award-icon{color:#e6b82e!important}
+
+
+/* Analysis outcome graph: WIN / DRAW / LOSE, matching the InkWidget reference. */
+#main-content .iw-analysis-overview .iw-winloss-bar,
+#main-content .iw-breakdown-card .iw-winloss-bar{display:flex!important;overflow:hidden!important;border-radius:4px!important;gap:0!important;min-height:12px!important;background:var(--soft)!important}
+#main-content .iw-analysis-overview .iw-winloss-bar>i,
+#main-content .iw-breakdown-card .iw-winloss-bar>i{display:block!important;flex:0 0 auto!important;min-width:0!important;height:100%!important;min-height:12px!important;border-radius:0!important}
+#main-content .iw-analysis-overview .iw-winloss-bar .win-segment,
+#main-content .iw-breakdown-card .iw-winloss-bar .win-segment{background:#ed3989!important}
+#main-content .iw-analysis-overview .iw-winloss-bar .draw-segment,
+#main-content .iw-breakdown-card .iw-winloss-bar .draw-segment{background:#9da3ad!important}
+#main-content .iw-analysis-overview .iw-winloss-bar .lose-segment,
+#main-content .iw-breakdown-card .iw-winloss-bar .lose-segment{background:#32b9e8!important}
+#main-content .iw-overview-label,
+#main-content .iw-overview-result .iw-winloss-label{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;align-items:center!important}
+#main-content .iw-overview-label b:first-child,
+#main-content .iw-overview-result .iw-winloss-label b:first-child{color:#ed3989!important;text-align:left!important}
+#main-content .iw-overview-label b:nth-child(2),
+#main-content .iw-overview-result .iw-winloss-label b:nth-child(2){color:#9299a3!important;text-align:center!important}
+#main-content .iw-overview-label b:last-child,
+#main-content .iw-overview-result .iw-winloss-label b:last-child{color:#32b9e8!important;text-align:right!important}
+#main-content .iw-breakdown-win .iw-winloss-label{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;align-items:center!important}
+#main-content .iw-breakdown-win .iw-winloss-label b:nth-child(2){text-align:center!important;color:#9299a3!important}
+#main-content .iw-breakdown-win .iw-winloss-label b:last-child{text-align:right!important;color:#32b9e8!important}
+#main-content .iw-breakdown-win .iw-winloss-label b:first-child{color:#ed3989!important}
+#main-content .iw-analysis-overview .iw-overview-rate{gap:14px!important}
+#main-content .iw-analysis-overview .analysis-overview-head{align-items:center!important}
+#main-content .iw-analysis-overview .iw-summary-score,
+#main-content .iw-analysis-overview .iw-total-score{margin-top:12px!important}
+#main-content .iw-analysis-overview .iw-average{padding:11px!important}
+#main-content .iw-analysis-overview .iw-average-main{gap:8px!important;flex-wrap:wrap!important}
+#main-content .iw-analysis-overview .iw-average-sub{gap:9px!important;flex-wrap:wrap!important}
+#main-content .iw-dimension-tabs{display:flex!important;gap:5px!important;overflow-x:auto!important;scrollbar-width:none!important;padding:5px 0 9px!important}
+#main-content .iw-dimension-tabs button{flex:0 0 auto!important;white-space:nowrap!important}
+#main-content .iw-breakdown-card{border-radius:10px!important;overflow:hidden!important}
+#main-content .iw-breakdown-heading{gap:8px!important}
+#main-content .iw-breakdown-heading>b{min-width:0!important;overflow-wrap:anywhere!important}
+#main-content .iw-breakdown-content{gap:10px!important}
+@media(max-width:480px){
+ #main-content .iw-analysis-overview .iw-overview-rate{gap:10px!important}
+ #main-content .iw-analysis-overview .iw-average-main{gap:6px!important}
+ #main-content .iw-breakdown-content{grid-template-columns:1fr!important}
+}
+body.dark #main-content .iw-analysis-overview .iw-winloss-bar,
+body.dark #main-content .iw-breakdown-card .iw-winloss-bar{background:#3b3d43!important}
