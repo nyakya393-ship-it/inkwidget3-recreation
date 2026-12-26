@@ -29,7 +29,8 @@ export function isBattleDetailIncomplete(item){
  const missingPlayers=players.length<8||players.some(player=>!String(player?.name||"").trim());
  // A null kill count is a reliable sign that the player result payload was truncated;
  // other optional stats may legitimately be absent in SplatNet responses.
- const missingPlayerStats=players.some(player=>player?.kill===null||player?.kill===undefined||player?.kill==="");
+ const selfPlayer=players.find(player=>player?.isMyself===true);
+ const missingPlayerStats=!!selfPlayer&&(selfPlayer.kill===null||selfPlayer.kill===undefined||selfPlayer.kill==="");
  const missingMatchInfo=!String(item.stage||"").trim()||!String(item.rule||"").trim();
  const festival=/^FEST(?:_|$)/i.test(String(item.mode||""));
  const missingFestivalFaction=festival&&players.some(player=>!String(player?.faction||"").trim());
