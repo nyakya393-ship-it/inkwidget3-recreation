@@ -2175,3 +2175,6 @@ body.dark .iw-heat-cell.level-4{background:#ed3989}
 .iw-analysis-overview .iw-average{background:var(--soft);border-radius:9px}
 .iw-analysis-overview .iw-dimension-tabs{scrollbar-width:none}
 @media(max-width:390px){.iw-heatmap-wrap{padding-left:22px}.iw-heatmap-grid{gap:1px}.iw-heat-months{gap:1px}.iw-heat-cell{border-radius:1px}}
+
+/* Award analysis cards follow the reference medal treatment. */
+#main-content .iw-award-breakdown-card .iw-award-icon{color:#e6b82e!important}
