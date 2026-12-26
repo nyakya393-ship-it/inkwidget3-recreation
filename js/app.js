@@ -1072,7 +1072,7 @@ async function syncGameData(silent=false,mode='new'){
    if(fullHistory.salmon)fullHistory.salmon=hydratedJobs.rows;
    if(!await saveAll(beforeHydration)){data=beforeHydration;throw Error('local_save_failed');}
   }
-  updateSyncProgress(20,'履歴を保存しました','不足している記録の詳細だけを取得しています');
+  updateSyncProgress(20,'履歴を保存しました',initialMode?'初回同期では詳細データの再取得を行いません':'不足している記録の詳細だけを取得しています');
   const battleQueue=[...new Map(data.battles.filter(item=>!initialMode&&needsBattleDetail(item)&&item?.id&&(repairMode||newBattleIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
   const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
@@ -1155,7 +1155,7 @@ async function syncGameData(silent=false,mode='new'){
   const battleErrors=uniqueErrors(data.battles),coopErrors=uniqueErrors(data.jobs);
   const queryStatus=initial.partial?.queryStatus||{};
   const failedQueries=Object.values(queryStatus).filter(x=>x==='rejected').length;
-  const hasFailures=failedHistoryQueries>0||detailFailures>0||incomplete>0||battleHistoryContinuation||coopHistoryContinuation||!data.profile?.name||queryStatus.home==='rejected'||queryStatus.friends==='rejected';
+  const hasFailures=failedHistoryQueries>0||detailFailures>0||(!initialMode&&incomplete>0)||battleHistoryContinuation||coopHistoryContinuation||!data.profile?.name||queryStatus.home==='rejected'||queryStatus.friends==='rejected';
   syncAudit={status:hasFailures?'partial':'complete',profile:!!data.profile?.name,profileFresh:queryStatus.home==='fulfilled'&&!!initial.data.profile?.name,friends:Array.isArray(data.friends)?data.friends.length:0,friendsFresh:queryStatus.friends==='fulfilled'||initial.partial?.homeFriendFallback===true,battles:battleCounts,jobs:coopCounts,queries:queryStatus,battleErrors,coopErrors,failedQueryNames:Array.isArray(initial.partial?.failedQueryNames)?initial.partial.failedQueryNames:[],detailAttempts:{battle:battleDetailsFetched,coop:coopDetailsFetched},updatedAt:new Date().toLocaleString('ja-JP'),error:failedQueries?'履歴取得クエリ '+failedQueries+'件が失敗':(detailFailures?'詳細取得に失敗した記録があります':'')};
   try{if(db)await dbPut(ACCOUNT+':__sync_audit__',syncAudit);else localStorage.setItem(ACCOUNT+':__sync_audit__',JSON.stringify(syncAudit));}catch{}
   const previousBattleIds=new Set((Array.isArray(previous.battles)?previous.battles:[]).map(item=>String(item?.id||'')));
@@ -1167,13 +1167,13 @@ async function syncGameData(silent=false,mode='new'){
   syncAudit.newBattles=newlyFetchedBattles;syncAudit.newJobs=newlyFetchedJobs;
   try{if(db)await dbPut(ACCOUNT+':__sync_audit__',syncAudit);else localStorage.setItem(ACCOUNT+':__sync_audit__',JSON.stringify(syncAudit));}catch{}
   renderPreservingViewport();
-  const fetchedSummary=repairMode?'修復モード：欠損詳細を確認・取得':'今回新規取得：バトル '+newlyFetchedBattles+'件・サーモンラン '+newlyFetchedJobs+'件';
+  const fetchedSummary=repairMode?'修復モード：欠損詳細を確認・取得':initialMode?'初回同期：新しい履歴を保存（詳細の修復は設定から実行）':'今回新規取得：バトル '+newlyFetchedBattles+'件・サーモンラン '+newlyFetchedJobs+'件';
   const savedSummary='保存合計：バトル '+data.battles.length+'件・サーモンラン '+data.jobs.length+'件';
   const finalTitle=hasFailures?'同期は一部未完了です':'同期が完了しました';
-  updateSyncProgress(hasFailures?98:100,finalTitle,fetchedSummary+' ／ '+savedSummary+' ／ 詳細完了：バトル '+battleCounts.complete+'/'+battleCounts.total+'・サーモンラン '+coopCounts.complete+'/'+coopCounts.total);
+  updateSyncProgress(hasFailures?98:100,finalTitle,fetchedSummary+' ／ '+savedSummary+(initialMode?'':' ／ 詳細完了：バトル '+battleCounts.complete+'/'+battleCounts.total+'・サーモンラン '+coopCounts.complete+'/'+coopCounts.total));
   if(!silent){
    const sourceCounts=initial.partial?.battleSourceCounts||{},sourceLabels={latest:'全体',regular:'ナワバリ',bankara:'バンカラ',xmatch:'Xマッチ',event:'イベント',private:'プライベート'},sourceSummary=Object.entries(sourceLabels).filter(([key])=>sourceCounts[key]!==undefined).map(([key,label])=>label+' '+sourceCounts[key]).join(' / ');
-   toast((hasFailures?'同期一部未完了：':'同期完了：')+fetchedSummary+'（'+savedSummary+'）'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
+   toast((hasFailures?'同期一部未完了：':'同期完了：')+fetchedSummary+'（'+savedSummary+'）'+(sourceSummary?'（取得元：'+sourceSummary+'）':'')+(incomplete&&!initialMode?'（詳細未取得 '+incomplete+'件）':'')+((battleHistoryContinuation||coopHistoryContinuation)?'（取得上限に達した履歴は次回同期で続きから取得）':'')+((stopBattleDetails||stopCoopDetails)?'（一部の取得に失敗。未取得分は次回同期で再試行）':'')+(failedHistoryQueries?'（履歴取得に失敗した項目 '+failedHistoryQueries+'件）':''));
    if(detailFailures||incomplete)toast('詳細を取得できなかった記録は、次回の更新時にも再取得します。');
   }
   return !hasFailures;
