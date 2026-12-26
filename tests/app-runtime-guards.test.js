@@ -14,3 +14,14 @@ test("the app uses the collection helper for multi-element queries", async () =>
   assert.match(app, /\$\$\('\.tab-button'\)\.forEach\(/);
   assert.doesNotMatch(app, /(?<!\$)\$\([^;\n]*?\)\.(?:forEach|map|filter|reduce)\s*\(/);
 });
+
+test("Salmon Run history rows map their stored detail payload before rendering", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.match(app, /function recordRow\(r,k\)\{\s*if\(k==='salmon'\)r=resolveStoredDetail\('salmon',r\);/);
+});
+
+test("initial and normal sync only request details for newly fetched records", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.match(app, /data\.jobs\.filter\(item=>needsCoopDetail\(item\)&&item\?\.id&&\(repairMode\|\|newJobIds\.has\(String\(item\.id\)\)\)\)/);
+  assert.doesNotMatch(app, /data\.jobs\.filter\(item=>!initialMode&&needsCoopDetail/);
+});

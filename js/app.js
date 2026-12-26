@@ -248,6 +248,7 @@ function analysisDimensionVisual(dimension,name,rows){
  return '<span class="iw-analysis-category-image"><span class="material-symbols-rounded">'+fallback+'</span></span>';
 }
 function recordRow(r,k){
+ if(k==='salmon')r=resolveStoredDetail('salmon',r);
  const result=String(r.result||'');
  const win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
  const resultLabel=win?'WIN!':lose?'LOSE...':draw?'DRAW':result||'—';
@@ -1073,8 +1074,8 @@ async function syncGameData(silent=false,mode='new'){
    if(fullHistory.salmon)fullHistory.salmon=hydratedJobs.rows;
    if(!await saveAll(beforeHydration)){data=beforeHydration;throw Error('local_save_failed');}
   }
-  updateSyncProgress(20,'履歴を保存しました',initialMode?'初回同期では詳細データの再取得を行いません':'不足している記録の詳細だけを取得しています');
-  const battleQueue=[...new Map(data.battles.filter(item=>!initialMode&&needsBattleDetail(item)&&item?.id&&(repairMode||newBattleIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  updateSyncProgress(20,'履歴を保存しました',initialMode?'初回取得した新しい履歴の詳細を取得しています':'今回追加された履歴の詳細を取得しています');
+  const battleQueue=[...new Map(data.battles.filter(item=>needsBattleDetail(item)&&item?.id&&(repairMode||newBattleIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
   const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
   while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopBattleDetails){
@@ -1113,7 +1114,7 @@ async function syncGameData(silent=false,mode='new'){
   }
   const battleHistoryContinuation=battleQueue.length>0;
   // Salmon Run details are processed independently; one battle failure must not skip them.
-  const coopQueue=[...new Map(data.jobs.filter(item=>!initialMode&&needsCoopDetail(item)&&item?.id&&(repairMode||newJobIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
+  const coopQueue=[...new Map(data.jobs.filter(item=>needsCoopDetail(item)&&item?.id&&(repairMode||newJobIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedCoopIds=new Set(coopQueue.map(item=>String(item.id)));
   const knownCoopIds=new Set(data.jobs.map(item=>String(item.id)));
   while(coopQueue.length&&coopDetailsFetched<MAX_COOP_DETAILS_PER_SYNC&&!stopCoopDetails){
