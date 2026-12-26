@@ -1039,14 +1039,24 @@ async function syncGameData(silent=false,mode='new'){
   const repairMode=mode==='repair';
   const initialMode=mode==='initial';
   const previous=data;
+  let knownBattleIdsBeforeSync=new Set((Array.isArray(previous.battles)?previous.battles:[]).map(item=>String(item?.id||'')));
+  let knownJobIdsBeforeSync=new Set((Array.isArray(previous.jobs)?previous.jobs:[]).map(item=>String(item?.id||'')));
+  if(!repairMode&&db){
+   const [storedBattleRows,storedJobRows]=await Promise.all([
+    readAllAccountRecords(db,ACCOUNT,'battle'),
+    readAllAccountRecords(db,ACCOUNT,'salmon')
+   ]);
+   knownBattleIdsBeforeSync=new Set(storedBattleRows.map(item=>String(item?.id||'')));
+   knownJobIdsBeforeSync=new Set(storedJobRows.map(item=>String(item?.id||'')));
+  }
   let initial={data:{profile:previous.profile,friends:previous.friends,battles:[],jobs:[]},partial:{}};
   let newBattleIds=new Set(),newJobIds=new Set();
   if(!repairMode){
    updateSyncProgress(8,'新規データを同期しています','バトル・サーモンランの新しい履歴を取得しています');
    initial=await send({phase:'start'});
    if(!initial.data)throw Error('sync_data_missing');
-   newBattleIds=new Set((Array.isArray(initial.data.battles)?initial.data.battles:[]).filter(item=>item?.id&&!previous.battles.some(old=>String(old?.id)===String(item.id))).map(item=>String(item.id)));
-   newJobIds=new Set((Array.isArray(initial.data.jobs)?initial.data.jobs:[]).filter(item=>item?.id&&!previous.jobs.some(old=>String(old?.id)===String(item.id))).map(item=>String(item.id)));
+   newBattleIds=new Set((Array.isArray(initial.data.battles)?initial.data.battles:[]).filter(item=>item?.id&&!knownBattleIdsBeforeSync.has(String(item.id))).map(item=>String(item.id)));
+   newJobIds=new Set((Array.isArray(initial.data.jobs)?initial.data.jobs:[]).filter(item=>item?.id&&!knownJobIdsBeforeSync.has(String(item.id))).map(item=>String(item.id)));
    data={
     profile:initial.data.profile?.name?{...previous.profile,...initial.data.profile}:previous.profile,
     friends:Array.isArray(initial.data.friends)?initial.data.friends:previous.friends,
