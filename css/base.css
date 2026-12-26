@@ -2144,3 +2144,10 @@ body.dark .tricolor-challenge,body.dark .tricolor-challenge b{color:#fff!importa
 .iw3-salmon-wave-grid.five-waves{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;max-width:900px!important;margin-left:auto!important;margin-right:auto!important}
 .iw3-salmon-wave-grid.five-waves .iw3-salmon-wave-item{min-width:0}
 .iw3-salmon-wave-grid.five-waves .iw3-salmon-wave-item:nth-child(4),.iw3-salmon-wave-grid.five-waves .iw3-salmon-wave-item:nth-child(5){transform:translateX(50%)}
+
+
+/* Centered spinner while switching Analysis breakdown tabs. */
+.analysis-loading-spinner{width:100%;min-height:240px;display:grid;place-items:center;color:var(--muted)}
+.analysis-loading-spinner .material-symbols-rounded{font-size:46px;line-height:1;animation:analysis-spinner-rotate .8s linear infinite;will-change:transform}
+@keyframes analysis-spinner-rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.analysis-loading-spinner .material-symbols-rounded{animation-duration:2s}}
