@@ -836,8 +836,8 @@ async function syncGameData(silent=false){
    battleDetails:previous.battleDetails||{},
    coopDetails:previous.coopDetails||{}
   };
-  if(fullHistory.battle)fullHistory.battle=data.battles;
-  if(fullHistory.salmon)fullHistory.salmon=data.jobs;
+  if(fullHistory.battle)fullHistory.battle=mergeBattleSyncRecords(fullHistory.battle,initial.data.battles);
+  if(fullHistory.salmon)fullHistory.salmon=mergeSyncRecords(fullHistory.salmon,initial.data.jobs);
   if(!await saveAll(previous)){data=previous;return false;}
   const MAX_BATTLE_DETAILS_PER_SYNC=2000,MAX_COOP_DETAILS_PER_SYNC=2000;
   let detailFailures=0,stopBattleDetails=false,stopCoopDetails=false,battleDetailsFetched=0,coopDetailsFetched=0;
@@ -867,7 +867,7 @@ async function syncGameData(silent=false){
      }
     }
     const before=data;
-    data={...data,battles:mergeSyncRecords(merged,discovered),battleDetails:rawDetails};if(fullHistory.battle)fullHistory.battle=data.battles;
+    data={...data,battles:mergeSyncRecords(merged,discovered),battleDetails:rawDetails};if(fullHistory.battle)fullHistory.battle=mergeBattleSyncRecords(fullHistory.battle,data.battles);
     if(!await saveAll(before)){data=before;throw Error('local_save_failed');}
     battleQueue.push(...discovered);
     detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
@@ -901,7 +901,7 @@ async function syncGameData(silent=false){
      }
     }
     const before=data;
-    data={...data,jobs:mergeSyncRecords(merged,discovered),coopDetails:rawDetails};if(fullHistory.salmon)fullHistory.salmon=data.jobs;
+    data={...data,jobs:mergeSyncRecords(merged,discovered),coopDetails:rawDetails};if(fullHistory.salmon)fullHistory.salmon=mergeSyncRecords(fullHistory.salmon,data.jobs);
     if(!await saveAll(before)){data=before;throw Error('local_save_failed');}
     coopQueue.push(...discovered);
     detailFailures+=details.filter(item=>item?.detailStatus!=='complete').length;
