@@ -116,3 +116,51 @@ body.dark #main-content .gear-detail-hero-slots{background:#24252bdc}
  #main-content .gear-detail-hero{min-height:210px}
  #main-content .gear-detail-image{height:210px}
 }
+
+
+/* Gesotown detail: compact Splatoon-style product presentation */
+#main-content .gear-detail{width:min(100%,680px);min-height:calc(100dvh - 150px);padding-bottom:8px}
+#main-content .gear-back-button{margin-bottom:8px}
+#main-content .gear-detail-hero{min-height:236px;border-radius:0;background:#f2f2f3}
+#main-content .gear-detail-image{height:236px;max-width:100%;object-fit:contain}
+#main-content .gear-detail-hero-slots{left:14px;bottom:11px;display:flex;align-items:center;min-height:34px;padding:5px 8px;border-radius:22px;background:transparent}
+#main-content .gear-detail-hero-slots .gear-slot{width:20px;height:20px;border:0;background:#c9cacc}
+#main-content .gear-detail-content{padding:15px 1px 9px}
+#main-content .gear-detail-title{margin-bottom:4px;font-size:19px;letter-spacing:.01em}
+#main-content .gear-detail-period{margin-bottom:18px;color:#6e7075;font-size:11px}
+#main-content .gear-detail-brand{align-items:center;padding:10px 0 15px}
+#main-content .gear-detail-brand>span{font-size:11px}
+#main-content .gear-detail-brand>div{gap:8px}
+#main-content .gear-detail-brand img{width:29px;height:29px}
+#main-content .gear-detail-brand b{font-size:15px}
+#main-content .gear-power-panel{min-height:76px;margin:0 0 14px;padding:13px 15px;border-radius:10px;background:#f2f2f3}
+#main-content .gear-power-panel>span{font-size:10px}
+#main-content .gear-power-panel>b{font-size:13px}
+#main-content .gear-owned{min-height:74px;margin-top:14px;padding:10px 12px;border:1px solid #d4d4d6;border-radius:9px;background:transparent;color:#85868b}
+#main-content .gear-owned>b{font-size:10px;font-weight:750}
+#main-content .gear-owned-content{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:7px}
+#main-content .gear-owned-content>img{width:30px;height:30px;object-fit:contain}
+#main-content .gear-owned-content .gear-slot{width:19px;height:19px;border:0;background:#c9cacc}
+#main-content .gear-detail-row{padding:11px 2px}
+#main-content .gear-detail-footer{bottom:calc(64px + env(safe-area-inset-bottom));gap:12px;margin:9px -14px 0;padding:9px 14px 8px;border-top:1px solid #e5e5e7}
+#main-content .gear-detail-footer>strong{color:#e8b81d;font-size:17px}
+#main-content .gear-detail-footer>strong small{font-size:11px}
+#main-content .gear-detail-footer>button{min-height:42px;border-radius:10px;background:#080808;opacity:1;color:#fff}
+#main-content .gear-tile{flex-basis:136px;gap:6px;padding:8px;border:0;border-radius:10px;background:#f3f3f4;box-shadow:none}
+#main-content .gear-tile-image{border-radius:7px;background:#ededee}
+#main-content .gear-tile>b{min-height:29px;font-size:11px}
+#main-content .gear-tile>small{font-size:9px}
+#main-content .gear-slots .gear-slot{width:11px;height:11px;border:0;background:#c9cacc}
+body.dark #main-content .gear-detail-hero,body.dark #main-content .gear-power-panel{background:#292a30}
+body.dark #main-content .gear-detail-period{color:#a9abb2}
+body.dark #main-content .gear-owned{border-color:#555760;color:#a9abb2}
+body.dark #main-content .gear-owned-content .gear-slot,body.dark #main-content .gear-detail-hero-slots .gear-slot{background:#62646c}
+body.dark #main-content .gear-tile{background:#292a30}
+body.dark #main-content .gear-tile-image{background:#34353c}
+body.dark #main-content .gear-detail-footer{border-top-color:#45464d}
+@media(max-width:430px){
+ #main-content .gear-detail-hero{min-height:220px}
+ #main-content .gear-detail-image{height:220px}
+ #main-content .gear-detail-content{padding-top:13px}
+ #main-content .gear-detail-footer{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
+}
