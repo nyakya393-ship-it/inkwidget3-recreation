@@ -279,7 +279,6 @@ function listPage(k){
   }
   if(listOpen)html+='</div>';
  }
- const hasActiveFilter=selectedFilterCount()>0||query.length>0;
  const showLoadMore=hasActiveFilter?rows.length>=100&&(rows.length>visibleRows.length||hasMore):(rows.length>visibleRows.length||hasMore);
  if(showLoadMore)html+='<button type="button" class="wide-button list-load-more" style="display:flex;visibility:visible;opacity:1;width:max-content;max-width:100%;min-width:220px;min-height:44px;align-items:center;justify-content:center;margin:18px auto 8px;padding:11px 18px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:11px;font-weight:850" data-action="load-more-'+(k==='battle'?'battles':'salmon')+'">さらに100件読み込む'+(rows.length>visibleRows.length?'（残り'+(rows.length-visibleRows.length)+'件）':'（続きあり）')+'</button>';
  if(!rows.length)html+=card(source.length?'条件に一致する記録がありません':(k==='battle'?'バトルデータがありません':'サーモンランのデータがありません')+'。Nintendo Account連携後、取得できた記録がここに表示されます。','empty-state-card');
