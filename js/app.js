@@ -897,6 +897,8 @@ async function syncGameData(silent=false){
   const previousJobIds=new Set((Array.isArray(previous.jobs)?previous.jobs:[]).map(item=>String(item?.id||'')));
   const newlyFetchedBattles=data.battles.filter(item=>item?.id&&!previousBattleIds.has(String(item.id))).length;
   const newlyFetchedJobs=data.jobs.filter(item=>item?.id&&!previousJobIds.has(String(item.id))).length;
+   battleTotalCount=Math.max(battleTotalCount,data.battles.length);
+   salmonTotalCount=Math.max(salmonTotalCount,data.jobs.length);
   syncAudit.newBattles=newlyFetchedBattles;syncAudit.newJobs=newlyFetchedJobs;
   try{if(db)await dbPut(ACCOUNT+':__sync_audit__',syncAudit);else localStorage.setItem(ACCOUNT+':__sync_audit__',JSON.stringify(syncAudit));}catch{}
   const fetchedSummary='今回新規取得：バトル '+newlyFetchedBattles+'件・サーモンラン '+newlyFetchedJobs+'件';
