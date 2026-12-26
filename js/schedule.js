@@ -10,7 +10,7 @@ function localeText(value){
  const root=unwrap(scheduleState.locale)||{},dict=root.data||root.locale||root;
  const resolve=id=>{
   if(!id||typeof id!=='string')return '';
-  const keys=[id,id.replace(/^(VsRule|VsStage|Stage)-/,'')];
+  const keys=[id,'VsStage-'+id,'Stage-'+id,'VsRule-'+id,id.replace(/^(VsRule|VsStage|Stage)-/,'')];
   for(const key of keys){
    const found=dict[key];
    if(typeof found==='string')return found;
@@ -42,14 +42,19 @@ function normalizedRule(value){
 }
 function imageOf(x){return x?.image?.url||x?.image?.src||x?.imageUrl||x?.image_url||x?.thumbnail?.url||x?.url||''}
 function stageName(stage){
- const candidates=[stage?.name,stage?.id,stage?.__splatoon3ink_id,stage?.key];
+ const candidates=[stage?.id,stage?.__splatoon3ink_id,stage?.key,stage?.name];
  for(const candidate of candidates){
   if(typeof candidate==='string'&&candidate){
    const localized=localeText(candidate);
    if(localized&&localized!==candidate)return localized;
+   for(const key of ['VsStage-'+candidate,'Stage-'+candidate]){
+    const translated=localeText(key);
+    if(translated&&translated!==key)return translated;
+   }
+   if(/[ぁ-んァ-ン一-龯]/.test(candidate))return candidate;
   }
  }
- return localeText(stage)||'ステージ';
+ return 'ステージ';
 }
 function dateRange(x){
  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||'');
