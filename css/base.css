@@ -3096,3 +3096,37 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
 .friend-row-reference .friend-state.playing{color:#a33ac2}
 body.dark .friend-row-reference .friend-state{background:transparent}
 @media(max-width:380px){.friend-list-card{padding:0 10px}.friend-list .friend-row-reference{min-height:66px;gap:9px}.friend-row-reference .avatar{width:38px;height:38px}.friend-row-reference .friend-state{font-size:10px;max-width:45%}}
+
+
+/* v1.1.0 schedule and GESO TOWN */
+.top-leading{display:flex;align-items:center;justify-content:flex-start}
+.topbar{grid-template-columns:44px 1fr auto!important}
+.schedule-section{margin:14px 0 22px}
+.schedule-section-head{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 15px;border:0;border-radius:12px;background:var(--card);color:var(--text);font:inherit;text-align:left}
+.schedule-section-head b{font-size:15px;font-weight:850}
+.schedule-section-head small{color:var(--muted);font-size:11px}
+.schedule-list{display:grid;gap:10px;margin-top:10px}
+.schedule-item{padding:13px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.schedule-item-top{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.schedule-item time{font-size:11px;color:var(--muted)}
+.schedule-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.schedule-stage{min-width:0;font-size:12px;font-weight:700}
+.schedule-stage img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:5px;background:var(--soft)}
+.schedule-weapons{margin-top:8px;color:var(--muted);font-size:12px}
+.schedule-empty{padding:16px;color:var(--muted);text-align:center}
+.gear-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 12px;scroll-snap-type:x proximity}
+.gear-tile{flex:0 0 138px;scroll-snap-align:start;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);padding:9px}
+.gear-tile img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);border-radius:8px}
+.gear-tile b{display:block;font-size:12px;margin:7px 0 4px}
+.gear-tile small{display:block;font-size:10px;color:var(--muted)}
+.gear-slots{display:flex;gap:5px;margin-top:6px}
+.gear-slot{width:14px;height:14px;border:1.5px solid var(--muted);border-radius:50%;display:inline-block}
+.gear-detail{max-width:680px;margin:auto}
+.gear-detail-image{width:100%;max-height:320px;object-fit:contain;background:var(--soft);border-radius:14px}
+.gear-detail-title{font-size:21px;font-weight:900;margin:14px 0}
+.gear-detail-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.gear-detail-slots{display:flex;gap:9px}
+.gear-detail-slots .gear-slot{width:22px;height:22px}
+.schedule-credit{margin:18px 0;color:var(--muted);font-size:11px;text-align:center}
+.schedule-credit a{color:inherit}
+@media(max-width:520px){.tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}.tab-button{font-size:10px}.topbar{grid-template-columns:40px 1fr auto!important}}
