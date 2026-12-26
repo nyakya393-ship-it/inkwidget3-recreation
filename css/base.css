@@ -2299,3 +2299,162 @@ body.dark #main-content .iw-analysis-overview .iw-total-row small{color:#a5a7ad!
  #main-content .iw-analysis-overview .iw-total-row{padding:9px 7px!important;gap:4px!important}
  #main-content .iw-analysis-overview .iw-total-row>span{font-size:9px!important}
 }
+
+
+/* Rebuild the average and total score groups to match the compact reference. */
+#main-content .iw-analysis-overview .iw-summary-score,
+#main-content .iw-analysis-overview .iw-total-score{
+  border:0!important;
+  padding:0!important;
+  margin-top:13px!important;
+}
+#main-content .iw-analysis-overview .iw-summary-label{
+  display:block!important;
+  margin:0 0 6px!important;
+  text-align:left!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+  font-weight:750!important;
+  color:#777b83!important;
+}
+#main-content .iw-analysis-overview .iw-average{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  padding:10px 12px!important;
+  border-radius:9px!important;
+  background:#f1f1f3!important;
+  min-width:0!important;
+}
+#main-content .iw-analysis-overview .iw-average-main{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:center!important;
+  justify-content:initial!important;
+  gap:5px!important;
+  min-width:0!important;
+  padding:0!important;
+}
+#main-content .iw-analysis-overview .iw-average-main>span{
+  display:flex!important;
+  align-items:baseline!important;
+  justify-content:center!important;
+  gap:2px!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  font-size:clamp(10px,1.8vw,12px)!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+  letter-spacing:-.025em!important;
+}
+#main-content .iw-analysis-overview .iw-average-main small{
+  font-size:8px!important;
+  line-height:1!important;
+}
+#main-content .iw-analysis-overview .iw-average-main i{
+  font-size:8px!important;
+  line-height:1!important;
+  font-style:normal!important;
+  color:#777b83!important;
+}
+#main-content .iw-analysis-overview .iw-average-sub{
+  display:grid!important;
+  grid-template-columns:18px repeat(2,minmax(0,1fr))!important;
+  align-items:center!important;
+  justify-content:initial!important;
+  gap:7px!important;
+  margin:8px 0 0!important;
+  padding:7px 0 0!important;
+  border-top:1px solid rgba(0,0,0,.07)!important;
+  min-width:0!important;
+}
+#main-content .iw-analysis-overview .iw-kd-visual{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:16px!important;
+  height:16px!important;
+  margin:0!important;
+  gap:0!important;
+}
+#main-content .iw-analysis-overview .iw-kd-donut{
+  width:15px!important;
+  height:15px!important;
+  border-radius:50%!important;
+}
+#main-content .iw-analysis-overview .iw-kd-donut:before{
+  inset:4px!important;
+  background:#f1f1f3!important;
+}
+#main-content .iw-analysis-overview .iw-kd-donut b,
+#main-content .iw-analysis-overview .iw-kd-legend{
+  display:none!important;
+}
+#main-content .iw-analysis-overview .iw-average-sub>span{
+  min-width:0!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+  font-weight:800!important;
+  color:#41444a!important;
+}
+#main-content .iw-analysis-overview .iw-average-sub>span i{
+  font-size:8px!important;
+  font-style:normal!important;
+  color:#777b83!important;
+}
+#main-content .iw-analysis-overview .iw-total-row{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:center!important;
+  gap:5px!important;
+  margin:0!important;
+  padding:11px 12px!important;
+  border-radius:9px!important;
+  background:#f1f1f3!important;
+  min-width:0!important;
+}
+#main-content .iw-analysis-overview .iw-total-row>span{
+  display:flex!important;
+  align-items:baseline!important;
+  justify-content:center!important;
+  gap:2px!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  font-size:clamp(9px,1.7vw,11px)!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+  letter-spacing:-.025em!important;
+}
+#main-content .iw-analysis-overview .iw-total-row small{
+  font-size:8px!important;
+  line-height:1!important;
+}
+body.dark #main-content .iw-analysis-overview .iw-summary-label{
+  color:#a5a7ad!important;
+}
+body.dark #main-content .iw-analysis-overview .iw-average,
+body.dark #main-content .iw-analysis-overview .iw-total-row{
+  background:#202125!important;
+}
+body.dark #main-content .iw-analysis-overview .iw-average-main i,
+body.dark #main-content .iw-analysis-overview .iw-average-sub>span i,
+body.dark #main-content .iw-analysis-overview .iw-total-row small{
+  color:#a5a7ad!important;
+}
+body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
+  background:#202125!important;
+}
+@media(max-width:390px){
+  #main-content .iw-analysis-overview .iw-average{padding:9px 7px!important}
+  #main-content .iw-analysis-overview .iw-average-main{gap:2px!important}
+  #main-content .iw-analysis-overview .iw-average-main>span{font-size:9px!important}
+  #main-content .iw-analysis-overview .iw-average-main small,
+  #main-content .iw-analysis-overview .iw-average-main i{font-size:7px!important}
+  #main-content .iw-analysis-overview .iw-average-sub{gap:4px!important}
+  #main-content .iw-analysis-overview .iw-average-sub>span{font-size:9px!important}
+  #main-content .iw-analysis-overview .iw-total-row{padding:10px 6px!important;gap:2px!important}
+  #main-content .iw-analysis-overview .iw-total-row>span{font-size:8px!important}
+  #main-content .iw-analysis-overview .iw-total-row small{font-size:7px!important}
+}
