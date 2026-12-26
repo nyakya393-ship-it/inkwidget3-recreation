@@ -451,7 +451,7 @@ function salmonDetail(r){
  const rawWaves=Array.isArray(r.waves)?r.waves:[];
  const jobType=String(r.type||r.jobType||r.mode||r.rule||'');
  const jobTypeText=jobType+' '+String(r.eventType||'')+' '+String(r.eventName||'');
- const isTeamContest=!!r.isTeamContest||/TEAM[_\\s-]*CONTEST|TEAMCONTEST|バチコン|バイトチームコンテスト/i.test(jobTypeText);
+ const isTeamContest=!!r.isTeamContest||/TEAM[_\s-]*CONTEST|TEAMCONTEST|バチコン|バイトチームコンテスト/i.test(jobTypeText);
  const isBigRun=!!r.isBigRun||/BIG[_\\s-]*RUN|BIGRUN|ビッグラン/i.test(jobTypeText);
  const specialJob=isBigRun||isTeamContest;
  const waves=rawWaves.slice(0,specialJob?5:4);
