@@ -27,8 +27,14 @@ export function isBattleDetailIncomplete(item){
  if(!item?.date||!Number.isFinite(Date.parse(String(item.date))))return true;
  const players=Array.isArray(item.players)?item.players:[];
  const missingPlayers=players.length<8||players.some(player=>!String(player?.name||"").trim());
+ // A null kill count is a reliable sign that the player result payload was truncated;
+ // other optional stats may legitimately be absent in SplatNet responses.
+ const selfPlayer=players.find(player=>player?.isMyself===true);
+ const missingPlayerStats=!!selfPlayer&&(selfPlayer.kill===null||selfPlayer.kill===undefined||selfPlayer.kill==="");
  const missingMatchInfo=!String(item.stage||"").trim()||!String(item.rule||"").trim();
- return missingPlayers||missingMatchInfo;
+ const festival=/^FEST(?:_|$)/i.test(String(item.mode||""));
+ const missingFestivalFaction=festival&&players.some(player=>!String(player?.faction||"").trim());
+ return missingPlayers||missingPlayerStats||missingMatchInfo||missingFestivalFaction;
 }
 export function isCoopDetailIncomplete(item){
  // SplatNet legitimately returns null for some player stats, weapon assignments,
