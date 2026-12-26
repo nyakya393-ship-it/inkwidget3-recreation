@@ -24,7 +24,7 @@ export function isBattleDetailIncomplete(item){
  // A detail is repairable when its core match record is absent or visibly truncated.
  // Null player stats, weapon subfields, paint values and optional festival metadata
  // can legitimately be omitted by SplatNet, so they must not trigger endless retries.
- if(item?.detailStatus!=="complete"||!item?.date||!Number.isFinite(Date.parse(String(item.date))))return true;
+ if(!item?.date||!Number.isFinite(Date.parse(String(item.date))))return true;
  const players=Array.isArray(item.players)?item.players:[];
  const missingPlayers=players.length<8||players.some(player=>!String(player?.name||"").trim());
  const missingMatchInfo=!String(item.stage||"").trim()||!String(item.rule||"").trim();
@@ -33,7 +33,7 @@ export function isBattleDetailIncomplete(item){
 export function isCoopDetailIncomplete(item){
  // SplatNet legitimately returns null for some player stats, weapon assignments,
  // danger rate and optional boss/wave values. Only check the structural essentials.
- if(item?.detailStatus!=="complete"||!item?.date||!Number.isFinite(Date.parse(String(item.date))))return true;
+ if(!item?.date||!Number.isFinite(Date.parse(String(item.date))))return true;
  const players=Array.isArray(item.players)?item.players:[];
  const waves=Array.isArray(item.waves)?item.waves:[];
  const missingPlayers=players.length<4||players.some(player=>!String(player?.name||"").trim());
