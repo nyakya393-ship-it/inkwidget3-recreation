@@ -218,13 +218,16 @@ function analysisDimensionVisual(dimension,name,rows){
   const safeColor=/^#[0-9a-f]{3,8}$/i.test(color)||/^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*[\d.]+)?\s*\)$/i.test(color)?color:'#888888';
   return '<span class="iw-analysis-category-image iw-ink-color-swatch" aria-label="インク色 '+esc(color)+'"><i style="background-color:'+safeColor+'"></i></span>';
  }
- if(dimension==='stage')return '';
  if(dimension==='period')return '<span class="iw-analysis-category-image"><span class="material-symbols-rounded">calendar_month</span></span>';
- let src='',fallback=dimension==='award'?'workspace_premium':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':dimension==='special'?'bolt':'sports_esports';
+ let src='',fallback=dimension==='award'?'workspace_premium':dimension==='rule'?'sports_esports':dimension==='weapon'?'sports_esports':dimension==='special'?'bolt':dimension==='stage'?'landscape':'sports_esports';
  if(dimension==='battleType')src='./assets/'+battleModeAsset(name);
  else if(dimension==='rule')src='./assets/'+battleRuleAsset(name);
  else if(dimension==='weapon')src=battleWeaponImageForGroup(rows,name);
- if(src)return '<span class="iw-analysis-category-image"><img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="material-symbols-rounded" hidden>'+fallback+'</span></span>';
+ else if(dimension==='type'){
+  const type=normalizeSalmonJobType(name);
+  src=type==='ビッグラン'?'./assets/salmon-run/big-run.png':type==='バイトチームコンテスト'?'./assets/salmon-run/team-contest.png':type==='プライベートバイト'?'./assets/salmon-run/private.png':'./assets/salmon-run/regular.png';
+ }
+ if(src)return '<span class="iw-analysis-category-image"><img src="'+esc(src)+'" alt="" loading="eager" onerror="this.hidden=true;this.parentElement.classList.add(\'image-fallback\')"><span class="material-symbols-rounded" aria-hidden="true">'+fallback+'</span></span>';
  return '<span class="iw-analysis-category-image"><span class="material-symbols-rounded">'+fallback+'</span></span>';
 }
 function recordRow(r,k){
