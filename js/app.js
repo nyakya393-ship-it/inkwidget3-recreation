@@ -245,6 +245,7 @@ function analysisDimensionVisual(dimension,name,rows){
   const type=normalizeSalmonJobType(name);
   src=type==='ビッグラン'?'./assets/salmon-run/big-run.png':type==='バイトチームコンテスト'?'./assets/salmon-run/team-contest.png':type==='プライベートバイト'?'./assets/salmon-run/private.png':'./assets/salmon-run/regular.png';
  }
+ else if(dimension==='special')src=salmonSpecialImageForGroup(rows,name);
  if(src)return '<span class="iw-analysis-category-image"><img src="'+esc(src)+'" alt="" loading="eager" onerror="this.hidden=true;this.parentElement.classList.add(\'image-fallback\')"><span class="material-symbols-rounded" aria-hidden="true">'+fallback+'</span></span>';
  return '<span class="iw-analysis-category-image"><span class="material-symbols-rounded">'+fallback+'</span></span>';
 }
