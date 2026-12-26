@@ -79,7 +79,7 @@ function playerPage(){
  const latestBattleSelf=(latestBattleDetail?.players||[]).find(x=>x?.isMyself||x?.isSelf||x?.isMe||String(x?.name||'')===String(p.name||''))||null;
  const latestXRecord=newest(data.battles).find(x=>/X_MATCH|XMATCH/i.test(String(x.mode||x.battleType||'')))||null;
  const latestXDetail=latestXRecord?resolveStoredDetail('battle',latestXRecord):null;
- const latestXPower=latestXDetail?.powerStats?.xMatch??latestXDetail?.xMatch?.lastXPower??latestXDetail?.xMatch?.entireXPower??latestXDetail?.xMatchPower??null;
+ const latestXPower=latestXDetail?.powerStats?.xMatch??latestXDetail?.xMatch?.lastXPower??latestXDetail?.xMatch?.entireXPower??latestXDetail?.xMatchPower??p.xPower??null;
  const latestSalmon=newest(data.jobs)[0]||null;
  const latestSalmonDetail=latestSalmon?resolveStoredDetail('salmon',latestSalmon):null;
  const battleName=latestBattleSelf?.name||p.name||'';
