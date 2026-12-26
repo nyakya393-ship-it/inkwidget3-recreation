@@ -202,11 +202,11 @@ function battleWeaponImageForGroup(rows,name){
   const own=battleWeaponInfo(row);
   if(own.name===name){const url=imageURL(own.image);if(url)return url;}
   const detail=data.battleDetails?.[String(row.id)]||row.detailPayload||{};
-  const players=Array.isArray(row.players)?row.players:Array.isArray(detail.players)?detail.players:[];
+  const players=Array.isArray(row.players)&&row.players.length?row.players:Array.isArray(detail.players)?detail.players:[];
   for(const player of players){
    const weapon=player?.weapon||player?.mainWeapon||player?.weaponName;
    if(weaponLabel(weapon)!==name)continue;
-   const url=imageURL(weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||weapon.iconUrl):player?.weaponImage||player?.weapon_image);
+   const url=imageURL(weapon&&typeof weapon==='object'?(weapon.image?.url||weapon.image2d?.url||weapon.image||weapon.imageUrl||weapon.image_url||weapon.iconUrl):player?.weaponImage||player?.weapon_image);
    if(url)return url;
   }
  }
@@ -663,7 +663,7 @@ if(!battle){
  const avgV=(rows,keys)=>{const vals=rows.map(r=>salmonPersonalValue(r,keys)).filter(v=>v!==null);return vals.length?(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(1):'—';};
  const fields=[['平均金イクラ',['gold','goldEggs'],'egg'],['平均赤イクラ',['red','redEggs'],'water_drop'],['平均救助',['rescue','revives'],'favorite'],['平均デス',['death','deaths'],'close']];
  const metrics=fields.map(([label,keys,ic])=>'<div class="metric"><span>'+icon(ic)+'</span><small>'+label+'</small><b>'+avgV(filtered,keys)+'</b></div>').join('');
- const dimsSR=[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル'],['period','期間']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'period';
+ const dimsSR=[['type','バイトの種類'],['stage','ステージ'],['special','スペシャル'],['period','期間']],dim=dimsSR.some(x=>x[0]===analysisDimension)?analysisDimension:'type';
  let groups=[];
  {const map=new Map();filtered.forEach(r=>{const names=dim==='period'?[String(r.date||'').slice(0,7)||'未分類']:dim==='special'?salmonSpecials(r):[String(dim==='type'?(r.type||r.jobType||r.mode||'未分類'):(r[dim]||'未分類'))];names.forEach(n=>{if(!map.has(n))map.set(n,[]);map.get(n).push(r);});});groups=[...map.entries()].map(([name,rows])=>({name,rows}));}
  groups.sort((x,y)=>y.rows.length-x.rows.length);
