@@ -2513,3 +2513,15 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .iw-analysis-top .iw-heatmap-grid{gap:2px!important;}
  #main-content .iw-analysis-top .iw-heat-months{gap:2px!important;}
 }
+
+/* Focused analysis detail and group ordering. */
+#main-content .iw-breakdown-card[data-analysis-group]{cursor:pointer;transition:transform .12s ease}
+#main-content .iw-breakdown-card[data-analysis-group]:active{transform:scale(.99)}
+#main-content .iw-analysis-sort{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin:10px 2px 12px;color:var(--muted);font-size:12px}
+#main-content .iw-analysis-sort select{min-width:142px;max-width:65%;padding:8px 30px 8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit}
+#main-content .analysis-detail-panel{overflow-y:auto;overscroll-behavior:contain}
+#main-content .analysis-focus-head{display:flex;align-items:center;gap:10px;margin:0 0 12px;min-height:42px}
+#main-content .analysis-focus-head button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--text)}
+#main-content .analysis-focus-head button .material-symbols-rounded{font-size:24px}
+#main-content .analysis-focus-head b{font-size:17px;min-width:0;overflow-wrap:anywhere}
+#main-content .analysis-focus-head small{margin-left:auto;color:var(--muted);white-space:nowrap}
