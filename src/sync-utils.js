@@ -57,7 +57,7 @@ export function isCoopDetailIncomplete(item){
   player.defeatEnemyCount===null||player.defeatEnemyCount===undefined
  );
  const resultWave=Number(item?.resultWave);
- const teamContest=/TEAM_CONTEST|バイトチームコンテスト/i.test(String(item?.mode||"")+" "+String(item?.type||"")+" "+String(item?.jobType||""));
+ const teamContest=/TEAM_CONTEST|TEAM[_ -]*CONTEST|バイトチームコンテスト|バチコン/i.test(String(item?.mode||"")+" "+String(item?.type||"")+" "+String(item?.jobType||"")+" "+String(item?.rule||""));
  const maxWaves=teamContest?5:3;
  const expectedWaves=Number.isFinite(resultWave)?(resultWave===0?maxWaves:Math.max(1,Math.min(maxWaves,resultWave))):maxWaves;
  // Failed shifts may legitimately contain fewer than the maximum number of waves.
