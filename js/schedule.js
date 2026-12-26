@@ -78,7 +78,7 @@ const BATTLE_CATEGORIES=[
  ['bankara-challenge','バンカラマッチ（チャレンジ）','military_tech'],
  ['xmatch','Xマッチ','workspace_premium'],
  ['event','イベントマッチ','celebration'],
- ['fest','フェスマッチ','festival']
+ ['fest','フェスマッチ','festival'],\n ['fest-tricolor','フェスマッチ（トリカラ）','sports_kabaddi']
 ];
 const SALMON_CATEGORIES=[
  ['salmon-regular','バイト','set_meal'],
@@ -86,7 +86,7 @@ const SALMON_CATEGORIES=[
  ['salmon-contest','バイトチームコンテスト','groups']
 ];
 function stageThumbs(x){
- const stages=arr(x?.stages).slice(0,2);
+ const stages=(arr(x?.stages).length?arr(x.stages):(x?.coopStage?[x.coopStage]:[])).slice(0,2);
  return stages.map(s=>'<div class="schedule-home-stage">'+(imageOf(s)?'<img src="'+esc(imageOf(s))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<b>'+esc(localeText(s)||'ステージ')+'</b></div>').join('');
 }
 function homeScheduleCard(category,label,iconName,item,kind='battle'){
