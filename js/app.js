@@ -206,7 +206,7 @@ function battleWeaponImageForGroup(rows,name){
   for(const player of players){
    const weapon=player?.weapon||player?.mainWeapon||player?.weaponName;
    if(weaponLabel(weapon)!==name)continue;
-   const url=imageURL(weapon&&typeof weapon==='object'?(weapon.image?.url||weapon.image2d?.url||weapon.image||weapon.imageUrl||weapon.image_url||weapon.iconUrl):player?.weaponImage||player?.weapon_image);
+   const url=imageURL(weapon&&typeof weapon==='object'?(weapon.image?.url||weapon.image2d?.url||weapon.image||weapon.imageUrl||weapon.image_url||weapon.iconUrl||player?.weaponImage||player?.weapon_image):player?.weaponImage||player?.weapon_image);
    if(url)return url;
   }
  }
