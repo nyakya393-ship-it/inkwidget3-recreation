@@ -1,20 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#211d27"/><stop offset="1" stop-color="#0c0b10"/></linearGradient>
- <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff3d91"/><stop offset="1" stop-color="#d90068"/></linearGradient>
- <linearGradient id="squid" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#ff9b24"/><stop offset=".55" stop-color="#ff6500"/><stop offset="1" stop-color="#e83b00"/></linearGradient>
- <clipPath id="clip"><rect width="512" height="512" rx="112"/></clipPath>
-</defs>
-<g clip-path="url(#clip)">
- <rect width="512" height="512" fill="url(#bg)"/>
- <path d="M-24 410c34-16 17-62 54-71 31-7 43 36 68 25 22-10 5-52 34-62 27-9 37 28 63 25 26-3 27-36 54-34 29 2 29 37 55 44 20 5 35-11 51 1 16 12 8 39 26 48 15 8 29-4 48 10 20 15 12 47-9 66H-24Z" fill="url(#ink)"/>
- <circle cx="72" cy="324" r="12" fill="#ff3d91"/><circle cx="171" cy="386" r="9" fill="#ff3d91"/><circle cx="36" cy="437" r="7" fill="#ff3d91"/>
- <path d="M298-42c85-28 183 16 224 95 28 54 18 105-10 143-17 23-25 40-22 65 4 35 37 65 21 107-12 31-46 49-82 34-31-13-46-45-65-69-13-17-25-21-40-9-25 21-28 67-67 82-28 11-58-4-66-32-8-29 8-59 19-88 12-31 5-52-23-66-34-17-75-30-86-69-10-36 8-75 40-101 40-33 97-76 157-92Z" fill="url(#squid)"/>
- <path d="M284 36c-41 35-66 71-73 112-4 22 4 42 22 53 13 8 28 5 40-7 22-21 45-62 75-83 20-14 45-18 68-8-22-37-74-79-132-67Z" fill="#ffb34a" opacity=".46"/>
- <path d="M226 199c-4-40 22-73 61-77 28-3 49 13 63 35 17-26 43-39 71-32 38 9 57 47 47 83-10 39-46 69-91 78-53 11-111-13-139-52-7-10-11-22-12-35Z" fill="#17131a"/>
- <ellipse cx="291" cy="219" rx="43" ry="53" fill="#fff"/><ellipse cx="390" cy="208" rx="43" ry="53" fill="#fff"/>
- <ellipse cx="301" cy="224" rx="20" ry="29" fill="#17131a"/><ellipse cx="399" cy="213" rx="20" ry="29" fill="#17131a"/>
- <path d="M251 292c22 21 49 31 79 29" fill="none" stroke="#c93400" stroke-width="10" stroke-linecap="round" opacity=".55"/>
- <g fill="#cf3600" opacity=".48"><ellipse cx="333" cy="403" rx="20" ry="29" transform="rotate(25 333 403)"/><ellipse cx="405" cy="430" rx="14" ry="23" transform="rotate(-20 405 430)"/><ellipse cx="469" cy="359" rx="12" ry="19"/></g>
-</g>
+  <defs>
+    <filter id="tileShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dy="3"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="tile"><rect x="8" y="8" width="496" height="496" rx="82"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#fff"/>
+    <g filter="url(#tileShadow)">
+      <!-- Black lower ink silhouette and its rounded drips -->
+      <path fill="#171719" d="M112 244
+        C112 194 143 145 190 121
+        C225 103 267 101 303 116
+        C345 133 376 165 390 204
+        C401 235 390 263 377 286
+        C365 307 368 329 369 352
+        C370 375 358 393 340 394
+        C320 395 311 377 309 357
+        C307 341 300 335 291 339
+        C278 345 282 375 271 394
+        C260 414 237 414 226 395
+        C216 378 224 348 211 340
+        C200 333 190 346 188 365
+        C186 387 174 400 157 396
+        C139 392 135 375 141 354
+        C147 332 146 312 133 293
+        C120 276 112 261 112 244Z"/>
+      <!-- Yellow left/top portion, with characteristic ink drips -->
+      <path fill="#ffe500" d="M112 244
+        C112 195 142 147 188 122
+        C220 105 257 101 290 111
+        C282 128 274 145 267 163
+        C259 184 259 206 247 222
+        C238 235 223 228 219 213
+        C216 201 218 187 209 186
+        C199 185 198 203 194 217
+        C190 232 180 239 170 232
+        C160 225 165 206 156 204
+        C146 202 143 219 140 235
+        C137 251 128 263 117 260
+        C113 255 112 249 112 244Z"/>
+      <!-- Blue right/top portion -->
+      <path fill="#0879e8" d="M289 111
+        C330 126 365 158 384 199
+        C397 228 390 254 376 281
+        C367 296 354 306 342 298
+        C330 290 337 273 330 266
+        C322 257 312 274 302 282
+        C291 291 277 289 273 277
+        C268 262 284 245 279 234
+        C275 224 262 230 253 238
+        C242 248 228 246 223 234
+        C218 221 231 204 242 190
+        C258 170 271 141 289 111Z"/>
+      <!-- Small yellow drips along the lower edge -->
+      <path fill="#ffe500" d="M118 247c-2 16 2 28 12 32 9 3 16-6 18-18l3-20c-8 6-14 8-21 5-5-2-8-6-12-11Z"/>
+    </g>
+  </g>
+  <rect x="8" y="8" width="496" height="496" rx="82" fill="none" stroke="#e7e7e7" stroke-width="3"/>
 </svg>
