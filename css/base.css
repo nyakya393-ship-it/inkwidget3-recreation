@@ -2261,7 +2261,7 @@ body.dark #main-content .iw-breakdown-card .iw-winloss-bar{background:#3b3d43!im
 #main-content .iw-analysis-overview .iw-average-main small{font-size:9px!important}
 #main-content .iw-analysis-overview .iw-average-main i{font-size:8px!important;color:#777b83!important}
 #main-content .iw-analysis-overview .iw-average-sub{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:nowrap!important;margin-top:8px!important;padding-top:7px!important;border-top:1px solid rgba(0,0,0,.06)!important}
-#main-content .iw-analysis-overview .iw-average-sub>span{font-size:10px!important;white-space:nowrap!important;color:#41444a!important}
+#main-content .iw-analysis-overview .iw-average-sub>span{font-size:9px!important;white-space:nowrap!important;color:#41444a!important}
 #main-content .iw-analysis-overview .iw-kd-visual{gap:5px!important}
 #main-content .iw-analysis-overview .iw-total-row{display:flex!important;justify-content:space-between!important;gap:6px!important;flex-wrap:nowrap!important;background:#f1f1f3!important;border-radius:9px!important;padding:10px!important}
 #main-content .iw-analysis-overview .iw-total-row>span{font-size:10px!important;white-space:nowrap!important;color:#292a2e!important}
@@ -2359,10 +2359,10 @@ body.dark #main-content .iw-analysis-overview .iw-total-row small{color:#a5a7ad!
 }
 #main-content .iw-analysis-overview .iw-average-sub{
   display:grid!important;
-  grid-template-columns:18px repeat(2,minmax(0,1fr))!important;
+  grid-template-columns:16px repeat(3,minmax(0,1fr))!important;
   align-items:center!important;
   justify-content:initial!important;
-  gap:7px!important;
+  gap:4px!important;
   margin:8px 0 0!important;
   padding:7px 0 0!important;
   border-top:1px solid rgba(0,0,0,.07)!important;
@@ -2394,7 +2394,7 @@ body.dark #main-content .iw-analysis-overview .iw-total-row small{color:#a5a7ad!
   min-width:0!important;
   text-align:center!important;
   white-space:nowrap!important;
-  font-size:10px!important;
+  font-size:9px!important;
   line-height:1.2!important;
   font-weight:800!important;
   color:#41444a!important;
