@@ -462,7 +462,7 @@ body.dark .ikaring-special{background:#4c3820;color:#ffd58b}
 @media(max-width:390px){.iw-kd-donut{width:54px;height:54px}.iw-average-sub{gap:10px}}
 
 /* Cached player avatar images */
-.avatar{overflow:hidden;position:relative}.avatar>img{width:100%;height:100%;object-fit:cover;display:block}.avatar-fallback{position:absolute;inset:0;display:grid;place-items:center}
+.avatar{overflow:hidden;position:relative}.avatar>img{width:100%;height:100%;object-fit:cover;display:block}.avatar-fallback{position:absolute;inset:0;display:grid;place-items:center}.avatar-fallback[hidden]{display:none!important}
 
 
 /* Nintendo Account connection preparation */

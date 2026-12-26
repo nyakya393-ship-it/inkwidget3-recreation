@@ -88,7 +88,7 @@ function playerPage(){
   return '<div class="friend-row friend-row-rich">'+avatar(f.name,true,f.icon||f.playerIcon||f.avatar)+'<div class="friend-info"><b>'+fmt(f.name)+'</b><small>'+secondary+'</small></div><span class="friend-state '+(playing(f)?'playing':online(f)?'on':'off')+'">'+state+'</span></div>';
  }).join('');
  const friendHeading=title('フレンド','オンライン '+onlineCount+' / '+friends.length+'人');
- return dataNotice()+syncAuditPanel()+profileCard+friendHeading+card(friendRows||'<div class="empty">フレンドがいません</div>');
+ return dataNotice()+profileCard+friendHeading+card(friendRows||'<div class="empty">フレンドがいません</div>');
 }
 function salmonOwnPlayer(r){
  const profile=data.profile||{},ownName=String(profile.name||profile.nickname||profile.playerName||'').trim();
