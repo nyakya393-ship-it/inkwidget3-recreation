@@ -2873,13 +2873,19 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
 }
 
 
-/* Salmon Run detail: keep the danger value visible even when the orange fill is narrow. */
+/* Salmon Run detail: retain the original full-width, squared-bottom danger bar shape. */
 #main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar{
- position:relative!important;overflow:hidden!important;background:#292e35!important;
+ position:relative!important;display:flex!important;align-items:stretch!important;
+ height:35px!important;min-height:35px!important;overflow:hidden!important;
+ border-radius:0 0 13px 13px!important;background:#15191f!important;
 }
 #main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar>i{
  position:absolute!important;inset:0 auto 0 0!important;height:100%!important;
- max-width:100%!important;min-width:0!important;overflow:hidden!important;
+ max-width:100%!important;min-width:0!important;padding:0!important;
+ border-radius:0 0 0 13px!important;background:#f28a24!important;
+}
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar>i[style*="width:100%"]{
+ border-radius:0 0 13px 13px!important;
 }
 #main-content .iw3-salmon-danger-score .iw3-salmon-danger-value{
  position:absolute!important;z-index:2!important;top:50%!important;right:10px!important;
@@ -2893,7 +2899,13 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .iw3-salmon-wave-result{top:1px!important}
 }
 
-
+/* Separate consecutive Salmon Run jobs with a subtle divider. */
+#main-content .battle-record-list .salmon-history-record+.salmon-history-record{
+ border-top:1px solid var(--line)!important;
+}
+#main-content .battle-record-list .salmon-history-record{
+ border-radius:0!important;
+}
 /* Salmon Run analysis: add multiplication signs between stat icons and values. */
 #main-content .iw-analysis-overview .salmon-analysis-metrics .iw-salmon-metric-times,
 #main-content .salmon-analysis-card .salmon-analysis-averages .iw-salmon-metric-times{
