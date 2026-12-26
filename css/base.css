@@ -2568,3 +2568,41 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .iw-analysis-top .iw-heat-months>span{font-size:7px!important;}
  #main-content .iw-analysis-top .iw-heat-weekdays{width:17px!important;top:22px!important;}
 }
+
+
+/* Focused analysis is a primary analysis workspace, not a compact player popup. */
+#main-content .player-detail-overlay.analysis-detail-overlay{
+  align-items:center!important;
+  justify-content:center!important;
+  padding:16px!important;
+}
+#main-content .player-detail-overlay.analysis-detail-overlay .player-detail-overlay-panel.analysis-detail-panel{
+  box-sizing:border-box!important;
+  width:calc(100vw - 32px)!important;
+  max-width:1200px!important;
+  min-width:0!important;
+  max-height:calc(100dvh - 32px)!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:26px 30px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border-radius:24px!important;
+}
+#main-content .analysis-detail-panel .iw-analysis-top{
+  width:100%;
+  min-width:0;
+}
+#main-content .analysis-detail-panel .iw-heatmap-wrap{
+  width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:600px){
+  #main-content .player-detail-overlay.analysis-detail-overlay{padding:10px!important}
+  #main-content .player-detail-overlay.analysis-detail-overlay .player-detail-overlay-panel.analysis-detail-panel{
+    width:calc(100vw - 20px)!important;
+    max-height:calc(100dvh - 20px)!important;
+    padding:18px 16px!important;
+    border-radius:20px!important;
+  }
+}
