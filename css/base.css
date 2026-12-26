@@ -2606,3 +2606,82 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
     border-radius:20px!important;
   }
 }
+
+
+/* Focused analysis: the heatmap is the only child here, so it must span the
+   full panel width instead of inheriting the overview's two-column grid. */
+#main-content .analysis-detail-panel>.iw-analysis-top{
+  display:block!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0 0 30px!important;
+  padding:0!important;
+}
+#main-content .analysis-detail-panel>.iw-analysis-top>.iw-heatmap-wrap{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:8px 0 0!important;
+  padding:4px 0 4px 30px!important;
+  overflow:visible!important;
+}
+#main-content .analysis-detail-panel .iw-heat-months{
+  display:grid!important;
+  grid-template-columns:repeat(53,minmax(0,1fr))!important;
+  gap:2px!important;
+  height:20px!important;
+  margin:0 0 7px!important;
+  overflow:visible!important;
+  align-items:end!important;
+  font-size:10px!important;
+  line-height:1!important;
+}
+#main-content .analysis-detail-panel .iw-heat-months>span{
+  display:block!important;
+  grid-row:1!important;
+  min-width:0!important;
+  width:max-content!important;
+  max-width:none!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  font-size:10px!important;
+  line-height:1!important;
+}
+#main-content .analysis-detail-panel .iw-heatmap-grid{
+  display:grid!important;
+  grid-template-rows:repeat(7,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:minmax(0,1fr)!important;
+  gap:3px!important;
+  width:100%!important;
+}
+#main-content .analysis-detail-panel .iw-heat-cell{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  aspect-ratio:1!important;
+  border-radius:2px!important;
+}
+#main-content .analysis-detail-panel .iw-heat-weekdays{
+  left:0!important;
+  top:31px!important;
+  bottom:4px!important;
+  width:22px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-around!important;
+  align-items:flex-start!important;
+  font-size:9px!important;
+  line-height:1!important;
+}
+#main-content .analysis-detail-panel>.iw-breakdown-content{
+  margin-top:0!important;
+}
+@media(max-width:600px){
+  #main-content .analysis-detail-panel>.iw-analysis-top{margin-bottom:26px!important}
+  #main-content .analysis-detail-panel>.iw-analysis-top>.iw-heatmap-wrap{padding-left:26px!important}
+  #main-content .analysis-detail-panel .iw-heat-months{height:18px!important;gap:1px!important;font-size:8px!important}
+  #main-content .analysis-detail-panel .iw-heat-months>span{font-size:8px!important}
+  #main-content .analysis-detail-panel .iw-heatmap-grid{gap:2px!important}
+  #main-content .analysis-detail-panel .iw-heat-weekdays{top:29px!important;width:19px!important;font-size:8px!important}
+}
