@@ -93,9 +93,17 @@ function battleSchedules(root){
  return all.filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now()).sort((a,b)=>Date.parse(a.startTime||0)-Date.parse(b.startTime||0));
 }
 function salmonSchedules(root){
- const coop=unwrap(root)?.coopGroupingSchedule||{};
- return [...nodes(coop.regularSchedules).map(x=>({...x,category:'salmon-regular',label:'バイト'})),...nodes(coop.bigRunSchedules).map(x=>({...x,category:'salmon-bigrun',label:'ビッグラン'})),...nodes(coop.teamContestSchedules).map(x=>({...x,category:'salmon-contest',label:'バイトチームコンテスト'}))]
-  .filter(x=>Date.parse(x.endTime||'')>Date.now()).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
+ const data=unwrap(root)||{},coop=data.coopGroupingSchedule||data.data?.coopGroupingSchedule||{};
+ const normalize=(x,category,label)=>{
+  const setting=x?.setting||{};
+  return {...x,category,label,coopStage:setting.coopStage||x.coopStage||x.stage||null,weapons:arr(setting.weapons).length?setting.weapons:arr(x.weapons)};
+ };
+ return [
+  ...nodes(coop.regularSchedules).map(x=>normalize(x,'salmon-regular','バイト')),
+  ...nodes(coop.bigRunSchedules).map(x=>normalize(x,'salmon-bigrun','ビッグラン')),
+  ...nodes(coop.teamContestSchedules).map(x=>normalize(x,'salmon-contest','バイトチームコンテスト'))
+ ].filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now())
+  .sort((a,b)=>Date.parse(a.startTime||0)-Date.parse(b.startTime||0));
 }
 function activeOrNext(items){
  const now=Date.now();
