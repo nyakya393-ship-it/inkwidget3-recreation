@@ -787,6 +787,22 @@ function hasValidRecordDate(item){
 }
 function needsBattleDetail(item){return isBattleDetailIncomplete(item);}
 function needsCoopDetail(item){return isCoopDetailIncomplete(item);}
+function hydrateCompleteStoredDetails(kind,rows,storedDetails){
+ let changed=false;
+ const mappedRows=rows.map(item=>{
+  const id=String(item?.id??"");
+  const payload=storedDetails?.[id]||item?.detailPayload;
+  if(!payload||typeof payload!=="object")return item;
+  try{
+   const mapped=kind==="battle"?mapBattleDetail(item,payload):mapSalmonDetail(item,payload);
+   const complete=kind==="battle"?!needsBattleDetail(mapped):!needsCoopDetail(mapped);
+   if(!complete)return item;
+   changed=true;
+   return mapped;
+  }catch{return item;}
+ });
+ return{rows:mappedRows,changed};
+}
 async function syncGameData(silent=false){
  if(syncBusy){if(!silent)toast('現在データを同期しています。完了するまでお待ちください。');return false;}
  syncBusy=true;const button=$('#refresh-button');if(button){button.disabled=false;button.setAttribute('aria-busy','true');}updateSyncProgress(3,'データを同期しています','SplatNet 3に接続しています');
@@ -842,7 +858,17 @@ async function syncGameData(silent=false){
   if(!await saveAll(previous)){data=previous;return false;}
   const MAX_BATTLE_DETAILS_PER_SYNC=2000,MAX_COOP_DETAILS_PER_SYNC=2000;
   let detailFailures=0,stopBattleDetails=false,stopCoopDetails=false,battleDetailsFetched=0,coopDetailsFetched=0;
-  updateSyncProgress(20,'履歴を保存しました','データが不足している記録の詳細だけを取得しています');
+  updateSyncProgress(20,'履歴を保存しました','保存済みの詳細データを確認しています');
+  const hydratedBattles=hydrateCompleteStoredDetails('battle',data.battles,data.battleDetails);
+  const hydratedJobs=hydrateCompleteStoredDetails('salmon',data.jobs,data.coopDetails);
+  if(hydratedBattles.changed||hydratedJobs.changed){
+   const beforeHydration=data;
+   data={...data,battles:hydratedBattles.rows,jobs:hydratedJobs.rows};
+   if(fullHistory.battle)fullHistory.battle=hydratedBattles.rows;
+   if(fullHistory.salmon)fullHistory.salmon=hydratedJobs.rows;
+   if(!await saveAll(beforeHydration)){data=beforeHydration;throw Error('local_save_failed');}
+  }
+  updateSyncProgress(20,'履歴を保存しました','不足している記録の詳細だけを取得しています');
   const battleQueue=data.battles.filter(item=>needsBattleDetail(item)).sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
   const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
