@@ -73,9 +73,30 @@ function playerPage(){
   return rank(a)-rank(b)||a._order-b._order;
  });
  const onlineCount=friends.filter(online).length;
+ const newest=(rows)=>[...(Array.isArray(rows)?rows:[])].sort((a,b)=>(Date.parse(b.date||'')||0)-(Date.parse(a.date||'')||0));
+ const latestBattle=newest(data.battles)[0]||null;
+ const latestBattleDetail=latestBattle?resolveStoredDetail('battle',latestBattle):null;
+ const latestBattleSelf=(latestBattleDetail?.players||[]).find(x=>x?.isMyself||x?.isSelf||x?.isMe||String(x?.name||'')===String(p.name||''))||null;
+ const latestXRecord=newest(data.battles).find(x=>/X_MATCH|XMATCH/i.test(String(x.mode||x.battleType||'')))||null;
+ const latestXDetail=latestXRecord?resolveStoredDetail('battle',latestXRecord):null;
+ const latestXPower=latestXDetail?.powerStats?.xMatch??latestXDetail?.xMatch?.lastXPower??latestXDetail?.xMatch?.entireXPower??latestXDetail?.xMatchPower??p.xPower??null;
+ const latestSalmon=newest(data.jobs)[0]||null;
+ const latestSalmonDetail=latestSalmon?resolveStoredDetail('salmon',latestSalmon):null;
+ const battleName=latestBattleSelf?.name||p.name||'';
+ const battleTitle=latestBattleSelf?.title||p.title||'';
+ const battlePlate=latestBattleSelf?.plate||p.plate||null;
+ const battlePlateImage=imageURL(battlePlate);
+ const battleBadges=Array.isArray(latestBattleSelf?.badges)&&latestBattleSelf.badges.length?latestBattleSelf.badges:(Array.isArray(p.badges)?p.badges:[]);
+ const badgeImages=battleBadges.map(x=>{const src=imageURL(x);return src?'<img src="'+esc(src)+'" alt="" title="'+fmt(x.name||x.description||'バッジ')+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'';}).join('');
+ const levelValue=p.level??p.playerLevel??p.levelNumber??p.rankLevel??p.playerRank?.level??null;
+ const rankValue=p.rank?.name??p.rank?.grade??p.rankName??p.udemae?.name??p.bankaraRank?.name??p.rank??null;
+ const rankText=typeof rankValue==='object'?(rankValue.name||rankValue.label||rankValue.grade||''):rankValue;
+ const salmonEvaluation=latestSalmonDetail?.evaluation||latestSalmonDetail?.afterGrade?.name||latestSalmon?.evaluation||'';
+ const salmonEvaluationPoint=latestSalmonDetail?.afterGradePoint??latestSalmonDetail?.level??latestSalmon?.afterGradePoint??null;
+ const salmonEvaluationText=salmonEvaluation?String(salmonEvaluation)+(salmonEvaluationPoint!==null&&salmonEvaluationPoint!==undefined?' '+String(salmonEvaluationPoint):''):'未取得';
  const profileCard=p.name?
-  '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+avatar(p.name,false,p.icon||p.playerIcon||p.avatar).replace('class="avatar "','class="avatar profile-avatar-inner"')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(p.name)+'</strong><span class="profile-title">'+fmt(p.title)+'</span><span class="badge-row">'+(Array.isArray(p.badges)?p.badges.map(x=>'<span class="mini-badge">'+fmt(x)+'</span>').join(''):'')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
-  card('<div class="profile-meta"><div><span>プレート</span><b>'+fmt(p.plate)+'</b></div><div><span>最終更新日時</span><b>'+fmt(p.updatedAt)+'</b></div></div>'):
+  '<button class="profile-cover profile-cover-button" data-action="profile"><span class="profile-avatar-large">'+avatar(p.name,false,p.icon||p.playerIcon||p.avatar).replace('class="avatar "','class="avatar profile-avatar-inner"')+'</span><span class="profile-main"><span class="eyebrow">PLAYER PROFILE</span><strong>'+fmt(battleName)+'</strong><span class="profile-title">'+fmt(battleTitle)+'</span><span class="profile-self-badges">'+(badgeImages||'<small>バッジ情報なし</small>')+'</span></span><span class="round-action">'+icon('chevron_right')+'</span></button>'+
+  card('<div class="profile-self-nameplate"'+(battlePlateImage?' style="background-image:url(&quot;'+esc(battlePlateImage)+'&quot;)"':'')+'><span>'+fmt(battleTitle)+'</span><b>'+fmt(battleName)+'</b></div><div class="profile-meta profile-self-stats"><div><span>レベル</span><b>'+fmt(levelValue)+'</b></div><div><span>ランク</span><b>'+fmt(rankText)+'</b></div><div><span>Xパワー</span><b>'+(latestXPower!==null&&latestXPower!==undefined&&latestXPower!==''?fmt(formatBattlePower(latestXPower)):'未取得')+'</b></div><div><span>サーモンラン評価</span><b>'+fmt(salmonEvaluationText)+'</b></div><div><span>プレート</span><b>'+fmt(battlePlate?.name||p.plate?.name||battlePlate||'未取得')+'</b></div><div><span>最終更新日時</span><b>'+fmt(p.updatedAt)+'</b></div></div>'):
   card('<div class="profile-empty"><span class="profile-avatar-large">'+icon('person')+'</span><div><b>プロフィールデータがありません</b><small>'+(authStatus.splatnetAuthenticated?'連携済みです。右上の更新ボタンからプロフィールデータを取得できます。':'Nintendo Account連携後にプロフィール情報を取得できます。')+'</small></div>'+(authStatus.splatnetAuthenticated?'':'<button class="wide-button" data-action="auth-info">連携について</button>')+'</div>');
  const friendRows=sorted.map(f=>{
   const state=playing(f)?'プレイ中':online(f)?'オンライン':f.online===null?'状態不明':'オフライン';

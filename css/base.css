@@ -3065,3 +3065,17 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar{height:39px!important;min-height:39px!important}
  #main-content .iw3-salmon-danger-score .iw3-salmon-danger-value{right:8px!important;font-size:15px!important}
 }
+
+/* Player profile: show the latest battle nameplate and compact current stats. */
+#main-content .profile-self-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px;min-height:22px}
+#main-content .profile-self-badges img{width:25px;height:25px;object-fit:contain;filter:drop-shadow(0 1px 2px #0003)}
+#main-content .profile-self-badges small{font-size:9px;color:var(--muted)}
+#main-content .profile-self-nameplate{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:76px;margin-bottom:13px;padding:12px 16px;overflow:hidden;border-radius:12px;background-color:var(--soft);background-size:cover;background-position:center;color:#fff;text-shadow:0 1px 4px #000,0 1px 8px #000}
+#main-content .profile-self-nameplate:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009,#0002 80%)}
+#main-content .profile-self-nameplate>*{position:relative;z-index:1}
+#main-content .profile-self-nameplate>span{font-size:10px;font-weight:750}
+#main-content .profile-self-nameplate>b{font-size:20px;font-weight:900;line-height:1.2}
+#main-content .profile-self-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+#main-content .profile-self-stats>div:last-child{grid-column:span 2}
+#main-content .profile-self-stats b{font-size:12px}
+@media(max-width:430px){#main-content .profile-self-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#main-content .profile-self-stats>div:last-child{grid-column:auto}}
