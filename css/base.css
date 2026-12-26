@@ -2871,3 +2871,24 @@ body.dark #main-content .iw-analysis-overview .iw-kd-donut:before{
  #main-content .iw-analysis-overview .salmon-analysis-metrics>span>b,
  #main-content .salmon-analysis-card .salmon-analysis-averages>span>b{font-size:12px!important}
 }
+
+
+/* Salmon Run detail: keep the danger value visible even when the orange fill is narrow. */
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar{
+ position:relative!important;overflow:hidden!important;background:#292e35!important;
+}
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-bar>i{
+ position:absolute!important;inset:0 auto 0 0!important;height:100%!important;
+ max-width:100%!important;min-width:0!important;overflow:hidden!important;
+}
+#main-content .iw3-salmon-danger-score .iw3-salmon-danger-value{
+ position:absolute!important;z-index:2!important;top:50%!important;right:10px!important;
+ transform:translateY(-50%)!important;display:block!important;margin:0!important;
+ color:#fff!important;font-size:clamp(15px,3vw,21px)!important;line-height:1!important;
+ font-weight:950!important;font-variant-numeric:tabular-nums!important;
+ white-space:nowrap!important;text-shadow:0 1px 3px #000!important;pointer-events:none!important;
+}
+@media(max-width:600px){
+ #main-content .iw3-salmon-danger-score .iw3-salmon-danger-value{right:9px!important;font-size:16px!important}
+ #main-content .iw3-salmon-wave-result{top:1px!important}
+}
