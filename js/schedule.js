@@ -56,8 +56,7 @@ function salmonSchedules(root){
  return [
   ...nodes(coop.regularSchedules).map(x=>({...x,label:'バイト'})),
   ...nodes(coop.bigRunSchedules).map(x=>({...x,label:'ビッグラン'})),
-  ...nodes(coop.teamContestSchedules).map(x=>({...x,label:'バイトチームコンテスト'})),
-  ...nodes(coop.teamContestSchedules?.nodes).map(x=>({...x,label:'バイトチームコンテスト'}))
+  ...nodes(coop.teamContestSchedules).map(x=>({...x,label:'バイトチームコンテスト'}))
  ].filter(x=>Date.parse(x.endTime||'')>Date.now()).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
 }
 function scheduleCard(x){
@@ -71,7 +70,7 @@ function gearEntries(root){
  const g=unwrap(root)?.gesotown||unwrap(root)||{};
  const all=[...arr(g.brandGears),...arr(g.limitedGears)];
  const seen=new Set();
- return all.map(x=>x?.gear?{...x.gear,saleEndTime:x.saleEndTime||x.endTime,price:x.price,isAlreadyOrdered:x.isAlreadyOrdered}:x).filter(x=>{
+ return all.map(x=>x?.gear?{...x.gear,saleId:x.id,saleEndTime:x.saleEndTime||x.endTime,price:x.price,isAlreadyOrdered:x.isAlreadyOrdered,ownedGear:x.ownedGear}:x).filter(x=>{
   const id=x.id||x.__splatoon3ink_id||x.name;if(!id||seen.has(id))return false;seen.add(id);return true;
  });
 }
@@ -115,9 +114,9 @@ export function renderGearDetail(g){
  '<div class="gear-detail-row"><b>ブランド</b><span>'+esc(brand)+'</span></div>'+
  '<div class="gear-detail-row"><b>メインギアパワー</b><span>'+esc(primaryPower(g))+'</span></div>'+
  '<div class="gear-detail-row"><b>追加ギアパワー枠</b>'+slots(slotCount(g),true)+'</div>'+
- (g.isAlreadyOrdered!==undefined?'<div class="gear-detail-row"><b>注文状況</b><span>'+(g.isAlreadyOrdered?'注文済み':'未注文')+'</span></div>':'')+
+ (g.ownedGear?'<div class="gear-detail-row"><b>所持状況</b><span>所持済み</span></div>':'')+(g.isAlreadyOrdered!==undefined?'<div class="gear-detail-row"><b>注文状況</b><span>'+(g.isAlreadyOrdered?'注文済み':'未注文')+'</span></div>':'')+
  (price!==undefined?'<div class="gear-detail-row"><b>価格</b><span>'+esc(price)+' ゲソ</span></div>':'')+
- '<p class="schedule-credit">商品情報：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
+ '<button class="wide-button" type="button" disabled aria-disabled="true">注文する（アプリからの注文には未対応）</button><p class="schedule-credit">商品情報：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
 }
 export function handleScheduleClick(action,target,callbacks){
  if(action==='toggle-battle-schedules'){expanded.battle=!expanded.battle;callbacks.refresh();return true;}
