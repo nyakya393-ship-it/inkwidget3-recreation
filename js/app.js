@@ -189,12 +189,12 @@ function battleModeAsset(type,rule=''){
 }
 function battleRuleAsset(value){
  const v=String(value||'');
- if(/トリカラ|TRI[_ -]?COLOR/i.test(v))return 'battle/rules/tricolor.png';
- if(/ナワバリ|TURF/i.test(v))return 'battle/rules/turf-war.png';
- if(/エリア|ZONE/i.test(v))return 'battle/rules/splat-zones.png';
- if(/ヤグラ|TOWER/i.test(v))return 'battle/rules/tower-control.png';
- if(/ホコ|RAINMAKER/i.test(v))return 'battle/rules/rainmaker.png';
- if(/アサリ|CLAM/i.test(v))return 'battle/rules/clam-blitz.png';
+ if(/トリカラ|TRI[_ -]?COLOR/i.test(v))return 'battle/tricolor.png';
+ if(/ナワバリ|TURF/i.test(v))return 'battle/turf-war.png';
+ if(/エリア|ZONE/i.test(v))return 'battle/splat-zones.png';
+ if(/ヤグラ|TOWER/i.test(v))return 'battle/tower-control.png';
+ if(/ホコ|RAINMAKER/i.test(v))return 'battle/rainmaker.png';
+ if(/アサリ|CLAM/i.test(v))return 'battle/clam-blitz.png';
  return '';
 }
 function battleWeaponImageForGroup(rows,name){
