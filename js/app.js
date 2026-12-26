@@ -213,7 +213,12 @@ function battleWeaponImageForGroup(rows,name){
  return '';
 }
 function analysisDimensionVisual(dimension,name,rows){
- let src='',fallback=dimension==='award'?'workspace_premium':dimension==='inkColor'?'palette':dimension==='stage'?'landscape':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':'sports_esports';
+ if(dimension==='inkColor'){
+  const color=String(name||'');
+  const safeColor=/^#[0-9a-f]{3,8}$/i.test(color)?color:'#888888';
+  return '<span class="iw-analysis-category-image iw-ink-color-swatch" aria-label="インク色 '+esc(color)+'"><i style="background-color:'+safeColor+'"></i></span>';
+ }
+ let src='',fallback=dimension==='award'?'workspace_premium':dimension==='stage'?'landscape':dimension==='rule'?'rule':dimension==='weapon'?'sports_esports':'sports_esports';
  if(dimension==='battleType')src='./assets/'+battleModeAsset(name);
  else if(dimension==='rule')src='./assets/'+battleRuleAsset(name);
  else if(dimension==='weapon')src=battleWeaponImageForGroup(rows,name);
