@@ -25,3 +25,11 @@ test("initial and normal sync only request details for newly fetched records", a
   assert.match(app, /data\.jobs\.filter\(item=>needsCoopDetail\(item\)&&item\?\.id&&\(repairMode\|\|newJobIds\.has\(String\(item\.id\)\)\)\)/);
   assert.doesNotMatch(app, /data\.jobs\.filter\(item=>!initialMode&&needsCoopDetail/);
 });
+
+test("new-only sync compares against all locally stored history IDs, not just the visible page", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.match(app, /readAllAccountRecords\(db,ACCOUNT,'battle'\)/);
+  assert.match(app, /readAllAccountRecords\(db,ACCOUNT,'salmon'\)/);
+  assert.match(app, /!knownBattleIdsBeforeSync\.has\(String\(item\.id\)\)/);
+  assert.match(app, /!knownJobIdsBeforeSync\.has\(String\(item\.id\)\)/);
+});
