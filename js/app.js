@@ -670,8 +670,9 @@ return '<div class="segmented"><button data-analysis="battle" class="active">バ
 function analysisPage(){
  const kind=analysisMode==='battle'?'battle':'salmon',dimension=analysisDimension||'all';
  const cached=analysisHtmlCache[kind]?.[dimension];
- if(analysisDimensionLoading||(db&&!fullHistory[kind]))return '<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';
+ if(analysisDimensionLoading)return '<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';
  if(typeof cached==='string'&&cached)return cached;
+ if(db&&!fullHistory[kind])return '<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';
  const html=buildAnalysisPage();
  if(!analysisHtmlCache[kind])analysisHtmlCache[kind]={};
  analysisHtmlCache[kind][dimension]=html;
