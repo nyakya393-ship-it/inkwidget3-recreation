@@ -227,3 +227,22 @@ body.dark #main-content .geso-purchase-bar{border-top-color:#45464d}
  #main-content .geso-purchase-bar{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
  #main-content .geso-product-card{flex-basis:140px}
 }
+
+/* Salmon Run schedule cards: stage and weapon artwork are shown side by side. */
+#main-content .schedule-current-type{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;font-weight:900;line-height:1.2}
+#main-content .schedule-current-type img{width:20px;height:20px;object-fit:contain}
+#main-content .schedule-salmon-current-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;min-width:0}
+#main-content .schedule-weapon-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0;align-items:center}
+#main-content .schedule-weapon-images>span{display:grid;place-items:center;min-width:0;aspect-ratio:1;border-radius:6px;background:#e6e6e8;overflow:hidden}
+#main-content .schedule-weapon-images img{display:block;width:100%;height:100%;object-fit:contain}
+#main-content .schedule-salmon-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}
+#main-content .schedule-salmon-visual .schedule-home-stages{grid-template-columns:minmax(0,1fr)}
+#main-content .schedule-salmon-visual .schedule-home-stage img{aspect-ratio:16/9}
+#main-content .schedule-salmon-visual .schedule-weapon-images{grid-template-columns:repeat(2,minmax(0,1fr))}
+#main-content .schedule-list-kind{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900}
+#main-content .schedule-list-kind img{width:19px;height:19px;object-fit:contain}
+#main-content .schedule-info-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-top:10px;padding-top:5px;border-top:1px solid var(--line)}
+#main-content .schedule-info-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:10px;min-width:0}
+#main-content .schedule-info-row>span{color:var(--muted);flex:0 1 auto}
+#main-content .schedule-info-row>b{font-weight:850;text-align:right;overflow-wrap:anywhere;flex:0 1 auto}
+@media(max-width:420px){#main-content .schedule-info-list{grid-template-columns:minmax(0,1fr)}}
