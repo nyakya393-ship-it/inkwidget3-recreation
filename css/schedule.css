@@ -246,3 +246,15 @@ body.dark #main-content .geso-purchase-bar{border-top-color:#45464d}
 #main-content .schedule-info-row>span{color:var(--muted);flex:0 1 auto}
 #main-content .schedule-info-row>b{font-weight:850;text-align:right;overflow-wrap:anywhere;flex:0 1 auto}
 @media(max-width:420px){#main-content .schedule-info-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Salmon Run layout: keep the stage tile's original size and use the second battle-stage slot for weapon icons. */
+#main-content .schedule-salmon-current-visual,
+#main-content .schedule-salmon-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:stretch;min-width:0}
+#main-content .schedule-salmon-current-visual .schedule-home-stages,
+#main-content .schedule-salmon-visual .schedule-home-stages{grid-template-columns:minmax(0,1fr);min-width:0}
+#main-content .schedule-salmon-current-visual .schedule-home-stage img,
+#main-content .schedule-salmon-visual .schedule-home-stage img{aspect-ratio:2/1}
+#main-content .schedule-salmon-current-visual .schedule-weapon-images,
+#main-content .schedule-salmon-visual .schedule-weapon-images{height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px}
+#main-content .schedule-weapon-images>span{min-height:0;aspect-ratio:auto;background:#e6e6e8}
+body.dark #main-content .schedule-weapon-images>span{background:#3a3b42}
