@@ -200,7 +200,7 @@ const BATTLE_CATEGORIES=[
  ['fest-challenge','フェスマッチ（チャレンジ）','./assets/battle/fest.svg']
 ];
 const SALMON_CATEGORIES=[
- ['salmon-regular','通常バイト','./assets/salmon-run/regular.png'],
+ ['salmon-regular','サーモンラン','./assets/salmon-run/regular.png'],
  ['salmon-bigrun','ビッグラン','./assets/salmon-run/big-run.png'],
  ['salmon-contest','バイトチームコンテスト','./assets/salmon-run/team-contest.png']
 ];
