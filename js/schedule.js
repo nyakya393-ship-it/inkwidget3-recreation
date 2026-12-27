@@ -167,7 +167,8 @@ function ruleIcon(rule){
 function homeScheduleCard(category,label,iconPath,item,kind='battle'){
  const rule=item?.rule||'',ruleImage=ruleIcon(rule);
  const stageHtml=item?(kind==='salmon'?'<div class="schedule-salmon-current-visual">'+stageThumbs(item)+salmonWeaponImages(item)+'</div>':stageThumbs(item)):'<div class="schedule-no-current">開催予定はありません</div>';
- const currentType=kind==='salmon'?'<span class="schedule-current-type"><img src="'+esc(iconPath)+'" alt=""><b>'+esc(label==='バイト'?'通常バイト':label)+'</b></span>':'';
+ const isCurrent=item&&Date.parse(item.startTime||'')<=Date.now()&&Date.parse(item.endTime||'')>Date.now();
+ const currentType=kind==='salmon'&&item?'<span class="schedule-current-period">'+(isCurrent?'開催中':'次回開催')+'</span>':'';
  const ruleHtml=kind==='salmon'||!rule?'':'<strong>'+(ruleImage?'<img src="'+ruleImage+'" alt="">':'')+'<span>'+esc(rule)+'</span></strong>';
  return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-card-body"><span class="schedule-home-current"><b>現在</b>'+currentType+ruleHtml+'</span><span class="schedule-home-stages">'+stageHtml+'</span></span></button>';
 }
@@ -198,9 +199,9 @@ function scheduleListCard(x,kind){
  const active=Date.parse(x.startTime||'')<=Date.now(),salmon=kind==='salmon';
  const stages=salmon?(x.coopStage?[x.coopStage]:[]):(arr(x.stages));
  const stageHtml=salmon?'<div class="schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
- const salmonKind=salmon?'<span class="schedule-list-kind"><img src="'+esc(salmonModeIcon(x.category))+'" alt=""><b>'+esc(salmonModeLabel(x.category)==='バイト'?'通常バイト':salmonModeLabel(x.category))+'</b></span>':'';
- const extra=salmon?'<div class="schedule-info-list">'+salmonScheduleInfo(x)+'</div>':'';
- return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span>'+salmonKind+'<b>'+esc(x.label||'スケジュール')+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+stageHtml+extra+'</article>';
+ const salmonKind='';
+ const extra='';
+ return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span>'+salmonKind+'<b>'+esc(x.label||(salmon?(salmonModeLabel(x.category)==='バイト'?'通常バイト':salmonModeLabel(x.category)):'スケジュール'))+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+stageHtml+extra+'</article>';
 }
 function gearEntries(root){
  const g=unwrap(root)?.gesotown||unwrap(root)||{},all=[...arr(g.brandGears),...arr(g.limitedGears)],seen=new Set();
