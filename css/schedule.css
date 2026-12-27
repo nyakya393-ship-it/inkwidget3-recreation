@@ -921,3 +921,53 @@ body.dark #main-content .geso-detail-title .geso-period{color:#a9abb2}
  #main-content .geso-detail-price .geso-price-icon{width:19px;height:19px}
  #main-content .geso-detail-price .geso-price>b{font-size:16px}
 }
+
+/* Gesotown detail polish: icon-only main ability and perfectly round sub-ability slots. */
+#main-content .geso-detail-section .geso-main-power{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-height:82px;
+}
+#main-content .geso-detail-section .geso-power-icon{
+ display:grid;
+ place-items:center;
+ width:56px;
+ height:56px;
+ padding:7px;
+ border-radius:12px;
+ background:var(--paper);
+}
+#main-content .geso-detail-section .geso-power-icon img{
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+#main-content .geso-detail-screen .gear-detail-slots{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+#main-content .geso-detail-screen .gear-detail-slots .gear-slot{
+ display:block;
+ box-sizing:border-box;
+ width:27px;
+ height:27px;
+ min-width:27px;
+ aspect-ratio:1/1;
+ padding:0;
+ border:2px solid #aeb0b5;
+ border-radius:50%;
+ background:transparent;
+ flex:0 0 27px;
+}
+body.dark #main-content .geso-detail-screen .gear-detail-slots .gear-slot{
+ border-color:#858891;
+ background:transparent;
+}
+@media(max-width:480px){
+ #main-content .geso-detail-section .geso-power-icon{width:50px;height:50px}
+ #main-content .geso-detail-screen .gear-detail-slots{gap:8px}
+ #main-content .geso-detail-screen .gear-detail-slots .gear-slot{width:25px;height:25px;min-width:25px;flex-basis:25px}
+}
