@@ -269,12 +269,15 @@ function scheduleInfoIcon(label){
 function salmonBossName(x){
  const candidates=[x?.kingSalmonid,x?.boss,x?.kingSalmonidType,x?.bossSalmonid,x?.coopBoss,x?.setting?.kingSalmonid,x?.setting?.boss,x?.setting?.kingSalmonidType,x?.setting?.bossSalmonid,x?.setting?.coopBoss];
  const internal=/^(CoopEnemy|CoopBoss|KingSalmonid|Salmonid)-/i;
+ const known=[[/cohozuna|ヨコヅナ/i,'ヨコヅナ'],[/horrorboros|タツ/i,'タツ'],[/megalodontia|ジョー/i,'ジョー'],[/triumvirate|オカシラ連合/i,'オカシラ連合']];
  for(const candidate of candidates){
   const values=typeof candidate==='string'?[candidate]:candidate&&typeof candidate==='object'?[candidate.localizedName,candidate.name,candidate.label,candidate.text,candidate.ja,candidate.id,candidate.__splatoon3ink_id]:[];
   for(const raw of values){
    if(typeof raw!=='string'||!raw)continue;
    const localized=localeText(raw);
    if(localized&&localized!==raw&&!internal.test(localized))return localized;
+   const normalized=raw.replace(/^(CoopEnemy|CoopBoss|KingSalmonid|Salmonid)-/i,'');
+   for(const [pattern,name] of known)if(pattern.test(normalized))return name;
    if(/[ぁ-んァ-ン一-龯]/.test(raw)&&!internal.test(raw))return raw;
   }
  }
