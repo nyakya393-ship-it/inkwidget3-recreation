@@ -508,3 +508,9 @@ body.dark #main-content .schedule-list-item.is-salmon .schedule-weapon-images>sp
 }
 #main-content .schedule-home-card.is-salmon,
 #main-content .schedule-list-item.is-salmon{border-left:4px solid #ed8a28}
+
+/* The list wrapper itself is the Battle-equivalent two-column grid. */
+#main-content .schedule-list-item.is-salmon .schedule-salmon-visual{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
