@@ -237,6 +237,16 @@ function homeScheduleCard(category,label,iconPath,item,nextItem=null,kind='battl
 }
 const INFO_SKIP=new Set(['__typename','__splatoon3ink_id','id','image','image2d','originalImage','thumbnailImage','imageUrl','image_url','thumbnail','url','src','weapons','coopStage','stage','stages','startTime','endTime']);
 const INFO_LABELS={coopStage:'ステージ',stage:'ステージ',boss:'オカシラシャケ',kingSalmonid:'オカシラシャケ',weapons:'支給ブキ',startTime:'開始日時',endTime:'終了日時',rule:'ルール',mode:'モード',dangerRate:'危険度',isBigRun:'ビッグラン',isTeamContest:'バイトチームコンテスト',rareWeapon:'ランダムブキ',special:'スペシャル',specialWeapon:'スペシャル',event:'イベント',eventName:'イベント名',teamContest:'バイトチームコンテスト',setting:'開催設定',jobRate:'バイト回数',tide:'水位',waterLevel:'水位',waveCount:'WAVE数',kingSalmonid:'オカシラシャケ',scheduleType:'開催種別',coopStageName:'ステージ'};
+function renderEventDescription(value){
+ if(value==null)return '';
+ return String(value)
+  .replace(/<br\\s*\\/?\\s*>/gi,'\n')
+  .split(/\\n+/)
+  .map(line=>line.trim())
+  .filter(Boolean)
+  .map(line=>'<p>'+esc(line.replace(/^\\s*[・•]\\s*/, '・ '))+'</p>')
+  .join('');
+}
 function infoLabel(key){return INFO_LABELS[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,x=>x.toUpperCase());}
 function infoValue(value){if(value===true)return 'あり';if(value===false)return 'なし';if(value===null||value===undefined||value==='')return '';if(typeof value==='string'){const translated=localeText(value);return translated||value;}if(typeof value==='number')return String(value);return '';}
 function scheduleInfoIcon(label){
@@ -277,7 +287,7 @@ function scheduleListCard(x,kind){
  const stageHtml=salmon?'<div class="schedule-home-stages schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
  const salmonInfoRows=salmon?salmonScheduleInfo(x):'';
  const salmonInfo=salmonInfoRows?'<div class="schedule-info-list">'+salmonInfoRows+'</div>':'';
- const eventInfo=!salmon&&x.category==='event'&&(x.eventName||x.eventDesc||x.eventRegulation)?'<div class="schedule-event-info">'+(x.eventName?'<b>'+esc(x.eventName)+'</b>':'')+(x.eventDesc?'<p>'+esc(x.eventDesc)+'</p>':'')+(x.eventRegulation?'<p class="schedule-event-regulation">'+esc(x.eventRegulation)+'</p>':'')+(x.eventRegulationUrl?'<a href="'+esc(x.eventRegulationUrl)+'" target="_blank" rel="noopener noreferrer">レギュレーション詳細</a>':'')+'</div>':'';
+ const eventInfo=!salmon&&x.category==='event'&&(x.eventName||x.eventDesc||x.eventRegulation)?'<div class="schedule-event-info">'+(x.eventName?'<b>'+esc(x.eventName)+'</b>':'')+(x.eventDesc?renderEventDescription(x.eventDesc):'')+(x.eventRegulation?'<p class="schedule-event-regulation">'+esc(x.eventRegulation)+'</p>':'')+(x.eventRegulationUrl?'<a href="'+esc(x.eventRegulationUrl)+'" target="_blank" rel="noopener noreferrer">レギュレーション詳細</a>':'')+'</div>':'';
  const modeIcon=salmon?salmonModeIcon(x.category):(BATTLE_CATEGORIES.find(v=>v[0]===x.category)?.[2]||'');
  const ruleImage=!salmon&&x.rule?ruleIcon(x.rule):'';
  const ruleHtml=x.rule?'<strong class="schedule-list-rule">'+(ruleImage?'<img src="'+esc(ruleImage)+'" alt="">':'')+'<span>'+esc(x.rule)+'</span></strong>':'';
