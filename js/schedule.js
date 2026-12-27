@@ -324,7 +324,7 @@ function gearEntries(root){
 }
 function gesoPrice(value,large=false){
  if(value===undefined||value===null||value==='')return '';
- return '<span class="geso-price '+(large?'is-large':'')+'"><span class="geso-price-mark" aria-hidden="true">G</span><b>'+esc(value)+'</b></span>';
+ return '<span class="geso-price '+(large?'is-large':'')+'"><img class="geso-price-icon" src="./assets/gesotown/geso.svg" alt="" aria-hidden="true"><b>'+esc(value)+'</b></span>';
 }
 function gearCard(g){
  const price=gesoPrice(g.price),brandImage=imageOf(g.brand),expiry=g.saleEndTime?'<small class="geso-card-expiry">販売終了 '+esc(formatDate(g.saleEndTime))+'</small>':'';
