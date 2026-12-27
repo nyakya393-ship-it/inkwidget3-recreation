@@ -200,7 +200,7 @@ const BATTLE_CATEGORIES=[
  ['fest-challenge','フェスマッチ（チャレンジ）','./assets/battle/fest.svg']
 ];
 const SALMON_CATEGORIES=[
- ['salmon-regular','サーモンラン','./assets/salmon-run/regular.png'],
+ ['salmon-regular','通常バイト','./assets/salmon-run/regular.png'],
  ['salmon-bigrun','ビッグラン','./assets/salmon-run/big-run.png'],
  ['salmon-contest','バイトチームコンテスト','./assets/salmon-run/team-contest.png']
 ];
@@ -239,7 +239,7 @@ function homeScheduleCard(category,label,iconPath,item,nextItem=null,kind='battl
  };
  return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-schedule-block"><span class="schedule-home-block-label">開催中</span>'+renderSchedule(item)+'</span>'+(nextItem?'<span class="schedule-home-next-block"><span class="schedule-home-block-label">NEXT</span>'+renderSchedule(nextItem,true)+'</span>':'')+'</button>';
 }
-const INFO_SKIP=new Set(['__typename','__splatoon3ink_id','id','image','image2d','originalImage','thumbnailImage','imageUrl','image_url','thumbnail','url','src','weapons','coopStage','stage','stages','startTime','endTime']);
+const INFO_SKIP=new Set(['__typename','__splatoon3ink_id','id','image','image2d','originalImage','thumbnailImage','imageUrl','image_url','thumbnail','url','src','weapons','coopStage','stage','stages','startTime','endTime','boss','kingSalmonid','kingSalmonidType','bossSalmonid','coopBoss']);
 const INFO_LABELS={coopStage:'ステージ',stage:'ステージ',boss:'オカシラシャケ',kingSalmonid:'オカシラシャケ',weapons:'支給ブキ',startTime:'開始日時',endTime:'終了日時',rule:'ルール',mode:'モード',dangerRate:'危険度',isBigRun:'ビッグラン',isTeamContest:'バイトチームコンテスト',rareWeapon:'ランダムブキ',special:'スペシャル',specialWeapon:'スペシャル',event:'イベント',eventName:'イベント名',teamContest:'バイトチームコンテスト',setting:'開催設定',jobRate:'バイト回数',tide:'水位',waterLevel:'水位',waveCount:'WAVE数',kingSalmonid:'オカシラシャケ',scheduleType:'開催種別',coopStageName:'ステージ'};
 function renderEventDescription(value){
  if(value==null)return '';
@@ -266,8 +266,20 @@ function scheduleInfoIcon(label){
  if(/WAVE/.test(value))return 'waves';
  return 'info';
 }
+function salmonBossName(x){
+ const candidates=[x?.kingSalmonid,x?.boss,x?.kingSalmonidType,x?.bossSalmonid,x?.coopBoss,x?.setting?.kingSalmonid,x?.setting?.boss,x?.setting?.kingSalmonidType,x?.setting?.bossSalmonid,x?.setting?.coopBoss];
+ for(const candidate of candidates){
+  if(typeof candidate==='string'&&candidate){const value=localeText(candidate)||candidate;if(!/^(CoopEnemy|CoopBoss|KingSalmonid)-/.test(value))return value;}
+  if(candidate&&typeof candidate==='object'){
+   const value=candidate.localizedName||candidate.name||candidate.label||candidate.text||candidate.ja||candidate.id||candidate.__splatoon3ink_id;
+   if(typeof value==='string'&&value){const localized=localeText(value)||value;if(!/^(CoopEnemy|CoopBoss|KingSalmonid)-/.test(localized))return localized;}
+  }
+ }
+ return '';
+}
 function salmonScheduleInfo(x){
  const rows=[],seen=new Set();
+ const boss=salmonBossName(x);if(boss)rows.push(['オカシラシャケ',boss]);
  const walk=(obj,prefix='',depth=0)=>{
   if(!obj||typeof obj!=='object'||depth>4)return;
   for(const [key,value] of Object.entries(obj)){
@@ -288,7 +300,9 @@ function salmonScheduleInfo(x){
 function scheduleListCard(x,kind){
  const active=Date.parse(x.startTime||'')<=Date.now(),salmon=kind==='salmon';
  const stages=salmon?(x.coopStage?[x.coopStage]:[]):(arr(x.stages));
- const stageHtml=salmon?'<div class="schedule-home-stages schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
+ const salmonStage=salmon?stages[0]:null;
+ const salmonStageHtml=salmonStage?'<div class="schedule-salmon-stage-row">'+(imageOf(salmonStage)?'<img src="'+esc(imageOf(salmonStage))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'<b>'+esc(stageName(salmonStage)||'ステージ')+'</b></div>':'<div class="schedule-salmon-stage-row"><span class="schedule-stage-placeholder">ステージ情報なし</span></div>';
+ const stageHtml=salmon?'<div class="schedule-salmon-visual">'+salmonStageHtml+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
  const salmonInfoRows=salmon?salmonScheduleInfo(x):'';
  const salmonInfo=salmonInfoRows?'<div class="schedule-info-list">'+salmonInfoRows+'</div>':'';
  const eventInfo=!salmon&&x.category==='event'&&(x.eventName||x.eventDesc||x.eventRegulation)?'<div class="schedule-event-info">'+(x.eventName?'<b>'+esc(x.eventName)+'</b>':'')+(x.eventDesc?renderEventDescription(x.eventDesc):'')+(x.eventRegulation?'<p class="schedule-event-regulation">'+esc(x.eventRegulation)+'</p>':'')+(x.eventRegulationUrl?'<a href="'+esc(x.eventRegulationUrl)+'" target="_blank" rel="noopener noreferrer">レギュレーション詳細</a>':'')+'</div>':'';
@@ -342,7 +356,8 @@ export function renderScheduleList(category){
  const all=[...battles,...salmon],items=all.filter(x=>x.category===category);
  const isSalmon=category.startsWith('salmon-');
  const label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||'スケジュール';
- return '<div class="schedule-page schedule-all-page"><button class="schedule-all-back" data-action="schedule-home-back"><span class="material-symbols-rounded">arrow_back</span>ホームに戻る</button><div class="schedule-all-heading"><h2>'+esc(label)+'</h2><span>'+items.length+'件</span></div><p class="schedule-all-description">開催中・開催予定のスケジュールをすべて表示しています。</p><div class="schedule-all-list">'+(items.length?items.map(x=>scheduleListCard(x,isSalmon?'salmon':'battle')).join(''):'<div class="schedule-empty">開催予定はありません。</div>')+'</div></div>';
+ const heading=isSalmon&&category==='salmon-regular'?'<h2><img class="schedule-all-heading-icon" src="'+esc(salmonModeIcon(category))+'" alt="">サーモンラン</h2>':'<h2>'+esc(label)+'</h2>';
+ return '<div class="schedule-page schedule-all-page"><button class="schedule-all-back" data-action="schedule-home-back"><span class="material-symbols-rounded">arrow_back</span>ホームに戻る</button><div class="schedule-all-heading">'+heading+'<span>'+items.length+'件</span></div><p class="schedule-all-description">開催中・開催予定のスケジュールをすべて表示しています。</p><div class="schedule-all-list">'+(items.length?items.map(x=>scheduleListCard(x,isSalmon?'salmon':'battle')).join(''):'<div class="schedule-empty">開催予定はありません。</div>')+'</div></div>';
 }
 export function renderGearDetail(g){
  const title=document.getElementById('page-title');if(title)title.textContent='ゲソタウン';
