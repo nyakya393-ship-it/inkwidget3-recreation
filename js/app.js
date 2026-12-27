@@ -1100,7 +1100,7 @@ async function syncGameData(silent=false,mode='new'){
      if(detail?.historyLinksAvailable!==true)continue;
      const source=batch.find(item=>String(item.id)===String(detail?.id));
      const modeId=String(detail?.modeId||source?.modeId||'');
-     for(const linkedId of [detail?.nextHistoryDetailId]){
+     for(const linkedId of [detail?.previousHistoryDetailId]){
       const rawId=String(linkedId||'');if(!rawId)continue;
       const linked=canonicalBattleRecord({id:rawId,modeId});
       const id=String(linked.id||'');
@@ -1137,7 +1137,7 @@ async function syncGameData(silent=false,mode='new'){
     const merged=mergeSalmonSyncRecords(data.jobs,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
      if(detail?.historyLinksAvailable!==true)continue;
-     for(const linkedId of [detail?.nextHistoryDetailId]){
+     for(const linkedId of [detail?.previousHistoryDetailId]){
       const id=String(linkedId||'');if(!id||knownCoopIds.has(id)||queuedCoopIds.has(id))continue;
       knownCoopIds.add(id);queuedCoopIds.add(id);
       discovered.push({id,date:'',detailStatus:'pending'});
