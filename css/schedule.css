@@ -1008,3 +1008,7 @@ body.dark #main-content .geso-detail-pricebar{border-color:var(--line)}
  #main-content .geso-hero{height:236px}
  #main-content .geso-info{padding-top:16px}
 }
+
+
+#main-content .geso-detail-screen{position:relative}
+#main-content .geso-detail-screen>.geso-back{display:inline-flex;position:absolute;z-index:3;top:6px;left:15px;margin:0;padding:6px 8px;border-radius:18px;background:rgba(255,255,255,.82);color:#222;backdrop-filter:blur(6px)}
