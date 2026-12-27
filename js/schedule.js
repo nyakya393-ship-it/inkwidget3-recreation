@@ -244,11 +244,11 @@ const INFO_LABELS={coopStage:'ステージ',stage:'ステージ',boss:'オカシ
 function renderEventDescription(value){
  if(value==null)return '';
  return String(value)
-  .replace(/<br\\s*\\/?\\s*>/gi,'\n')
-  .split(/\\n+/)
+  .replace(/<br\s*\/?\s*>/gi,'\n')
+  .split(/\n+/)
   .map(line=>line.trim())
   .filter(Boolean)
-  .map(line=>'<p>'+esc(line.replace(/^\\s*[・•]\\s*/, '・ '))+'</p>')
+  .map(line=>'<p>'+esc(line.replace(/^\s*[・•]\s*/, '・ '))+'</p>')
   .join('');
 }
 function infoLabel(key){return INFO_LABELS[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,x=>x.toUpperCase());}
