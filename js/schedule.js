@@ -56,7 +56,7 @@ function normalizedRule(value){
 function imageOf(x){return x?.image?.url||x?.image?.src||x?.image2d?.url||x?.originalImage?.url||x?.thumbnailImage?.url||x?.imageUrl||x?.image_url||x?.thumbnail?.url||x?.url||''}
 function stageName(stage){
  if(!stage)return '';
- const candidates=[stage?.id,stage?.__splatoon3ink_id,stage?.key,stage?.name,stage?.localizedName,stage?.text,stage?.label,stage?.internalName];
+ const candidates=typeof stage==='string'?[stage]:[stage.id,stage.__splatoon3ink_id,stage.key,stage.name,stage.localizedName,stage.text,stage.label,stage.internalName];
  for(const candidate of candidates){
   if(typeof candidate!=='string'||!candidate)continue;
   if(/[ぁ-んァ-ン一-龯]/.test(candidate))return candidate;
@@ -68,7 +68,8 @@ function stageName(stage){
    if(translated&&translated!==prefix+clean)return translated;
   }
  }
- return '';
+ if(typeof stage==='object')return stage.localizedName||stage.ja||stage.name||stage.label||'';
+ return /^(VsStage|Stage|CoopStage|CoopStageName)-/.test(stage)?'':stage;
 }
 function dateRange(x){
  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||'');
@@ -102,11 +103,11 @@ function battleSchedules(root){
    else if(source==='bankara'){category=mode.includes('CHALLENGE')?'bankara-challenge':'bankara-open';label=category==='bankara-challenge'?'バンカラマッチ（チャレンジ）':'バンカラマッチ（オープン）';}
    else if(source==='xmatch'){category='xmatch';label='Xマッチ';}
    else if(source==='event'){category='event';label='イベントマッチ';}
-   else{category=mode.includes('TRICOLOR')?'fest-tricolor':'fest';label=category==='fest-tricolor'?'フェスマッチ（トリカラ）':'フェスマッチ';}
-   const event=s.leagueMatchEvent||s.event||null;
+   else{category='fest';label='フェスマッチ';}
+   const event=s.leagueMatchEvent||n.leagueMatchEvent||s.event||null;
    const periods=source==='event'&&arr(n.timePeriods).length?arr(n.timePeriods):[n];
    for(const period of periods){
-    all.push({category,label,startTime:period.startTime||n.startTime,endTime:period.endTime||n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),eventName:event?.name||'',eventDesc:event?.desc||'',eventRegulation:event?.regulation||'',eventRegulationUrl:event?.regulationUrl||'',raw:s});
+    all.push({category,label,startTime:period.startTime||n.startTime,endTime:period.endTime||n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),eventName:event?.name||'',eventDesc:event?.desc||event?.description||'',eventRegulation:event?.regulation?.text||event?.regulation?.description||event?.regulation||'',eventRegulationUrl:event?.regulationUrl||event?.regulation?.url||'',raw:s});
    }
   }
  }
@@ -119,14 +120,16 @@ function salmonSchedules(root){
   return {...x,category,label,coopStage:setting.coopStage||x.coopStage||x.stage||null,weapons:arr(setting.weapons).length?setting.weapons:arr(x.weapons)};
  };
  const all=[
-  ...nodes(coop.regularSchedules).map(x=>normalize(x,'salmon-regular','バイト')),
+  ...nodes(coop.regularSchedules).map(x=>normalize(x,'salmon-regular','通常バイト')),
   ...nodes(coop.bigRunSchedules).map(x=>normalize(x,'salmon-bigrun','ビッグラン')),
   ...nodes(coop.teamContestSchedules).map(x=>normalize(x,'salmon-contest','バイトチームコンテスト'))
  ].filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now())
   .sort((a,b)=>Date.parse(a.startTime||0)-Date.parse(b.startTime||0));
  const seen=new Set();
  return all.filter(x=>{
-  const key=[x.category,x.startTime||'',x.endTime||''].join('|');
+  const stage=x.coopStage,stageId=stage?.id||stage?.__splatoon3ink_id||stage?.name||(typeof stage==='string'?stage:'');
+  const id=x.id||x.__splatoon3ink_id;
+  const key=id?'id:'+id:[x.startTime||'',x.endTime||'',stageId].join('|');
   if(seen.has(key))return false;
   seen.add(key);return true;
  });
@@ -141,8 +144,7 @@ const BATTLE_CATEGORIES=[
  ['bankara-open','バンカラマッチ（オープン）','./assets/battle/anarchy.svg'],
  ['xmatch','Xマッチ','./assets/battle/xmatch.svg'],
  ['event','イベントマッチ','./assets/battle/event.svg'],
- ['fest','フェスマッチ','./assets/battle/fest.svg'],
- ['fest-tricolor','フェスマッチ トリカラ','./assets/battle/fest.svg']
+ ['fest','フェスマッチ','./assets/battle/fest.svg']
 ];
 const SALMON_CATEGORIES=[
  ['salmon-regular','通常バイト','./assets/salmon-run/regular.png'],
@@ -177,7 +179,8 @@ function homeScheduleCard(category,label,iconPath,item,kind='battle'){
  const currentType=kind==='salmon'&&item?'<span class="schedule-current-period">'+esc(dateRange(item))+'</span>':'';
  const ruleHtml=kind==='salmon'||!rule?'':'<strong>'+(ruleImage?'<img src="'+ruleImage+'" alt="">':'')+'<span>'+esc(rule)+'</span></strong>';
  const eventHtml=kind==='battle'&&category==='event'&&item?.eventName?'<span class="schedule-event-name">'+esc(item.eventName)+'</span>':'';
- return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-card-body"><span class="schedule-home-current"><b>'+(kind==="salmon"?"開催期間":"現在")+'</b>'+currentType+ruleHtml+eventHtml+'</span><span class="schedule-home-stages">'+stageHtml+'</span></span></button>';
+ const stateLabel=kind==='salmon'?'開催期間':isCurrent?'現在':'開催予定';
+ return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-card-body"><span class="schedule-home-current"><b>'+stateLabel+'</b>'+currentType+ruleHtml+eventHtml+'</span><span class="schedule-home-stages">'+stageHtml+'</span></span></button>';
 }
 const INFO_SKIP=new Set(['__typename','__splatoon3ink_id','id','image','image2d','originalImage','thumbnailImage','imageUrl','image_url','thumbnail','url','src','weapons','coopStage','stage','stages','startTime','endTime']);
 const INFO_LABELS={coopStage:'ステージ',stage:'ステージ',boss:'オカシラシャケ',kingSalmonid:'オカシラシャケ',weapons:'支給ブキ',startTime:'開始日時',endTime:'終了日時',rule:'ルール',mode:'モード',dangerRate:'危険度',isBigRun:'ビッグラン',isTeamContest:'バイトチームコンテスト',rareWeapon:'ランダムブキ',special:'スペシャル',specialWeapon:'スペシャル',event:'イベント',eventName:'イベント名',teamContest:'バイトチームコンテスト',setting:'開催設定',jobRate:'バイト回数',tide:'水位',waterLevel:'水位',waveCount:'WAVE数',kingSalmonid:'オカシラシャケ',scheduleType:'開催種別',coopStageName:'ステージ'};
@@ -188,7 +191,7 @@ function salmonScheduleInfo(x){
  const walk=(obj,prefix='',depth=0)=>{
   if(!obj||typeof obj!=='object'||depth>4)return;
   for(const [key,value] of Object.entries(obj)){
-   if(INFO_SKIP.has(key))continue;
+   if(INFO_SKIP.has(key)||key==='setting')continue;
    if(Array.isArray(value)){
     if(value.length&&value.every(v=>v==null||['string','number','boolean'].includes(typeof v))){const text=value.map(infoValue).filter(Boolean).join('・');if(text)rows.push([prefix+infoLabel(key),text]);}
     else value.forEach((entry,index)=>{if(entry&&typeof entry==='object')walk(entry,prefix+infoLabel(key)+(value.length>1?' '+(index+1):'')+'・',depth+1);});
@@ -199,17 +202,16 @@ function salmonScheduleInfo(x){
    const id=prefix+key+'|'+text;if(seen.has(id))continue;seen.add(id);rows.push([prefix+infoLabel(key),text]);
   }
  };
- walk(x);if(x?.setting)walk(x.setting,'');
+ const root={...x};delete root.setting;walk(root);if(x?.setting)walk(x.setting);
  return rows.map(([label,value])=>'<div class="schedule-info-row"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
 }
 function scheduleListCard(x,kind){
  const active=Date.parse(x.startTime||'')<=Date.now(),salmon=kind==='salmon';
  const stages=salmon?(x.coopStage?[x.coopStage]:[]):(arr(x.stages));
  const stageHtml=salmon?'<div class="schedule-home-stages schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
- const salmonKind='';
- const extra='';
+ const salmonInfo=salmon?'<div class="schedule-info-list">'+salmonScheduleInfo(x)+'</div>':'';
  const eventInfo=!salmon&&x.category==='event'&&(x.eventName||x.eventDesc||x.eventRegulation)?'<div class="schedule-event-info">'+(x.eventName?'<b>'+esc(x.eventName)+'</b>':'')+(x.eventDesc?'<p>'+esc(x.eventDesc)+'</p>':'')+(x.eventRegulation?'<p class="schedule-event-regulation">'+esc(x.eventRegulation)+'</p>':'')+(x.eventRegulationUrl?'<a href="'+esc(x.eventRegulationUrl)+'" target="_blank" rel="noopener noreferrer">レギュレーション詳細</a>':'')+'</div>':'';
- return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span>'+salmonKind+'<b>'+esc(x.label||(salmon?(salmonModeLabel(x.category)==='バイト'?'通常バイト':salmonModeLabel(x.category)):'スケジュール'))+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+eventInfo+stageHtml+extra+'</article>';
+ return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span><b>'+esc(x.label||(salmon?salmonModeLabel(x.category):'スケジュール'))+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+eventInfo+stageHtml+salmonInfo+'</article>';
 }
 function gearEntries(root){
  const g=unwrap(root)?.gesotown||unwrap(root)||{},all=[...arr(g.brandGears),...arr(g.limitedGears)],seen=new Set();
@@ -226,8 +228,11 @@ export async function loadScheduleData(force=false){
  if(!force&&scheduleState.schedules&&Date.now()-loadedAt<3600000)return;
  scheduleState.loading=true;scheduleState.error=false;
  try{
-  const [s,g,l]=await Promise.all(Object.entries(ENDPOINTS).map(async([k,url])=>{const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw Error(k);return r.json();}));
-  scheduleState={schedules:s,gear:g,locale:l,loading:false,error:false};loadedAt=Date.now();
+  const entries=await Promise.allSettled(Object.entries(ENDPOINTS).map(async([k,url])=>{const r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});if(!r.ok)throw Error(k);return [k,await r.json()];}));
+  const next={...scheduleState,loading:false,error:false};
+  for(const result of entries){if(result.status!=='fulfilled'){next.error=true;continue;}const [key,value]=result.value;if(key==='schedules')next.schedules=value;if(key==='gear')next.gear=value;if(key==='locale')next.locale=value;}
+  if(!next.schedules)throw new Error('schedules_unavailable');
+  scheduleState=next;loadedAt=Date.now();
  }catch(e){scheduleState.loading=false;scheduleState.error=true;console.warn('[schedule] source unavailable',e);}
 }
 export function renderSchedulePage(){
