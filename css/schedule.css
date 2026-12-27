@@ -464,3 +464,6 @@ body.dark #main-content .schedule-list-item.is-salmon .schedule-weapon-images>sp
     gap:7px;
   }
 }
+
+#main-content .schedule-home-card.is-salmon .schedule-home-stages{display:block;min-width:0}
+#main-content .schedule-home-card.is-salmon .schedule-home-current{min-width:0}
