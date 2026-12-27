@@ -1097,7 +1097,7 @@ async function syncGameData(silent=false,mode='new'){
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
     const merged=mergeBattleSyncRecords(data.battles,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
-     if(!repairMode||detail?.historyLinksAvailable!==true)continue;
+     if(detail?.historyLinksAvailable!==true)continue;
      const source=batch.find(item=>String(item.id)===String(detail?.id));
      const modeId=String(detail?.modeId||source?.modeId||'');
      for(const linkedId of [detail?.previousHistoryDetailId,detail?.nextHistoryDetailId]){
@@ -1136,7 +1136,7 @@ async function syncGameData(silent=false,mode='new'){
     const summaryDetails=checkedDetails.map(({detailPayload,...item})=>item);
     const merged=mergeSalmonSyncRecords(data.jobs,summaryDetails),discovered=[];
     for(const detail of checkedDetails){
-     if(!repairMode||detail?.historyLinksAvailable!==true)continue;
+     if(detail?.historyLinksAvailable!==true)continue;
      for(const linkedId of [detail?.previousHistoryDetailId,detail?.nextHistoryDetailId]){
       const id=String(linkedId||'');if(!id||knownCoopIds.has(id)||queuedCoopIds.has(id))continue;
       knownCoopIds.add(id);queuedCoopIds.add(id);

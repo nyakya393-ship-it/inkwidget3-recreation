@@ -33,3 +33,12 @@ test("new-only sync compares against all locally stored history IDs, not just th
   assert.match(app, /!knownBattleIdsBeforeSync\.has\(String\(item\.id\)\)/);
   assert.match(app, /!knownJobIdsBeforeSync\.has\(String\(item\.id\)\)/);
 });
+
+test("initial and normal sync follow both newly discovered battle and Salmon Run history links", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.match(app, /for\(const linkedId of \[detail\?\.previousHistoryDetailId,detail\?\.nextHistoryDetailId\]\)\{/);
+  assert.equal((app.match(/if\(detail\?\.historyLinksAvailable!==true\)continue;/g) || []).length, 2);
+  assert.doesNotMatch(app, /if\(!repairMode\|\|detail\?\.historyLinksAvailable!==true\)continue;/);
+  assert.match(app, /if\(!id\|\|knownBattleIds\.has\(id\)\|\|queuedBattleIds\.has\(id\)\)continue;/);
+  assert.match(app, /if\(!id\|\|knownCoopIds\.has\(id\)\|\|queuedCoopIds\.has\(id\)\)continue;/);
+});
