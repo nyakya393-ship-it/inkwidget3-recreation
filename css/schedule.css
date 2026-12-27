@@ -748,3 +748,63 @@ body.dark #main-content .schedule-home-card.is-salmon .schedule-salmon-type{colo
  #main-content .schedule-home-card.is-salmon .schedule-salmon-type{font-size:9px}
  #main-content .schedule-home-card.is-salmon .schedule-salmon-type img{width:16px;height:16px}
 }
+
+
+/* Salmon Run all-schedules: clear stage image/name pairing and heading icon. */
+#main-content .schedule-all-heading h2{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ min-width:0;
+}
+#main-content .schedule-all-heading-icon{
+ display:block;
+ width:24px;
+ height:24px;
+ flex:none;
+ object-fit:contain;
+}
+#main-content .schedule-list-item.is-salmon .schedule-salmon-visual{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ align-items:center;
+ gap:10px;
+ margin-top:11px;
+ min-width:0;
+}
+#main-content .schedule-list-item.is-salmon .schedule-salmon-stage-row{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ align-content:start;
+ gap:6px;
+ min-width:0;
+}
+#main-content .schedule-list-item.is-salmon .schedule-salmon-stage-row>img{
+ display:block;
+ width:100%;
+ aspect-ratio:1.8/1;
+ object-fit:cover;
+ border-radius:7px;
+ background:var(--soft);
+}
+#main-content .schedule-list-item.is-salmon .schedule-salmon-stage-row>b{
+ display:block;
+ min-width:0;
+ color:var(--ink);
+ font-size:11px;
+ font-weight:900;
+ line-height:1.35;
+ text-align:center;
+ overflow-wrap:anywhere;
+}
+#main-content .schedule-list-item.is-salmon .schedule-weapon-images{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:5px;
+ min-width:0;
+}
+@media(max-width:520px){
+ #main-content .schedule-all-heading-icon{width:22px;height:22px}
+ #main-content .schedule-list-item.is-salmon .schedule-salmon-visual{gap:7px}
+ #main-content .schedule-list-item.is-salmon .schedule-salmon-stage-row>b{font-size:10px}
+}
