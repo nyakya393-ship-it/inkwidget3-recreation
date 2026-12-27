@@ -52,6 +52,39 @@ function localeText(value){
  for(const candidate of candidates){const localized=typeof candidate==='string'?resolve(candidate):'';if(localized)return localized;}
  return value.localizedName||value.name||value.text||value.label||'';
 }
+function localizedEventField(event,field,fallback=''){
+ const raw=event?.[field]??(field==='desc'?event?.description:undefined)??fallback;
+ const root=unwrap(scheduleState.locale)||{},dict=root.data||root.locale||root;
+ const ids=[event?.__splatoon3ink_id,event?.id,event?.key].filter(v=>typeof v==='string'&&v);
+ const aliases=field==='name'?['name','title','eventName']:field==='desc'?['desc','description','eventDesc']:['regulation','regulationText','rule'];
+ const pick=value=>{
+  if(typeof value==='string')return value;
+  if(!value||typeof value!=='object')return '';
+  for(const k of [...aliases,'ja','jaJP','localizedName','text','label']){
+   const v=value[k];
+   if(typeof v==='string'&&v)return v;
+   if(v&&typeof v==='object'){const nested=v.ja||v.jaJP||v.name||v.text;if(typeof nested==='string'&&nested)return nested;}
+  }
+  return '';
+ };
+ const visited=new Set();
+ const find=(source,depth=0)=>{
+  if(!source||typeof source!=='object'||depth>6||visited.has(source))return '';
+  visited.add(source);
+  for(const [key,value] of Object.entries(source)){
+   const normalized=key.replace(/^(LeagueMatchEvent|Event|EventMatch)-/,'');
+   if(ids.includes(key)||ids.includes(normalized)){
+    const result=pick(value);if(result)return result;
+   }
+  }
+  for(const value of Object.values(source)){if(value&&typeof value==='object'){const result=find(value,depth+1);if(result)return result;}}
+  return '';
+ };
+ const localized=find(dict);
+ if(localized)return localized;
+ if(typeof raw==='string')return localeText(raw)||raw;
+ return pick(raw)||'';
+}
 function normalizedRule(value){
  const localized=localeText(value);
  const raw=String(localized||value||'').trim(),v=raw.toUpperCase().replace(/[ _-]/g,'');
@@ -120,7 +153,7 @@ function battleSchedules(root){
    const event=s.leagueMatchEvent||n.leagueMatchEvent||s.event||null;
    const periods=source==='event'&&arr(n.timePeriods).length?arr(n.timePeriods):[n];
    for(const period of periods){
-    all.push({category,label,startTime:period.startTime||n.startTime,endTime:period.endTime||n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),eventName:event?.name||'',eventDesc:event?.desc||event?.description||'',eventRegulation:event?.regulation?.text||event?.regulation?.description||event?.regulation||'',eventRegulationUrl:event?.regulationUrl||event?.regulation?.url||'',raw:s});
+    all.push({category,label,startTime:period.startTime||n.startTime,endTime:period.endTime||n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),eventName:event?localizedEventField(event,'name',event.name):'',eventDesc:event?localizedEventField(event,'desc',event.desc||event.description):'',eventRegulation:event?localizedEventField(event,'regulation',event.regulation?.text||event.regulation?.description||event.regulation):'',eventRegulationUrl:event?.regulationUrl||event?.regulation?.url||'',raw:s});
    }
   }
  }
@@ -198,7 +231,7 @@ function homeScheduleCard(category,label,iconPath,item,nextItem=null,kind='battl
   const ruleHtml=kind==='salmon'||!rule?'':'<strong class="schedule-home-rule">'+(ruleImage?'<img src="'+esc(ruleImage)+'" alt="">':'')+'<span>'+esc(rule)+'</span></strong>';
   const eventHtml=kind==='battle'&&category==='event'&&entry.eventName?'<span class="schedule-event-name">'+esc(entry.eventName)+'</span>':'';
   const period='<time class="schedule-home-period">'+esc(dateRange(entry))+'</time>';
-  return '<span class="schedule-home-card-body '+(isNext?'is-next':'')+'"><span class="schedule-home-current"><b>'+(isNext?'次回':' '+(kind==='salmon'?'開催期間':isCurrent?'現在':'開催予定'))+'</b>'+period+ruleHtml+eventHtml+'</span><span class="schedule-home-stages">'+stages+'</span></span>';
+  return '<span class="schedule-home-card-body '+(isNext?'is-next':'')+'"><span class="schedule-home-current"><b>'+(isNext?'次回':isCurrent?'現在':'開催予定')+'</b>'+period+ruleHtml+eventHtml+'</span><span class="schedule-home-stages">'+stages+'</span></span>';
  };
  return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-schedule-block"><span class="schedule-home-block-label">開催中</span>'+renderSchedule(item)+'</span>'+(nextItem?'<span class="schedule-home-next-block"><span class="schedule-home-block-label">NEXT</span>'+renderSchedule(nextItem,true)+'</span>':'')+'</button>';
 }
