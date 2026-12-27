@@ -10,21 +10,34 @@ function localeText(value){
  const root=unwrap(scheduleState.locale)||{},dict=root.data||root.locale||root;
  const resolve=id=>{
   if(!id||typeof id!=='string')return '';
-  const keys=[id,'VsStage-'+id,'Stage-'+id,'CoopStage-'+id,'CoopStageName-'+id,'VsRule-'+id,id.replace(/^(VsRule|VsStage|Stage|CoopStage|CoopStageName)-/,'')];
+  const clean=id.replace(/^(VsRule|VsStage|Stage|CoopStage|CoopStageName)-/,'');
+  const keys=[id,'VsStage-'+clean,'Stage-'+clean,'CoopStage-'+clean,'CoopStageName-'+clean,'VsRule-'+clean,clean];
   for(const key of keys){
    const found=dict[key];
-   if(typeof found==='string')return found;
+   if(typeof found==='string'&&found)return found;
    if(found&&typeof found==='object'){
-    const label=found.name||found.text||found.label||found.localizedName;
+    const label=found.name||found.text||found.label||found.localizedName||found.ja||found.jaJP;
     if(typeof label==='string'&&label)return label;
+   }
+  }
+  const normalized=clean.toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(normalized){
+   for(const [key,found] of Object.entries(dict)){
+    const suffix=key.replace(/^(VsRule|VsStage|Stage|CoopStage|CoopStageName)-/,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    if(suffix!==normalized)continue;
+    if(typeof found==='string'&&found)return found;
+    if(found&&typeof found==='object'){
+     const label=found.name||found.text||found.label||found.localizedName||found.ja||found.jaJP;
+     if(typeof label==='string'&&label)return label;
+    }
    }
   }
   return '';
  };
  if(typeof value==='string')return resolve(value)||value;
- const candidates=[value.id,value.__splatoon3ink_id,value.key,value.name,value.text,value.label];
+ const candidates=[value.id,value.__splatoon3ink_id,value.key,value.name,value.localizedName,value.text,value.label];
  for(const candidate of candidates){const localized=typeof candidate==='string'?resolve(candidate):'';if(localized)return localized;}
- return value.name||value.text||value.label||'';
+ return value.localizedName||value.name||value.text||value.label||'';
 }
 function normalizedRule(value){
  const localized=localeText(value);
@@ -43,17 +56,19 @@ function normalizedRule(value){
 function imageOf(x){return x?.image?.url||x?.image?.src||x?.image2d?.url||x?.originalImage?.url||x?.thumbnailImage?.url||x?.imageUrl||x?.image_url||x?.thumbnail?.url||x?.url||''}
 function stageName(stage){
  if(!stage)return '';
- const candidates=[stage?.id,stage?.__splatoon3ink_id,stage?.key,stage?.name,stage?.localizedName,stage?.text,stage?.label];
+ const candidates=[stage?.id,stage?.__splatoon3ink_id,stage?.key,stage?.name,stage?.localizedName,stage?.text,stage?.label,stage?.internalName];
  for(const candidate of candidates){
-  if(typeof candidate==='string'&&candidate){
-   const localized=localeText(candidate);
-   if(localized&&localized!==candidate)return localized;
-   for(const prefix of ['VsStage-','Stage-','CoopStage-','CoopStageName-']){const translated=localeText(prefix+candidate);if(translated&&translated!==prefix+candidate)return translated;}
-   if(/[ぁ-んァ-ン一-龯]/.test(candidate))return candidate;
+  if(typeof candidate!=='string'||!candidate)continue;
+  if(/[ぁ-んァ-ン一-龯]/.test(candidate))return candidate;
+  const localized=localeText(candidate);
+  if(localized&&localized!==candidate)return localized;
+  const clean=candidate.replace(/^(VsStage|Stage|CoopStage|CoopStageName)-/,'');
+  for(const prefix of ['CoopStage-','CoopStageName-','VsStage-','Stage-']){
+   const translated=localeText(prefix+clean);
+   if(translated&&translated!==prefix+clean)return translated;
   }
  }
- const raw=stage?.name||stage?.localizedName||stage?.text||stage?.label;
- return typeof raw==='string'&&/[ぁ-んァ-ン一-龯]/.test(raw)?raw:'';
+ return '';
 }
 function dateRange(x){
  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||'');
@@ -97,12 +112,18 @@ function salmonSchedules(root){
   const setting=x?.setting||{};
   return {...x,category,label,coopStage:setting.coopStage||x.coopStage||x.stage||null,weapons:arr(setting.weapons).length?setting.weapons:arr(x.weapons)};
  };
- return [
+ const all=[
   ...nodes(coop.regularSchedules).map(x=>normalize(x,'salmon-regular','バイト')),
   ...nodes(coop.bigRunSchedules).map(x=>normalize(x,'salmon-bigrun','ビッグラン')),
   ...nodes(coop.teamContestSchedules).map(x=>normalize(x,'salmon-contest','バイトチームコンテスト'))
  ].filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now())
   .sort((a,b)=>Date.parse(a.startTime||0)-Date.parse(b.startTime||0));
+ const seen=new Set();
+ return all.filter(x=>{
+  const key=[x.category,x.startTime||'',x.endTime||''].join('|');
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ });
 }
 function activeOrNext(items){
  const now=Date.now();
