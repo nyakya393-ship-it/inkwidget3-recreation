@@ -1012,3 +1012,29 @@ body.dark #main-content .geso-detail-pricebar{border-color:var(--line)}
 
 #main-content .geso-detail-screen{position:relative}
 #main-content .geso-detail-screen>.geso-back{display:inline-flex;position:absolute;z-index:3;top:6px;left:15px;margin:0;padding:6px 8px;border-radius:18px;background:rgba(255,255,255,.82);color:#222;backdrop-filter:blur(6px)}
+
+
+/* GESO detail: match the supplied reference's hero badges and two brand-ability columns. */
+#main-content .geso-hero-slots{display:flex;align-items:center;gap:5px;min-height:34px;padding:3px 5px;border-radius:20px;background:rgba(255,255,255,.88)}
+#main-content .geso-hero-primary,#main-content .geso-hero-help{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden}
+#main-content .geso-hero-primary{background:#17181c}
+#main-content .geso-hero-primary img{width:22px;height:22px;object-fit:contain}
+#main-content .geso-hero-help{width:22px;height:22px;background:#17181c;color:#fff;font-size:15px;font-weight:900}
+#main-content .geso-hero-slots .gear-detail-slots{display:flex;gap:5px}
+#main-content .geso-hero-slots .gear-slot{width:20px;height:20px;flex:0 0 20px;border:0;border-radius:50%;background:#c9cacc}
+#main-content .geso-brand-abilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:13px 10px;border-radius:10px;background:#f1f1f2}
+#main-content .geso-brand-ability{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;text-align:center}
+#main-content .geso-brand-ability>img,#main-content .geso-brand-ability>.material-symbols-rounded{display:block;width:40px;height:40px;object-fit:contain;border-radius:50%;background:#17181c;color:#fff;font-size:25px;padding:5px}
+#main-content .geso-brand-ability>b{font-size:10px;line-height:1.35;font-weight:900;overflow-wrap:anywhere}
+#main-content .geso-brand-ability.is-common>b{color:#e34b8a}
+#main-content .geso-brand-ability.is-common>b:before{content:"▲ ";font-size:9px}
+#main-content .geso-brand-ability.is-uncommon>b{color:#20b7d2}
+#main-content .geso-brand-ability.is-uncommon>b:before{content:"▼ ";font-size:9px}
+body.dark #main-content .geso-brand-abilities{background:#303139}
+body.dark #main-content .geso-hero-slots{background:rgba(35,36,42,.9)}
+body.dark #main-content .geso-hero-slots .gear-slot{background:#656770}
+@media(max-width:480px){
+ #main-content .geso-brand-abilities{gap:5px;padding:11px 7px}
+ #main-content .geso-brand-ability>b{font-size:9px}
+ #main-content .geso-brand-ability>img,#main-content .geso-brand-ability>.material-symbols-rounded{width:36px;height:36px}
+}
