@@ -222,14 +222,14 @@ export async function loadScheduleData(force=false){
  }catch(e){scheduleState.loading=false;scheduleState.error=true;console.warn('[schedule] source unavailable',e);}
 }
 export function renderSchedulePage(){
- const title=document.getElementById('page-title');if(title)title.textContent='ホーム';
+ const title=document.getElementById('page-title');if(title)title.textContent='スケジュール';
  const battles=battleSchedules(scheduleState.schedules),salmon=salmonSchedules(scheduleState.schedules),gear=gearEntries(scheduleState.gear);
  const battleHtml=BATTLE_CATEGORIES.map(([key,label,ic])=>{const items=battles.filter(x=>x.category===key);return items.length?homeScheduleCard(key,label,ic,activeOrNext(items)):'';}).join('');
  const salmonHtml=SALMON_CATEGORIES.map(([key,label,ic])=>{const items=salmon.filter(x=>x.category===key);return items.length?homeScheduleCard(key,label,ic,activeOrNext(items),'salmon'):'';}).join('');
  const gearHtml=gear.length?'<div class="geso-product-strip">'+gear.map(g=>'<button class="geso-product-card" data-action="open-gear" data-gear-id="'+esc(gearId(g))+'"><span class="geso-product-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'</span><span class="geso-product-copy"><b>'+esc(gearName(g))+'</b><small>'+esc(localeText(g.brand)||'')+'</small><strong>'+esc(primaryPower(g))+'</strong>'+slots(slotCount(g))+'</span></button>').join('')+'</div>':'<div class="schedule-empty">ゲソタウンの商品情報を取得できませんでした。</div>';
  const loading=scheduleState.loading?'<div class="schedule-notice">スケジュールを読み込んでいます…</div>':'';
  const error=scheduleState.error?'<div class="schedule-notice is-error">最新データを取得できませんでした。時間をおいて再度開いてください。</div>':'';
- return '<div class="schedule-page schedule-home">'+loading+error+'<h2 class="schedule-home-title">スケジュール</h2><section class="schedule-home-group">'+(battleHtml||'<div class="schedule-empty">バトルの開催予定はありません。</div>')+'</section><section class="schedule-home-group schedule-home-salmon"><h2>Salmon Run</h2>'+(salmonHtml||'<div class="schedule-empty">サーモンランの開催予定はありません。</div>')+'</section><section class="schedule-section schedule-gear-section"><div class="schedule-section-heading"><div><h2>ゲソタウン</h2><p>販売中のギア</p></div><span class="material-symbols-rounded">storefront</span></div>'+gearHtml+'</section><p class="schedule-credit">スケジュール・ギアデータ：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
+ return '<div class="schedule-page schedule-home">'+loading+error+'<h2 class="schedule-home-title">開催スケジュール</h2><section class="schedule-home-group">'+(battleHtml||'<div class="schedule-empty">バトルの開催予定はありません。</div>')+'</section><section class="schedule-home-group schedule-home-salmon"><h2>サーモンラン</h2>'+(salmonHtml||'<div class="schedule-empty">サーモンランの開催予定はありません。</div>')+'</section><section class="schedule-section schedule-gear-section"><div class="schedule-section-heading"><div><h2>ゲソタウン</h2><p>販売中のギア</p></div><span class="material-symbols-rounded">storefront</span></div>'+gearHtml+'</section><p class="schedule-credit">スケジュール・ギアデータ：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
 }
 export function renderScheduleList(category){
  const title=document.getElementById('page-title');if(title)title.textContent='スケジュール';
