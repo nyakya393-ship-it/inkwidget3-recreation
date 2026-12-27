@@ -712,3 +712,20 @@ body.dark #main-content .geso-product-copy .gear-slot{background:#62646c}
  #main-content .geso-product-copy{padding:8px}
  #main-content .geso-product-image{aspect-ratio:1.05}
 }
+
+
+/* Detail cards use the same mode/date treatment as Battle schedule cards. */
+#main-content .schedule-list-item-head>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+#main-content .schedule-detail-title{display:inline-flex;align-items:center;gap:6px;min-width:0}
+#main-content .schedule-detail-title .schedule-mode-icon{width:21px;height:21px;flex:none;object-fit:contain}
+#main-content .schedule-list-rule{display:inline-flex;align-items:center;gap:5px}
+#main-content .schedule-list-rule img{width:17px;height:17px;flex:none;object-fit:contain}
+#main-content .schedule-list-rule>span{line-height:1.25}
+#main-content .schedule-info-row>span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+#main-content .schedule-info-icon{flex:none;font-size:15px;line-height:1}
+#main-content .schedule-list-item.is-salmon .schedule-detail-title .schedule-mode-icon{width:22px;height:22px}
+@media(max-width:520px){
+ #main-content .schedule-list-item-head>div{gap:6px}
+ #main-content .schedule-detail-title .schedule-mode-icon{width:19px;height:19px}
+ #main-content .schedule-list-rule img{width:15px;height:15px}
+}
