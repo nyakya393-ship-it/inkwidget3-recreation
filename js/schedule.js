@@ -103,7 +103,7 @@ function battleSchedules(root){
    else if(source==='bankara'){category=mode.includes('CHALLENGE')?'bankara-challenge':'bankara-open';label=category==='bankara-challenge'?'バンカラマッチ（チャレンジ）':'バンカラマッチ（オープン）';}
    else if(source==='xmatch'){category='xmatch';label='Xマッチ';}
    else if(source==='event'){category='event';label='イベントマッチ';}
-   else{category='fest';label='フェスマッチ';}
+   else{category=mode.includes('CHALLENGE')?'fest-challenge':'fest-open';label=category==='fest-challenge'?'フェスマッチ（チャレンジ）':'フェスマッチ（オープン）';}
    const event=s.leagueMatchEvent||n.leagueMatchEvent||s.event||null;
    const periods=source==='event'&&arr(n.timePeriods).length?arr(n.timePeriods):[n];
    for(const period of periods){
@@ -144,7 +144,8 @@ const BATTLE_CATEGORIES=[
  ['bankara-open','バンカラマッチ（オープン）','./assets/battle/anarchy.svg'],
  ['xmatch','Xマッチ','./assets/battle/xmatch.svg'],
  ['event','イベントマッチ','./assets/battle/event.svg'],
- ['fest','フェスマッチ','./assets/battle/fest.svg']
+ ['fest-open','フェスマッチ（オープン）','./assets/battle/fest.svg'],
+ ['fest-challenge','フェスマッチ（チャレンジ）','./assets/battle/fest.svg']
 ];
 const SALMON_CATEGORIES=[
  ['salmon-regular','通常バイト','./assets/salmon-run/regular.png'],
@@ -209,7 +210,8 @@ function scheduleListCard(x,kind){
  const active=Date.parse(x.startTime||'')<=Date.now(),salmon=kind==='salmon';
  const stages=salmon?(x.coopStage?[x.coopStage]:[]):(arr(x.stages));
  const stageHtml=salmon?'<div class="schedule-home-stages schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
- const salmonInfo=salmon?'<div class="schedule-info-list">'+salmonScheduleInfo(x)+'</div>':'';
+ const salmonInfoRows=salmon?salmonScheduleInfo(x):'';
+ const salmonInfo=salmonInfoRows?'<div class="schedule-info-list">'+salmonInfoRows+'</div>':'';
  const eventInfo=!salmon&&x.category==='event'&&(x.eventName||x.eventDesc||x.eventRegulation)?'<div class="schedule-event-info">'+(x.eventName?'<b>'+esc(x.eventName)+'</b>':'')+(x.eventDesc?'<p>'+esc(x.eventDesc)+'</p>':'')+(x.eventRegulation?'<p class="schedule-event-regulation">'+esc(x.eventRegulation)+'</p>':'')+(x.eventRegulationUrl?'<a href="'+esc(x.eventRegulationUrl)+'" target="_blank" rel="noopener noreferrer">レギュレーション詳細</a>':'')+'</div>':'';
  return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span><b>'+esc(x.label||(salmon?salmonModeLabel(x.category):'スケジュール'))+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+eventInfo+stageHtml+salmonInfo+'</article>';
 }
