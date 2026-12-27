@@ -514,3 +514,52 @@ body.dark #main-content .schedule-list-item.is-salmon .schedule-weapon-images>sp
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
+
+
+/* Event Match details */
+#main-content .schedule-event-name{
+  display:block;
+  max-width:100%;
+  color:#8d6ad1;
+  font-size:10px;
+  font-weight:850;
+  line-height:1.35;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#main-content .schedule-event-info{
+  display:grid;
+  gap:5px;
+  margin:10px 0 2px;
+  padding:10px 11px;
+  border-left:3px solid #8d6ad1;
+  border-radius:0 8px 8px 0;
+  background:color-mix(in srgb,#8d6ad1 8%,var(--paper));
+}
+#main-content .schedule-event-info>b{
+  color:#8060bd;
+  font-size:12px;
+  font-weight:900;
+  line-height:1.4;
+}
+#main-content .schedule-event-info>p{
+  margin:0;
+  color:var(--ink);
+  font-size:10px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+#main-content .schedule-event-info>.schedule-event-regulation{
+  color:var(--muted);
+}
+#main-content .schedule-event-info>a{
+  justify-self:start;
+  color:#8060bd;
+  font-size:10px;
+  font-weight:800;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+body.dark #main-content .schedule-event-name{color:#c5a8ff}
+body.dark #main-content .schedule-event-info>b,
+body.dark #main-content .schedule-event-info>a{color:#c5a8ff}
