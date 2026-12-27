@@ -659,3 +659,56 @@ body.dark #main-content .schedule-status.is-current{background:#263d25;color:#a4
  #main-content .schedule-list-item.is-salmon .schedule-salmon-visual{gap:7px}
  #main-content .schedule-info-list{grid-template-columns:minmax(0,1fr);margin-top:9px}
 }
+
+/* Splatoon3.ink-inspired schedule rotation and Gesotown merchandising layout.
+   Existing category and Salmon Run colors are intentionally preserved. */
+#main-content .schedule-home-schedule-block,
+#main-content .schedule-home-next-block{display:block;min-width:0;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+#main-content .schedule-home-block-label{display:block;margin:0 0 6px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.08em}
+#main-content .schedule-home-card-body{margin-top:0}
+#main-content .schedule-home-card-body.is-next{opacity:.9}
+#main-content .schedule-home-period{display:block;max-width:100%;color:var(--muted);font-size:9px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+#main-content .schedule-home-rule{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;font-size:10px;font-weight:900;line-height:1.3}
+#main-content .schedule-home-rule img{width:18px;height:18px;object-fit:contain;flex:none}
+#main-content .schedule-home-next-block .schedule-home-stage img{aspect-ratio:2.2/1}
+#main-content .schedule-home-next-block .schedule-current-period{font-size:9px}
+#main-content .schedule-home-card.is-salmon .schedule-home-next-block .schedule-home-current{background:var(--soft)}
+#main-content .schedule-home-card.is-salmon .schedule-home-next-block .schedule-home-current>b{color:var(--muted)}
+#main-content .schedule-home-card.is-salmon .schedule-home-next-block .schedule-weapon-images>span{background:var(--soft)}
+#main-content .schedule-home-card.is-salmon .schedule-home-next-block .schedule-current-period{color:var(--ink)}
+#main-content .geso-daily-section{display:grid;gap:12px}
+#main-content .geso-daily-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#main-content .geso-daily-heading>span{color:var(--muted);font-size:10px;font-weight:800}
+#main-content .geso-daily-heading>b{font-size:12px;font-weight:900}
+#main-content .geso-regular-heading{margin:13px 2px 8px;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:12px;font-weight:900}
+#main-content .geso-product-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+#main-content .geso-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#main-content .geso-product-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);text-align:left;box-shadow:none;scroll-snap-align:start}
+#main-content .geso-product-strip .geso-product-card{flex:0 0 148px}
+#main-content .geso-product-image{display:grid;place-items:center;width:100%;aspect-ratio:1;background:var(--soft)}
+#main-content .geso-product-image img{display:block;width:100%;height:100%;object-fit:contain}
+#main-content .geso-product-copy{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:9px 10px 10px}
+#main-content .geso-product-copy>b{display:-webkit-box;min-height:29px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:11px;font-weight:850;line-height:1.35}
+#main-content .geso-product-copy>small{font-size:9px}
+#main-content .geso-card-brand{display:flex;align-items:center;gap:5px;color:var(--muted);min-height:20px}
+#main-content .geso-card-brand img{width:19px;height:19px;object-fit:contain}
+#main-content .geso-product-copy>strong{font-size:10px;font-weight:800}
+#main-content .geso-product-copy .gear-slots{gap:4px}
+#main-content .geso-product-copy .gear-slot{width:11px;height:11px;border:0;background:#c9cacc}
+#main-content .geso-card-expiry{color:var(--muted);font-size:8px}
+#main-content .geso-card-price{align-self:flex-end;margin-top:2px;font-size:12px;font-weight:900}
+#main-content .geso-card-price small{font-size:9px}
+body.dark #main-content .schedule-home-schedule-block,
+body.dark #main-content .schedule-home-next-block,
+body.dark #main-content .geso-daily-heading,
+body.dark #main-content .geso-regular-heading{border-color:var(--line)}
+body.dark #main-content .geso-product-card{border-color:#41434b;background:#292a30;color:#f7f7f8}
+body.dark #main-content .geso-product-image{background:#36373f}
+body.dark #main-content .geso-product-copy .gear-slot{background:#62646c}
+@media(max-width:650px){
+ #main-content .schedule-home-card-body{grid-template-columns:minmax(96px,32%) minmax(0,1fr)}
+ #main-content .schedule-home-next-block .schedule-home-card-body{gap:7px}
+ #main-content .geso-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #main-content .geso-product-copy{padding:8px}
+ #main-content .geso-product-image{aspect-ratio:1.05}
+}
