@@ -368,17 +368,29 @@ export function renderScheduleList(category){
  const heading=isSalmon&&category==='salmon-regular'?'<h2><img class="schedule-all-heading-icon" src="'+esc(salmonModeIcon(category))+'" alt="">サーモンラン</h2>':'<h2>'+esc(label)+'</h2>';
  return '<div class="schedule-page schedule-all-page"><button class="schedule-all-back" data-action="schedule-home-back"><span class="material-symbols-rounded">arrow_back</span>ホームに戻る</button><div class="schedule-all-heading">'+heading+'<span>'+items.length+'件</span></div><p class="schedule-all-description">開催中・開催予定のスケジュールをすべて表示しています。</p><div class="schedule-all-list">'+(items.length?items.map(x=>scheduleListCard(x,isSalmon?'salmon':'battle')).join(''):'<div class="schedule-empty">開催予定はありません。</div>')+'</div></div>';
 }
+function gearAbilityMarkup(value,kind){
+ const name=localeText(value)||'';
+ const image=imageOf(value);
+ return '<div class="geso-brand-ability '+kind+'">'+(image?'<img src="'+esc(image)+'" alt="">':'<span class="material-symbols-rounded">stars</span>')+'<b>'+esc(name||'—')+'</b></div>';
+}
+function brandAbility(brand,keys){
+ for(const key of keys){const value=brand?.[key];if(value)return Array.isArray(value)?value[0]:value;}
+ return null;
+}
 export function renderGearDetail(g){
  const title=document.getElementById('page-title');if(title)title.textContent='ゲソタウン';
  const endText=formatDate(g.saleEndTime),startText=formatDate(g.saleStartTime),brand=localeText(g.brand)||'—',price=g.price,brandImage=imageOf(g.brand);
  const powerImage=imageOf(g.primaryGearPower)||g.primaryGearPower?.image?.url||g.primaryGearPower?.image2d?.url||'';
- const owned=!!g.ownedGear,ownedSlots=owned?slotCount(typeof g.ownedGear==='object'?g.ownedGear:g):0;
+ const commonAbility=brandAbility(g.brand,['frequentGearPowers','commonGearPowers','favoredGearPowers','favoriteGearPowers']);
+ const uncommonAbility=brandAbility(g.brand,['uncommonGearPowers','rareGearPowers','disfavoredGearPowers','unfavoredGearPowers']);
+ const owned=!!g.ownedGear,ownedGear=typeof g.ownedGear==='object'?g.ownedGear:g,ownedSlots=owned?slotCount(ownedGear):0;
+ const heroAbility='<span class="geso-hero-primary">'+(powerImage?'<img src="'+esc(powerImage)+'" alt="'+esc(primaryPower(g))+'">':'<span class="material-symbols-rounded">stars</span>')+'</span><span class="geso-hero-help" aria-hidden="true">?</span>';
  return '<div class="geso-detail-screen"><button class="geso-back" data-action="schedule-back"><span class="material-symbols-rounded">arrow_back</span><span>戻る</span></button>'+
- '<section class="geso-hero">'+(gearImage(g)?'<img class="geso-hero-image" src="'+esc(gearImage(g))+'" alt="">':'<div class="schedule-stage-placeholder">画像なし</div>')+'<div class="geso-hero-slots">'+slots(slotCount(g),true)+'</div></section>'+
+ '<section class="geso-hero">'+(gearImage(g)?'<img class="geso-hero-image" src="'+esc(gearImage(g))+'" alt="">':'<div class="schedule-stage-placeholder">画像なし</div>')+'<div class="geso-hero-slots">'+heroAbility+slots(slotCount(g),true)+'</div></section>'+
  '<section class="geso-info"><header class="geso-detail-heading"><div class="geso-detail-title"><h2 class="geso-name">'+esc(gearName(g))+'</h2><p class="geso-period">販売期間：'+(startText?esc(startText)+' ～ ':'～ ')+(endText?esc(endText):'—')+'</p></div></header>'+
  '<section class="geso-detail-meta"><div class="geso-brand"><span>ブランド</span><div>'+(brandImage?'<img src="'+esc(brandImage)+'" alt="">':'')+'<b>'+esc(brand)+'</b></div></div></section>'+
- '<section class="geso-detail-section"><div class="geso-main-power"><span class="geso-power-icon" role="img" aria-label="'+esc(primaryPower(g))+'">'+(powerImage?'<img src="'+esc(powerImage)+'" alt="'+esc(primaryPower(g))+'">':'<span class="material-symbols-rounded" aria-hidden="true">stars</span>')+'</span></div></section>'+
- (owned?'<section class="geso-owned"><b>同じギアを所有しています</b><div>'+(typeof g.ownedGear==='object'&&gearImage(g.ownedGear)?'<img src="'+esc(gearImage(g.ownedGear))+'" alt="">':'')+slots(ownedSlots,true)+'</div></section>':'')+
+ '<section class="geso-brand-abilities">'+gearAbilityMarkup(commonAbility,'is-common')+gearAbilityMarkup(uncommonAbility,'is-uncommon')+'</section>'+
+ (owned?'<section class="geso-owned"><b>同じギアを所有しています</b><div>'+(gearImage(ownedGear)?'<img src="'+esc(gearImage(ownedGear))+'" alt="">':'')+slots(ownedSlots,true)+'</div></section>':'')+
  '</section><div class="geso-detail-pricebar">'+gesoPrice(price,true)+'</div><p class="schedule-credit">商品情報：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
 }
 export function handleScheduleClick(action,target,callbacks){
