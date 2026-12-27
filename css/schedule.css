@@ -563,3 +563,10 @@ body.dark #main-content .schedule-list-item.is-salmon .schedule-weapon-images>sp
 body.dark #main-content .schedule-event-name{color:#c5a8ff}
 body.dark #main-content .schedule-event-info>b,
 body.dark #main-content .schedule-event-info>a{color:#c5a8ff}
+
+
+/* Fest modes are Open / Challenge; Tricolor remains a battle rule. */
+#main-content .schedule-home-card.category-fest-open .schedule-home-card-head>b,
+#main-content .schedule-home-card.category-fest-challenge .schedule-home-card-head>b{color:#d84caa}
+body.dark #main-content .schedule-home-card.category-fest-open .schedule-home-card-head>b,
+body.dark #main-content .schedule-home-card.category-fest-challenge .schedule-home-card-head>b{color:#f08acb}
