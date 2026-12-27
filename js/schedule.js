@@ -166,7 +166,7 @@ function ruleIcon(rule){
 }
 function homeScheduleCard(category,label,iconPath,item,kind='battle'){
  const rule=item?.rule||'',ruleImage=ruleIcon(rule);
- const stageHtml=item?(kind==='salmon'?'<div class="schedule-salmon-current-visual">'+stageThumbs(item)+salmonWeaponImages(item)+'</div>':stageThumbs(item)):'<div class="schedule-no-current">開催予定はありません</div>';
+ const stageHtml=item?(kind==='salmon'?stageThumbs(item)+salmonWeaponImages(item):stageThumbs(item)):'<div class="schedule-no-current">開催予定はありません</div>';
  const isCurrent=item&&Date.parse(item.startTime||'')<=Date.now()&&Date.parse(item.endTime||'')>Date.now();
  const currentType=kind==='salmon'&&item?'<span class="schedule-current-period">'+esc(dateRange(item))+'</span>':'';
  const ruleHtml=kind==='salmon'||!rule?'':'<strong>'+(ruleImage?'<img src="'+ruleImage+'" alt="">':'')+'<span>'+esc(rule)+'</span></strong>';
@@ -198,7 +198,7 @@ function salmonScheduleInfo(x){
 function scheduleListCard(x,kind){
  const active=Date.parse(x.startTime||'')<=Date.now(),salmon=kind==='salmon';
  const stages=salmon?(x.coopStage?[x.coopStage]:[]):(arr(x.stages));
- const stageHtml=salmon?'<div class="schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
+ const stageHtml=salmon?'<div class="schedule-home-stages schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
  const salmonKind='';
  const extra='';
  return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span>'+salmonKind+'<b>'+esc(x.label||(salmon?(salmonModeLabel(x.category)==='バイト'?'通常バイト':salmonModeLabel(x.category)):'スケジュール'))+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+stageHtml+extra+'</article>';
