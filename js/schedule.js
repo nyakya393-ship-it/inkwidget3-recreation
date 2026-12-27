@@ -139,7 +139,7 @@ const BATTLE_CATEGORIES=[
  ['fest-tricolor','フェスマッチ トリカラ','./assets/battle/fest.svg']
 ];
 const SALMON_CATEGORIES=[
- ['salmon-regular','バイト','./assets/salmon-run/regular.png'],
+ ['salmon-regular','通常バイト','./assets/salmon-run/regular.png'],
  ['salmon-bigrun','ビッグラン','./assets/salmon-run/big-run.png'],
  ['salmon-contest','バイトチームコンテスト','./assets/salmon-run/team-contest.png']
 ];
@@ -168,7 +168,7 @@ function homeScheduleCard(category,label,iconPath,item,kind='battle'){
  const rule=item?.rule||'',ruleImage=ruleIcon(rule);
  const stageHtml=item?(kind==='salmon'?'<div class="schedule-salmon-current-visual">'+stageThumbs(item)+salmonWeaponImages(item)+'</div>':stageThumbs(item)):'<div class="schedule-no-current">開催予定はありません</div>';
  const isCurrent=item&&Date.parse(item.startTime||'')<=Date.now()&&Date.parse(item.endTime||'')>Date.now();
- const currentType=kind==='salmon'&&item?'<span class="schedule-current-period">'+(isCurrent?'開催中':'次回開催')+'</span>':'';
+ const currentType=kind==='salmon'&&item?'<span class="schedule-current-period">'+esc(dateRange(item))+'</span>':'';
  const ruleHtml=kind==='salmon'||!rule?'':'<strong>'+(ruleImage?'<img src="'+ruleImage+'" alt="">':'')+'<span>'+esc(rule)+'</span></strong>';
  return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-card-body"><span class="schedule-home-current"><b>現在</b>'+currentType+ruleHtml+'</span><span class="schedule-home-stages">'+stageHtml+'</span></span></button>';
 }
