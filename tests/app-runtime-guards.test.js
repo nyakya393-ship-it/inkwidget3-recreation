@@ -42,4 +42,6 @@ test("initial and normal sync only follow newer battle and Salmon Run history li
   assert.doesNotMatch(app, /if\(!repairMode\|\|detail\?\.historyLinksAvailable!==true\)continue;/);
   assert.match(app, /if\(!id\|\|knownBattleIds\.has\(id\)\|\|queuedBattleIds\.has\(id\)\)continue;/);
   assert.match(app, /if\(!id\|\|knownCoopIds\.has\(id\)\|\|queuedCoopIds\.has\(id\)\)continue;/);
+  assert.match(app, /new Set\(\[\.\.\.knownBattleIdsBeforeSync,\.\.\.data\.battles\.map/);
+  assert.match(app, /new Set\(\[\.\.\.knownJobIdsBeforeSync,\.\.\.data\.jobs\.map/);
 });
