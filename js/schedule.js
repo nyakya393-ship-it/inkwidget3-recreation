@@ -169,7 +169,7 @@ function salmonSchedules(root){
   return {...x,category,label,coopStage:setting.coopStage||x.coopStage||x.stage||null,weapons:arr(setting.weapons).length?setting.weapons:arr(x.weapons)};
  };
  const all=[
-  ...nodes(coop.regularSchedules).map(x=>normalize(x,'salmon-regular','サーモンラン')),
+  ...nodes(coop.regularSchedules).map(x=>normalize(x,'salmon-regular','通常バイト')),
   ...nodes(coop.bigRunSchedules).map(x=>normalize(x,'salmon-bigrun','ビッグラン')),
   ...nodes(coop.teamContestSchedules).map(x=>normalize(x,'salmon-contest','バイトチームコンテスト'))
  ].filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now())
