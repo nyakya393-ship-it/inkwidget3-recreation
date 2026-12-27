@@ -24,6 +24,7 @@ let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 let salmonGroupByDate=localStorage.getItem('iw3-salmon-group-date')!=='false';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=n=>'<span class="material-symbols-rounded">'+n+'</span>',fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
+function salmonDangerPercent(value){if(value===undefined||value===null||value===''||!Number.isFinite(Number(value)))return null;const n=Number(value),percent=n>0&&n<=5?n*100:n;return Math.floor(percent);}
 function formatBattleDate(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return value||'日時不明';const parts=Object.fromEntries(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return parts.year+'年'+parts.month+'月'+parts.day+'日 '+parts.hour+':'+parts.minute+':'+parts.second;}
 function formatBattleDuration(value){if(value===null||value===undefined||value==='')return '—';if(typeof value==='string'&&/^\d{1,3}:\d{2}(?::\d{2})?$/.test(value))return value;let n=Number(value);if(!Number.isFinite(n))return String(value);if(n>3600&&n%1000===0)n/=1000;n=Math.max(0,Math.round(n));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?String(h)+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):String(m)+':'+String(s).padStart(2,'0');}
 function formatBattlePower(value){if(value===null||value===undefined||value==='')return '';const n=Number(value);return Number.isFinite(n)?n.toFixed(1):String(value);}
@@ -254,7 +255,8 @@ function recordRow(r,k){
  const resultLabel=win?'WIN!':lose?'LOSE...':draw?'DRAW':result||'—';
  const own=k==='salmon'?salmonOwnPlayer(r):null;
  const stage=r.stage||r.stageName||'';
- const label=k==='battle'?[r.battleType||r.mode,r.rule].filter(Boolean).join(' ・ '):[salmonTypeLabel(r),r.danger!==undefined&&r.danger!==null?'危険度 '+fmt(r.danger)+'%':null].filter(Boolean).join(' ・ ');
+ const listDanger=k==='salmon'?salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel??r.danger_level):null;
+  const label=k==='battle'?[r.battleType||r.mode,r.rule].filter(Boolean).join(' ・ '):[salmonTypeLabel(r),listDanger!==null?'危険度 '+fmt(listDanger)+'%':null].filter(Boolean).join(' ・ ');
  const gold=own?(own.gold??own.goldEggs??own.goldenEggs??own.golden_eggs):null;
  const red=own?(own.red??own.redEggs??own.powerEggs??own.red_eggs):null;
  const asPercent=value=>{if(value===null||value===undefined||value===''||!Number.isFinite(Number(value)))return null;const n=Number(value);return Math.max(0,Math.min(100,n>=0&&n<=1?n*100:n));};
@@ -284,9 +286,8 @@ function recordRow(r,k){
   const evaluationPoints=r.afterGradePoint;
   const rankLine=[evaluation,evaluationPoints!==undefined&&evaluationPoints!==null&&evaluationPoints!==''?fmt(evaluationPoints):''].filter(Boolean).join(' ');
   const danger=r.danger??r.dangerRate??r.hazardLevel??r.danger_level;
-  const dangerNumber=Number(danger);
-  const dangerDisplay=danger!==undefined&&danger!==null&&danger!==''&&Number.isFinite(dangerNumber)?(dangerNumber>0&&dangerNumber<=5?dangerNumber*100:dangerNumber):danger;
-  const dangerText=dangerDisplay!==undefined&&dangerDisplay!==null&&dangerDisplay!==''?String(Number.isFinite(Number(dangerDisplay))?Number(dangerDisplay):dangerDisplay):'';
+  const dangerDisplay=salmonDangerPercent(danger);
+  const dangerText=dangerDisplay===null?'':String(dangerDisplay);
   const detailLine=[salmonTypeLabel(r),dangerText!==''?'危険度 '+fmt(dangerText)+'%':null].filter(Boolean).join(' ・ ');
   const salmonDetail=data.coopDetails?.[String(r.id)]||r.detailPayload||r;
   const bossName=String(salmonDetail?.bossResult?.name||salmonDetail?.bossResult||salmonDetail?.boss?.name||'').trim();
@@ -557,8 +558,8 @@ function salmonDetail(r){
  const stageName=first(r,['stageName','stage'])||'ステージ情報なし';
  const dateText=r.date?formatBattleDate(r.date):'';
  const rawHazard=num(r.danger,r.dangerRate,r.hazardLevel,r.danger_level);
- const hazard=rawHazard===null?null:(rawHazard>0&&rawHazard<=5?rawHazard*100:rawHazard);
- const hazardText=hazard===null?'':(Number.isInteger(hazard)?String(hazard):hazard.toFixed(1));
+ const hazard=rawHazard===null?null:salmonDangerPercent(rawHazard);
+ const hazardText=hazard===null?'':String(hazard);
  const hazardWidth=hazard===null?0:Math.max(0,Math.min(100,hazard/333*100));
  const totalGold=num(r.teamGold,r.teamGoldenEggs,r.team_gold,r.gold,r.goldEggs,r.goldenEggs,r.golden_eggs);
  const totalPower=num(r.teamRed,r.teamPowerEggs,r.team_red,r.red,r.redEggs,r.powerEggs,r.red_eggs);
