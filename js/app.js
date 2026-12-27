@@ -758,7 +758,7 @@ if(dimension==='award'){
 }
 if(analysisSortOrder==='game')analysisGameOrderGroups(groups,dimension,true);else groups.sort((a,b)=>{const rate=g=>{const w=g.rows.filter(isWin).length,l=g.rows.filter(isLose).length;return w+l?w/(w+l)*100:-1;};return analysisSortOrder==='win-desc'?rate(b)-rate(a):rate(a)-rate(b);});
 const averageScore=(rows)=>{
- const kill=average(rows,['kill','kills']),assist=average(rows,['assist','assists']),death=average(rows,['death','deaths']),sp=average(rows,['specials','special']),paint=average(rows,['paint','paintPoint','paintPoints']);
+ const kill=average(rows,['kill','kills']),assist=average(rows,['assist','assists','assistCount','assistKills','killAssist']),death=average(rows,['death','deaths']),sp=average(rows,['specials','special']),paint=average(rows,['paint','paintPoint','paintPoints']);
  const kd=totalRatio(rows,'kill','death'),spd=totalRatio(rows,'specials','death'),ptd=totalRatio(rows,'paint','death');
  const kills=rows.reduce((n,r)=>n+(validNumber(r.kill??r.kills)?Number(r.kill??r.kills):0),0),deaths=rows.reduce((n,r)=>n+(validNumber(r.death??r.deaths)?Number(r.death??r.deaths):0),0),hasKD=rows.some(r=>validNumber(r.kill??r.kills))&&rows.some(r=>validNumber(r.death??r.deaths)),killShare=kills+deaths?Math.round(kills/(kills+deaths)*100):0;
  const donut=hasKD?'<div class="iw-kd-visual"><span class="iw-kd-donut" style="--kd-share:'+killShare+'%"><b>'+kd+'</b></span><span class="iw-kd-legend"><i><em></em> K '+kills.toLocaleString('ja-JP')+'</i><i><em></em> D '+deaths.toLocaleString('ja-JP')+'</i></span></div>':'';
@@ -787,7 +787,7 @@ async function ensureAnalysisHistory(kind){
    for(let offset=0;offset<rows.length;offset+=100){
     const batch=rows.slice(offset,offset+100),details=await readAccountDetailsByIds(db,ACCOUNT,'battle',batch.map(r=>String(r.id)));
     for(const row of batch){
-     const detail=details?.[String(row.id)]||{},players=Array.isArray(detail.players)?detail.players:[],own=players.find(p=>p?.isMyself)||players.find(p=>p?.team==='my')||{};
+     const detail=details?.[String(row.id)]||{},players=Array.isArray(detail.players)?detail.players:[],own=players.find(p=>p?.isMyself)||players.find(p=>p?.team==='my')||players.find(p=>String(p?.name||p?.playerName||'').trim()===String(data.profile?.name||data.profile?.nickname||'').trim())||{};
      enriched.push({...row,kill:row.kill??detail.kill??own.kill??null,assist:row.assist??row.assists??row.assistCount??detail.assist??detail.assists??detail.assistCount??own.assist??own.assists??own.assistCount??own.killAssist??null,death:row.death??detail.death??own.death??null,specials:row.specials??detail.specials??own.specials??null,paint:row.paint??detail.paint??own.paint??null});
     }
    }
