@@ -10,7 +10,7 @@ The browser merges summaries by stable history ID and stores them in account-sco
 
 A battle detail request retrieves the full match record, including player/team data. A separate Relay node pager query retrieves previousHistoryDetail and nextHistoryDetail. The pager uses its own node ID variable. Pager failure must never discard a successfully retrieved battle detail; it is retried independently on a later sync.
 
-The browser follows only the newer-history link, deduplicates IDs, and queues newly discovered records. It does not walk backward into older history during initial or normal sync. A detail is considered complete only when the expected eight players, each player's weapon and core battle stats, match stage/rule, and Festival faction/team data are present. Partial details remain eligible for retry.
+The browser follows only the older-history link, deduplicates IDs, and queues newly discovered records. It walks backward only until it reaches history already stored locally. A detail is considered complete only when the expected eight players, each player's weapon and core battle stats, match stage/rule, and Festival faction/team data are present. Partial details remain eligible for retry.
 
 ## Salmon Run history and details
 
