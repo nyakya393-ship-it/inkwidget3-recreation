@@ -1038,3 +1038,9 @@ body.dark #main-content .geso-hero-slots .gear-slot{background:#656770}
  #main-content .geso-brand-ability>b{font-size:9px}
  #main-content .geso-brand-ability>img,#main-content .geso-brand-ability>.material-symbols-rounded{width:36px;height:36px}
 }
+
+#main-content .geso-owned-slots{display:flex;align-items:center;justify-content:center;gap:5px;min-height:30px}
+#main-content .geso-owned-power{display:block;width:25px;height:25px;flex:0 0 25px;border-radius:50%;object-fit:contain;background:#17181c;padding:3px}
+#main-content .geso-owned-slots .gear-detail-slots{display:flex;gap:5px}
+#main-content .geso-owned-slots .gear-slot{width:20px;height:20px;flex:0 0 20px;border:0;border-radius:50%;background:#c9cacc}
+body.dark #main-content .geso-owned-slots .gear-slot{background:#656770}
