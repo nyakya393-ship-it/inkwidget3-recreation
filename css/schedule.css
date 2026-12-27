@@ -483,3 +483,28 @@ body.dark #main-content .schedule-list-item.is-salmon .schedule-weapon-images>sp
   display:grid;
   place-items:center;
 }
+
+
+/* Salmon Run uses the same two-slot stage layout as Battle.
+   The second slot contains a compact 2x2 weapon grid. */
+#main-content .schedule-home-card.is-salmon .schedule-home-card-body .schedule-home-stages,
+#main-content .schedule-list-item.is-salmon .schedule-home-stages{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:stretch;min-width:0;
+}
+#main-content .schedule-home-card.is-salmon .schedule-salmon-current-visual,
+#main-content .schedule-list-item.is-salmon .schedule-salmon-visual{display:contents}
+#main-content .schedule-home-card.is-salmon .schedule-weapon-images,
+#main-content .schedule-list-item.is-salmon .schedule-weapon-images{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+  align-self:stretch;align-items:stretch;gap:5px;min-width:0;height:auto;
+}
+#main-content .schedule-home-card.is-salmon .schedule-weapon-images>span,
+#main-content .schedule-list-item.is-salmon .schedule-weapon-images>span{
+  display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;overflow:hidden;border-radius:6px;background:var(--soft);
+}
+#main-content .schedule-home-card.is-salmon .schedule-weapon-images img,
+#main-content .schedule-list-item.is-salmon .schedule-weapon-images img{
+  display:block;width:64%;height:64%;max-width:64%;max-height:64%;object-fit:contain;
+}
+#main-content .schedule-home-card.is-salmon,
+#main-content .schedule-list-item.is-salmon{border-left:4px solid #ed8a28}
