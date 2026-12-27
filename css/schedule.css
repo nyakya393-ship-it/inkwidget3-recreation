@@ -467,3 +467,19 @@ body.dark #main-content .schedule-list-item.is-salmon .schedule-weapon-images>sp
 
 #main-content .schedule-home-card.is-salmon .schedule-home-stages{display:block;min-width:0}
 #main-content .schedule-home-card.is-salmon .schedule-home-current{min-width:0}
+
+
+/* Keep Salmon Run weapon artwork compact inside its existing tiles. */
+#main-content .schedule-home-card.is-salmon .schedule-weapon-images img,
+#main-content .schedule-list-item.is-salmon .schedule-weapon-images img{
+  width:66%;
+  height:66%;
+  max-width:66%;
+  max-height:66%;
+  object-fit:contain;
+}
+#main-content .schedule-home-card.is-salmon .schedule-weapon-images>span,
+#main-content .schedule-list-item.is-salmon .schedule-weapon-images>span{
+  display:grid;
+  place-items:center;
+}
