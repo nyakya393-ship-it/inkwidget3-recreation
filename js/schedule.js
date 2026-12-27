@@ -82,7 +82,7 @@ function formatDate(value){
 }
 function settingList(list,allowFallback=true){
  return list.flatMap(n=>{
-  const settings=['regularMatchSetting','bankaraMatchSettings','xMatchSetting','eventMatchSetting','festMatchSettings','setting'].flatMap(k=>{const v=n[k];return Array.isArray(v)?v:v?[v]:[];});
+  const settings=['regularMatchSetting','bankaraMatchSettings','xMatchSetting','eventMatchSetting','leagueMatchSetting','festMatchSettings','setting'].flatMap(k=>{const v=n[k];return Array.isArray(v)?v:v?[v]:[];});
   return (settings.length?settings:(allowFallback?[n]:[])).filter(Boolean).map(setting=>({rotation:n,setting}));
  });
 }
@@ -102,7 +102,8 @@ function battleSchedules(root){
   else if(source==='xmatch'){category='xmatch';label='Xマッチ';}
   else if(source==='event'){category='event';label='イベントマッチ';}
   else{category=mode.includes('TRICOLOR')?'fest-tricolor':'fest';label=category==='fest-tricolor'?'フェスマッチ（トリカラ）':'フェスマッチ';}
-  all.push({category,label,startTime:n.startTime,endTime:n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),raw:s});
+  const event=s.leagueMatchEvent||s.event||null;
+  all.push({category,label,startTime:n.startTime,endTime:n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),eventName:event?.name||'',eventDesc:event?.desc||'',eventRegulation:event?.regulation||'',eventRegulationUrl:event?.regulationUrl||'',raw:s});
  }
  return all.filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now()).sort((a,b)=>Date.parse(a.startTime||0)-Date.parse(b.startTime||0));
 }
@@ -131,8 +132,8 @@ function activeOrNext(items){
 }
 const BATTLE_CATEGORIES=[
  ['regular','レギュラーマッチ','./assets/battle/regular.svg'],
- ['bankara-challenge','バンカラマッチ チャレンジ','./assets/battle/anarchy.svg'],
- ['bankara-open','バンカラマッチ オープン','./assets/battle/anarchy.svg'],
+ ['bankara-challenge','バンカラマッチ（チャレンジ）','./assets/battle/anarchy.svg'],
+ ['bankara-open','バンカラマッチ（オープン）','./assets/battle/anarchy.svg'],
  ['xmatch','Xマッチ','./assets/battle/xmatch.svg'],
  ['event','イベントマッチ','./assets/battle/event.svg'],
  ['fest','フェスマッチ','./assets/battle/fest.svg'],
@@ -170,7 +171,8 @@ function homeScheduleCard(category,label,iconPath,item,kind='battle'){
  const isCurrent=item&&Date.parse(item.startTime||'')<=Date.now()&&Date.parse(item.endTime||'')>Date.now();
  const currentType=kind==='salmon'&&item?'<span class="schedule-current-period">'+esc(dateRange(item))+'</span>':'';
  const ruleHtml=kind==='salmon'||!rule?'':'<strong>'+(ruleImage?'<img src="'+ruleImage+'" alt="">':'')+'<span>'+esc(rule)+'</span></strong>';
- return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-card-body"><span class="schedule-home-current"><b>'+(kind==="salmon"?"開催期間":"現在")+'</b>'+currentType+ruleHtml+'</span><span class="schedule-home-stages">'+stageHtml+'</span></span></button>';
+ const eventHtml=kind==='battle'&&category==='event'&&item?.eventName?'<span class="schedule-event-name">'+esc(item.eventName)+'</span>':'';
+ return '<button type="button" class="schedule-home-card category-'+esc(category)+' '+(kind==='salmon'?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(category)+'"><span class="schedule-home-card-head"><img class="schedule-mode-icon" src="'+esc(iconPath)+'" alt=""><b>'+esc(label)+'</b><span class="material-symbols-rounded schedule-home-arrow">chevron_right</span></span><span class="schedule-home-card-body"><span class="schedule-home-current"><b>'+(kind==="salmon"?"開催期間":"現在")+'</b>'+currentType+ruleHtml+eventHtml+'</span><span class="schedule-home-stages">'+stageHtml+'</span></span></button>';
 }
 const INFO_SKIP=new Set(['__typename','__splatoon3ink_id','id','image','image2d','originalImage','thumbnailImage','imageUrl','image_url','thumbnail','url','src','weapons','coopStage','stage','stages','startTime','endTime']);
 const INFO_LABELS={coopStage:'ステージ',stage:'ステージ',boss:'オカシラシャケ',kingSalmonid:'オカシラシャケ',weapons:'支給ブキ',startTime:'開始日時',endTime:'終了日時',rule:'ルール',mode:'モード',dangerRate:'危険度',isBigRun:'ビッグラン',isTeamContest:'バイトチームコンテスト',rareWeapon:'ランダムブキ',special:'スペシャル',specialWeapon:'スペシャル',event:'イベント',eventName:'イベント名',teamContest:'バイトチームコンテスト',setting:'開催設定',jobRate:'バイト回数',tide:'水位',waterLevel:'水位',waveCount:'WAVE数',kingSalmonid:'オカシラシャケ',scheduleType:'開催種別',coopStageName:'ステージ'};
@@ -201,7 +203,8 @@ function scheduleListCard(x,kind){
  const stageHtml=salmon?'<div class="schedule-home-stages schedule-salmon-visual">'+stageThumbs({...x,stages})+salmonWeaponImages(x)+'</div>':'<div class="schedule-home-stages">'+stageThumbs(x)+'</div>';
  const salmonKind='';
  const extra='';
- return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span>'+salmonKind+'<b>'+esc(x.label||(salmon?(salmonModeLabel(x.category)==='バイト'?'通常バイト':salmonModeLabel(x.category)):'スケジュール'))+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+stageHtml+extra+'</article>';
+ const eventInfo=!salmon&&x.category==='event'&&(x.eventName||x.eventDesc||x.eventRegulation)?'<div class="schedule-event-info">'+(x.eventName?'<b>'+esc(x.eventName)+'</b>':'')+(x.eventDesc?'<p>'+esc(x.eventDesc)+'</p>':'')+(x.eventRegulation?'<p class="schedule-event-regulation">'+esc(x.eventRegulation)+'</p>':'')+(x.eventRegulationUrl?'<a href="'+esc(x.eventRegulationUrl)+'" target="_blank" rel="noopener noreferrer">レギュレーション詳細</a>':'')+'</div>':'';
+ return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span>'+salmonKind+'<b>'+esc(x.label||(salmon?(salmonModeLabel(x.category)==='バイト'?'通常バイト':salmonModeLabel(x.category)):'スケジュール'))+'</b>'+(x.rule?'<strong class="schedule-list-rule">'+esc(x.rule)+'</strong>':'')+'</div><time>'+esc(dateRange(x))+'</time></div>'+eventInfo+stageHtml+extra+'</article>';
 }
 function gearEntries(root){
  const g=unwrap(root)?.gesotown||unwrap(root)||{},all=[...arr(g.brandGears),...arr(g.limitedGears)],seen=new Set();
