@@ -1087,7 +1087,7 @@ async function syncGameData(silent=false,mode='new'){
   updateSyncProgress(20,'履歴を保存しました',initialMode?'初回取得した新しい履歴の詳細を取得しています':'今回追加された履歴の詳細を取得しています');
   const battleQueue=[...new Map(data.battles.filter(item=>needsBattleDetail(item)&&item?.id&&(repairMode||newBattleIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedBattleIds=new Set(battleQueue.map(item=>String(item.id)));
-  const knownBattleIds=new Set(data.battles.map(item=>String(item.id)));
+  const knownBattleIds=new Set([...knownBattleIdsBeforeSync,...data.battles.map(item=>String(item.id))]);
   while(battleQueue.length&&battleDetailsFetched<MAX_BATTLE_DETAILS_PER_SYNC&&!stopBattleDetails){
    const batch=battleQueue.splice(0,Math.min(10,MAX_BATTLE_DETAILS_PER_SYNC-battleDetailsFetched));
    try{
@@ -1126,7 +1126,7 @@ async function syncGameData(silent=false,mode='new'){
   // Salmon Run details are processed independently; one battle failure must not skip them.
   const coopQueue=[...new Map(data.jobs.filter(item=>needsCoopDetail(item)&&item?.id&&(repairMode||newJobIds.has(String(item.id)))).map(item=>[String(item.id),item])).values()].sort((a,b)=>{const left=Date.parse(a.date||''),right=Date.parse(b.date||'');return (Number.isFinite(left)?left:Infinity)-(Number.isFinite(right)?right:Infinity);});
   const queuedCoopIds=new Set(coopQueue.map(item=>String(item.id)));
-  const knownCoopIds=new Set(data.jobs.map(item=>String(item.id)));
+  const knownCoopIds=new Set([...knownJobIdsBeforeSync,...data.jobs.map(item=>String(item.id))]);
   while(coopQueue.length&&coopDetailsFetched<MAX_COOP_DETAILS_PER_SYNC&&!stopCoopDetails){
    const batch=coopQueue.splice(0,Math.min(10,MAX_COOP_DETAILS_PER_SYNC-coopDetailsFetched));
    try{
