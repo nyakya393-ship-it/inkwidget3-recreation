@@ -94,16 +94,21 @@ function battleSchedules(root){
   ['event',nodes(d.eventSchedules)],
   ['fest',nodes(d.festSchedules)]
  ],all=[];
- for(const [source,list] of groups)for(const entry of settingList(list,source!=='fest')){
-  const n=entry.rotation,s=entry.setting||{},mode=String(s.bankaraMode||s.festMode||s.mode||'').toUpperCase();
-  let category=source,label='';
-  if(source==='regular'){category='regular';label='レギュラーマッチ';}
-  else if(source==='bankara'){category=mode.includes('CHALLENGE')?'bankara-challenge':'bankara-open';label=category==='bankara-challenge'?'バンカラマッチ（チャレンジ）':'バンカラマッチ（オープン）';}
-  else if(source==='xmatch'){category='xmatch';label='Xマッチ';}
-  else if(source==='event'){category='event';label='イベントマッチ';}
-  else{category=mode.includes('TRICOLOR')?'fest-tricolor':'fest';label=category==='fest-tricolor'?'フェスマッチ（トリカラ）':'フェスマッチ';}
-  const event=s.leagueMatchEvent||s.event||null;
-  all.push({category,label,startTime:n.startTime,endTime:n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),eventName:event?.name||'',eventDesc:event?.desc||'',eventRegulation:event?.regulation||'',eventRegulationUrl:event?.regulationUrl||'',raw:s});
+ for(const [source,list] of groups){
+  for(const entry of settingList(list,source!=='fest')){
+   const n=entry.rotation,s=entry.setting||{},mode=String(s.bankaraMode||s.festMode||s.mode||'').toUpperCase();
+   let category=source,label='';
+   if(source==='regular'){category='regular';label='レギュラーマッチ';}
+   else if(source==='bankara'){category=mode.includes('CHALLENGE')?'bankara-challenge':'bankara-open';label=category==='bankara-challenge'?'バンカラマッチ（チャレンジ）':'バンカラマッチ（オープン）';}
+   else if(source==='xmatch'){category='xmatch';label='Xマッチ';}
+   else if(source==='event'){category='event';label='イベントマッチ';}
+   else{category=mode.includes('TRICOLOR')?'fest-tricolor':'fest';label=category==='fest-tricolor'?'フェスマッチ（トリカラ）':'フェスマッチ';}
+   const event=s.leagueMatchEvent||s.event||null;
+   const periods=source==='event'&&arr(n.timePeriods).length?arr(n.timePeriods):[n];
+   for(const period of periods){
+    all.push({category,label,startTime:period.startTime||n.startTime,endTime:period.endTime||n.endTime,rule:normalizedRule(s.vsRule||s.rule),stages:arr(s.vsStages||s.stages||n.vsStages),weapons:arr(s.weapons||n.weapons),eventName:event?.name||'',eventDesc:event?.desc||'',eventRegulation:event?.regulation||'',eventRegulationUrl:event?.regulationUrl||'',raw:s});
+   }
+  }
  }
  return all.filter(x=>Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>Date.now()).sort((a,b)=>Date.parse(a.startTime||0)-Date.parse(b.startTime||0));
 }
