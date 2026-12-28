@@ -3291,7 +3291,7 @@ body.dark #main-content .salmon-analysis-overview .iw-total-row>span>small.iw-sa
 /* Splatoon 2 Latin font: printable ASCII only; Japanese and icon glyphs keep their existing fonts. */
 @font-face{
  font-family:"Splatoon2 Common Latin";
- src:url("../assets/fonts/splatoon2-latin.otf") format("opentype");
+ src:url("../assets/fonts/Splatoon2-common.9b5b67c4%20(1).otf") format("opentype");
  font-style:normal;
  font-weight:400;
  font-display:swap;
@@ -3318,7 +3318,7 @@ body.iw-splatoon2-font-active .material-symbols-rounded{
    The font's unicode-range keeps Japanese glyphs on the existing Japanese fonts. */
 @font-face{
  font-family:"Splatoon2 Common Latin";
- src:url("../assets/fonts/splatoon2-latin.otf") format("opentype");
+ src:url("../assets/fonts/Splatoon2-common.9b5b67c4%20(1).otf") format("opentype");
  font-style:normal;
  font-weight:100 900;
  font-display:swap;
