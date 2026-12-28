@@ -73,13 +73,13 @@ async function readEntryBytes(file,entry){
   try{
    while(true){
     const part=await reader.read();if(part.done)break;
-    if(offset+part.value.length>bytes.length){await reader.cancel();throw Error("ZIP内のファイル検証に失敗しました");}
+    if(offset+part.value.length>bytes.length){await reader.cancel();throw Error("ZIP内のJSON検証に失敗しました");}
     bytes.set(part.value,offset);offset+=part.value.length;
    }
-  }catch{throw Error("ZIP内のファイル検証に失敗しました");}
-  if(offset!==bytes.length)throw Error("ZIP内のファイル検証に失敗しました");
+  }catch{throw Error("ZIP内のJSON検証に失敗しました");}
+  if(offset!==bytes.length)throw Error("ZIP内のJSON検証に失敗しました");
  }
- if(bytes.length!==entry.uncompressedSize||crc32(bytes)!==entry.crc)throw Error("ZIP内のファイル検証に失敗しました");
+ if(bytes.length!==entry.uncompressedSize||crc32(bytes)!==entry.crc)throw Error("ZIP内のJSON検証に失敗しました");
  return bytes;
 }
 async function readEntry(file,entry){return JSON.parse(decoder.decode(await readEntryBytes(file,entry)));}
