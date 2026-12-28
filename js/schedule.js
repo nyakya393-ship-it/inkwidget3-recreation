@@ -423,41 +423,6 @@ export function renderProfileScheduleList(category,design='inkwidget2-iphone'){
 export function renderProfileGearCatalog(design='inkwidget2-iphone'){
  return design==='inkwidget2-iphone'?renderIphoneGearCatalog():design==='inkwidget2-android'?renderAndroidGearCatalog():renderIminkGearCatalog();
 }
-
- const battles=battleSchedules(scheduleState.schedules),salmon=salmonSchedules(scheduleState.schedules),gear=gearEntries(scheduleState.gear);
- const itemCard=(x,kind)=>{
-  const isSalmon=kind==='salmon',stage=isSalmon?x.coopStage:null,stages=isSalmon?(stage?[stage]:[]):arr(x.stages),name=s=>stageName(s)||'ステージ';
-  const thumbs=stages.slice(0,isSalmon?1:2).map(v=>'<span class="profile-schedule-stage">'+(imageOf(v)?'<img src="'+esc(imageOf(v))+'" alt="">':'')+'<b>'+esc(name(v))+'</b></span>').join('');
-  const weapons=isSalmon?salmonWeaponImages(x):'';
-  const rule=x.rule?'<b class="profile-schedule-rule">'+esc(x.rule)+'</b>':'';
-  const category=x.label|| (isSalmon?salmonModeLabel(x.category):'バトル');
-  return '<button class="profile-schedule-item '+(isSalmon?'is-salmon':'is-battle')+'" data-action="open-schedule-list" data-schedule-category="'+esc(x.category)+'"><span class="profile-schedule-top"><b>'+esc(category)+'</b><time>'+esc(dateRange(x))+'</time></span><span class="profile-schedule-body">'+thumbs+rule+weapons+'</span></button>';
- };
- const groups=[...BATTLE_CATEGORIES.map(([key,label])=>({key,label,kind:'battle',items:battles.filter(x=>x.category===key)})),...SALMON_CATEGORIES.map(([key,label])=>({key,label,kind:'salmon',items:salmon.filter(x=>x.category===key)}))].filter(g=>g.items.length);
- const content=groups.map(g=>'<section class="profile-schedule-group '+(g.kind==='salmon'?'is-salmon':'is-battle')+'"><h3>'+esc(g.label)+'</h3>'+g.items.slice(0,2).map(x=>itemCard(x,g.kind)).join('')+'</section>').join('');
- const pickup=gear.filter(g=>g.gesoGroup==='daily').slice(0,4).map(g=>'<span class="profile-gear-preview">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'<b>'+esc(gearName(g))+'</b></span>').join('');
- const loading=scheduleState.loading?'<p class="profile-schedule-message">スケジュールを読み込んでいます…</p>':'';
- const error=scheduleState.error?'<p class="profile-schedule-message">最新データを取得できませんでした。</p>':'';
- return '<div class="profile-page profile-schedule '+(design==='imink'?'is-imink':design==='inkwidget2-android'?'is-android':'is-iphone')+'"><div class="profile-page-heading"><div><small>NOW / NEXT ROTATION</small><h2>スケジュール</h2></div></div>'+loading+error+'<div class="profile-schedule-layout">'+content+'</div><section class="profile-gear-preview"><div><small>GESOTOWN</small><h3>本日のピックアップ</h3></div><div class="profile-gear-preview-list">'+(pickup||'<span>商品情報はありません</span>')+'</div><button data-tab="gesotown">販売中のギアを見る　›</button></section></div>';
-}
-export function renderProfileScheduleList(category,design='inkwidget2-iphone'){
- const battles=battleSchedules(scheduleState.schedules),salmon=salmonSchedules(scheduleState.schedules),isSalmon=String(category||'').startsWith('salmon-');
- const items=(isSalmon?salmon:battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||'スケジュール';
- const cards=items.map(x=>{
-  const stage=isSalmon?x.coopStage:null,stages=isSalmon?(stage?[stage]:[]):arr(x.stages);
-  const thumbs=stages.map(v=>'<span class="profile-schedule-stage">'+(imageOf(v)?'<img src="'+esc(imageOf(v))+'" alt="">':'')+'<b>'+esc(stageName(v)||'ステージ')+'</b></span>').join('');
-  const weapons=isSalmon?salmonWeaponImages(x):'',rule=x.rule?'<b class="profile-schedule-rule">'+esc(x.rule)+'</b>':'';
-  const active=Date.parse(x.startTime||'')<=Date.now()&&Date.parse(x.endTime||'')>Date.now();
-  return '<article class="profile-schedule-list-item '+(active?'is-current':'')+'"><div><b>'+esc(x.label||label)+'</b><span class="profile-schedule-status">'+(active?'開催中':'開催予定')+'</span></div><time>'+esc(dateRange(x))+'</time><div class="profile-schedule-body">'+thumbs+rule+weapons+'</div></article>';
- }).join('');
- return '<div class="profile-page profile-schedule-list '+(design==='imink'?'is-imink':design==='inkwidget2-android'?'is-android':'is-iphone')+'"><button class="profile-schedule-back" data-action="schedule-home-back">‹ 戻る</button><div class="profile-page-heading"><div><small>ROTATION ARCHIVE</small><h2>'+esc(label)+'</h2></div><strong>'+items.length+'<small> ITEMS</small></strong></div>'+cards+'</div>';
-}
-export function renderProfileGearCatalog(design='inkwidget2-iphone'){
- const gear=gearEntries(scheduleState.gear),daily=gear.filter(g=>g.gesoGroup==='daily'),regular=gear.filter(g=>g.gesoGroup!=='daily');
- const row=g=>'<article class="profile-gear-row"><span class="profile-gear-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'</span><span class="profile-gear-copy"><b>'+esc(gearName(g))+'</b><small>'+esc(localeText(g.brand)||'')+'</small></span><span class="profile-gear-primary">'+(imageOf(g.primaryGearPower)?'<img src="'+esc(imageOf(g.primaryGearPower))+'" alt="">':'')+'</span><span class="profile-gear-slots">'+Array.from({length:slotCount(g)},()=>'<i></i>').join('')+'</span><b class="profile-gear-price">'+esc(g.price??'')+'</b></article>';
- const section=(name,items)=>'<section class="profile-gear-section"><h3>'+esc(name)+' <small>'+items.length+'</small></h3>'+(items.map(row).join('')||'<p>商品はありません</p>')+'</section>';
- return '<div class="profile-page profile-gear-catalog"><div class="profile-page-heading"><div><small>GESOTOWN LINEUP</small><h2>販売中のギア</h2></div><b>'+gear.length+'<small> ITEMS</small></b></div>'+section('本日のピックアップ',daily)+section('通常販売',regular)+'</div>';
-}
 export function renderSchedulePage(){
  const title=document.getElementById('page-title');if(title)title.textContent='スケジュール';
  const battles=battleSchedules(scheduleState.schedules),salmon=salmonSchedules(scheduleState.schedules),gear=gearEntries(scheduleState.gear);
