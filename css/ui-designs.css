@@ -2137,3 +2137,6 @@ body.ui-inkwidget2-iphone .topbar{grid-template-columns:1fr}
 .imink-history-more button{padding:11px;border:1px solid #e3449a;border-radius:7px;background:#e3449a;color:#fff;font-size:9px;font-weight:950;letter-spacing:.07em}
 .imink-history-more button+button{background:transparent;color:#e3449a}
 .imink-history-empty{padding:28px 10px;text-align:center;color:#aaa;font-size:10px}
+
+.iphone-schedule,.iphone-gesotown,.iphone-battle-detail,.iphone-salmon-detail{padding:0 0 18px}
+.android-battle-detail,.android-salmon-detail{padding:0 0 20px}
