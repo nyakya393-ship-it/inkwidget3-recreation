@@ -314,3 +314,59 @@ body.dark.ui-inkwidget2-iphone .iw-analysis-overview .iw-summary-score,
 body.dark.ui-imink .iw-analysis-overview .iw-summary-score{border-color:var(--line)}
 body.dark.ui-inkwidget2-iphone .iw-analysis-overview .iw-summary-label,
 body.dark.ui-imink .iw-analysis-overview .iw-summary-label{color:var(--muted)}
+
+/* Navigation polish: retain the four Splatoon 3 sections supported by this app. */
+body.ui-inkwidget2-iphone .tabbar,
+body.ui-inkwidget2-android .tabbar,
+body.ui-imink .tabbar{
+ position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ min-height:58px;padding:5px 5px max(5px,env(safe-area-inset-bottom));gap:2px;
+}
+body.ui-inkwidget2-iphone .tab-button,
+body.ui-inkwidget2-android .tab-button,
+body.ui-imink .tab-button{
+ min-width:0;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border-radius:4px;color:#8b858b;font-size:9px;line-height:1.15;padding:4px 1px;
+}
+body.ui-inkwidget2-iphone .tab-button .material-symbols-rounded,
+body.ui-inkwidget2-android .tab-button .material-symbols-rounded,
+body.ui-imink .tab-button .material-symbols-rounded{font-size:21px;line-height:1}
+body.ui-inkwidget2-iphone .tab-button.is-active{background:#fff0f5;color:#e93680}
+body.ui-inkwidget2-android .tab-button.is-active{background:#fff0f5;color:#ec347d}
+body.ui-imink .tab-button.is-active{background:#f9eaf4;color:#d83b91}
+body.ui-inkwidget2-iphone .tab-button.is-active span:last-child,
+body.ui-inkwidget2-android .tab-button.is-active span:last-child,
+body.ui-imink .tab-button.is-active span:last-child{font-weight:900}
+body.ui-inkwidget2-iphone .topbar{padding-left:7px;padding-right:7px}
+body.ui-inkwidget2-iphone .topbar .icon-button,
+body.ui-inkwidget2-android .topbar .icon-button{width:36px;height:36px}
+body.ui-imink .topbar{min-height:58px;padding-left:8px;padding-right:8px}
+body.ui-imink .tab-button{border-radius:9px}
+body.ui-inkwidget2-iphone #main-content{padding-bottom:22px}
+body.ui-inkwidget2-android #main-content{padding-bottom:20px}
+body.ui-imink #main-content{padding-bottom:24px}
+body.dark.ui-inkwidget2-iphone .tabbar,
+body.dark.ui-inkwidget2-android .tabbar,
+body.dark.ui-imink .tabbar{background:var(--paper);border-color:var(--line);box-shadow:0 -2px 8px #00000030}
+body.dark.ui-inkwidget2-iphone .tab-button,
+body.dark.ui-inkwidget2-android .tab-button,
+body.dark.ui-imink .tab-button{color:var(--muted)}
+body.dark.ui-inkwidget2-iphone .tab-button.is-active,
+body.dark.ui-inkwidget2-android .tab-button.is-active{background:#422c38;color:#ff8fba}
+body.dark.ui-imink .tab-button.is-active{background:#412d40;color:#f28ac1}
+
+/* Salmon Run stays orange in the alternate profiles, not pink like battle. */
+body.ui-inkwidget2-iphone .salmon-history-card,
+body.ui-inkwidget2-android .salmon-history-card{border-top:2px solid #f28a24}
+body.ui-inkwidget2-iphone .salmon-history-record.is-clear,
+body.ui-inkwidget2-android .salmon-history-record.is-clear{background:#f4f9e9}
+body.ui-inkwidget2-iphone .salmon-history-record.is-failure,
+body.ui-inkwidget2-android .salmon-history-record.is-failure{background:#f1f1f1}
+body.ui-inkwidget2-iphone .iw3-salmon-wave,
+body.ui-inkwidget2-android .iw3-salmon-wave{border-color:#f0d9c4}
+body.ui-inkwidget2-iphone .iw3-salmon-danger-strip{background:#fff0df}
+body.ui-inkwidget2-android .iw3-salmon-danger-strip{background:#fff0df}
+body.dark.ui-inkwidget2-iphone .salmon-history-record.is-clear,
+body.dark.ui-inkwidget2-android .salmon-history-record.is-clear{background:#303a27}
+body.dark.ui-inkwidget2-iphone .salmon-history-record.is-failure,
+body.dark.ui-inkwidget2-android .salmon-history-record.is-failure{background:#29292d}
