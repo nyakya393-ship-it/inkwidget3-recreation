@@ -582,3 +582,38 @@ body.dark.ui-imink #main-content .iw3-battle-player{background:#24232a;color:#f7
  body.ui-inkwidget2-android #main-content .iw3-battle-player{grid-template-columns:27px minmax(0,1fr) minmax(78px,auto) 19px 12px 8px;gap:3px}
  body.ui-imink #main-content .iw3-battle-player{grid-template-columns:28px minmax(0,1fr) minmax(76px,auto) 19px 12px 8px;gap:3px}
 }
+
+
+/* Battle-history paint split, shown only in the alternate reference profiles. */
+body.ui-inkwidget2-iphone .battle-record .record-paint-bar,
+body.ui-inkwidget2-android .battle-record .record-paint-bar,
+body.ui-imink .battle-record .record-paint-bar{
+ display:flex;height:7px;width:min(100%,190px);overflow:hidden;border-radius:2px;margin-top:2px;background:#e9e9ed;
+}
+body.ui-inkwidget2-iphone .battle-record .record-paint-bar i,
+body.ui-inkwidget2-android .battle-record .record-paint-bar i,
+body.ui-imink .battle-record .record-paint-bar i{display:block;height:100%}
+body.ui-inkwidget2-iphone .battle-record .record-paint-bar i:first-child,
+body.ui-inkwidget2-android .battle-record .record-paint-bar i:first-child,
+body.ui-imink .battle-record .record-paint-bar i:first-child{background:#ef4b91}
+body.ui-inkwidget2-iphone .battle-record .record-paint-bar i:last-child,
+body.ui-inkwidget2-android .battle-record .record-paint-bar i:last-child,
+body.ui-imink .battle-record .record-paint-bar i:last-child{background:#7acb50}
+body.dark.ui-inkwidget2-iphone .battle-record .record-paint-bar,
+body.dark.ui-inkwidget2-android .battle-record .record-paint-bar,
+body.dark.ui-imink .battle-record .record-paint-bar{background:#44414a}
+body.ui-inkwidget2-iphone .battle-record .record-score,
+body.ui-inkwidget2-android .battle-record .record-score,
+body.ui-imink .battle-record .record-score{font-size:9px}
+body.ui-inkwidget2-iphone .battle-record .record-copy,
+body.ui-inkwidget2-android .battle-record .record-copy,
+body.ui-imink .battle-record .record-copy{gap:2px}
+body.ui-inkwidget2-iphone .battle-record .record-result-text,
+body.ui-inkwidget2-android .battle-record .record-result-text{width:37px;font-size:11px}
+body.ui-imink .battle-record .record-result-text{width:42px;font-size:11px}
+body.ui-inkwidget2-iphone .battle-record-list,
+body.ui-inkwidget2-android .battle-record-list{border-radius:3px}
+body.ui-imink .battle-record-list{border-radius:7px}
+body.dark.ui-inkwidget2-iphone .battle-record-list,
+body.dark.ui-inkwidget2-android .battle-record-list,
+body.dark.ui-imink .battle-record-list{background:var(--paper);border-color:var(--line)}
