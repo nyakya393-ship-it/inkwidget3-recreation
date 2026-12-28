@@ -1493,21 +1493,29 @@ function profileHomeRecord(r,kind){
  const state=win||lose?'<span class="imink-home-record-result '+(win?'win':'lose')+'">'+(win?(battle?'WIN':'CLEAR'):(battle?'LOSE':'FAIL'))+'</span>':'';
  return '<button class="imink-home-record" data-open="'+kind+'" data-id="'+esc(r.id)+'">'+state+'<span>'+(stage?'<b>'+stage+'</b>':'')+([extra,date].filter(Boolean).length?'<small>'+esc([extra,date].filter(Boolean).join('　'))+'</small>':'')+'</span><span class="material-symbols-rounded">chevron_right</span></button>';
 }
+function buildIminkHomeRecordGrid(rows){
+ const recent=rows.slice(0,500).reverse();
+ if(!recent.length)return '';
+ const cells=recent.map(r=>{const result=String(r.result||''),win=/WIN|勝ち|勝利/i.test(result),lose=/LOSE|負け|敗北|DEEMED_LOSE|EXEMPTED_LOSE/i.test(result);return '<i class="imink-home-record-cell '+(win?'win':lose?'lose':'unknown')+'" title="'+esc(actualDate(r.date)||'')+(win?' WIN':lose?' LOSE':'')+'"></i>';}).join('');
+ return '<div class="imink-home-record-grid" aria-label="直近500回のバトル結果">'+cells+'</div>';
+}
 function iminkHomePage(){
  header('Home');
  const battles=Array.isArray(data.battles)?data.battles:[],jobs=Array.isArray(data.jobs)?data.jobs:[];
- const wins=battles.filter(r=>/WIN|勝ち|勝利/i.test(String(r.result||''))).length,losses=battles.filter(r=>/LOSE|負け|敗北/i.test(String(r.result||''))).length,decided=wins+losses,rate=decided?wins/decided*100:null;
- const kdRows=battles.flatMap(r=>Array.isArray(r.players)?r.players.filter(p=>(p.isSelf||p.isMe||p.isMyself||String(p.name||'')===String(data.profile?.name||''))&&(hasActualValue(p.kills??p.kill)||hasActualValue(p.deaths??p.death))):[]);
+ const now=new Date(),cutoff=new Date(now);cutoff.setHours(3,0,0,0);if(now<cutoff)cutoff.setDate(cutoff.getDate()-1);
+ const todayBattles=battles.filter(r=>{const t=Date.parse(r.date||'');return Number.isFinite(t)&&t>=cutoff.getTime()&&t<=now.getTime();});
+ const wins=todayBattles.filter(r=>/WIN|勝ち|勝利/i.test(String(r.result||''))).length,losses=todayBattles.filter(r=>/LOSE|負け|敗北|DEEMED_LOSE|EXEMPTED_LOSE/i.test(String(r.result||''))).length,decided=wins+losses,rate=decided?wins/decided*100:null;
+ const kdRows=todayBattles.flatMap(r=>Array.isArray(r.players)?r.players.filter(p=>(p.isSelf||p.isMe||p.isMyself||(data.profile?.name&&String(p.name||p.playerName||'')===String(data.profile.name)))&&(hasActualValue(p.kills??p.kill)||hasActualValue(p.deaths??p.death))):[]);
  const killRows=kdRows.filter(p=>hasActualValue(p.kills??p.kill)),deathRows=kdRows.filter(p=>hasActualValue(p.deaths??p.death)),kills=killRows.reduce((n,p)=>n+Number(p.kills??p.kill),0),deaths=deathRows.reduce((n,p)=>n+Number(p.deaths??p.death),0),kd=deaths?kills/deaths:kills;
- const datedHistory=[...battles,...jobs].filter(r=>r.date&&Number.isFinite(Date.parse(r.date))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)),heat=datedHistory.length?buildActivityHeatmap(datedHistory):'';
- const now=Date.now(),scheduled=analysisMode==='battle'?battleSchedules(scheduleState.schedules):salmonSchedules(scheduleState.schedules);
- const current=scheduled.filter(x=>Date.parse(x.startTime||'')<=now&&Date.parse(x.endTime||'')>now);
+ const recentBattles=battles.slice(0,500),heat=buildIminkHomeRecordGrid(recentBattles);
+ const nowMs=now.getTime(),scheduled=analysisMode==='battle'?battleSchedules(scheduleState.schedules):salmonSchedules(scheduleState.schedules);
+ const current=scheduled.filter(x=>Date.parse(x.startTime||'')<=nowMs&&Date.parse(x.endTime||'')>nowMs);
  const stageRows=current.flatMap(x=>(analysisMode==='battle'?arr(x.stages):x.coopStage?[x.coopStage]:[]).map(stage=>({stage,category:x.category,label:x.label,rule:x.rule})));
  const seen=new Set(),unique=stageRows.filter(x=>{const k=stageName(x.stage)||String(x.stage?.id||'');if(!k||seen.has(k))return false;seen.add(k);return true;});
  const stageCards=unique.slice(0,9).map(x=>{const name=stageName(x.stage),img=imageURL(x.stage?.image||x.stage?.imageUrl),kind=x.rule||x.label;if(!name&&!img)return '';return '<article>'+(kind?'<span class="imink-home-stage-mode">'+esc(kind)+'</span>':'')+(img?'<img src="'+esc(img)+'" alt="">':'')+(name?'<b>'+esc(name)+'</b>':'')+'</article>';}).filter(Boolean).join('');
- const todayCards=(rate!==null?'<article><div class="imink-home-pie"><i></i></div><div><b>じょうしょう: '+rate.toFixed(1)+'%</b><small>WIN　　　 LOSE</small><strong><em>'+wins+'</em><i>'+losses+'</i></strong></div></article>':'')+(kdRows.length?'<article><div class="imink-home-kd-icon">K/D</div><div>'+(killRows.length||deathRows.length?'<b>K/D: '+(deathRows.length?kd.toFixed(1):'')+'</b>':'')+'<small>KILL　　 DEATH</small><strong>'+(killRows.length?'<em>'+kills+'</em>':'')+(deathRows.length?'<i>'+deaths+'</i>':'')+'</strong></div></article>':'');
+ const todayCards=(rate!==null?'<article><div class="imink-home-pie" style="--home-rate:'+rate.toFixed(1)+'%"><i></i></div><div><b>じょうしょう: '+rate.toFixed(1)+'%</b><small>WIN　　　 LOSE</small><strong><em>'+wins+'</em><i>'+losses+'</i></strong></div></article>':'')+(kdRows.length?'<article><div class="imink-home-kd-icon">K/D</div><div><b>K/D: '+(deathRows.length?kd.toFixed(1):'—')+'</b><small>KILL　　 DEATH</small><strong>'+(killRows.length?'<em>'+kills+'</em>':'<em>—</em>')+(deathRows.length?'<i>'+deaths+'</i>':'<i>—</i>')+'</strong></div></article>':'');
  const recent=battles.slice(0,3).map(r=>profileHomeRecord(r,'battle')).filter(Boolean).join('');
- return '<main class="imink-home">'+(todayCards?'<section class="imink-home-today"><header><b>今日</b><small>(3:00 リセット)</small></header><div class="imink-home-today-cards">'+todayCards+'</div></section>':'')+(datedHistory.length?'<section class="imink-home-heat"><header><b>きろく</b><small>(直近500回)</small></header>'+heat+'</section>':'')+(stageCards?'<section class="imink-home-stages"><header><b>ステージ情報</b><div><button data-analysis="battle" class="'+(analysisMode==='battle'?'active':'')+'">バトル</button><button data-analysis="salmon" class="'+(analysisMode==='salmon'?'active':'')+'">サーモンラン</button></div></header><div class="imink-home-current"><span>現在</span></div><div class="imink-home-stage-grid">'+stageCards+'</div></section>':'')+(recent?'<section class="imink-home-recent"><header><b>最近の戦績</b><button data-tab="battle">すべて見る ›</button></header>'+recent+'</section>':'')+'</main>';
+ return '<main class="imink-home">'+(todayCards?'<section class="imink-home-today"><header><b>今日</b><small>(3:00 リセット)</small></header><div class="imink-home-today-cards">'+todayCards+'</div></section>':'')+(heat?'<section class="imink-home-heat"><header><b>きろく</b><small>(直近500回)</small></header>'+heat+'</section>':'')+(stageCards?'<section class="imink-home-stages"><header><b>ステージ情報</b><div><button data-analysis="battle" class="'+(analysisMode==='battle'?'active':'')+'">バトル</button><button data-analysis="salmon" class="'+(analysisMode==='salmon'?'active':'')+'">サーモンラン</button></div></header><div class="imink-home-current"><span>現在</span></div><div class="imink-home-stage-grid">'+stageCards+'</div></section>':'')+(recent?'<section class="imink-home-recent"><header><b>最近の戦績</b><button data-tab="battle">すべて見る ›</button></header>'+recent+'</section>':'')+'</main>';
 }
 function renderProfileNavigation(){
  const nav=document.querySelector('.tabbar'),top=document.querySelector('.topbar');if(!nav)return;
