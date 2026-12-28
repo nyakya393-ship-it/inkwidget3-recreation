@@ -1966,3 +1966,109 @@ body.dark.ui-inkwidget2-iphone .iphone-stats{background:#fff;color:#29272a}
 body.dark.ui-inkwidget2-android .android-stats{background:#24212a;color:#f3f1f4}
 body.dark.ui-inkwidget2-android .android-stats-card,body.dark.ui-inkwidget2-android .android-stats-metrics,body.dark.ui-inkwidget2-android .android-stats-calendar,body.dark.ui-inkwidget2-android .android-stats-modes{background:#302d36;color:#f3f1f4}
 body.dark.ui-inkwidget2-android .android-stats-ring>b{background:#302d36;color:#fff}
+
+/* iPhone schedule and gear catalog: narrow native list */
+.iphone-schedule,.iphone-schedule-list,.iphone-gesotown{background:#fff;color:#29272a;padding-bottom:20px}
+.iphone-schedule-title{height:38px;display:flex;align-items:center;justify-content:center;position:relative;background:#f23883;color:#fff}
+.iphone-schedule-title>b{font-size:12px}
+.iphone-schedule-title>span{position:absolute;right:10px;font-size:8px}
+.iphone-rotation-group{padding:8px 0 2px;border-bottom:1px solid #ddd}
+.iphone-rotation-group>h3{margin:0;padding:0 10px 5px;font-size:10px;color:#ef7c26}
+.iphone-rotation-group>button{width:100%;display:block;padding:5px 9px;background:#fff;color:#333;border:0;border-top:1px solid #eee;text-align:left}
+.iphone-rotation-dates{display:block;font-size:9px;color:#777}
+.iphone-rotation-preview{display:flex;gap:5px;margin-top:5px}
+.iphone-rotation-preview .profile-schedule-stage{height:43px;flex:1}
+.iphone-rotation-preview .schedule-weapon-images span{width:27px;height:27px}
+.iphone-schedule-geso{padding:10px}
+.iphone-schedule-geso h3,.iphone-gesotown h3{margin:0 0 7px;font-size:11px}
+.iphone-schedule-geso>div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.iphone-schedule-geso>div>span{text-align:center;font-size:8px}
+.iphone-schedule-geso img{width:100%;aspect-ratio:1;object-fit:contain;background:#f4f4f4}
+.iphone-schedule-geso>button{width:100%;margin-top:8px;padding:7px;border:0;background:#f23883;color:#fff;font-size:9px}
+.iphone-schedule-list{padding:10px}
+.iphone-schedule-list>button{border:0;background:transparent;color:#f23883;font-size:11px}
+.iphone-schedule-list h2{font-size:16px}
+.iphone-schedule-list article{padding:9px 0;border-bottom:1px solid #ddd}
+.iphone-schedule-list article>b{display:block;font-size:11px}
+.iphone-schedule-list article>time{display:block;margin:3px 0 7px;color:#888;font-size:9px}
+.iphone-schedule-list article>div{display:flex;gap:5px}
+.iphone-schedule-list .profile-schedule-stage{height:56px;flex:1}
+.iphone-gesotown>header{height:38px;display:grid;place-items:center;background:#f23883;color:#fff;font-size:12px}
+.iphone-gesotown>h3{padding:9px 9px 4px;border-bottom:1px solid #ddd}
+.iphone-gear-row{min-height:57px;display:grid;grid-template-columns:43px minmax(0,1fr) 44px 78px;gap:6px;align-items:center;padding:4px 8px;border-bottom:1px solid #e7e7e7}
+.iphone-gear-row>span img{width:42px;height:42px;object-fit:contain}
+.iphone-gear-row>div>b{display:block;font-size:9px}
+.iphone-gear-row>div>small{display:block;margin-top:2px;font-size:8px;color:#888}
+.iphone-gear-row>strong{font-size:9px;text-align:right;color:#df9b21}
+.iphone-gear-row>aside{display:flex;align-items:center;gap:3px}
+.iphone-gear-row>aside img{width:19px;height:19px;object-fit:contain}
+.iphone-gear-row>aside i{width:7px;height:7px;border-radius:50%;background:#777}
+/* Android widget schedule uses large tiles, store uses a two-column inventory */
+.android-schedule{padding:10px;background:#f0eff5;color:#343139}
+.android-widget-head{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#ed5578;color:#fff}
+.android-widget-head>span{font-size:8px;letter-spacing:.1em}
+.android-widget-head>b{font-size:15px}
+.android-widget-group{margin-top:10px;padding:10px;background:#fff}
+.android-widget-group>header{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:2px solid #ed5578}
+.android-widget-group>header>b{font-size:12px}
+.android-widget-group>header>small{font-size:8px;color:#999}
+.android-widget-tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:8px}
+.android-widget-tiles>button{min-width:0;padding:7px;border:1px solid #ddd;background:#fafafa;text-align:left}
+.android-widget-tiles>button>b{display:block;font-size:10px}
+.android-widget-tiles>button>small{display:block;margin:4px 0;color:#888;font-size:8px}
+.android-widget-tiles>button>div{display:flex;gap:3px}
+.android-widget-tiles .profile-schedule-stage{height:58px;flex:1}
+.android-widget-geso{width:100%;display:flex;justify-content:space-between;margin-top:10px;padding:14px;border:0;background:#ed5578;color:#fff;text-align:left}
+.android-widget-geso>b{font-size:13px}
+.android-widget-geso>span{font-size:9px}
+.android-schedule-list{padding:10px;background:#f0eff5;color:#333}
+.android-schedule-list>header{display:flex;align-items:center;gap:12px;padding:10px;background:#ed5578;color:#fff}
+.android-schedule-list>header button{border:0;background:transparent;color:#fff}
+.android-schedule-list>section{margin-top:8px;padding:10px;background:#fff}
+.android-schedule-list>section>div:first-child{display:flex;justify-content:space-between;font-size:10px}
+.android-schedule-list>section>div:nth-child(2){display:flex;gap:5px;margin-top:8px}
+.android-schedule-list .profile-schedule-stage{height:65px;flex:1}
+.android-gesotown{padding:10px;background:#f0eff5;color:#333}
+.android-gesotown>header{display:flex;justify-content:space-between;padding:12px;background:#ed5578;color:#fff}
+.android-gesotown>header button{border:0;background:transparent;color:#fff}
+.android-geso-count{padding:10px 2px;color:#888;font-size:9px}
+.android-geso-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.android-geso-grid article{padding:8px;background:#fff}
+.android-geso-grid article>div{background:#f5f4f7}
+.android-geso-grid img{width:100%;aspect-ratio:1;object-fit:contain}
+.android-geso-grid b,.android-geso-grid small,.android-geso-grid strong{display:block}
+.android-geso-grid b{font-size:10px}
+.android-geso-grid small{font-size:8px;color:#888}
+.android-geso-grid strong{margin-top:5px;font-size:10px;color:#e5a12a}
+/* imink schedule and store use a dark, layered feed */
+.imink-schedule,.imink-schedule-list,.imink-gesotown{padding:12px 10px 24px;background:#17151d;color:#f8f4fb;min-height:100%}
+.imink-schedule>header small,.imink-gesotown>header small{font-size:8px;letter-spacing:.15em;color:#aaa}
+.imink-schedule>header h2,.imink-gesotown>header h2{margin:3px 0 12px;font-size:20px}
+.imink-schedule-stack{display:grid;gap:8px}
+.imink-schedule-stack>button{display:block;width:100%;padding:10px;border:1px solid #3b3341;border-radius:8px;background:#24202b;color:#fff;text-align:left}
+.imink-schedule-kind{display:block;color:#ed4b9f;font-size:8px;font-weight:900}
+.imink-schedule-stack>button>b{display:block;margin-top:4px;font-size:12px}
+.imink-schedule-stack>button>small{display:block;margin-top:4px;color:#aaa;font-size:9px}
+.imink-schedule-stack>button>div{display:flex;gap:5px;margin-top:8px}
+.imink-schedule-stack .profile-schedule-stage{height:65px;flex:1}
+.imink-schedule-store{display:grid;gap:5px;margin-top:12px;padding:13px;border-radius:8px;background:linear-gradient(120deg,#c52b82,#642b9a)}
+.imink-schedule-store small{font-size:8px;letter-spacing:.12em}
+.imink-schedule-store b{font-size:14px}
+.imink-schedule-store button{justify-self:start;padding:6px 9px;border:1px solid #fff8;border-radius:5px;background:#fff1;color:#fff;font-size:8px}
+.imink-schedule-list>button{border:0;background:transparent;color:#ee49a0;font-size:10px;font-weight:900}
+.imink-schedule-list h2{font-size:19px}
+.imink-schedule-list article{margin-top:8px;padding:11px;border:1px solid #3b3341;border-radius:8px;background:#24202b}
+.imink-schedule-list article>small{display:block;color:#aaa;font-size:8px}
+.imink-schedule-list article>b{display:block;margin:4px 0;font-size:12px}
+.imink-schedule-list article>div{display:flex;gap:5px}
+.imink-schedule-list .profile-schedule-stage{height:68px;flex:1}
+.imink-gesotown>header{position:relative}
+.imink-gesotown>header>b{position:absolute;right:0;top:8px;color:#ed4b9f;font-size:11px}
+.imink-gear-feed{display:grid;gap:7px}
+.imink-gear-feed>article{display:grid;grid-template-columns:62px minmax(0,1fr) 35px;gap:8px;align-items:center;padding:8px;border:1px solid #3b3341;border-radius:8px;background:#24202b}
+.imink-gear-feed>article>span img{width:60px;height:60px;object-fit:contain;background:#302a37;border-radius:5px}
+.imink-gear-feed>article>div>b{display:block;font-size:10px}
+.imink-gear-feed>article>div>small{display:block;margin-top:3px;color:#aaa;font-size:8px}
+.imink-gear-feed>article>div>strong{display:block;margin-top:4px;color:#e6a43a;font-size:10px}
+.imink-gear-feed>article>aside{display:flex;flex-wrap:wrap;gap:3px}
+.imink-gear-feed>article>aside>i{width:7px;height:7px;border-radius:50%;background:#aaa}
