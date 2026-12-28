@@ -1492,19 +1492,17 @@ function profileHomeRecord(r,kind){
 }
 function iminkHomePage(){
  header('Home');
- const battles=Array.isArray(data.battles)?data.battles:[];
- const jobs=Array.isArray(data.jobs)?data.jobs:[];
- const wins=battles.filter(r=>/WIN|勝ち|勝利/i.test(String(r.result||''))).length;
- const losses=battles.filter(r=>/LOSE|負け|敗北/i.test(String(r.result||''))).length;
- const draws=battles.filter(r=>/DRAW|ドロー|引き分け/i.test(String(r.result||''))).length;
- const decided=wins+losses,rate=decided?wins/decided*100:null;
- const history=[...battles,...jobs].sort((a,b)=>Date.parse(b.date||'')-Date.parse(a.date||''));
- const heatmap=buildActivityHeatmap(history);
- const latest=(rows,kind)=>rows.slice().sort((a,b)=>Date.parse(b.date||'')-Date.parse(a.date||'')).slice(0,3).map(r=>profileHomeRecord(r,kind)).join('');
- const battleList=latest(battles,'battle'),salmonList=latest(jobs,'salmon');
- const overview='<section class="imink-home-overview"><div class="imink-home-heading"><b>プレイデータ</b><small>保存済みの記録</small></div><div class="imink-home-metrics"><div><small>バトル</small><b>'+battles.length.toLocaleString('ja-JP')+'</b></div><div><small>サーモンラン</small><b>'+jobs.length.toLocaleString('ja-JP')+'</b></div><div><small>勝率</small><b>'+(rate===null?'—':rate.toFixed(1)+'%')+'</b></div></div><div class="imink-home-results"><span>WIN <b>'+wins+'</b></span><span>DRAW <b>'+draws+'</b></span><span>LOSE <b>'+losses+'</b></span></div>'+heatmap+'</section>';
- const section=(title,kind,rows)=>'<section class="imink-home-section"><div class="imink-home-section-title"><b>'+title+'</b><button type="button" data-tab="'+kind+'">すべて見る <span class="material-symbols-rounded">chevron_right</span></button></div><div class="battle-record-list">'+(rows||'<div class="empty">保存された記録はありません</div>')+'</div></section>';
- return overview+section('最近のバトル','battle',battleList)+section('最近のサーモンラン','salmon',salmonList)+'<div class="imink-home-schedule-title">スケジュール</div>'+renderProfileSchedulePage('imink');
+ const battles=Array.isArray(data.battles)?data.battles:[],jobs=Array.isArray(data.jobs)?data.jobs:[];
+ const wins=battles.filter(r=>/WIN|勝ち|勝利/i.test(String(r.result||''))).length,losses=battles.filter(r=>/LOSE|負け|敗北/i.test(String(r.result||''))).length,decided=wins+losses,rate=decided?wins/decided*100:null;
+ const kdRows=battles.flatMap(r=>Array.isArray(r.players)?r.players.filter(p=>p.isSelf||p.isMe||p.isMyself||String(p.name||'')===String(data.profile?.name||'')):[]);
+ const kills=kdRows.reduce((n,p)=>n+Number(p.kills??p.kill??0),0),deaths=kdRows.reduce((n,p)=>n+Number(p.deaths??p.death??0),0),kd=deaths?kills/deaths:kills;
+ const heat=buildActivityHeatmap([...battles,...jobs].sort((a,b)=>Date.parse(b.date||'')-Date.parse(a.date||'')));
+ const now=Date.now(),scheduled=analysisMode==='battle'?battleSchedules(scheduleState.schedules):salmonSchedules(scheduleState.schedules);
+ const current=scheduled.filter(x=>Date.parse(x.startTime||'')<=now&&Date.parse(x.endTime||'')>now);
+ const stageRows=current.flatMap(x=>(analysisMode==='battle'?arr(x.stages):x.coopStage?[x.coopStage]:[]).map(stage=>({stage,category:x.category,label:x.label,rule:x.rule})));
+ const seen=new Set(),unique=stageRows.filter(x=>{const k=stageName(x.stage)||String(x.stage?.id||'');if(!k||seen.has(k))return false;seen.add(k);return true;});
+ const stageCards=unique.slice(0,9).map(x=>'<article><span class="imink-home-stage-mode">'+esc(x.rule||x.label||'')+'</span>'+(imageURL(x.stage?.image||x.stage?.imageUrl)?'<img src="'+esc(imageURL(x.stage?.image||x.stage?.imageUrl))+'" alt="">':'')+'<b>'+esc(stageName(x.stage))+'</b></article>').join('');
+ return '<main class="imink-home"><section class="imink-home-today"><header><b>今日</b><small>(3:00 リセット)</small></header><div class="imink-home-today-cards"><article><div class="imink-home-pie"><i></i></div><div><b>じょうしょう: '+(rate===null?'—':rate.toFixed(1)+'%')+'</b><small>WIN　　　 LOSE</small><strong><em>'+wins+'</em><i>'+losses+'</i></strong></div></article><article><div class="imink-home-kd-icon">K/D</div><div><b>K/D: '+(kdRows.length?kd.toFixed(1):'—')+'</b><small>KILL　　 DEATH</small><strong><em>'+kills+'</em><i>'+deaths+'</i></strong></div></article></div></section><section class="imink-home-heat"><header><b>きろく</b><small>(直近500回)</small></header>'+heat+'</section><section class="imink-home-stages"><header><b>ステージ情報</b><div><button data-analysis="battle" class="'+(analysisMode==='battle'?'active':'')+'">バトル</button><button data-analysis="salmon" class="'+(analysisMode==='salmon'?'active':'')+'">サーモンラン</button></div></header><div class="imink-home-current"><span>現在</span></div><div class="imink-home-stage-grid">'+(stageCards||'<p>現在のスケジュール情報はありません</p>')+'</div></section><section class="imink-home-recent"><header><b>最近の戦績</b><button data-tab="battle">すべて見る ›</button></header>'+battles.slice(0,3).map(r=>profileHomeRecord(r,'battle')).join('')+'</section></main>';
 }
 function renderProfileNavigation(){
  const nav=document.querySelector('.tabbar'),top=document.querySelector('.topbar');if(!nav)return;
