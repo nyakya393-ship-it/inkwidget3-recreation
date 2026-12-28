@@ -3238,3 +3238,19 @@ body.dark.ui-inkwidget2-iphone .iphone-brand-ability.rare{color:#c5bdcc}
  body.ui-inkwidget2-iphone .iphone-brand-logo>img{width:27px;height:27px;flex-basis:27px}
  body.ui-inkwidget2-iphone .iphone-brand-ability img{width:17px;height:17px;flex-basis:17px}
 }
+
+
+/* iPhone schedule reference: rule groups contain paired stage thumbnails. */
+body.ui-inkwidget2-iphone .iphone-stage-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;padding:8px 10px 10px}
+body.ui-inkwidget2-iphone .iphone-stage-group{min-width:0;text-align:left}
+body.ui-inkwidget2-iphone .iphone-stage-group>header{height:20px;display:flex;align-items:center;justify-content:center;gap:3px;margin:0 0 3px;padding:0;background:transparent}
+body.ui-inkwidget2-iphone .iphone-stage-group>header>img{width:17px;height:17px;object-fit:contain}
+body.ui-inkwidget2-iphone .iphone-stage-group>header>b{font-size:9px;font-weight:900;line-height:1;white-space:nowrap}
+body.ui-inkwidget2-iphone .iphone-stage-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+body.ui-inkwidget2-iphone .iphone-stage-group>div>span{min-width:0;text-align:center}
+body.ui-inkwidget2-iphone .iphone-stage-group>div>span>img{display:block;width:100%;aspect-ratio:1.65;object-fit:cover;border-radius:7px}
+body.ui-inkwidget2-iphone .iphone-stage-group>div>span>b{display:block;margin-top:3px;font-size:7px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dark.ui-inkwidget2-iphone .iphone-current-stages{background:#24212b;color:#f5f1f4}
+body.dark.ui-inkwidget2-iphone .iphone-current-stages>header{background:#302a33;color:#f5f1f4}
+body.dark.ui-inkwidget2-iphone .iphone-stage-group>header>b{color:#f5f1f4}
+body.dark.ui-inkwidget2-iphone .iphone-stage-group>div>span>b{color:#eee}
