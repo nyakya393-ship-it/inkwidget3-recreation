@@ -614,16 +614,27 @@ function salmonDetail(r){
   '</section>'+waveSpecials+'</div>';
  }).join('');
  const playerRow=(p,pi)=>{
-  const weapons=Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[]);
-  const special=first(p,['special','specialWeapon','assignedSpecial']);
+  const playerName=String(p.name||p.playerName||p.nickname||'').trim();
+  const wavePlayers=waves.flatMap(w=>Array.isArray(w.players)?w.players:[]).filter(wp=>String(wp.name||wp.playerName||wp.nickname||'').trim()===playerName);
+  const equipmentItems=[
+   ...(Array.isArray(p.weapons)?p.weapons:(p.weapon?[p.weapon]:[])).map(item=>({item,special:false})),
+   ...wavePlayers.flatMap(wp=>[
+    ...(Array.isArray(wp.weapons)?wp.weapons:(wp.weapon?[wp.weapon]:[])).map(item=>({item,special:false})),
+    ...(wp.special?[{item:wp.special,special:true}]:[])
+   ]),
+   ...((first(p,['special','specialWeapon','assignedSpecial']))?[{item:first(p,['special','specialWeapon','assignedSpecial']),special:true}]:[])
+  ];
+  const seenEquipment=new Set();
+  const equipment=equipmentItems.filter(({item})=>{
+   const key=img(item)||label(item);if(!key||seenEquipment.has(key))return false;seenEquipment.add(key);return true;
+  });
   const defeated=num(p.defeatEnemyCount,p.enemyDefeats,p.totalEnemyDefeats);
   const gold=first(p,['gold','goldEggs','goldenEggs','golden_eggs']);
   const goldenAssist=first(p,['goldenAssist','goldAssist','goldenAssistCount']);
   const red=first(p,['red','redEggs','powerEggs','red_eggs']);
   const rescues=first(p,['rescue','rescues','revive','revives']);
   const deaths=first(p,['death','deaths']);
-  const equipment=[...weapons,...(special?[special]:[])].slice(0,4);
-  const tags=equipment.map(x=>'<span class="iw3-salmon-player-tag '+(x===special?'special':'')+'">'+(img(x)?image(img(x),'iw3-salmon-player-item-image'):'<span>'+fmt(label(x))+'</span>')+'</span>').join('');
+  const tags=equipment.map(({item,special})=>'<span class="iw3-salmon-player-tag '+(special?'special':'')+'">'+(img(item)?image(img(item),'iw3-salmon-player-item-image'):'<span>'+fmt(label(item))+'</span>')+'</span>').join('');
   const stats=[['golden-egg.png',gold===null||gold===undefined?gold:String(gold)+(goldenAssist!==null&&goldenAssist!==undefined?'<'+String(goldenAssist)+'>':'')],['power-egg.png',red],['rescue.png',rescues],['death.png',deaths]].filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='');
   const self=p.name===data.profile?.name||p.isSelf===true||p.isMe===true||p.isMyself===true;
   return '<button class="iw3-salmon-player '+(self?'is-self':'')+'" data-job-wave-player="-1:'+pi+'">'+
