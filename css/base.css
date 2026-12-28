@@ -3392,3 +3392,8 @@ html.iw-fonts-active body .material-symbols-rounded::before,
 html.iw-fonts-active body .material-symbols-rounded::after {
  font-family:"Material Symbols Rounded"!important;
 }
+
+/* Keep the page title centered independently of the leading/actions widths. */
+.topbar{position:sticky}
+.topbar>.heading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 150px);min-width:0;text-align:center;pointer-events:none}
+.topbar>.heading h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
