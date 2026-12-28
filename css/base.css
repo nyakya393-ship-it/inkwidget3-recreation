@@ -3336,3 +3336,39 @@ body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded){
 body.iw-splatoon2-font-active .material-symbols-rounded{
  font-family:"Material Symbols Rounded"!important;
 }
+
+
+/* Splatoon font choices: Latin and Japanese glyphs are selected independently. */
+@font-face{
+ font-family:"Splatoon1 Common Latin";
+ src:url("../assets/fonts/Splatoon1-common.63115abb.otf") format("opentype");
+ font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0020-007E;
+}
+@font-face{
+ font-family:"Splatoon1 JP Kana";
+ src:url("../assets/fonts/Splatoon1JP-hiragana-katakana.f22d0d26.otf") format("opentype");
+ font-style:normal;font-weight:100 900;font-display:swap;
+}
+@font-face{
+ font-family:"Splatoon1 JP Kanji";
+ src:url("../assets/fonts/Splatoon1JP-level1.3f19244c.otf") format("opentype");
+ font-style:normal;font-weight:100 900;font-display:swap;
+}
+@font-face{
+ font-family:"Splatoon2 JP Kana";
+ src:url("../assets/fonts/Splatoon2JP-hiragana-katakana.0ae63426.otf") format("opentype");
+ font-style:normal;font-weight:100 900;font-display:swap;
+}
+body.iw-fonts-active #main-content :not(.material-symbols-rounded),
+body.iw-fonts-active .heading h1,
+body.iw-fonts-active .section-heading h2,
+body.iw-fonts-active .tab-button,
+body.iw-fonts-active #main-content .analysis-detail-overlay,
+body.iw-fonts-active #main-content .player-detail-overlay :not(.material-symbols-rounded),
+body.iw-fonts-active #sync-progress,
+body.iw-fonts-active #sync-progress :not(.material-symbols-rounded){
+ font-family:var(--iw3-font-family)!important;
+}
+body.iw-fonts-active .material-symbols-rounded{
+ font-family:"Material Symbols Rounded"!important;
+}
