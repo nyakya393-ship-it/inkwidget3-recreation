@@ -1365,7 +1365,7 @@ function renderIminkBattleHistory(m){
 function renderIminkHistory(kind,m){
  const battle=kind==='battle';
  if(battle)return renderIminkBattleHistory(m);
- const battle=kind==='battle';header(battle?'Battle':'Salmon Run');
+ header('Salmon Run');
  if(m.loading)return '<div class="imink-history-loading">Loading records…</div>';
  let out='<main class="imink-history '+(battle?'battle':'salmon')+'"><div class="imink-history-title"><div><small>INK DATA / ARCHIVE</small><h2>'+(battle?'すべての戦績':'サーモンラン')+'</h2></div><strong>'+m.rows.length+'</strong></div>'+iminkHistoryTools(kind)+'<div class="imink-history-controls"><span>'+(m.sort==='newest'?'NEWEST FIRST':'OLDEST FIRST')+'</span><button data-action="'+(battle?'toggle-battle-sort':'toggle-salmon-sort')+'">SORT ↕</button></div><div class="imink-history-feed">';
  let day='';
