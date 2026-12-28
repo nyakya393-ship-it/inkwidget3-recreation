@@ -1378,3 +1378,19 @@ body.dark #main-content .geso-card-price{color:#f7f7f8}
 }
 
 #main-content .geso-card-help>img{display:block;width:100%;height:100%;padding:0;object-fit:contain;background:transparent}
+
+
+/* Every all-schedules screen shows its matching mode icon beside the title. */
+#main-content .schedule-all-heading h2{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ min-width:0;
+}
+#main-content .schedule-all-heading-icon{
+ display:block;
+ width:24px;
+ height:24px;
+ flex:none;
+ object-fit:contain;
+}
