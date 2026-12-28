@@ -527,3 +527,58 @@ body.ui-inkwidget2-iphone #main-content .iw3-salmon-player{border-radius:0;box-s
  body.ui-inkwidget2-iphone #main-content .iw3-battle-player{grid-template-columns:27px minmax(0,1fr) minmax(78px,auto) 19px 12px 8px;gap:3px;padding:3px}
  body.ui-inkwidget2-iphone #main-content .iw3-battle-player-weapon{width:25px;height:25px}
 }
+
+
+/* InkWidget2 Android reference: dense result banner and horizontally aligned player rows. */
+body.ui-inkwidget2-android #main-content .iw3-battle-toolbar{
+ min-height:34px;margin:0 -9px 6px;padding:4px 8px;background:#ed477e;color:#fff;border:0;border-radius:0;box-shadow:none;
+}
+body.ui-inkwidget2-android #main-content .iw3-battle-toolbar>b{font-size:10px;color:#fff}
+body.ui-inkwidget2-android #main-content .iw3-battle-toolbar .back-button,
+body.ui-inkwidget2-android #main-content .iw3-battle-toolbar .mini-icon{background:transparent;border:0;color:#fff}
+body.ui-inkwidget2-android #main-content .iw3-battle-stage{min-height:0;margin:0 0 7px;padding:0;border-radius:0;background:transparent;box-shadow:none}
+body.ui-inkwidget2-android #main-content .iw3-battle-stage-header{padding:5px 7px;background:#fff;color:#222}
+body.ui-inkwidget2-android #main-content .iw3-battle-stage-visual{height:clamp(150px,43vw,185px);border-radius:0;box-shadow:none}
+body.ui-inkwidget2-android #main-content .iw3-battle-stage-name{left:7px;right:auto;bottom:8px}
+body.ui-inkwidget2-android #main-content .iw3-battle-stage-name.has-score{bottom:37px}
+body.ui-inkwidget2-android #main-content .iw3-battle-stage-score{height:30px;bottom:0}
+body.ui-inkwidget2-android #main-content .iw3-battle-roster{border-radius:0;box-shadow:none}
+body.ui-inkwidget2-android #main-content .iw3-battle-player{
+ grid-template-columns:32px minmax(0,1fr) minmax(95px,auto) 22px 14px 10px;min-height:42px;padding:4px 6px;gap:4px;border-left-width:3px;border-radius:0;
+}
+body.ui-inkwidget2-android #main-content .iw3-battle-player-weapon{width:29px;height:29px}
+body.ui-inkwidget2-android #main-content .iw3-battle-player-name>b{font-size:9px}
+body.ui-inkwidget2-android #main-content .iw3-battle-player-stats{font-size:8px;gap:3px}
+body.ui-inkwidget2-android #main-content .iw3-salmon-summary{gap:5px;margin:7px 0 9px}
+body.ui-inkwidget2-android #main-content .iw3-salmon-rank,
+body.ui-inkwidget2-android #main-content .iw3-salmon-total-stats,
+body.ui-inkwidget2-android #main-content .iw3-salmon-points{padding:7px;border-radius:4px}
+body.ui-inkwidget2-android #main-content .iw3-salmon-player{grid-template-columns:minmax(88px,1fr) minmax(60px,.8fr) auto 14px;gap:5px;padding:7px;border-radius:0;box-shadow:none}
+
+/* imink reference: strong colored match banner, rounded white roster cards and orange coop identity. */
+body.ui-imink #main-content .iw3-battle-toolbar{
+ margin:0 -10px 8px;padding:6px 10px;background:#22212a;color:#fff;border:0;border-radius:0;
+}
+body.ui-imink #main-content .iw3-battle-toolbar>b{color:#fff}
+body.ui-imink #main-content .iw3-battle-toolbar .back-button,
+body.ui-imink #main-content .iw3-battle-toolbar .mini-icon{color:#fff;background:transparent;border:0}
+body.ui-imink #main-content .iw3-battle-stage{padding:0;min-height:0;border-radius:8px;overflow:hidden}
+body.ui-imink #main-content .iw3-battle-stage-header{padding:7px 9px;background:#f43b91;color:#fff}
+body.ui-imink #main-content .iw3-battle-stage-header .iw3-battle-result{background:transparent;color:#fff;box-shadow:none;font-size:16px}
+body.ui-imink #main-content .iw3-battle-stage-header .iw3-battle-result.lose{color:#fff}
+body.ui-imink #main-content .iw3-battle-mode{background:#fff2f8;color:#c12b76}
+body.ui-imink #main-content .iw3-battle-stage-visual{height:clamp(145px,40vw,180px);border-radius:0;box-shadow:none}
+body.ui-imink #main-content .iw3-battle-roster{gap:4px;padding:5px;border-radius:9px;background:transparent;box-shadow:none}
+body.ui-imink #main-content .iw3-battle-team{overflow:hidden;border-radius:7px;background:#fff;box-shadow:0 1px 4px #0001}
+body.ui-imink #main-content .iw3-battle-team+.iw3-battle-team{border-top:0}
+body.ui-imink #main-content .iw3-battle-player{min-height:48px;grid-template-columns:34px minmax(0,1fr) minmax(86px,auto) 22px 14px 10px;gap:5px;padding:5px 7px;border-left-width:3px;background:#fff;color:#25232b}
+body.ui-imink #main-content .iw3-battle-player-weapon{width:31px;height:31px}
+body.ui-imink #main-content .iw3-salmon-hero .iw3-battle-stage-header{background:#f07825}
+body.ui-imink #main-content .iw3-salmon-summary{border-top:3px solid #ef7927}
+body.ui-imink #main-content .iw3-salmon-player{border-radius:6px;box-shadow:0 1px 4px #0002}
+body.dark.ui-imink #main-content .iw3-battle-team,
+body.dark.ui-imink #main-content .iw3-battle-player{background:#24232a;color:#f7f5f8}
+@media(max-width:360px){
+ body.ui-inkwidget2-android #main-content .iw3-battle-player{grid-template-columns:27px minmax(0,1fr) minmax(78px,auto) 19px 12px 8px;gap:3px}
+ body.ui-imink #main-content .iw3-battle-player{grid-template-columns:28px minmax(0,1fr) minmax(76px,auto) 19px 12px 8px;gap:3px}
+}
