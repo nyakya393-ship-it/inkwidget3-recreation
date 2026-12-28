@@ -2579,3 +2579,61 @@ body.dark.ui-imink .imink-feed-salmon{background:#25212d;color:#f8f4fb}
 body.dark.ui-imink .imink-feed-data>small,
 body.dark.ui-imink .imink-feed-stats{color:#c4bdca}
 body.dark.ui-imink .imink-feed-stats b{color:#f8f4fb}
+
+
+/* Rebuilt alternate Salmon Run detail layouts: consume normalized detail fields only. */
+.iphone-salmon-wave{padding:0 4px 7px;background:#fff;text-align:center;border:1px solid #eadca7;overflow:hidden}
+.iphone-salmon-wave-head{display:flex;justify-content:space-between;align-items:center;padding:6px 5px;background:#ffe36a;clip-path:polygon(0 0,100% 0,94% 100%,0 100%)}
+.iphone-salmon-wave-head>b{font-size:9px;color:#29272a}
+.iphone-salmon-wave-head>strong{font-size:8px;color:#398b36}
+.iphone-salmon-wave-head>strong.failed{color:#c44}
+.iphone-salmon-wave-count{min-height:25px;display:flex;align-items:baseline;justify-content:center;margin-top:5px}
+.iphone-salmon-wave-count>b{font-size:16px;color:#29272a}
+.iphone-salmon-wave-count>small{font-size:9px;color:#777}
+.iphone-salmon-tide{display:block;font-size:8px;color:#777}
+.iphone-salmon-event{margin:3px 1px;font-size:8px;font-weight:800;color:#d8791e}
+.iphone-salmon-specials,.imink-salmon-specials{display:flex;justify-content:center;gap:4px;margin-top:4px;min-height:21px}
+.iphone-salmon-specials img{width:21px;height:21px;object-fit:contain}
+.iphone-salmon-avatar-placeholder,.iphone-detail-avatar{display:block;width:27px;height:27px}
+.iphone-salmon-weapons,.imink-salmon-weapons{display:flex;align-items:center;gap:3px}
+.iphone-salmon-player-main .iphone-salmon-weapons{width:100%}
+.iphone-salmon-detail .iphone-salmon-player{grid-template-columns:28px minmax(0,1fr) auto}
+.iphone-salmon-player-stats{display:grid;grid-template-columns:repeat(2,auto);column-gap:7px;flex-direction:unset}
+.iphone-salmon-player-stats span{font-size:8px}
+.iphone-detail-player{grid-template-columns:17px 31px minmax(0,1fr) auto 27px}
+.iphone-detail-avatar{width:25px;height:25px;border-radius:50%;object-fit:cover}
+.imink-salmon-detail{padding:0 0 84px;background:#fff;color:#29282d}
+.imink-salmon-detail .imink-detail-heading{height:43px;display:grid;grid-template-columns:1fr auto;align-items:center;padding:0 12px;border-bottom:1px solid #eee}
+.imink-salmon-detail .imink-detail-heading button{color:#ff3d80;font-size:12px}
+.imink-salmon-detail .imink-detail-heading>b{font-size:10px;color:#555}
+.imink-salmon-detail .imink-salmon-cover{height:145px;margin:8px 12px 0;border-radius:8px}
+.imink-salmon-detail .imink-salmon-cover>img{opacity:1}
+.imink-salmon-detail .imink-salmon-cover-top{background:linear-gradient(#0008,transparent)}
+.imink-salmon-detail .imink-salmon-cover-top>b,.imink-salmon-detail .imink-salmon-cover-top>small{color:#fff}
+.imink-salmon-detail .imink-salmon-cover-bottom{background:linear-gradient(transparent,#000b)}
+.imink-salmon-detail .imink-salmon-cover-bottom>strong{font-size:16px;color:#32d66d}
+.imink-salmon-detail .imink-salmon-cover-bottom>strong.fail{color:#ff6262}
+.imink-salmon-detail .imink-salmon-metrics{justify-content:space-around;padding:7px 10px;border-bottom:1px solid #eee;color:#555}
+.imink-salmon-detail .imink-salmon-metrics b{color:#242329}
+.imink-salmon-bosses{display:flex;gap:7px;overflow-x:auto;padding:6px 12px;border-bottom:1px solid #eee}
+.imink-salmon-boss{min-width:55px;display:grid;justify-items:center;gap:2px;font-size:8px;color:#555}
+.imink-salmon-boss img{width:30px;height:30px;object-fit:contain}
+.imink-salmon-boss>b{font-size:9px;color:#28272d}
+.imink-salmon-detail .imink-salmon-wave-grid{margin:7px 10px;gap:5px}
+.imink-salmon-detail .imink-salmon-wave-grid article{min-height:72px;padding:0 4px 5px;border:1px solid #eee;border-radius:6px;background:#fafafa;text-align:center}
+.imink-salmon-detail .imink-salmon-wave-grid article>small{padding:5px 2px;background:#ffe36a;color:#29272a;font-weight:900}
+.imink-salmon-detail .imink-salmon-wave-count{display:flex;justify-content:center;align-items:baseline;gap:3px;margin-top:5px}
+.imink-salmon-detail .imink-salmon-wave-count>b{font-size:15px;color:#28272d}
+.imink-salmon-detail .imink-salmon-wave-count>i{font-size:9px;color:#777;font-style:normal}
+.imink-salmon-detail .imink-salmon-wave-grid article>span,.imink-salmon-detail .imink-salmon-wave-grid article>strong{display:block;font-size:8px;color:#777}
+.imink-salmon-detail .imink-salmon-specials img{width:20px;height:20px;object-fit:contain}
+.imink-salmon-detail .imink-salmon-players{gap:0;margin:4px 0;border-top:1px solid #eee}
+.imink-salmon-detail .imink-salmon-player{min-height:44px;grid-template-columns:27px minmax(0,1fr) auto;gap:6px;padding:4px 9px;border-radius:0;border-bottom:1px solid #eee;background:#fff}
+.imink-salmon-detail .imink-salmon-player.is-self{background:#efffdc}
+.imink-salmon-detail .imink-salmon-player>section{display:flex;align-items:center;gap:5px}
+.imink-salmon-detail .imink-salmon-player>section>b{width:100%}
+.imink-salmon-detail .imink-salmon-weapons img{width:20px;height:20px;object-fit:contain}
+.imink-salmon-detail .imink-salmon-player>aside{display:grid;grid-template-columns:repeat(2,auto);gap:2px 6px}
+.imink-salmon-detail .imink-salmon-player>aside b{color:#29282d}
+.imink-salmon-avatar{width:25px;height:25px;border-radius:50%;object-fit:cover}
+.imink-salmon-avatar-placeholder{width:25px;height:25px}
