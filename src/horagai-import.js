@@ -1,10 +1,11 @@
 import {mapHoragaiBattleDetail,mapHoragaiCoopDetail} from "./splatnet.js";
 
 const MAX_ARCHIVE_BYTES=1024*1024*1024;
-const MAX_TOTAL_UNCOMPRESSED=1024*1024*1024;
-const MAX_ENTRY_BYTES=32*1024*1024;
-const MAX_COMPRESSED_ENTRY_BYTES=64*1024*1024;
-const MAX_ENTRIES=20000;
+const MAX_TOTAL_UNCOMPRESSED=2*1024*1024*1024;
+const MAX_ENTRY_BYTES=512*1024*1024;
+const MAX_COMPRESSED_ENTRY_BYTES=512*1024*1024;
+const MAX_ENTRIES=250000;
+const MAX_CENTRAL_DIRECTORY_BYTES=256*1024*1024;
 const decoder=new TextDecoder();
 const crcTable=(()=>{const table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);table[n]=c>>>0;}return table;})();
 function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
@@ -14,19 +15,40 @@ async function directory(file){
  const tailStart=Math.max(0,file.size-65557),tail=new Uint8Array(await file.slice(tailStart).arrayBuffer()),tv=new DataView(tail.buffer);let end=-1;
  for(let i=tail.length-22;i>=Math.max(0,tail.length-65557);i--)if(tv.getUint32(i,true)===0x06054b50){end=i;break;}
  if(end<0)throw Error("ZIP形式を確認できません");
- const disk=tv.getUint16(end+4,true),centralDisk=tv.getUint16(end+6,true),diskCount=tv.getUint16(end+8,true),count=tv.getUint16(end+10,true),size=tv.getUint32(end+12,true),offset=tv.getUint32(end+16,true),comment=tv.getUint16(end+20,true);
+ let disk=tv.getUint16(end+4,true),centralDisk=tv.getUint16(end+6,true),diskCount=tv.getUint16(end+8,true),count=tv.getUint16(end+10,true),size=tv.getUint32(end+12,true),offset=tv.getUint32(end+16,true),comment=tv.getUint16(end+20,true);
+ if(end+22+comment>tail.length+tailStart)throw Error("ZIP目録が不正です");
+ if(disk===0xffff||centralDisk===0xffff||diskCount===0xffff||count===0xffff||size===0xffffffff||offset===0xffffffff){
+  const absoluteEnd=tailStart+end,locatorBytes=await file.slice(absoluteEnd-20,absoluteEnd).arrayBuffer(),locator=new DataView(locatorBytes);
+  if(locator.getUint32(0,true)!==0x07064b50)throw Error("ZIP64形式の目録が見つかりません");
+  if(locator.getUint32(4,true)!==0||locator.getUint32(16,true)!==1)throw Error("複数ディスク形式には対応していません");
+  const zip64Offset=Number(locator.getBigUint64(8,true));
+  if(!Number.isSafeInteger(zip64Offset)||zip64Offset+56>file.size)throw Error("ZIP64目録の位置が不正です");
+  const zbytes=await file.slice(zip64Offset,zip64Offset+56).arrayBuffer(),z=new DataView(zbytes);
+  if(z.getUint32(0,true)!==0x06064b50)throw Error("ZIP64目録が壊れています");
+  if(z.getUint32(16,true)!==0||z.getUint32(20,true)!==0)throw Error("複数ディスク形式には対応していません");
+  const entriesOnDisk=z.getBigUint64(24,true),entriesTotal=z.getBigUint64(32,true);
+  if(entriesOnDisk!==entriesTotal)throw Error("複数ディスク形式には対応していません");
+  count=Number(entriesTotal);size=Number(z.getBigUint64(40,true));offset=Number(z.getBigUint64(48,true));
+  if(!Number.isSafeInteger(count)||!Number.isSafeInteger(size)||!Number.isSafeInteger(offset))throw Error("ZIP64の数値が大きすぎます");
+  disk=centralDisk=0;diskCount=count;
+ }
  if(disk||centralDisk||diskCount!==count)throw Error("複数ディスク形式には対応していません");
- if(count===0xffff||size===0xffffffff||offset===0xffffffff)throw Error("ZIP64形式には現在対応していません");
- if(count>MAX_ENTRIES||size>64*1024*1024||offset+size>file.size||end+22+comment>tail.length+tailStart)throw Error("ZIP目録が不正です");
+ if(count>MAX_ENTRIES||size>MAX_CENTRAL_DIRECTORY_BYTES||offset+size>file.size)throw Error("ZIP目録が上限を超えているか不正です");
  const bytes=new Uint8Array(await file.slice(offset,offset+size).arrayBuffer()),v=new DataView(bytes.buffer),entries=[],seen=new Set();let p=0,total=0;
  for(let i=0;i<count;i++){
   if(p+46>bytes.length||v.getUint32(p,true)!==0x02014b50)throw Error("ZIP目録が壊れています");
-  const flags=v.getUint16(p+8,true),method=v.getUint16(p+10,true),crc=v.getUint32(p+16,true),compressedSize=v.getUint32(p+20,true),uncompressedSize=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),startDisk=v.getUint16(p+34,true),localOffset=v.getUint32(p+42,true);
+  const flags=v.getUint16(p+8,true),method=v.getUint16(p+10,true),crc=v.getUint32(p+16,true);
+  let compressedSize=v.getUint32(p+20,true),uncompressedSize=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),startDisk=v.getUint16(p+34,true),localOffset=v.getUint32(p+42,true);
   if(p+46+nl+el+cl>bytes.length)throw Error("ZIP目録が不正です");
-  const name=decoder.decode(bytes.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+  const name=decoder.decode(bytes.subarray(p+46,p+46+nl)),extraStart=p+46+nl,extraEnd=extraStart+el;p=extraEnd+cl;
   if(!safeName(name)||seen.has(name))throw Error("ZIP内のファイル名が不正または重複しています");seen.add(name);
   if(flags&1)throw Error("暗号化ZIPには対応していません");
-  if(startDisk||compressedSize===0xffffffff||uncompressedSize===0xffffffff||localOffset===0xffffffff)throw Error("未対応のZIP形式です");
+  if(compressedSize===0xffffffff||uncompressedSize===0xffffffff||localOffset===0xffffffff||startDisk===0xffff){
+   let q=extraStart,found=false;
+   while(q+4<=extraEnd){const id=v.getUint16(q,true),length=v.getUint16(q+2,true),data=q+4,limit=data+length;if(limit>extraEnd)throw Error("ZIP64拡張情報が壊れています");if(id===1){let x=data;if(uncompressedSize===0xffffffff){if(x+8>limit)throw Error("ZIP64サイズ情報が不足しています");uncompressedSize=Number(v.getBigUint64(x,true));x+=8;}if(compressedSize===0xffffffff){if(x+8>limit)throw Error("ZIP64サイズ情報が不足しています");compressedSize=Number(v.getBigUint64(x,true));x+=8;}if(localOffset===0xffffffff){if(x+8>limit)throw Error("ZIP64位置情報が不足しています");localOffset=Number(v.getBigUint64(x,true));x+=8;}if(startDisk===0xffff){if(x+4>limit||v.getUint32(x,true)!==0)throw Error("複数ディスク形式には対応していません");}found=true;break;}q=limit;}
+   if(!found)throw Error("ZIP64拡張情報が見つかりません");
+  }
+  if(!Number.isSafeInteger(compressedSize)||!Number.isSafeInteger(uncompressedSize)||!Number.isSafeInteger(localOffset)||startDisk)throw Error("ZIP内のサイズ情報が不正です");
   if(method!==0&&method!==8)throw Error("未対応のZIP圧縮方式です");
   if(uncompressedSize>MAX_ENTRY_BYTES||compressedSize>MAX_COMPRESSED_ENTRY_BYTES||(total+=uncompressedSize)>MAX_TOTAL_UNCOMPRESSED)throw Error("ZIP内のファイルサイズが上限を超えています");
   if(name.startsWith("__MACOSX/")||name.endsWith("/")||(!name.toLowerCase().endsWith(".json")&&!name.toLowerCase().endsWith(".zip")))continue;
