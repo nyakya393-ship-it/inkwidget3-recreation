@@ -2140,3 +2140,31 @@ body.ui-inkwidget2-iphone .topbar{grid-template-columns:1fr}
 
 .iphone-schedule,.iphone-gesotown,.iphone-battle-detail,.iphone-salmon-detail{padding:0 0 18px}
 .android-battle-detail,.android-salmon-detail{padding:0 0 20px}
+
+.iphone-sr-rotations{background:#fff}
+.iphone-sr-rotations>h3{height:29px;margin:0;padding:7px 14px 4px;background:#f2f2f2;color:#f28a24;font-size:11px;font-weight:900}
+.iphone-sr-rotation{padding:5px 10px;border-bottom:1px solid #ddd}
+.iphone-sr-rotation>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.iphone-sr-rotation>div:first-child>b{font-size:10px;font-weight:800}
+.iphone-sr-rotation>div:first-child>strong{font-size:9px;color:#666}
+.iphone-sr-rotation-body{display:flex;align-items:center;gap:5px;margin-top:5px}
+.iphone-sr-stage{position:relative;display:block;flex:1;min-width:0;height:36px;border-radius:20px;overflow:hidden}
+.iphone-sr-stage img{width:100%;height:100%;object-fit:cover}
+.iphone-sr-stage b{position:absolute;left:0;right:0;bottom:0;padding:2px 5px;background:#0008;color:#fff;font-size:8px}
+.iphone-sr-rotation-body .schedule-weapon-images{display:flex;gap:4px}
+.iphone-sr-rotation-body .schedule-weapon-images span{width:31px;height:31px}
+.iphone-sr-rotation-body .schedule-weapon-images img{width:100%;height:100%;object-fit:contain}
+.iphone-current-stages{margin-top:8px;background:#fff}
+.iphone-current-stages>header{height:35px;display:flex;align-items:center;gap:10px;padding:0 13px;background:#f1f1f1}
+.iphone-current-stages>header>b{font-size:10px}
+.iphone-current-stages>header>time{font-size:8px;color:#888}
+.iphone-stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px;padding:9px 10px}
+.iphone-stage-grid article{min-width:0;text-align:center}
+.iphone-stage-kind{display:block;margin-bottom:3px;color:#ed5578;font-size:8px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iphone-stage-grid article>img{display:block;width:100%;aspect-ratio:1.65;object-fit:cover;border-radius:7px}
+.iphone-stage-grid article>b{display:block;margin-top:3px;font-size:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iphone-next-rotations{margin-top:8px;background:#fff}
+.iphone-next-rotations>h3{margin:0;padding:8px 12px;background:#f2f2f2;font-size:10px}
+.iphone-next-rotations>button{width:100%;display:flex;justify-content:space-between;padding:8px 12px;border:0;border-bottom:1px solid #ddd;background:#fff;text-align:left;color:#333}
+.iphone-next-rotations>button>b{font-size:9px}
+.iphone-next-rotations>button>time{font-size:8px;color:#888}
