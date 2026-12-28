@@ -343,7 +343,7 @@ function gearCard(g){
  '<span class="geso-card-art">'+
  '<span class="geso-card-top">'+(remaining?'<span class="geso-card-remaining">'+esc(remaining)+'</span>':'<span></span>')+(brandImage?'<img class="geso-card-brand-mark" src="'+esc(brandImage)+'" alt="'+esc(localeText(g.brand))+'">':'')+'</span>'+
  '<span class="geso-card-gear-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'</span>'+
- '<span class="geso-card-abilities">'+(powerImage?'<img src="'+esc(powerImage)+'" alt="'+esc(primaryPower(g))+'">':'<span class="geso-card-ability-fallback">★</span>')+'<span class="geso-card-help">?</span></span>'+
+ '<span class="geso-card-abilities"><span class="geso-card-ability-primary">'+(powerImage?'<img src="'+esc(powerImage)+'" alt="'+esc(primaryPower(g))+'">':'<span class="geso-card-ability-fallback">★</span>')+'</span>'+Array.from({length:slotCount(g)},()=>'<span class="geso-card-help" aria-hidden="true">?</span>').join('')+'</span>'+
  '</span><span class="geso-card-name">'+esc(gearName(g))+'</span>'+
  '<span class="geso-card-price">'+(g.price!==undefined&&g.price!==null?'<img src="./assets/gesotown/geso.svg" alt=""><b>'+esc(g.price)+'</b>':'')+'</span></article>';
 }
