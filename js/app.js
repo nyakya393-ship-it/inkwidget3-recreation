@@ -886,7 +886,7 @@ function settingsPage(){
  title('データ管理')+
  card('<div class="settings-row"><div><b>最終更新日時</b><small>'+fmt(data.profile?.updatedAt||'実データ未取得')+'</small></div>'+icon('schedule')+'</div><div class="settings-row"><div><b>欠損データの修復</b><small>端末に保存済みの履歴だけを調べ、詳細が欠けているバトル／サーモンランを再取得します。通常の新規同期とは別に実行します。</small></div></div><button class="wide-button" data-action="repair-missing-data" '+(syncBusy?'disabled':'')+'>'+icon('healing')+' 欠損しているデータを修復</button><button class="wide-button" data-action="clear-image-cache">'+icon('image')+' 画像キャッシュを削除</button><button class="wide-button" data-action="export">'+icon('download')+' バックアップを書き出す</button><button class="wide-button" data-action="restore">'+icon('upload')+' JSON / ZIPから復元・ほらがいべいをインポート</button><button class="wide-button danger-text" data-action="delete">'+icon('delete')+' 保存データを削除</button>')+
  title('表示デザイン')+
- card('<div class="settings-row"><div><b>アプリのデザイン</b><small>画面の配色・レイアウト・アプリアイコンを切り替えます。ゲームデータや同期設定は変わりません。</small></div><select id="ui-design-select" class="filter-select"><option value="current" '+(uiDesign==='current'?'selected':'')+'>イカウィジェット3（現在のデザイン）</option><option value="inkwidget2-iphone" '+(uiDesign==='inkwidget2-iphone'?'selected':'')+'>InkWidget2 iPhone版（新しいバージョン）</option><option value="inkwidget2-android" '+(uiDesign==='inkwidget2-android'?'selected':'')+'>InkWidget2 Android版（古いバージョン）</option><option value="imink" '+(uiDesign==='imink'?'selected':'')+'>imink for Splatoon 2</option></select></div><div class="ui-design-note">Splatoon 2版の画面構成を参考にし、Splatoon 3で取得できる情報だけを表示します。</div>')+
+ card('<div class="settings-row"><div><b>アプリのデザイン</b><small>画面の配色・レイアウト・アプリアイコンを切り替えます。ゲームデータや同期設定は変わりません。</small></div><select id="ui-design-select" class="filter-select"><option value="current" '+(uiDesign==='current'?'selected':'')+'>イカウィジェット3（現在のデザイン）</option><option value="inkwidget2-iphone" '+(uiDesign==='inkwidget2-iphone'?'selected':'')+'>InkWidget2 iPhone版（新しいバージョン）</option><option value="imink" '+(uiDesign==='imink'?'selected':'')+'>imink for Splatoon 2</option></select></div><div class="ui-design-note">Splatoon 2版の画面構成を参考にし、Splatoon 3で取得できる情報だけを表示します。</div>')+
  title('表示設定')+
  card('<div class="settings-row"><div><b>テーマ</b><small>ライト・ダーク・端末設定に対応</small></div><select id="theme-select" class="filter-select">'+themeOptions+'</select></div><div class="settings-row"><div><b>バトル・サーモンラン一覧の縦幅</b><small>1件ごとの一覧行の高さを変更します</small></div><select id="battle-record-height-select" class="filter-select"><option value="55" '+(battleRecordHeight===55?'selected':'')+'>標準</option><option value="62" '+(battleRecordHeight===62?'selected':'')+'>少し広く</option><option value="69" '+(battleRecordHeight===69?'selected':'')+'>広く</option><option value="76" '+(battleRecordHeight===76?'selected':'')+'>かなり広く</option><option value="83" '+(battleRecordHeight===83?'selected':'')+'>最大</option></select></div><label class="settings-row settings-toggle"><span><b>コンパクト表示</b><small>カードや一覧の余白を小さくします</small></span><input id="compact-select" type="checkbox" '+(compact?'checked':'')+'></label><label class="settings-row settings-toggle"><span><b>アニメーション</b><small>画面切り替えなどの動きを有効にします</small></span><input id="animation-select" type="checkbox" '+(animations?'checked':'')+'></label>')+
  title('アプリ情報')+
@@ -1361,7 +1361,6 @@ function renderIminkHistory(kind,m){
 function profileHistoryPage(kind){
  const model=profileHistoryModel(kind);
  if(uiDesign==='inkwidget2-iphone')return renderIphoneHistory(kind,model);
- if(uiDesign==='inkwidget2-android')return renderAndroidHistory(kind,model);
  return renderIminkHistory(kind,model);
 }
 function alternateStageImage(r){return imageURL(r.stageImage||r.stageImageUrl||r.stageThumbnail||r.stage?.image);}
@@ -1403,7 +1402,6 @@ function renderIminkSalmonDetail(r){
 }
 function renderAlternateDetail(kind,r){
  if(uiDesign==='inkwidget2-iphone')return kind==='battle'?renderIphoneBattleDetail(r):renderIphoneSalmonDetail(r);
- if(uiDesign==='inkwidget2-android')return kind==='battle'?renderAndroidBattleDetail(r):renderAndroidSalmonDetail(r);
  return kind==='battle'?renderIminkBattleDetail(r):renderIminkSalmonDetail(r);
 }
 function profileStatsModel(){
@@ -1434,7 +1432,6 @@ function renderIminkStats(m){
 function profileStatsPage(){
  const m=profileStatsModel();
  if(uiDesign==='inkwidget2-iphone')return renderIphoneStats(m);
- if(uiDesign==='inkwidget2-android')return renderAndroidStats(m);
  return renderIminkStats(m);
 }
 function applyUiDesign(){
@@ -1477,9 +1474,6 @@ function renderProfileNavigation(){
  const profiles={
   'inkwidget2-iphone':[
    ['schedule','calendar_month','Schedule'],['gesotown','storefront','GesoTown'],['battle','sports_esports','Results'],['analysis','analytics','Stats'],['salmon','set_meal','SalmonRun']
-  ],
-  'inkwidget2-android':[
-   ['schedule','widgets','Widget'],['gesotown','storefront','GesoTown'],['battle','sports_esports','Results'],['analysis','analytics','Stats']
   ],
   imink:[
    ['schedule','home','Home'],['battle','sports_esports','Battle'],['salmon','set_meal','Salmon Run'],['analysis','analytics','Stats']
