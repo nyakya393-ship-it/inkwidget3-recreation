@@ -369,6 +369,22 @@ export async function loadScheduleData(force=false){
  }catch(e){scheduleState.loading=false;scheduleState.error=true;console.warn('[schedule] source unavailable',e);}
 }
 
+export function getCurrentScheduleStageCards(kind='battle'){
+ const now=Date.now(),salmon=kind==='salmon';
+ const rotations=salmon?salmonSchedules(scheduleState.schedules):battleSchedules(scheduleState.schedules);
+ const rows=rotations.filter(x=>Number.isFinite(Date.parse(x.startTime||''))&&Date.parse(x.startTime)<=now&&Number.isFinite(Date.parse(x.endTime||''))&&Date.parse(x.endTime)>now);
+ const seen=new Set(),cards=[];
+ for(const rotation of rows){
+  const stages=salmon?(rotation.coopStage?[rotation.coopStage]:[]):arr(rotation.stages);
+  for(const stage of stages){
+   const name=stageName(stage),image=imageOf(stage),key=name||stage?.id||stage?.__splatoon3ink_id||image;
+   if(!key||seen.has(String(key))||(!name&&!image))continue;
+   seen.add(String(key));
+   cards.push({name,image,label:salmon?rotation.label:(rotation.rule||rotation.label)});
+  }
+ }
+ return cards;
+}
 function scheduleProfileModel(){
  const battles=battleSchedules(scheduleState.schedules),salmon=salmonSchedules(scheduleState.schedules),gear=gearEntries(scheduleState.gear);
  const groups=[...BATTLE_CATEGORIES.map(([key,label])=>({key,label,kind:'battle',items:battles.filter(x=>x.category===key)})),...SALMON_CATEGORIES.map(([key,label])=>({key,label,kind:'salmon',items:salmon.filter(x=>x.category===key)}))].filter(g=>g.items.length);
