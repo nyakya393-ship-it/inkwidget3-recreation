@@ -666,3 +666,35 @@ body.dark.ui-imink #main-content .imink-home-overview{background:var(--paper);bo
 body.dark.ui-imink #main-content .imink-home-metrics>div{background:#382b37}
 body.dark.ui-imink #main-content .imink-home-metrics small{color:#c3aaba}
 body.dark.ui-imink #main-content .imink-home-metrics b{color:#f28ac1}
+
+
+/* Reference-style statistics profile strip for the alternate app designs. */
+body.ui-inkwidget2-iphone #main-content .iw-profile-summary,
+body.ui-inkwidget2-android #main-content .iw-profile-summary,
+body.ui-imink #main-content .iw-profile-summary{
+ display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:9px;
+ margin:0 0 10px;padding:9px 10px;background:var(--paper);border:1px solid var(--line);
+ border-radius:5px;box-shadow:var(--shadow);min-height:48px;
+}
+body.ui-inkwidget2-iphone #main-content .iw-profile-summary .avatar,
+body.ui-inkwidget2-android #main-content .iw-profile-summary .avatar,
+body.ui-imink #main-content .iw-profile-summary .avatar{width:36px;height:36px}
+body.ui-inkwidget2-iphone #main-content .iw-profile-summary>div,
+body.ui-inkwidget2-android #main-content .iw-profile-summary>div,
+body.ui-imink #main-content .iw-profile-summary>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+body.ui-inkwidget2-iphone #main-content .iw-profile-summary>div>b,
+body.ui-inkwidget2-android #main-content .iw-profile-summary>div>b,
+body.ui-imink #main-content .iw-profile-summary>div>b{font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ui-inkwidget2-iphone #main-content .iw-profile-summary>div>small,
+body.ui-inkwidget2-android #main-content .iw-profile-summary>div>small,
+body.ui-imink #main-content .iw-profile-summary>div>small{font-size:9px;color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .iw-profile-summary>button,
+body.ui-inkwidget2-android #main-content .iw-profile-summary>button,
+body.ui-imink #main-content .iw-profile-summary>button{
+ border:0;border-radius:4px;padding:8px 12px;background:#ed3989;color:#fff;
+ font-size:10px;font-weight:850;white-space:nowrap;
+}
+body.ui-imink #main-content .iw-profile-summary>button{background:linear-gradient(105deg,#ed3989,#9b45c7)}
+body.dark.ui-inkwidget2-iphone #main-content .iw-profile-summary,
+body.dark.ui-inkwidget2-android #main-content .iw-profile-summary,
+body.dark.ui-imink #main-content .iw-profile-summary{background:var(--paper);border-color:var(--line)}
