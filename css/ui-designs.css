@@ -2302,3 +2302,7 @@ body.dark.ui-inkwidget2-android .android-stats-save,body.dark.ui-inkwidget2-andr
  .android-stats-dimensions{margin:9px 8px 14px}
  .android-stats-dimensions button{height:31px;font-size:9px}
 }
+
+.iphone-detail-stage{height:104px}
+.iphone-detail-result-ribbon{min-height:33px}
+.iphone-detail-player{height:45px}
