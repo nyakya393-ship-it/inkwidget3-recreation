@@ -133,3 +133,27 @@ body.ui-imink .iw3-salmon-result.failed{color:#e45a35}
  body.ui-inkwidget2-android .battle-record{gap:5px;padding:5px 6px}
  body.ui-imink #main-content{padding-left:11px;padding-right:11px}
 }
+
+/* Preserve the app-wide dark-mode preference in every alternate profile. */
+body.dark.ui-inkwidget2-iphone,
+body.dark.ui-inkwidget2-android{
+ --bg:#17171b;--paper:#25242a;--ink:#f5f1f4;--muted:#aaa2aa;--line:#403840;--soft:#332b32;
+ --shadow:none;color-scheme:dark;
+}
+body.dark.ui-imink{
+ --bg:#19151d;--paper:#29232e;--ink:#f7f1f8;--muted:#aaa0b0;--line:#45394b;--soft:#362c3a;
+ --shadow:none;color-scheme:dark;
+}
+body.dark.ui-inkwidget2-iphone .section-heading h2,
+body.dark.ui-inkwidget2-android .section-heading h2{color:#ff8fba}
+body.dark.ui-inkwidget2-iphone .card,
+body.dark.ui-inkwidget2-android .card,
+body.dark.ui-imink .card{border-color:var(--line)}
+body.dark.ui-inkwidget2-iphone .battle-record-list,
+body.dark.ui-inkwidget2-android .battle-record-list,
+body.dark.ui-imink .battle-record-list{background:var(--paper);border-color:var(--line)}
+body.dark.ui-inkwidget2-iphone .battle-record,
+body.dark.ui-inkwidget2-android .battle-record,
+body.dark.ui-imink .battle-record{border-color:var(--line)}
+body.dark.ui-inkwidget2-iphone .list-intro,
+body.dark.ui-inkwidget2-android .list-intro{background:var(--paper)}
