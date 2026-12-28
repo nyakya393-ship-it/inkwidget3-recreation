@@ -375,32 +375,41 @@ function scheduleProfileModel(){
  return {battles,salmon,gear,groups};
 }
 function profileScheduleStageThumb(stage){return '<span class="profile-schedule-stage">'+(imageOf(stage)?'<img src="'+esc(imageOf(stage))+'" alt="">':'')+'<b>'+esc(stageName(stage)||'ステージ')+'</b></span>';}
+
 function renderIphoneSchedule(){
  const m=scheduleProfileModel(),now=Date.now();
  const rotations=m.salmon.slice(0,5).map(x=>{
-  const duration=Math.max(0,Math.round((Date.parse(x.endTime)-Date.parse(x.startTime))/3600000));
-  const stage=x.coopStage,stageImg=imageOf(stage);
-  return '<article class="iphone-sr-rotation"><div><b>'+esc(dateRange(x))+'</b><strong>'+duration+'時間</strong></div><div class="iphone-sr-rotation-body">'+(stageImg?'<span class="iphone-sr-stage"><img src="'+esc(stageImg)+'" alt=""><b>'+esc(stageName(stage))+'</b></span>':'')+salmonWeaponImages(x)+'</div></article>';
- }).join('');
+  const range=dateRange(x),stage=x.coopStage,stageTitle=stageName(stage),stageImg=imageOf(stage),weapons=salmonWeaponImages(x);
+  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||''),duration=Number.isFinite(a)&&Number.isFinite(b)?Math.max(0,Math.round((b-a)/3600000)):null;
+  if(!range&&!stageTitle&&!stageImg&&!weapons)return '';
+  return '<article class="iphone-sr-rotation">'+(range||duration!==null?'<div>'+(range?'<b>'+esc(range)+'</b>':'')+(duration!==null?'<strong>'+duration+'時間</strong>':'')+'</div>':'')+'<div class="iphone-sr-rotation-body">'+(stageImg||stageTitle?'<span class="iphone-sr-stage">'+(stageImg?'<img src="'+esc(stageImg)+'" alt="">':'')+(stageTitle?'<b>'+esc(stageTitle)+'</b>':'')+'</span>':'')+weapons+'</div></article>';
+ }).filter(Boolean).join('');
  const current=m.battles.filter(x=>Date.parse(x.startTime||'')<=now&&Date.parse(x.endTime||'')>now);
- const stageMap=new Map();current.forEach(x=>arr(x.stages).forEach(st=>{const key=stageName(st)||String(st?.id||'');if(key&&!stageMap.has(key))stageMap.set(key,{stage:st,category:x.category,rule:x.rule});}));
+ const stageMap=new Map();current.forEach(x=>arr(x.stages).forEach(st=>{const name=stageName(st),img=imageOf(st);if((name||img)&&!stageMap.has(name||img))stageMap.set(name||img,{stage:st,category:x.category,rule:x.rule});}));
  const stages=[...stageMap.values()];
- const stageCards=stages.map(x=>'<article><span class="iphone-stage-kind">'+esc(x.rule||x.category)+'</span>'+(imageOf(x.stage)?'<img src="'+esc(imageOf(x.stage))+'" alt="">':'')+'<b>'+esc(stageName(x.stage))+'</b></article>').join('');
- const later=m.groups.filter(g=>g.kind==='battle').map(g=>{const next=g.items.find(x=>Date.parse(x.startTime||'')>now);return next?'<button data-action="open-schedule-list" data-schedule-category="'+esc(g.key)+'"><b>'+esc(g.label)+'</b><time>'+esc(dateRange(next))+'</time></button>':'';}).join('');
+ const stageCards=stages.map(x=>{const name=stageName(x.stage),img=imageOf(x.stage),kind=x.rule||x.category;if(!name&&!img)return '';return '<article>'+(kind?'<span class="iphone-stage-kind">'+esc(kind)+'</span>':'')+(img?'<img src="'+esc(img)+'" alt="">':'')+(name?'<b>'+esc(name)+'</b>':'')+'</article>';}).filter(Boolean).join('');
+ const later=m.groups.filter(g=>g.kind==='battle').map(g=>{const next=g.items.find(x=>Date.parse(x.startTime||'')>now);if(!next)return '';const range=dateRange(next);return '<button data-action="open-schedule-list" data-schedule-category="'+esc(g.key)+'"><b>'+esc(g.label)+'</b>'+(range?'<time>'+esc(range)+'</time>':'')+'</button>';}).join('');
  const pickup=m.gear.filter(g=>g.gesoGroup==='daily').slice(0,3);
- return '<main class="iphone-schedule"><div class="iphone-schedule-title"><b>スケジュール</b></div><section class="iphone-sr-rotations"><h3>SalmonRun</h3>'+(rotations||'<p>開催予定はありません</p>')+'</section><section class="iphone-current-stages"><header><b>現在のステージ</b><time>'+esc(current[0]?dateRange(current[0]):'')+'</time></header><div class="iphone-stage-grid">'+(stageCards||'<p>現在開催中のステージはありません</p>')+'</div></section><section class="iphone-next-rotations"><h3>次のスケジュール</h3>'+later+'</section><section class="iphone-schedule-geso"><h3>ゲソタウン</h3><div>'+pickup.map(g=>'<span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'<b>'+esc(gearName(g))+'</b></span>').join('')+'</div><button data-tab="gesotown">すべて見る　›</button></section></main>';
+ return '<main class="iphone-schedule"><div class="iphone-schedule-title"><b>スケジュール</b></div>'+(rotations?'<section class="iphone-sr-rotations"><h3>SalmonRun</h3>'+rotations+'</section>':'')+(stageCards?'<section class="iphone-current-stages"><header><b>現在のステージ</b>'+(current[0]&&dateRange(current[0])?'<time>'+esc(dateRange(current[0]))+'</time>':'')+'</header><div class="iphone-stage-grid">'+stageCards+'</div></section>':'')+(later?'<section class="iphone-next-rotations"><h3>次のスケジュール</h3>'+later+'</section>':'')+(pickup.length?'<section class="iphone-schedule-geso"><h3>ゲソタウン</h3><div>'+pickup.map(g=>'<span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+(gearName(g)?'<b>'+esc(gearName(g))+'</b>':'')+'</span>').join('')+'</div><button data-tab="gesotown">すべて見る　›</button></section>':'')+'</main>';
 }
 function renderAndroidSchedule(){
  const m=scheduleProfileModel();
  const tiles=m.groups.map(g=>'<section class="android-widget-group"><header><b>'+esc(g.label)+'</b><small>'+g.items.length+' ROTATIONS</small></header><div class="android-widget-tiles">'+g.items.slice(0,2).map(x=>{const stages=g.kind==='salmon'?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<button data-action="open-schedule-list" data-schedule-category="'+esc(x.category)+'"><b>'+esc(x.label||g.label)+'</b><small>'+esc(dateRange(x))+'</small><div>'+stages.slice(0,2).map(profileScheduleStageThumb).join('')+(g.kind==='salmon'?salmonWeaponImages(x):'')+'</div></button>';}).join('')+'</div></section>').join('');
  return '<main class="android-schedule"><div class="android-widget-head"><span>WIDGET</span><b>スケジュール</b></div>'+(scheduleState.loading?'<p>データを読み込んでいます…</p>':'')+tiles+'<button class="android-widget-geso" data-tab="gesotown"><b>ゲソタウン</b><span>販売中の商品を確認　›</span></button></main>';
 }
+
 function renderIminkSchedule(){
  const m=scheduleProfileModel(),current=m.groups.map(g=>({group:g,items:g.items.slice(0,1)})).filter(x=>x.items.length);
- return '<main class="imink-schedule"><header><small>ROTATION / LIVE DATA</small><h2>Schedule</h2></header><div class="imink-schedule-stack">'+current.map(({group:g,items})=>items.map(x=>{const stages=g.kind==='salmon'?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<button data-action="open-schedule-list" data-schedule-category="'+esc(x.category)+'"><span class="imink-schedule-kind">'+esc(g.label)+'</span><b>'+esc(x.label||g.label)+'</b><small>'+esc(dateRange(x))+'</small><div>'+stages.slice(0,2).map(profileScheduleStageThumb).join('')+'</div></button>';}).join('')).join('')+'</div><section class="imink-schedule-store"><small>GESOTOWN</small><b>Fresh gear lineup</b><button data-tab="gesotown">OPEN STORE　↗</button></section></main>';
+ const cards=current.map(({group:g,items})=>items.map(x=>{
+  const stages=g.kind==='salmon'?(x.coopStage?[x.coopStage]:[]):arr(x.stages),thumbs=stages.map(profileScheduleStageThumb).filter(Boolean).join(''),range=dateRange(x),title=x.label||g.label;
+  if(!title&&!range&&!thumbs)return '';
+  return '<button data-action="open-schedule-list" data-schedule-category="'+esc(x.category)+'">'+(g.label?'<span class="imink-schedule-kind">'+esc(g.label)+'</span>':'')+(title?'<b>'+esc(title)+'</b>':'')+(range?'<small>'+esc(range)+'</small>':'')+(thumbs?'<div>'+thumbs+'</div>':'')+'</button>';
+ }).filter(Boolean).join('')).join('');
+ const hasGear=gearEntries(scheduleState.gear).length>0;
+ return '<main class="imink-schedule"><header><small>ROTATION / LIVE DATA</small><h2>Schedule</h2></header>'+(cards?'<div class="imink-schedule-stack">'+cards+'</div>':'')+(hasGear?'<section class="imink-schedule-store"><small>GESOTOWN</small><button data-tab="gesotown">ゲソタウンを見る　↗</button></section>':'')+'</main>';
 }
 function renderIphoneScheduleList(category){
- const m=scheduleProfileModel(),isSalmon=String(category||'').startsWith('salmon-'),items=(isSalmon?m.salmon:m.battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||'スケジュール';
+ const m=scheduleProfileModel(),isSalmon=String(category||'').startsWith('salmon-'),items=(isSalmon?m.salmon:m.battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||''
  return '<main class="iphone-schedule-list"><button data-action="schedule-home-back">‹ スケジュール</button><h2>'+esc(label)+'</h2>'+items.map(x=>{const stages=isSalmon?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<article><b>'+esc(x.label||label)+'</b><time>'+esc(dateRange(x))+'</time><div>'+stages.map(profileScheduleStageThumb).join('')+(isSalmon?salmonWeaponImages(x):'')+'</div></article>';}).join('')+'</main>';
 }
 function renderAndroidScheduleList(category){
@@ -408,7 +417,7 @@ function renderAndroidScheduleList(category){
  return '<main class="android-schedule-list"><header><button data-action="schedule-home-back">‹ 戻る</button><b>'+esc(label)+'</b></header>'+items.map(x=>{const stages=isSalmon?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<section><div><b>'+esc(x.label||label)+'</b><time>'+esc(dateRange(x))+'</time></div><div>'+stages.map(profileScheduleStageThumb).join('')+(isSalmon?salmonWeaponImages(x):'')+'</div></section>';}).join('')+'</main>';
 }
 function renderIminkScheduleList(category){
- const m=scheduleProfileModel(),isSalmon=String(category||'').startsWith('salmon-'),items=(isSalmon?m.salmon:m.battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||'Schedule';
+ const m=scheduleProfileModel(),isSalmon=String(category||'').startsWith('salmon-'),items=(isSalmon?m.salmon:m.battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||''
  return '<main class="imink-schedule-list"><button data-action="schedule-home-back">← SCHEDULE</button><h2>'+esc(label)+'</h2>'+items.map(x=>{const stages=isSalmon?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<article><small>'+esc(dateRange(x))+'</small><b>'+esc(x.label||label)+'</b><div>'+stages.map(profileScheduleStageThumb).join('')+'</div></article>';}).join('')+'</main>';
 }
 function renderIphoneGearCatalog(){
