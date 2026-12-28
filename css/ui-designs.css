@@ -2168,3 +2168,52 @@ body.ui-inkwidget2-iphone .topbar{grid-template-columns:1fr}
 .iphone-next-rotations>button{width:100%;display:flex;justify-content:space-between;padding:8px 12px;border:0;border-bottom:1px solid #ddd;background:#fff;text-align:left;color:#333}
 .iphone-next-rotations>button>b{font-size:9px}
 .iphone-next-rotations>button>time{font-size:8px;color:#888}
+
+.imink-home{padding:8px 10px 22px;background:#f5f4f8;color:#2e2b33;min-height:100%}
+.imink-home-today>header,.imink-home-heat>header{display:flex;align-items:baseline;gap:7px;margin:2px 2px 7px}
+.imink-home-today>header>b,.imink-home-heat>header>b{font-size:14px;font-weight:950}
+.imink-home-today>header>small,.imink-home-heat>header>small{font-size:8px;color:#999}
+.imink-home-today-cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.imink-home-today-cards>article{min-width:0;display:grid;grid-template-columns:27px minmax(0,1fr);align-items:center;gap:6px;padding:8px 7px;border-radius:8px;background:#fff}
+.imink-home-pie{width:21px;height:21px;border-radius:50%;background:conic-gradient(#ef3e94 0 64%,#f2f2f2 64%)}
+.imink-home-pie i{display:block;width:7px;height:7px;margin:7px;border-radius:50%;background:#fff}
+.imink-home-kd-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#ffebe7;color:#f14a40;font-size:8px;font-weight:950}
+.imink-home-today-cards article>div:last-child{min-width:0}
+.imink-home-today-cards article>div>b{display:block;font-size:8px;white-space:nowrap}
+.imink-home-today-cards article>div>small{display:block;margin-top:5px;color:#999;font-size:6px;white-space:nowrap}
+.imink-home-today-cards article>div>strong{display:flex;justify-content:space-between;font-size:15px}
+.imink-home-today-cards article>div>strong em{color:#e83b91;font-style:normal}
+.imink-home-today-cards article>div>strong i{color:#aab0bb;font-style:normal}
+.imink-home-heat{margin-top:13px;padding:0 2px}
+.imink-home-heat .iw-heatmap-wrap{padding:5px 0 4px;background:transparent;overflow:hidden}
+.imink-home-heat .iw-heatmap-grid{display:grid;grid-template-columns:repeat(53,minmax(0,1fr));grid-template-rows:repeat(7,5px);gap:1px}
+.imink-home-heat .iw-heat-cell{width:100%;height:5px;border-radius:0;background:#e9e7ed}
+.imink-home-heat .iw-heat-cell.level-1{background:#ffc0df}
+.imink-home-heat .iw-heat-cell.level-2{background:#ff7cbb}
+.imink-home-heat .iw-heat-cell.level-3{background:#ed3893}
+.imink-home-heat .iw-heat-cell.level-4{background:#9b245f}
+.imink-home-heat .iw-heat-months{height:11px;font-size:6px;color:#999}
+.imink-home-heat .iw-heat-weekdays{display:none}
+.imink-home-stages{margin-top:13px}
+.imink-home-stages>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.imink-home-stages>header>b{font-size:14px;font-weight:950}
+.imink-home-stages>header>div{display:flex;padding:2px;border-radius:6px;background:#e5e3e9}
+.imink-home-stages>header button{padding:5px 12px;border:0;border-radius:5px;background:transparent;color:#777;font-size:8px}
+.imink-home-stages>header button.active{background:#fff;color:#333;font-weight:900;box-shadow:0 1px 3px #0001}
+.imink-home-current{text-align:center;margin:5px 0 7px}
+.imink-home-current>span{display:inline-block;padding:3px 15px;border-radius:12px;background:#888;color:#fff;font-size:8px;font-weight:900}
+.imink-home-stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px}
+.imink-home-stage-grid article{min-width:0}
+.imink-home-stage-mode{display:block;margin-bottom:3px;text-align:center;color:#df3291;font-size:7px;font-weight:950;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imink-home-stage-grid article>img{width:100%;aspect-ratio:1.45;object-fit:cover;border-radius:5px}
+.imink-home-stage-grid article>b{display:block;margin-top:3px;font-size:8px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imink-home-stage-grid>p{grid-column:1/-1;text-align:center;color:#999;font-size:9px}
+.imink-home-recent{margin-top:14px}
+.imink-home-recent>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.imink-home-recent>header>b{font-size:13px}
+.imink-home-recent>header>button{border:0;background:transparent;color:#e83d91;font-size:8px}
+body.dark.ui-imink .imink-home{background:#17151d;color:#f8f4fb}
+body.dark.ui-imink .imink-home-today-cards>article{background:#24202b}
+body.dark.ui-imink .imink-home-stages>header>div{background:#302a37}
+body.dark.ui-imink .imink-home-stages>header button.active{background:#4b3b4e;color:#fff}
+@media(max-width:360px){.imink-home-today-cards>article{grid-template-columns:22px minmax(0,1fr);padding:6px 4px;gap:4px}.imink-home-kd-icon{width:21px;height:21px;font-size:7px}}
