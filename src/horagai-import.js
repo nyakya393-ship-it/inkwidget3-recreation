@@ -29,7 +29,7 @@ async function directory(file){
   if(startDisk||compressedSize===0xffffffff||uncompressedSize===0xffffffff||localOffset===0xffffffff)throw Error("未対応のZIP形式です");
   if(method!==0&&method!==8)throw Error("未対応のZIP圧縮方式です");
   if(uncompressedSize>MAX_ENTRY_BYTES||compressedSize>MAX_COMPRESSED_ENTRY_BYTES||(total+=uncompressedSize)>MAX_TOTAL_UNCOMPRESSED)throw Error("ZIP内のファイルサイズが上限を超えています");
-  if(name.startsWith("__MACOSX/")||name.endsWith("/")||!name.toLowerCase().endsWith(".json"))continue;
+  if(name.startsWith("__MACOSX/")||name.endsWith("/")||(!name.toLowerCase().endsWith(".json")&&!name.toLowerCase().endsWith(".zip")))continue;
   entries.push({name,flags,method,crc,compressedSize,uncompressedSize,localOffset});
  }
  return entries;
@@ -79,7 +79,7 @@ export async function readHoragaiBayBackup(file,onProgress=()=>{},onRecord=null)
    const lower=entry.name.toLowerCase();
    if(lower.endsWith(".zip")){
     const nestedBytes=await readEntryBytes(archive,entry);
-    const nested=new File([nestedBytes],entry.name.split("/").pop()||"nested.zip",{type:"application/zip"});
+    const nested=new Blob([nestedBytes],{type:"application/zip"});
     await scanArchive(nested,depth+1);
     continue;
    }
