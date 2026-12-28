@@ -3040,6 +3040,10 @@ body.ui-imink .imink-salmon-stamp{
 }
 body.ui-imink .imink-salmon-stamp.fail{color:#ff5962}
 body.ui-imink .imink-salmon-stage-name{display:block;margin-top:5px;color:var(--imink-muted);font-size:8px;font-weight:700}
+body.ui-imink .imink-salmon-bosses{min-height:20px;display:flex;align-items:center;gap:5px;margin-top:4px;overflow:hidden}
+body.ui-imink .imink-salmon-bosses>span{display:inline-flex;align-items:center;gap:2px;color:var(--imink-muted);font-size:7px}
+body.ui-imink .imink-salmon-bosses img{width:16px;height:16px;object-fit:contain}
+body.ui-imink .imink-salmon-bosses b{font-size:7px;font-weight:800}
 body.ui-imink .imink-salmon-metrics{
  min-height:31px;display:flex;justify-content:flex-end;align-items:center;gap:13px;margin:0 8px;padding:4px 9px;
  color:var(--imink-muted);font-size:9px;
