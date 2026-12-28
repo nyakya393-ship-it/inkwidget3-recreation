@@ -1130,7 +1130,7 @@ body.dark #main-content .geso-card-price{color:#f7f7f8}
 
 /* Scale down the gear artwork inside its existing frame so the full item stays visible. */
 #main-content .geso-card-gear-image{height:78px;min-height:78px;overflow:hidden}
-#main-content .geso-card-gear-image>img{display:block;width:60%;height:60%;max-width:60%;max-height:60%;padding:0;object-fit:contain;transform:translateY(-18px)}
+#main-content .geso-card-gear-image>img{display:block;width:60%;height:60%;max-width:60%;max-height:60%;padding:0;object-fit:contain;transform:translateY(-28px)}
 @media(max-width:650px){
  #main-content .geso-card-gear-image{height:68px;min-height:68px}
 }
