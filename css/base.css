@@ -3130,3 +3130,21 @@ body.dark .friend-row-reference .friend-state{background:transparent}
 .schedule-credit{margin:18px 0;color:var(--muted);font-size:11px;text-align:center}
 .schedule-credit a{color:inherit}
 @media(max-width:520px){.tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}.tab-button{font-size:10px}.topbar{grid-template-columns:40px 1fr auto!important}}
+
+
+/* Salmon Run analysis score rows use the same layout and typography as battle analysis. */
+#main-content .salmon-analysis-overview .iw-average-main>span,#main-content .salmon-analysis-card .iw-average-main>span{display:inline-flex!important;align-items:baseline!important;justify-content:center!important;gap:3px!important;min-width:0!important;white-space:nowrap!important;font-size:13px!important}
+#main-content .salmon-analysis-overview .iw-average-main>span>b,#main-content .salmon-analysis-card .iw-average-main>span>b{font-size:13px!important;font-weight:850!important;font-variant-numeric:tabular-nums!important}
+#main-content .salmon-analysis-overview .iw-average-main>span>i,#main-content .salmon-analysis-card .iw-average-main>span>i{font-size:8px!important;font-style:normal!important;color:var(--muted)!important;font-weight:600!important}
+#main-content .salmon-analysis-overview .iw-average-main .iw-salmon-stat-icon,#main-content .salmon-analysis-card .iw-average-main .iw-salmon-stat-icon,#main-content .salmon-analysis-overview .iw-total-row .iw-salmon-stat-icon{display:inline-block!important;width:18px!important;height:18px!important;flex:0 0 18px!important;object-fit:contain!important;vertical-align:middle!important}
+#main-content .salmon-analysis-overview .iw-total-row>span{display:inline-flex!important;align-items:baseline!important;gap:3px!important;font-size:12px!important}
+#main-content .salmon-analysis-overview .iw-total-row>span>b{font-size:12px!important;font-weight:850!important}
+#main-content .salmon-analysis-overview .iw-total-row>span>small{font-size:8px!important;color:var(--muted)!important;font-weight:600!important}
+#main-content .salmon-analysis-overview .iw-total-row{justify-content:space-around!important;flex-wrap:wrap!important}
+#main-content .salmon-analysis-card .iw-average-main{justify-content:space-around!important;gap:5px!important}
+#main-content .salmon-analysis-card .iw-average{min-width:0!important;padding:10px 7px!important}
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-award-icon{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;flex:0 0 24px!important}
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-analysis-category-image{display:grid!important;place-items:center!important;width:22px!important;height:22px!important;flex:0 0 22px!important;overflow:hidden!important}
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-analysis-category-image>img{display:block!important;width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;object-fit:contain!important}
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-analysis-category-image>.material-symbols-rounded{font-size:18px!important}
+@media(max-width:390px){#main-content .salmon-analysis-overview .iw-average-main>span,#main-content .salmon-analysis-card .iw-average-main>span{font-size:11px!important;gap:2px!important}#main-content .salmon-analysis-overview .iw-average-main>span>b,#main-content .salmon-analysis-card .iw-average-main>span>b{font-size:11px!important}#main-content .salmon-analysis-overview .iw-total-row>span,#main-content .salmon-analysis-overview .iw-total-row>span>b{font-size:10px!important}}
