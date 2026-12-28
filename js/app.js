@@ -1,5 +1,5 @@
 import {isBattleDetailIncomplete,isCoopDetailIncomplete} from './sync-utils.js';
-import {renderSchedulePage,renderScheduleList,renderGearCatalog,renderGearDetail,loadScheduleData,handleScheduleClick} from './schedule.js?v=gesotown-detail-v6';
+import {renderSchedulePage,renderScheduleList,renderGearCatalog,renderGearDetail,loadScheduleData,handleScheduleClick} from './schedule.js?v=gesotown-full-catalog-v1';
 import {readHoragaiBayBackup} from '../src/horagai-import.js?v=large-zip-v1';
 import {mapBattleDetail,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType} from '../src/splatnet.js';
 import {upgradeLocalDatabase,readAccountData as readStoredAccountData,readAccountDataPage as readStoredAccountDataPage,writeAccountData as writeStoredAccountData,writeAccountsAtomically,writeImportedBatch,cleanupStaleImportStages,readAllAccountRecords,readAccountDetailsByIds} from '../src/local-db.js';
