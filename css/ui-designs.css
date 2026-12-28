@@ -2072,3 +2072,46 @@ body.dark.ui-inkwidget2-android .android-stats-ring>b{background:#302d36;color:#
 .imink-gear-feed>article>div>strong{display:block;margin-top:4px;color:#e6a43a;font-size:10px}
 .imink-gear-feed>article>aside{display:flex;flex-wrap:wrap;gap:3px}
 .imink-gear-feed>article>aside>i{width:7px;height:7px;border-radius:50%;background:#aaa}
+
+/* Profile chrome is independently composed too */
+body.ui-inkwidget2-iphone .app-shell{max-width:392px;background:#fff;padding-bottom:calc(49px + env(safe-area-inset-bottom))}
+body.ui-inkwidget2-iphone .topbar{height:40px;grid-template-columns:38px 1fr 38px;padding:0 6px;background:#f23883;border:0;color:#fff}
+body.ui-inkwidget2-iphone .heading h1{font-size:12px;color:#fff}
+body.ui-inkwidget2-iphone .top-leading .icon-button,
+body.ui-inkwidget2-iphone .top-actions .icon-button{width:30px;height:30px;color:#fff}
+body.ui-inkwidget2-iphone .top-leading .icon-button .material-symbols-rounded,
+body.ui-inkwidget2-iphone .top-actions .icon-button .material-symbols-rounded{font-size:18px}
+body.ui-inkwidget2-iphone .top-actions{gap:0}
+body.ui-inkwidget2-iphone .top-actions #refresh-button{display:none}
+body.ui-inkwidget2-iphone .tabbar{height:calc(49px + env(safe-area-inset-bottom));padding:3px 2px calc(3px + env(safe-area-inset-bottom));grid-template-columns:repeat(5,1fr);background:#f7f7f7;border-top:1px solid #ddd;backdrop-filter:none}
+body.ui-inkwidget2-iphone .tab-button{gap:0;border-radius:0;font-size:8px;font-weight:500;color:#aaa}
+body.ui-inkwidget2-iphone .tab-button .material-symbols-rounded{font-size:21px}
+body.ui-inkwidget2-iphone .tab-button.is-active{color:#f23883}
+body.ui-inkwidget2-iphone .tab-button.is-active .material-symbols-rounded{color:#f23883}
+body.ui-inkwidget2-iphone #main-content{padding:0 0 12px;min-height:calc(100dvh - 89px)}
+body.ui-inkwidget2-android .app-shell{max-width:750px;background:#f0eff5;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+body.ui-inkwidget2-android .topbar{height:64px;background:#ed5578;color:#fff;border:0;grid-template-columns:1fr 2fr 1fr;padding:0 12px}
+body.ui-inkwidget2-android .heading h1{font-size:18px;color:#fff}
+body.ui-inkwidget2-android .topbar .icon-button{color:#fff}
+body.ui-inkwidget2-android .topbar #refresh-button{display:none}
+body.ui-inkwidget2-android .tabbar{height:calc(62px + env(safe-area-inset-bottom));padding:4px 12px calc(4px + env(safe-area-inset-bottom));background:#fafafa;border-top:1px solid #ddd;backdrop-filter:none}
+body.ui-inkwidget2-android .tab-button{font-size:11px;font-weight:500;color:#999}
+body.ui-inkwidget2-android .tab-button .material-symbols-rounded{font-size:25px}
+body.ui-inkwidget2-android .tab-button.is-active{color:#ed5578}
+body.ui-inkwidget2-android .tab-button.is-active .material-symbols-rounded{color:#ed5578}
+body.ui-inkwidget2-android #main-content{padding:0 0 12px;min-height:calc(100dvh - 126px)}
+body.ui-imink .app-shell{max-width:430px;background:#17151d;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body.ui-imink .topbar{height:54px;background:#211c28;color:#f8f4fb;border:0;grid-template-columns:36px 1fr 76px;padding:0 8px}
+body.ui-imink .heading h1{color:#fff;font-size:14px}
+body.ui-imink .topbar .icon-button{color:#f5eaf4;width:32px}
+body.ui-imink .topbar #refresh-button{display:none}
+body.ui-imink .tabbar{height:calc(64px + env(safe-area-inset-bottom));padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:#211c28;border-top:1px solid #443747;backdrop-filter:none}
+body.ui-imink .tab-button{color:#9d91a2;font-size:9px}
+body.ui-imink .tab-button .material-symbols-rounded{font-size:22px}
+body.ui-imink .tab-button.is-active{color:#ed49a0}
+body.ui-imink .tab-button.is-active .material-symbols-rounded{color:#ed49a0}
+body.ui-imink #main-content{padding:0 0 14px;min-height:calc(100dvh - 118px);background:#17151d}
+@media(max-width:430px){
+ body.ui-inkwidget2-android .app-shell{max-width:100%}
+ body.ui-imink .app-shell{max-width:100%}
+}
