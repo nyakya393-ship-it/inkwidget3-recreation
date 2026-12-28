@@ -2806,3 +2806,48 @@ body.dark.ui-imink .imink-detail-heading,body.dark.ui-imink .imink-battle-detail
 body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid{background:#25212d;border-color:#3b3341}
 body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid b{color:#f3eff5}
 body.dark.ui-imink .imink-battle-detail .imink-detail-player{border-color:#3b3341}
+
+/* imink Salmon Run detail: reference-style compact white record sheet */
+.imink-salmon-detail{min-height:100%;padding:7px 9px 24px;background:#f7f7fa;color:#292633}
+.imink-salmon-detail .imink-detail-heading{position:relative;min-height:37px;display:flex;justify-content:center;align-items:center;padding:0 2px 5px;background:transparent}
+.imink-salmon-detail .imink-detail-heading button{position:absolute;left:2px;top:5px;color:#ef3b91;font-size:10px}
+.imink-salmon-detail .imink-detail-heading>b{font-size:11px;color:#292633}
+.imink-salmon-summary{margin:5px 8px 0;padding:8px 9px 6px;border-radius:10px;background:#fff}
+.imink-salmon-date{margin:0 0 7px;color:#f05a2b;font-size:9px;font-weight:950}
+.imink-salmon-summary-main{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;gap:8px;min-height:73px}
+.imink-salmon-stage-image{width:100%;height:69px;display:block;border-radius:5px;object-fit:cover}
+.imink-salmon-stamp{width:72px;height:72px;display:grid;place-items:center;border-radius:50%;background:#28252c;color:#39d95b;font-size:12px;font-weight:1000;transform:rotate(-9deg)}
+.imink-salmon-stamp.fail{color:#ff5962}
+.imink-salmon-stage-name{display:block;margin-top:5px;color:#777;font-size:8px;font-weight:700}
+.imink-salmon-metrics{min-height:31px;display:flex;justify-content:flex-end;align-items:center;gap:13px;margin:0 8px;padding:4px 9px;color:#555;font-size:9px}
+.imink-salmon-metrics>span{display:flex;align-items:center;gap:3px}
+.imink-salmon-metrics b{margin:0;color:#333;font-size:10px}
+.imink-salmon-metrics .imink-salmon-danger{margin-left:auto;color:#888;font-size:8px}
+.imink-salmon-metrics .imink-salmon-danger b{color:#777;font-size:9px}
+.imink-salmon-detail .imink-salmon-wave-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 8px 9px}
+.imink-salmon-detail .imink-salmon-wave-grid .imink-salmon-wave{min-height:70px;padding:7px 5px;border-radius:8px;background:#fff;text-align:center}
+.imink-salmon-wave-title{display:flex;justify-content:center;align-items:center;gap:4px;color:#999;font-size:8px;font-weight:900}
+.imink-salmon-wave-title .wave-cleared{color:#42d75c;font-size:11px}
+.imink-salmon-detail .imink-salmon-wave-count{margin-top:5px;color:#292633}
+.imink-salmon-detail .imink-salmon-wave-count>b{font-size:14px}
+.imink-salmon-detail .imink-salmon-wave-count>i{font-size:10px;font-style:normal;color:#777}
+.imink-salmon-detail .imink-salmon-wave>span,.imink-salmon-detail .imink-salmon-wave>strong{display:block;margin-top:3px;color:#888;font-size:7px}
+.imink-salmon-detail .imink-salmon-specials{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.imink-salmon-detail .imink-salmon-specials img{width:15px;height:15px;object-fit:contain}
+.imink-salmon-detail .imink-salmon-players{display:grid;gap:3px;margin:5px 8px}
+.imink-salmon-detail .imink-salmon-player{min-height:39px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:5px;padding:3px 6px;border-radius:7px;background:#fff}
+.imink-salmon-detail .imink-salmon-player.is-self{background:#f0ffdf}
+.imink-salmon-detail .imink-salmon-player>img,.imink-salmon-detail .imink-salmon-avatar-placeholder{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.imink-salmon-detail .imink-salmon-player>section{min-width:0;display:flex;flex-direction:column;gap:2px}
+.imink-salmon-detail .imink-salmon-player>section>b{font-size:8px;line-height:1.1}
+.imink-salmon-player-icons{display:flex;align-items:center;gap:3px;min-height:16px}
+.imink-salmon-player-icons img{width:17px;height:17px;object-fit:contain}
+.imink-salmon-player-icons img.imink-salmon-player-special{width:18px;height:18px}
+.imink-salmon-detail .imink-salmon-player>aside{display:flex;align-items:center;gap:5px;color:#777;font-size:7px;white-space:nowrap}
+.imink-salmon-detail .imink-salmon-player>aside b{color:#444;font-size:8px}
+body.dark.ui-imink .imink-salmon-detail{background:#17151d;color:#f3eff5}
+body.dark.ui-imink .imink-salmon-detail .imink-detail-heading>b{color:#f3eff5}
+body.dark.ui-imink .imink-salmon-summary,body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-grid .imink-salmon-wave,body.dark.ui-imink .imink-salmon-detail .imink-salmon-player{background:#25212d;color:#f3eff5}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-stage-name,body.dark.ui-imink .imink-salmon-detail .imink-salmon-metrics,body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-count>i,body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave>span{color:#c5bdcc}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-metrics b,body.dark.ui-imink .imink-salmon-detail .imink-salmon-player>aside b{color:#f3eff5}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-player.is-self{background:#34452b}
