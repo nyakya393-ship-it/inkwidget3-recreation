@@ -1503,7 +1503,7 @@ function buildIminkHomeRecordGrid(rows){
  return '<div class="imink-home-record-grid" aria-label="直近500回のバトル結果">'+cells+'</div>';
 }
 function iminkHomePage(){
- header('Home');
+ header('ホーム');
  const battles=Array.isArray(data.battles)?data.battles:[],jobs=Array.isArray(data.jobs)?data.jobs:[];
  const now=new Date(),cutoff=new Date(now);cutoff.setHours(3,0,0,0);if(now<cutoff)cutoff.setDate(cutoff.getDate()-1);
  const todayBattles=battles.filter(r=>{const t=Date.parse(r.date||'');return Number.isFinite(t)&&t>=cutoff.getTime()&&t<=now.getTime();});
