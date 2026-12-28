@@ -617,3 +617,52 @@ body.ui-imink .battle-record-list{border-radius:7px}
 body.dark.ui-inkwidget2-iphone .battle-record-list,
 body.dark.ui-inkwidget2-android .battle-record-list,
 body.dark.ui-imink .battle-record-list{background:var(--paper);border-color:var(--line)}
+
+
+/* Align the profile navigation to the app viewport and distribute every tab evenly. */
+body.ui-inkwidget2-iphone .tabbar,
+body.ui-inkwidget2-android .tabbar,
+body.ui-imink .tabbar{
+ left:0;right:0;transform:none;margin-left:auto;margin-right:auto;
+ width:min(100%,820px);box-sizing:border-box;
+ display:grid;align-items:stretch;justify-items:stretch;
+}
+body.ui-inkwidget2-iphone .tabbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.ui-inkwidget2-android .tabbar,
+body.ui-imink .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.ui-inkwidget2-iphone .tab-button,
+body.ui-inkwidget2-android .tab-button,
+body.ui-imink .tab-button{
+ min-width:0;width:100%;max-width:none;margin:0;padding:4px 1px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ white-space:nowrap;line-height:1.15;overflow:hidden;
+}
+body.ui-inkwidget2-iphone .tab-button>span:last-child,
+body.ui-inkwidget2-android .tab-button>span:last-child,
+body.ui-imink .tab-button>span:last-child{
+ display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+}
+body.ui-inkwidget2-iphone .tab-button .material-symbols-rounded,
+body.ui-inkwidget2-android .tab-button .material-symbols-rounded,
+body.ui-imink .tab-button .material-symbols-rounded{flex:none;line-height:1}
+body.ui-imink #main-content .imink-home-overview{padding:12px;margin-bottom:12px;border:1px solid #eadfea;border-top:3px solid #d83b91;border-radius:9px;background:var(--paper)}
+body.ui-imink #main-content .imink-home-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+body.ui-imink #main-content .imink-home-heading>b{font-size:13px}
+body.ui-imink #main-content .imink-home-heading>small{font-size:9px;color:var(--muted)}
+body.ui-imink #main-content .imink-home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.ui-imink #main-content .imink-home-metrics>div{min-width:0;padding:8px 5px;background:#fff4fa;border-radius:6px;text-align:center}
+body.ui-imink #main-content .imink-home-metrics small{display:block;font-size:9px;color:#8b7785}
+body.ui-imink #main-content .imink-home-metrics b{display:block;margin-top:3px;font-size:19px;color:#d83b91;font-variant-numeric:tabular-nums}
+body.ui-imink #main-content .imink-home-results{display:flex;justify-content:space-around;padding:9px 0 3px;font-size:10px;color:var(--muted)}
+body.ui-imink #main-content .imink-home-results b{margin-left:4px;color:var(--ink)}
+body.ui-imink #main-content .imink-home-section{margin:13px 0}
+body.ui-imink #main-content .imink-home-section-title{display:flex;align-items:center;justify-content:space-between;margin:0 2px 7px}
+body.ui-imink #main-content .imink-home-section-title>b{font-size:13px}
+body.ui-imink #main-content .imink-home-section-title button{display:flex;align-items:center;gap:2px;border:0;background:transparent;color:#d83b91;font-size:9px}
+body.ui-imink #main-content .imink-home-section-title button .material-symbols-rounded{font-size:15px}
+body.ui-imink #main-content .imink-home-schedule-title{margin:20px 2px 8px;font-size:13px;font-weight:850;color:#a93687}
+body.ui-imink #main-content .imink-home-section .battle-record-list{border-radius:7px}
+body.dark.ui-imink #main-content .imink-home-overview{background:var(--paper);border-color:var(--line);border-top-color:#d83b91}
+body.dark.ui-imink #main-content .imink-home-metrics>div{background:#382b37}
+body.dark.ui-imink #main-content .imink-home-metrics small{color:#c3aaba}
+body.dark.ui-imink #main-content .imink-home-metrics b{color:#f28ac1}
