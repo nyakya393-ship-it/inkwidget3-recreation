@@ -3286,3 +3286,29 @@ body.iw-paintball-font-scope #main-content .schedule-page .material-symbols-roun
 body.dark #main-content .salmon-analysis-overview .iw-total-row>span>small.iw-salmon-assist-value{
  color:var(--text)!important;
 }
+
+
+/* Splatoon 2 Latin font: printable ASCII only; Japanese and icon glyphs keep their existing fonts. */
+@font-face{
+ font-family:"Splatoon2 Common Latin";
+ src:url("../assets/fonts/splatoon2-latin.otf") format("opentype");
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+ unicode-range:U+0020-007E;
+}
+body.iw-splatoon2-font-active .tab-button,
+body.iw-paintball-font-scope.iw-splatoon2-font-active #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
+body.iw-paintball-font-scope.iw-splatoon2-font-active .heading h1,
+body.iw-paintball-font-scope.iw-splatoon2-font-active .section-heading h2,
+body.iw-paintball-font-scope.iw-splatoon2-font-active #main-content .analysis-detail-overlay,
+body.iw-paintball-font-scope.iw-splatoon2-font-active #main-content .schedule-page,
+body.iw-paintball-font-scope.iw-splatoon2-font-active #sync-progress,
+body.iw-paintball-font-scope.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded),
+body.iw-splatoon2-font-active #sync-progress,
+body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded){
+ font-family:"Splatoon2 Common Latin",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body.iw-splatoon2-font-active .material-symbols-rounded{
+ font-family:"Material Symbols Rounded"!important;
+}
