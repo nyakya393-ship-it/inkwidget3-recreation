@@ -3210,3 +3210,31 @@ body.ui-imink.profile-detail-open .topbar .heading h1{color:#242229;font-size:12
 body.ui-imink #imink-detail-back{display:flex;align-items:center;gap:2px;width:auto;min-width:28px;padding:0;border:0;background:transparent;color:#f23883}
 body.ui-imink #imink-detail-back .material-symbols-rounded{font-size:20px}
 body.ui-imink #imink-detail-back .imink-detail-back-label{font-size:11px;white-space:nowrap}
+
+
+/* iPhone Gesotown brand index: align selectors with the actual brand-row markup. */
+body.ui-inkwidget2-iphone .iphone-brand-row{
+ min-height:48px;grid-template-columns:minmax(118px,42%) minmax(0,1fr);gap:7px;padding:4px 10px;border-color:#e7e7e7;background:#fff;color:#29272a;
+}
+body.ui-inkwidget2-iphone .iphone-brand-logo{min-width:0;display:flex;align-items:center;gap:7px}
+body.ui-inkwidget2-iphone .iphone-brand-logo>img{width:31px;height:31px;flex:0 0 31px;object-fit:contain}
+body.ui-inkwidget2-iphone .iphone-brand-logo>b{min-width:0;font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+body.ui-inkwidget2-iphone .iphone-brand-row>div{min-width:0;display:grid;gap:3px}
+body.ui-inkwidget2-iphone .iphone-brand-ability{min-width:0;display:flex;align-items:center;gap:4px;font-size:8px;line-height:1.2}
+body.ui-inkwidget2-iphone .iphone-brand-ability img{width:19px;height:19px;flex:0 0 19px;object-fit:contain}
+body.ui-inkwidget2-iphone .iphone-brand-ability b{font-size:8px;font-weight:700;overflow-wrap:anywhere}
+body.ui-inkwidget2-iphone .iphone-brand-ability.common{color:#333}
+body.ui-inkwidget2-iphone .iphone-brand-ability.rare{color:#777}
+body.dark.ui-inkwidget2-iphone .iphone-gesotown{background:#17171b;color:#f5f1f4}
+body.dark.ui-inkwidget2-iphone .iphone-gesotown>h3{background:#302a33;color:#d5cbd5;border-color:#403840}
+body.dark.ui-inkwidget2-iphone .iphone-gear-row,
+body.dark.ui-inkwidget2-iphone .iphone-brand-row{background:#24212b;color:#f5f1f4;border-color:#403840}
+body.dark.ui-inkwidget2-iphone .iphone-gear-row>div>small{color:#b8afba}
+body.dark.ui-inkwidget2-iphone .iphone-gear-row>strong{color:#ffb24c}
+body.dark.ui-inkwidget2-iphone .iphone-brand-ability.common{color:#f5f1f4}
+body.dark.ui-inkwidget2-iphone .iphone-brand-ability.rare{color:#c5bdcc}
+@media(max-width:360px){
+ body.ui-inkwidget2-iphone .iphone-brand-row{grid-template-columns:minmax(104px,40%) minmax(0,1fr);gap:5px;padding-left:7px;padding-right:7px}
+ body.ui-inkwidget2-iphone .iphone-brand-logo>img{width:27px;height:27px;flex-basis:27px}
+ body.ui-inkwidget2-iphone .iphone-brand-ability img{width:17px;height:17px;flex-basis:17px}
+}
