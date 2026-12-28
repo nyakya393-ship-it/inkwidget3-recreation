@@ -1110,3 +1110,18 @@ body.dark #main-content .geso-card-price{color:#f7f7f8}
  #main-content .geso-card-price>img{width:21px;height:21px}
  #main-content .geso-card-price>b{font-size:16px}
 }
+
+
+/* Keep the catalogue card background consistent with the existing app theme. */
+#main-content .geso-all-page .geso-product-card{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:none}
+#main-content .geso-card-art{isolation:auto;min-height:174px;background:var(--soft);clip-path:none;border-radius:0;overflow:hidden}
+#main-content .geso-card-art:before,#main-content .geso-card-art:after{display:none}
+#main-content .geso-card-brand-mark{filter:none}
+#main-content .geso-card-gear-image>img{filter:none}
+#main-content .geso-card-abilities>img{background:transparent}
+#main-content .geso-card-name{margin:0;background:var(--soft);color:var(--ink);border-top:1px solid var(--line)}
+#main-content .geso-card-price{color:var(--ink)}
+body.dark #main-content .geso-all-page .geso-product-card{border-color:#41434b;background:#292a30;color:#f7f7f8}
+body.dark #main-content .geso-card-art{background:#36373f}
+body.dark #main-content .geso-card-name{background:#36373f;color:#f7f7f8;border-color:#41434b}
+body.dark #main-content .geso-card-price{color:#f7f7f8}
