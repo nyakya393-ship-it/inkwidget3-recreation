@@ -393,12 +393,13 @@ function scheduleProfileModel(){
 function profileScheduleStageThumb(stage){return '<span class="profile-schedule-stage">'+(imageOf(stage)?'<img src="'+esc(imageOf(stage))+'" alt="">':'')+'<b>'+esc(stageName(stage)||'ステージ')+'</b></span>';}
 
 function renderIphoneSchedule(){
+ const title=document.getElementById('page-title');if(title)title.textContent='スケジュール';
  const m=scheduleProfileModel(),now=Date.now();
  const rotations=m.salmon.slice(0,5).map(x=>{
   const range=dateRange(x),stage=x.coopStage,stageTitle=stageName(stage),stageImg=imageOf(stage),weapons=salmonWeaponImages(x);
   const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||''),duration=Number.isFinite(b)?Math.max(0,Math.ceil((b-now)/3600000)):null;
   if(!range&&!stageTitle&&!stageImg&&!weapons)return '';
-  return '<article class="iphone-sr-rotation">'+(range||duration!==null?'<div>'+(range?'<b>'+esc(range)+'</b>':'')+(duration!==null?'<strong>'+duration+'時間</strong>':'')+'</div>':'')+'<div class="iphone-sr-rotation-body">'+(stageImg||stageTitle?'<span class="iphone-sr-stage">'+(stageImg?'<img src="'+esc(stageImg)+'" alt="">':'')+(stageTitle?'<b>'+esc(stageTitle)+'</b>':'')+'</span>':'')+weapons+'</div></article>';
+  return '<article class="iphone-sr-rotation">'+(range||duration!==null?'<div>'+(range?'<b>'+esc(range)+'</b>':'')+(duration!==null?'<strong>'+duration+'じかん</strong>':'')+'</div>':'')+'<div class="iphone-sr-rotation-body">'+(stageImg||stageTitle?'<span class="iphone-sr-stage">'+(stageImg?'<img src="'+esc(stageImg)+'" alt="">':'')+(stageTitle?'<b>'+esc(stageTitle)+'</b>':'')+'</span>':'')+weapons+'</div></article>';
  }).filter(Boolean).join('');
  const current=m.battles.filter(x=>Date.parse(x.startTime||'')<=now&&Date.parse(x.endTime||'')>now);
  const stageMap=new Map();current.forEach(x=>arr(x.stages).forEach(st=>{const name=stageName(st),img=imageOf(st);if((name||img)&&!stageMap.has(name||img))stageMap.set(name||img,{stage:st,category:x.category,rule:x.rule});}));
@@ -406,7 +407,7 @@ function renderIphoneSchedule(){
  const stageCards=stages.map(x=>{const name=stageName(x.stage),img=imageOf(x.stage),kind=x.rule||x.category;if(!name&&!img)return '';return '<article>'+(kind?'<span class="iphone-stage-kind">'+esc(kind)+'</span>':'')+(img?'<img src="'+esc(img)+'" alt="">':'')+(name?'<b>'+esc(name)+'</b>':'')+'</article>';}).filter(Boolean).join('');
  const later=m.groups.filter(g=>g.kind==='battle').map(g=>{const next=g.items.find(x=>Date.parse(x.startTime||'')>now);if(!next)return '';const range=dateRange(next);return '<button data-action="open-schedule-list" data-schedule-category="'+esc(g.key)+'"><b>'+esc(g.label)+'</b>'+(range?'<time>'+esc(range)+'</time>':'')+'</button>';}).join('');
  const pickup=m.gear.filter(g=>g.gesoGroup==='daily').slice(0,3);
- return '<main class="iphone-schedule"><div class="iphone-schedule-title"><b>スケジュール</b></div>'+(rotations?'<section class="iphone-sr-rotations"><h3>SalmonRun</h3>'+rotations+'</section>':'')+(stageCards?'<section class="iphone-current-stages"><header><b>現在のステージ</b>'+(current[0]&&dateRange(current[0])?'<time>'+esc(dateRange(current[0]))+'</time>':'')+'</header><div class="iphone-stage-grid">'+stageCards+'</div></section>':'')+(later?'<section class="iphone-next-rotations"><h3>次のスケジュール</h3>'+later+'</section>':'')+(pickup.length?'<section class="iphone-schedule-geso"><h3>ゲソタウン</h3><div>'+pickup.map(g=>'<span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+(gearName(g)?'<b>'+esc(gearName(g))+'</b>':'')+'</span>').join('')+'</div><button data-tab="gesotown">すべて見る　›</button></section>':'')+'</main>';
+ return '<main class="iphone-schedule">'+(rotations?'<section class="iphone-sr-rotations"><h3>SalmonRun</h3>'+rotations+'</section>':'')+(stageCards?'<section class="iphone-current-stages"><header><b>現在のステージ</b>'+(current[0]&&dateRange(current[0])?'<time>'+esc(dateRange(current[0]))+'</time>':'')+'</header><div class="iphone-stage-grid">'+stageCards+'</div></section>':'')+(later?'<section class="iphone-next-rotations"><h3>次のスケジュール</h3>'+later+'</section>':'')+(pickup.length?'<section class="iphone-schedule-geso"><h3>ゲソタウン</h3><div>'+pickup.map(g=>'<span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+(gearName(g)?'<b>'+esc(gearName(g))+'</b>':'')+'</span>').join('')+'</div><button data-tab="gesotown">すべて見る　›</button></section>':'')+'</main>';
 }
 function renderIminkSchedule(){
  const m=scheduleProfileModel(),current=m.groups.map(g=>({group:g,items:g.items.slice(0,1)})).filter(x=>x.items.length);
@@ -427,6 +428,7 @@ function renderIminkScheduleList(category){
  return '<main class="imink-schedule-list"><button data-action="schedule-home-back">← SCHEDULE</button><h2>'+esc(label)+'</h2>'+items.map(x=>{const stages=isSalmon?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<article><small>'+esc(dateRange(x))+'</small><b>'+esc(x.label||label)+'</b><div>'+stages.map(profileScheduleStageThumb).join('')+'</div></article>';}).join('')+'</main>';
 }
 function renderIphoneGearCatalog(){
+ const title=document.getElementById('page-title');if(title)title.textContent='ゲソタウン';
  const gear=gearEntries(scheduleState.gear),daily=gear.filter(g=>g.gesoGroup==='daily'),brands=[...new Map(gear.map(g=>g.brand).filter(Boolean).map(b=>[String(b.id||b.__splatoon3ink_id||localeText(b)),b])).values()];
  const row=g=>{
   const end=Date.parse(g.saleEndTime||''),remaining=Number.isFinite(end)?Math.max(0,Math.ceil((end-Date.now())/60000)):null;
