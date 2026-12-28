@@ -2124,3 +2124,16 @@ body.ui-inkwidget2-iphone .topbar{grid-template-columns:1fr 38px}
 body.ui-inkwidget2-iphone .top-actions{position:absolute;left:4px;top:4px}
 body.ui-inkwidget2-iphone .top-actions #settings-button{display:grid}
 body.ui-inkwidget2-iphone .top-actions #refresh-button{display:none}
+
+body.ui-inkwidget2-iphone .topbar{grid-template-columns:1fr}
+.iphone-history-more{display:flex;gap:6px;padding:12px 8px}
+.iphone-history-more button{flex:1;padding:9px 4px;border:1px solid #f23883;background:#fff;color:#f23883;font-size:9px;font-weight:800}
+.iphone-history-empty{padding:22px 10px;text-align:center;color:#999;font-size:10px}
+.android-history-more{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px 9px}
+.android-history-more button{padding:11px 4px;border:0;background:#ed5578;color:#fff;font-size:10px;font-weight:800}
+.android-history-more button+button{background:#fff;color:#ed5578;border:1px solid #ed5578}
+.android-history-empty{padding:24px 10px;text-align:center;color:#888;font-size:11px}
+.imink-history-more{display:grid;gap:6px;padding:12px 4px}
+.imink-history-more button{padding:11px;border:1px solid #e3449a;border-radius:7px;background:#e3449a;color:#fff;font-size:9px;font-weight:950;letter-spacing:.07em}
+.imink-history-more button+button{background:transparent;color:#e3449a}
+.imink-history-empty{padding:28px 10px;text-align:center;color:#aaa;font-size:10px}
