@@ -2931,3 +2931,11 @@ body.ui-imink main{box-sizing:border-box;max-width:100%;min-width:0}
  .imink-home-stage-grid{gap:5px}
  .imink-battle-card-bottom{grid-template-columns:minmax(0,1fr) 32px auto;gap:3px}
 }
+
+/* imink home dashboard: keep headings and metrics aligned on narrow phones */
+.imink-home-today-cards>article{grid-template-columns:25px minmax(0,1fr);gap:5px}
+.imink-home-today-cards article>div>strong{display:flex;justify-content:space-between;gap:5px}
+.imink-home-stage-grid article{display:flex;flex-direction:column;gap:4px}
+.imink-home-stage-grid article>img{width:100%;height:auto;object-fit:cover;border-radius:5px}
+.imink-home-stage-mode{display:block;min-height:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dark.ui-imink .imink-home-stage-grid article{background:#25212d}
