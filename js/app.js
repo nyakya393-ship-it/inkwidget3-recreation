@@ -1348,7 +1348,23 @@ function renderIphoneHistory(kind,m){
  }
  out+=iphoneHistoryMore(kind,m);if(filterPanelOpen)out+=filterBar(kind).slice(filterBar(kind).indexOf('<div class="filter-sheet-backdrop"'));return out+'</main>';
 }
+function renderIminkBattleHistory(m){
+ header('バトル');
+ if(m.loading)return '<div class="imink-history-loading">Loading records…</div>';
+ let out='<main class="imink-battle-history"><div class="imink-live-banner">'+(data.profile?.nameId!==undefined&&data.profile?.nameId!==null&&data.profile.nameId!==''?'<b>ID: '+esc(data.profile.nameId)+'</b>':'')+'<strong>Real-time data</strong></div><div class="imink-battle-feed">';
+ for(const r of m.visible){
+  const result=String(r.result||''),win=/WIN|勝ち|勝利/i.test(result),lose=/LOSE|負け|敗北/i.test(result),stage=actualText(r.stage||r.stageName),rule=actualText(r.rule||r.ruleName||r.battleType||r.mode),mode=String(r.battleType||r.mode||''),players=Array.isArray(r.players)?r.players:[],own=players.find(p=>p.isSelf===true||p.isMe===true||p.isMyself===true||(data.profile?.name&&String(p.name||p.playerName||'').trim()===String(data.profile.name).trim())),weapon=battleWeaponInfo(r),stats=[['K',own?.kill??own?.kills],['D',own?.death??own?.deaths],['SP',own?.specials??own?.specialCount]].filter(x=>hasActualValue(x[1])),date=actualDate(r.date),left=r.myPercent,right=r.opponentPercent,progress=hasActualValue(left)&&hasActualValue(right)&&Number.isFinite(Number(left))&&Number.isFinite(Number(right))&&Number(left)+Number(right)>0?Math.max(0,Math.min(100,Number(left)/(Number(left)+Number(right))*100)):null,count=r.myCount??r.myScore??r.count,weaponImage=imageURL(weapon.image),ruleAsset=battleRuleAsset(rule),modeAsset=battleModeAsset(mode,rule),iconSrc='./assets/'+(ruleAsset||modeAsset),id=hasActualValue(r.id)?'#'+String(r.id):'';
+  if(!rule&&!stage&&!date&&!weaponImage&&!stats.length&&!hasActualValue(r.result))continue;
+  out+='<button class="imink-battle-card" data-open="battle" data-id="'+esc(r.id)+'"><div class="imink-battle-card-top"><span class="imink-battle-card-mode"><img src="'+esc(iconSrc)+'" alt="">'+(rule?'<b>'+esc(rule)+'</b>':'')+'</span><strong class="'+(win?'win':lose?'lose':'')+'">'+(win?'WIN!':lose?'LOSE…':/DRAW|ドロー|引き分け/i.test(result)?'DRAW':'')+'</strong><span class="imink-battle-card-stats">'+stats.map(x=>'<i>'+x[0]+' <b>'+esc(x[1])+'</b></i>').join('')+'</span></div><div class="imink-battle-card-bottom"><span>'+(id?'<b>'+esc(id)+'</b>':'')+(stage?'<small>'+esc(stage)+'</small>':'')+(date?'<small>'+esc(date)+'</small>':'')+'</span>'+(weaponImage?'<img class="imink-battle-card-weapon" src="'+esc(weaponImage)+'" alt="">':'<span class="imink-battle-card-weapon-empty"></span>')+(hasActualValue(count)?'<b class="imink-battle-card-count">'+esc(count)+' <small>カウント</small></b>':'')+'</div>'+(progress!==null?'<div class="imink-battle-card-progress '+(win?'win':lose?'lose':'')+'"><i style="width:'+progress+'%"></i></div>':'')+'</button>';
+ }
+ out+='</div>';
+ if(!m.visible.length)out+='<div class="imink-history-empty">'+(m.rows.length?'No records match your filters':'No saved records yet')+'</div>';
+ if(m.hasMore)out+='<div class="imink-history-more"><button data-action="load-more-battles">LOAD 100 MORE</button><button data-action="load-all-battles">LOAD ALL</button></div>';
+ return out+'</main>';
+}
 function renderIminkHistory(kind,m){
+ const battle=kind==='battle';
+ if(battle)return renderIminkBattleHistory(m);
  const battle=kind==='battle';header(battle?'Battle':'Salmon Run');
  if(m.loading)return '<div class="imink-history-loading">Loading records…</div>';
  let out='<main class="imink-history '+(battle?'battle':'salmon')+'"><div class="imink-history-title"><div><small>INK DATA / ARCHIVE</small><h2>'+(battle?'すべての戦績':'サーモンラン')+'</h2></div><strong>'+m.rows.length+'</strong></div>'+iminkHistoryTools(kind)+'<div class="imink-history-controls"><span>'+(m.sort==='newest'?'NEWEST FIRST':'OLDEST FIRST')+'</span><button data-action="'+(battle?'toggle-battle-sort':'toggle-salmon-sort')+'">SORT ↕</button></div><div class="imink-history-feed">';
