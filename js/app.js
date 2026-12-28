@@ -1286,13 +1286,12 @@ function recordImageMetadata(url,kind){if(!db||!url)return;dbGet('__image_meta__
 function attachImageCache(){const root=$('#main-content');if(!root)return;root.querySelectorAll('img[data-image-kind]').forEach(img=>{if(img.dataset.cacheBound)return;img.dataset.cacheBound='1';img.addEventListener('load',()=>recordImageMetadata(img.currentSrc||img.src,img.dataset.imageKind||'other'),{once:true});});}
 function resolveStoredDetail(kind,item){if(!item)return item;const raw=(kind==='battle'?data.battleDetails:data.coopDetails)?.[String(item.id)];if(!raw)return item;try{return kind==='battle'?mapBattleDetail(item,raw):mapSalmonDetail(item,raw);}catch(error){console.warn('[detail] stored payload could not be mapped',{kind,error:String(error?.message||'mapping_failed')});return item;}}
 
-function profileHistoryPage(kind){
+function profileHistoryModel(kind){
  const battle=kind==='battle',source=battle?data.battles:data.jobs,sort=battle?battleSortOrder:salmonSortOrder;
- header(uiDesign==='imink'?(battle?'Battle':'Salmon Run'):battle?'Results':'SalmonRun');
  const keys=battle?['battleType','rule','stage','weapon','result']:['type','stage','special'];
  const query=normalizeSearchText(filter.search||'').split(/\s+/).filter(Boolean),active=selectedFilterCount()>0||query.length>0;
  if(active&&!fullHistory[kind])ensureFullHistory(kind);
- if(historyLoadAllBusy[kind]&&!fullHistory[kind])return '<section class="profile-loading">履歴を読み込んでいます…</section>';
+ if(historyLoadAllBusy[kind]&&!fullHistory[kind])return {loading:true,battle,sort,rows:[],visible:[]};
  const rows=(active?(fullHistory[kind]||source):source).filter(r=>{
   for(const key of keys){const selected=Array.isArray(filter[key])?filter[key]:[];if(selected.length){const vals=key==='weapon'?battleWeaponNames(r):key==='type'?[salmonTypeLabel(r)]:key==='special'?salmonSpecials(r):key==='stage'?[r.stage,r.stageName]:key==='result'?[battleResultCategory(r)]:[r[key]||r.ruleName];if(!vals.some(v=>selected.includes(weaponLabel(v)||String(v??''))))return false;}}
   const day=String(r.date||'').slice(0,10);if((filter.dateFrom||filter.dateTo)&&(!day||(filter.dateFrom&&day<filter.dateFrom)||(filter.dateTo&&day>filter.dateTo)))return false;
@@ -1300,32 +1299,57 @@ function profileHistoryPage(kind){
  }).sort((a,b)=>{const x=Date.parse(a.date||''),y=Date.parse(b.date||'');return ((Number.isFinite(x)?x:0)-(Number.isFinite(y)?y:0))*(sort==='oldest'?1:-1);});
  const limit=battle?battleVisibleLimit:salmonVisibleLimit,visible=rows.slice(0,limit),hasMore=fullHistory[kind]?rows.length>limit:(battle?battleHasMore:salmonHasMore);
  currentFilteredHistoryIds=rows.map(r=>String(r.id));ensureVisibleDetails(kind,visible);
- const count=battle?battleTotalCount:salmonTotalCount;
- let html='<div class="profile-page profile-history '+(battle?'is-battle':'is-salmon')+' '+(uiDesign==='imink'?'is-imink':'is-'+uiDesign)+'">';
- html+='<div class="profile-page-heading"><div><small>'+(battle?'MATCH RECORDS':'CO-OP RECORDS')+'</small><h2>'+(battle?'バトル結果':'サーモンラン')+'</h2></div><strong>'+rows.length.toLocaleString('ja-JP')+'<small> RECORDS</small></strong></div>';
- html+='<div class="profile-history-tools"><label class="profile-search"><span class="material-symbols-rounded">search</span><input type="search" data-filter-search placeholder="ステージ・ルール・ブキを検索" value="'+esc(filter.search||'')+'"></label><button type="button" data-action="open-filter" class="profile-filter-button"><span class="material-symbols-rounded">tune</span>絞り込み</button></div>';
- html+='<div class="profile-history-meta"><span>'+(dataIsPartial?'保存済み '+count.toLocaleString('ja-JP')+'件':'端末に保存された記録')+'</span><button type="button" data-action="'+(battle?'toggle-battle-sort':'toggle-salmon-sort')+'">'+(sort==='newest'?'新しい順':'古い順')+' <span class="material-symbols-rounded">swap_vert</span></button></div>';
- if(selectedFilterCount())html+='<div class="profile-filter-active">'+selectedFilterCount()+'件の条件を適用中 <button data-action="clear-filter">すべて解除</button></div>';
- let last='';
- for(const r of visible){
-  const day=String(r.date||'').slice(0,10)||'日付不明';
-  if(day!==last){html+='<div class="profile-date-divider"><span>'+esc(day.replaceAll('-','/'))+'</span><i></i></div>';last=day;}
-  const result=String(r.result||''),win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
-  const stage=esc(r.stage||r.stageName||'ステージ情報なし'),date=esc(r.date?new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit'}).format(new Date(r.date)):'時刻不明');
-  if(battle){
-   const weapon=battleWeaponInfo(r),modeLabel=[r.battleType||r.mode,r.rule||r.ruleName].filter(Boolean).join(' / ')||'バトル';
-   const paint=(v)=>v===null||v===undefined?'—':Number(v).toFixed(1)+'%';
-   const score=/ナワバリ|TURF/i.test(modeLabel)?paint(r.myPercent)+' - '+paint(r.opponentPercent):r.tricolor&&Array.isArray(r.teamPaint)?r.teamPaint.map(paint).join(' - '):r.myCount!==undefined?String(r.myCount)+' - '+String(r.opponentCount??'—'):'';
-   html+='<button type="button" class="profile-record profile-battle-record" data-open="battle" data-id="'+esc(r.id)+'"><span class="profile-record-status '+(win?'win':lose?'lose':draw?'draw':'')+'">'+(win?'WIN':lose?'LOSE':draw?'DRAW':'—')+'</span><span class="profile-record-main"><b>'+stage+'</b><small>'+esc(modeLabel)+'　·　'+date+'</small>'+(score?'<em>'+esc(score)+'</em>':'')+'</span><span class="profile-record-weapon">'+(weapon?.image&&/^https?:/i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="">':'')+'</span></button>';
-  }else{
-   const own=salmonOwnPlayer(r),gold=own?.gold??own?.goldEggs??own?.goldenEggs??'—',red=own?.red??own?.redEggs??own?.powerEggs??'—',danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel);
-   html+='<button type="button" class="profile-record profile-salmon-record" data-open="salmon" data-id="'+esc(r.id)+'"><span class="profile-record-status '+(win?'win':lose?'lose':'')+'">'+(win?'CLEAR':lose?'FAIL':'—')+'</span><span class="profile-record-main"><b>'+stage+'</b><small>'+esc(salmonTypeLabel(r))+(danger!==null?'　危険度 '+danger+'%':'')+'　·　'+date+'</small><em>金 '+esc(gold)+'　/　赤 '+esc(red)+'</em></span><span class="profile-record-amount">'+(Array.isArray(r.waves)?r.waves.length:0)+'<small>WAVE</small></span></button>';
-  }
+ return {battle,sort,rows,visible,hasMore,count:battle?battleTotalCount:salmonTotalCount,active,query};
+}
+function profileHistoryFilterControls(kind,style){
+ const battle=kind==='battle',count=selectedFilterCount();
+ return '<div class="'+style+'-tools"><input type="search" data-filter-search placeholder="'+(battle?'ステージ・ルール・ブキを検索':'ステージ・バイトの種類を検索')+'" value="'+esc(filter.search||'')+'"><button data-action="open-filter">絞り込み'+(count?' ('+count+')':'')+'</button></div>';
+}
+function profileHistoryMore(kind,m){
+ if(!m.visible.length)return '<p class="profile-empty">'+(m.rows.length?'条件に一致する記録がありません':'保存された記録はありません')+'</p>';
+ return m.hasMore?'<div class="profile-more"><button data-action="load-more-'+(kind==='battle'?'battles':'salmon')+'">さらに100件読み込む</button><button data-action="load-all-'+(kind==='battle'?'battles':'salmon')+'">すべて読み込む</button></div>':'';
+}
+function renderIphoneHistory(kind,m){
+ const battle=kind==='battle';header(battle?'Results':'SalmonRun');
+ if(m.loading)return '<div class="iphone-history-loading">読み込み中…</div>';
+ let out='<main class="iphone-history '+(battle?'battle':'salmon')+'"><div class="iphone-history-caption"><b>'+(battle?'バトル結果':'サーモンラン')+'</b><span>'+m.rows.length+' RECORDS</span></div>'+profileHistoryFilterControls(kind,'iphone-history')+'<div class="iphone-history-sort"><span>'+(dataIsPartial?'保存済みデータ':'プレイ履歴')+'</span><button data-action="'+(battle?'toggle-battle-sort':'toggle-salmon-sort')+'">'+(m.sort==='newest'?'新しい順':'古い順')+'</button></div>';
+ let day='';
+ for(const r of m.visible){
+  const d=String(r.date||'').slice(0,10)||'日付不明';if(d!==day){out+='<div class="iphone-history-day">'+esc(d.replaceAll('-','/'))+'</div>';day=d;}
+  const win=/WIN|勝ち|成功|クリア/i.test(String(r.result||'')),lose=/LOSE|負け|失敗|敗北/i.test(String(r.result||'')),stage=esc(r.stage||r.stageName||'ステージ情報なし');
+  const time=r.date&&Number.isFinite(Date.parse(r.date))?new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit'}).format(new Date(r.date)):'--:--';
+  if(battle){const w=battleWeaponInfo(r),mode=[r.battleType||r.mode,r.rule||r.ruleName].filter(Boolean).join(' / '),score=/ナワバリ|TURF/i.test(mode)?[r.myPercent,r.opponentPercent].map(v=>v==null?'—':Number(v).toFixed(1)+'%').join(' - '):r.tricolor&&Array.isArray(r.teamPaint)?r.teamPaint.join(' - '):'';out+='<button class="iphone-result-row" data-open="battle" data-id="'+esc(r.id)+'"><b class="iphone-result-mark '+(win?'win':lose?'lose':'')+'">'+(win?'WIN!':lose?'LOSE':'—')+'</b><span class="iphone-result-copy"><strong>'+stage+'</strong><small>'+esc(mode||'バトル')+' · '+time+'</small>'+(score?'<em>'+esc(score)+'</em>':'')+'</span><span class="iphone-result-weapon">'+(w?.image?'<img src="'+esc(w.image)+'" alt="">':'')+'</span></button>';}
+  else{const own=salmonOwnPlayer(r),danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel);out+='<button class="iphone-salmon-row" data-open="salmon" data-id="'+esc(r.id)+'"><b class="iphone-salmon-mark '+(win?'clear':lose?'fail':'')+'">'+(win?'CLEAR':lose?'FAIL':'—')+'</b><span><strong>'+stage+'</strong><small>'+esc(salmonTypeLabel(r))+' · '+time+(danger!==null?' · '+danger+'%':'')+'</small></span><span class="iphone-salmon-eggs"><b>'+fmt(own?.gold??own?.goldEggs??'—')+'</b><small>金イクラ</small></span></button>';}
  }
- if(!visible.length)html+='<div class="profile-empty">'+(rows.length?'条件に一致する記録がありません':'保存された記録はありません')+'</div>';
- if(hasMore)html+='<div class="profile-more"><button data-action="load-more-'+(battle?'battles':'salmon')+'">さらに100件読み込む</button><button data-action="load-all-'+(battle?'battles':'salmon')+'">すべて読み込む</button></div>';
- if(filterPanelOpen){const sheet=filterBar(kind),at=sheet.indexOf('<div class="filter-sheet-backdrop"');if(at>=0)html+=sheet.slice(at);}
- html+='</div>';return html;
+ out+=profileHistoryMore(kind,m);if(filterPanelOpen)out+=filterBar(kind).slice(filterBar(kind).indexOf('<div class="filter-sheet-backdrop"'));return out+'</main>';
+}
+function renderAndroidHistory(kind,m){
+ const battle=kind==='battle';header(battle?'リザルト':'バイト');
+ if(m.loading)return '<div class="android-history-loading">読み込み中…</div>';
+ let out='<main class="android-history '+(battle?'battle':'salmon')+'"><div class="android-history-toolbar"><b>'+(battle?'リザルト':'サーモンラン')+'</b><span>'+m.rows.length+'件</span></div>'+profileHistoryFilterControls(kind,'android-history')+'<div class="android-history-sort"><span>並び順</span><button data-action="'+(battle?'toggle-battle-sort':'toggle-salmon-sort')+'">'+(m.sort==='newest'?'新しい順':'古い順')+' ↕</button></div>';
+ for(const r of m.visible){
+  const win=/WIN|勝ち|成功|クリア/i.test(String(r.result||'')),lose=/LOSE|負け|失敗|敗北/i.test(String(r.result||'')),stage=esc(r.stage||r.stageName||'ステージ情報なし'),date=r.date&&Number.isFinite(Date.parse(r.date))?new Intl.DateTimeFormat('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(r.date)):'';
+  if(battle){const turf=/ナワバリ|TURF/i.test(String(r.rule||r.ruleName||'')),left=turf?Number(r.myPercent):Number(r.myCount),right=turf?Number(r.opponentPercent):Number(r.opponentCount),valid=Number.isFinite(left)&&Number.isFinite(right),total=valid?Math.max(1,left+right):1,weapon=battleWeaponInfo(r);out+='<button class="android-result-row" data-open="battle" data-id="'+esc(r.id)+'"><b class="android-result-word '+(win?'win':lose?'lose':'')+'">'+(win?'WIN':lose?'LOSE':'—')+'</b><span class="android-result-info"><strong>'+stage+'</strong><small>'+esc(r.battleType||r.mode||'バトル')+'　'+date+'</small><span class="android-result-meter"><i style="width:'+(valid?left/total*100:50)+'%"></i><i style="width:'+(valid?right/total*100:50)+'%"></i></span></span><span class="android-result-weapon">'+(weapon?.image?'<img src="'+esc(weapon.image)+'" alt="">':'')+'</span></button>';}
+  else{const own=salmonOwnPlayer(r),danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel);out+='<button class="android-salmon-row" data-open="salmon" data-id="'+esc(r.id)+'"><b class="android-salmon-word '+(win?'win':lose?'lose':'')+'">'+(win?'CLEAR':lose?'FAIL':'—')+'</b><span><strong>'+stage+'</strong><small>'+esc(salmonTypeLabel(r))+' · '+date+(danger!==null?' · '+danger+'%':'')+'</small></span><b class="android-salmon-eggs">'+fmt(own?.gold??own?.goldEggs??'—')+'<small>金イクラ</small></b></button>';}
+ }
+ out+=profileHistoryMore(kind,m);if(filterPanelOpen)out+=filterBar(kind).slice(filterBar(kind).indexOf('<div class="filter-sheet-backdrop"'));return out+'</main>';
+}
+function renderIminkHistory(kind,m){
+ const battle=kind==='battle';header(battle?'Battle':'Salmon Run');
+ if(m.loading)return '<div class="imink-history-loading">Loading records…</div>';
+ let out='<main class="imink-history '+(battle?'battle':'salmon')+'"><div class="imink-history-title"><div><small>INK DATA / ARCHIVE</small><h2>'+(battle?'すべての戦績':'サーモンラン')+'</h2></div><strong>'+m.rows.length+'</strong></div>'+profileHistoryFilterControls(kind,'imink-history')+'<div class="imink-history-controls"><span>'+(m.sort==='newest'?'NEWEST FIRST':'OLDEST FIRST')+'</span><button data-action="'+(battle?'toggle-battle-sort':'toggle-salmon-sort')+'">SORT ↕</button></div><div class="imink-history-feed">';
+ for(const r of m.visible){
+  const win=/WIN|勝ち|成功|クリア/i.test(String(r.result||'')),lose=/LOSE|負け|失敗|敗北/i.test(String(r.result||'')),stage=esc(r.stage||r.stageName||'ステージ情報なし'),date=r.date&&Number.isFinite(Date.parse(r.date))?new Intl.DateTimeFormat('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(r.date)):'';
+  if(battle){const w=battleWeaponInfo(r),mode=[r.battleType||r.mode,r.rule||r.ruleName].filter(Boolean).join(' / ');out+='<button class="imink-feed-battle" data-open="battle" data-id="'+esc(r.id)+'"><span class="imink-feed-state '+(win?'win':lose?'lose':'')+'">'+(win?'WIN!':lose?'LOSE':'—')+'</span><span class="imink-feed-data"><b>'+stage+'</b><small>'+esc(mode||'BATTLE')+' · '+date+'</small></span><span class="imink-feed-weapon">'+(w?.image?'<img src="'+esc(w.image)+'" alt="">':'')+'</span><span class="material-symbols-rounded">chevron_right</span></button>';}
+  else{const own=salmonOwnPlayer(r),danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel);out+='<button class="imink-feed-salmon" data-open="salmon" data-id="'+esc(r.id)+'"><span class="imink-feed-state '+(win?'win':lose?'lose':'')+'">'+(win?'CLEAR':lose?'FAIL':'—')+'</span><span class="imink-feed-data"><b>'+stage+'</b><small>'+esc(salmonTypeLabel(r))+' · '+date+'</small></span><span class="imink-feed-eggs">'+fmt(own?.gold??own?.goldEggs??'—')+' <small>GOLD</small></span><span class="material-symbols-rounded">chevron_right</span></button>';}
+ }
+ out+='</div>'+profileHistoryMore(kind,m);if(filterPanelOpen)out+=filterBar(kind).slice(filterBar(kind).indexOf('<div class="filter-sheet-backdrop"'));return out+'</main>';
+}
+function profileHistoryPage(kind){
+ const model=profileHistoryModel(kind);
+ if(uiDesign==='inkwidget2-iphone')return renderIphoneHistory(kind,model);
+ if(uiDesign==='inkwidget2-android')return renderAndroidHistory(kind,model);
+ return renderIminkHistory(kind,model);
 }
 function profileBattleDetail(r){
  const players=Array.isArray(r.players)?r.players:[],result=String(r.result||''),win=/WIN|勝ち|勝利/i.test(result),lose=/LOSE|負け|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
