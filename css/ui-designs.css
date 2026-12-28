@@ -3152,3 +3152,27 @@ body.dark.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-player.is-se
 body.ui-inkwidget2-iphone .iphone-stats-save p{margin:0 auto 9px;max-width:330px;color:#777;font-size:9px;line-height:1.5}
 body.dark.ui-inkwidget2-iphone .iphone-stats-save p{color:#c5bdcc}
 @media(max-width:360px){body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-hero{width:calc(100% - 48px)}}
+
+
+/* iPhone Gesotown: product rows, gear-power circles and brand quick reference. */
+body.ui-inkwidget2-iphone .iphone-gesotown>h3{height:30px;margin:0;padding:8px 14px 4px;background:#f2f2f2;color:#888;font-size:10px;font-weight:700}
+body.ui-inkwidget2-iphone .iphone-gear-row{min-height:57px;grid-template-columns:43px minmax(0,1fr) 50px 112px;gap:5px;padding:3px 8px;border-bottom:1px solid #e6e6e6}
+body.ui-inkwidget2-iphone .iphone-gear-row>span>img{width:42px;height:42px;object-fit:contain}
+body.ui-inkwidget2-iphone .iphone-gear-row>div>b{font-size:11px;line-height:1.25}
+body.ui-inkwidget2-iphone .iphone-gear-row>div>small{font-size:9px;color:#888}
+body.ui-inkwidget2-iphone .iphone-gear-row>strong{font-size:11px;color:#ed8a00;white-space:nowrap}
+body.ui-inkwidget2-iphone .iphone-gear-row>aside{display:grid;grid-template-columns:54px 42px 12px;align-items:center;gap:2px;min-width:0}
+body.ui-inkwidget2-iphone .iphone-gear-main-power{position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center}
+body.ui-inkwidget2-iphone .iphone-gear-main-power>img{width:44px;height:44px;border-radius:50%;object-fit:contain;background:#080808}
+body.ui-inkwidget2-iphone .iphone-gear-main-power>span{position:absolute;left:0;right:0;bottom:-1px;display:flex;justify-content:center;gap:2px}
+body.ui-inkwidget2-iphone .iphone-gear-main-power i{width:16px;height:16px;display:grid;place-items:center;border-radius:50%;background:#050505;color:#fff;font-size:10px;font-style:normal;font-weight:900}
+body.ui-inkwidget2-iphone .iphone-gear-brand-power{display:flex;flex-direction:column;align-items:center;gap:2px}
+body.ui-inkwidget2-iphone .iphone-gear-brand-power .brand{width:15px;height:15px;object-fit:contain}
+body.ui-inkwidget2-iphone .iphone-gear-brand-power .common{width:39px;height:39px;border-radius:50%;object-fit:contain;background:#050505}
+body.ui-inkwidget2-iphone .iphone-gear-chevron{font-size:24px;font-weight:300;color:#bbb;text-align:center}
+body.ui-inkwidget2-iphone .iphone-brand-row{min-height:43px;display:grid;grid-template-columns:48px minmax(0,1fr) 1fr;align-items:center;gap:8px;padding:4px 14px;border-bottom:1px solid #e7e7e7}
+body.ui-inkwidget2-iphone .iphone-brand-row>img{width:32px;height:32px;object-fit:contain}
+body.ui-inkwidget2-iphone .iphone-brand-row>b{font-size:10px}
+body.ui-inkwidget2-iphone .iphone-brand-row>span{display:flex;align-items:center;gap:6px;font-size:9px}
+body.ui-inkwidget2-iphone .iphone-brand-row>span img{width:25px;height:25px;object-fit:contain}
+@media(max-width:360px){body.ui-inkwidget2-iphone .iphone-gear-row{grid-template-columns:38px minmax(0,1fr) 43px 100px;gap:3px;padding-left:5px;padding-right:5px}}
