@@ -2745,3 +2745,14 @@ body.dark.ui-imink .imink-salmon-feed-copy>b,body.dark.ui-imink .imink-salmon-fe
 body.dark.ui-imink .imink-salmon-feed-main>img,body.dark.ui-imink .imink-salmon-feed-placeholder{background:#34303a}
 body.dark.ui-imink .imink-salmon-feed-metrics .imink-salmon-feed-danger{background:#382d25;color:#ffc078}
 @media(max-width:360px){.imink-salmon-feed-main{grid-template-columns:88px minmax(0,1fr);gap:7px}.imink-salmon-feed-main>img,.imink-salmon-feed-placeholder{width:88px;height:52px}}
+
+
+/* imink Home: 500 most recent battle outcomes */
+.imink-home-pie{background:conic-gradient(#ef3e94 0 var(--home-rate,0%),#e7e7eb var(--home-rate,0%) 100%)}
+.imink-home-record-grid{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));grid-auto-rows:5px;gap:1px;padding:5px 0 4px;overflow:hidden}
+.imink-home-record-cell{display:block;min-width:0;height:5px;background:#e8e7ec}
+.imink-home-record-cell.win{background:#ff4c9d}
+.imink-home-record-cell.lose{background:#20d34b}
+.imink-home-record-cell.unknown{background:#c9c7ce}
+body.dark.ui-imink .imink-home-record-cell.unknown{background:#494450}
+body.dark.ui-imink .imink-home-pie{background:conic-gradient(#ef3e94 0 var(--home-rate,0%),#494450 var(--home-rate,0%) 100%)}
