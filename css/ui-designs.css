@@ -1624,3 +1624,82 @@ body.dark.ui-imink .imink-home-record-result{background:#403b44;color:#ddd}
 body.dark.ui-inkwidget2-iphone .profile-schedule-list-item,
 body.dark.ui-inkwidget2-android .profile-schedule-list-item,
 body.dark.ui-imink .profile-schedule-list-item{background:var(--paper);border-color:var(--line)}
+
+.profile-detail{padding-bottom:24px;color:var(--ink)}
+.profile-detail-toolbar{display:grid;grid-template-columns:48px minmax(0,1fr) 62px;align-items:center;gap:5px;padding:5px 0 11px}
+.profile-detail-toolbar>button{border:0;background:transparent;color:var(--accent);font-size:19px;font-weight:850}
+.profile-detail-toolbar>b{text-align:center;font-size:10px;font-weight:800}
+.profile-detail-toolbar>span{display:flex;justify-content:flex-end;gap:3px}
+.profile-detail-toolbar>span button{width:27px;height:27px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:3px}
+.profile-detail-toolbar>span button:disabled{opacity:.3}
+.profile-detail-hero{overflow:hidden;background:var(--paper);border:1px solid var(--line)}
+.profile-detail-hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px}
+.profile-detail-hero-top>b{font-size:14px;font-weight:950}
+.profile-detail-hero-top>b.win{color:#e93680}
+.profile-detail-hero-top>b.lose{color:#777}
+.profile-detail-hero-top>span{font-size:10px;font-weight:850}
+.profile-detail-stage{height:164px;display:flex;align-items:flex-end;padding:11px;background-color:#777;background-position:center;background-size:cover;position:relative}
+.profile-detail-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 28%,#000a)}
+.profile-detail-stage>b{position:relative;color:#fff;font-size:17px;font-weight:950;text-shadow:0 1px 3px #000}
+.profile-detail-score{display:grid;grid-template-columns:1fr 22px 1fr;align-items:center;padding:10px}
+.profile-detail-score>div{text-align:center}
+.profile-detail-score>div>b{display:block;font-size:22px;font-weight:950;font-variant-numeric:tabular-nums}
+.profile-detail-score>div>small{font-size:8px;color:var(--muted)}
+.profile-detail-score>span{text-align:center;color:var(--muted)}
+.profile-detail-roster{display:grid;gap:8px;margin-top:10px}
+.profile-detail-team{overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.profile-detail-team>h3{margin:0;padding:7px 9px;background:var(--soft);font-size:11px;font-weight:900}
+.profile-detail-player{width:100%;min-height:57px;display:grid;grid-template-columns:39px minmax(0,1fr) auto 22px;align-items:center;gap:7px;padding:6px 7px;text-align:left;color:var(--ink);background:var(--paper);border:0;border-top:1px solid var(--line)}
+.profile-detail-player.is-self{background:#fff0f6}
+.profile-detail-player-weapon{width:36px;height:36px;display:grid;place-items:center;background:var(--soft);border-radius:50%}
+.profile-detail-player-weapon img{width:100%;height:100%;object-fit:contain}
+.profile-detail-player-name{min-width:0}
+.profile-detail-player-name>b{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-detail-player-name>small{display:block;margin-top:3px;color:var(--muted);font-size:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-detail-player-stats{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 6px;max-width:110px}
+.profile-detail-player-stats>b{font-size:8px;font-weight:850;white-space:nowrap}
+.profile-detail-special{width:20px;height:20px;object-fit:contain}
+.profile-detail-extra{display:flex;flex-wrap:wrap;gap:6px;padding:10px;margin-top:9px;background:var(--paper);border:1px solid var(--line)}
+.profile-detail-extra h3{width:100%;margin:0;font-size:11px}
+.profile-detail-extra>span{padding:5px 7px;background:var(--soft);font-size:9px}
+.profile-detail-section-title{margin:14px 0 7px;font-size:13px;font-weight:950}
+.profile-detail-hero.salmon{border-color:#efc99e}
+.profile-salmon-detail .profile-detail-hero-top>b.win{color:#86b82f}
+.profile-salmon-detail .profile-detail-hero-top>b.lose{color:#e45a35}
+.profile-detail-danger{display:grid;grid-template-columns:auto auto;gap:4px 8px;align-items:center;padding:9px 10px 0;font-size:9px}
+.profile-detail-danger>b{text-align:right;font-size:13px}
+.profile-detail-danger>i{grid-column:1/-1;height:7px;background:var(--soft);overflow:hidden}
+.profile-detail-danger>i>em{display:block;height:100%;background:#f28a24}
+.profile-detail-egg-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.profile-detail-egg-metrics>span{padding:7px;background:var(--soft);font-size:9px;color:var(--muted)}
+.profile-detail-egg-metrics b{float:right;color:var(--ink);font-size:13px}
+.profile-detail-waves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.profile-detail-wave{padding:9px;background:var(--paper);border:1px solid var(--line)}
+.profile-detail-wave>div:first-child{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.profile-detail-wave>strong{display:block;margin:8px 0 6px;font-size:20px;font-weight:950}
+.profile-detail-wave>strong small{font-size:10px;color:var(--muted)}
+.profile-detail-wave-track{height:6px;background:var(--soft)}
+.profile-detail-wave-track i{display:block;height:100%;background:#f28a24}
+body.ui-inkwidget2-iphone .profile-detail-stage{height:174px}
+body.ui-inkwidget2-iphone .profile-detail-player{min-height:51px}
+body.ui-inkwidget2-android .profile-detail-team{border-radius:2px}
+body.ui-inkwidget2-android .profile-detail-player{min-height:58px}
+body.ui-imink .profile-detail-hero{border-radius:10px}
+body.ui-imink .profile-detail-team{border-radius:9px}
+body.ui-imink .profile-detail-player.is-self{background:#fff0f7}
+body.dark.ui-inkwidget2-iphone .profile-detail-player.is-self,
+body.dark.ui-inkwidget2-android .profile-detail-player.is-self,
+body.dark.ui-imink .profile-detail-player.is-self{background:#392b35}
+body.dark.ui-inkwidget2-iphone .profile-detail-team,
+body.dark.ui-inkwidget2-android .profile-detail-team,
+body.dark.ui-imink .profile-detail-team,
+body.dark.ui-inkwidget2-iphone .profile-detail-hero,
+body.dark.ui-inkwidget2-android .profile-detail-hero,
+body.dark.ui-imink .profile-detail-hero{background:var(--paper);border-color:var(--line)}
+@media(max-width:390px){
+ .profile-detail-player{grid-template-columns:32px minmax(0,1fr) auto 18px;gap:5px;padding:5px}
+ .profile-detail-player-weapon{width:30px;height:30px}
+ .profile-detail-player-stats{max-width:90px;gap:3px}
+ .profile-detail-player-stats>b{font-size:7px}
+ .profile-detail-stage{height:145px}
+}
