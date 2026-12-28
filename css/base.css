@@ -3278,9 +3278,11 @@ body.iw-paintball-font-scope #main-content .schedule-page .material-symbols-roun
  max-width:calc(100% - 40px)!important;
 }
 
-/* Salmon Run total-score assist golden-egg label should use the main text color. */
-#main-content .iw-analysis-overview .iw-total-row.is-salmon-total>span>small{
+/* Salmon Run total-score assist golden-egg value: keep it as bright as the main number. */
+#main-content .salmon-analysis-overview .iw-total-row>span>small.iw-salmon-assist-value{
  color:var(--ink)!important;
- font-size:10px!important;
- font-weight:800!important;
+ font-weight:850!important;
+}
+body.dark #main-content .salmon-analysis-overview .iw-total-row>span>small.iw-salmon-assist-value{
+ color:var(--text)!important;
 }
