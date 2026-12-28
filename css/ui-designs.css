@@ -698,3 +698,26 @@ body.ui-imink #main-content .iw-profile-summary>button{background:linear-gradien
 body.dark.ui-inkwidget2-iphone #main-content .iw-profile-summary,
 body.dark.ui-inkwidget2-android #main-content .iw-profile-summary,
 body.dark.ui-imink #main-content .iw-profile-summary{background:var(--paper);border-color:var(--line)}
+
+
+/* Statistics reference order: totals and result ring first, activity map after score summaries. */
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview,
+body.ui-inkwidget2-android #main-content .iw-analysis-overview,
+body.ui-imink #main-content .iw-analysis-overview{display:flex!important;flex-direction:column!important}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-top,
+body.ui-inkwidget2-android #main-content .iw-analysis-top,
+body.ui-imink #main-content .iw-analysis-top{display:contents!important}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview .analysis-overview-head,
+body.ui-inkwidget2-android #main-content .iw-analysis-overview .analysis-overview-head,
+body.ui-imink #main-content .iw-analysis-overview .analysis-overview-head{order:1}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview .iw-overview-rate,
+body.ui-inkwidget2-android #main-content .iw-analysis-overview .iw-overview-rate,
+body.ui-imink #main-content .iw-analysis-overview .iw-overview-rate{order:2}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview .iw-summary-score,
+body.ui-inkwidget2-android #main-content .iw-analysis-overview .iw-summary-score,
+body.ui-imink #main-content .iw-analysis-overview .iw-summary-score{order:3}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview .iw-total-score,
+body.ui-inkwidget2-android #main-content .iw-analysis-overview .iw-total-score{order:4}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview .iw-activity-heatmap,
+body.ui-inkwidget2-android #main-content .iw-analysis-overview .iw-activity-heatmap,
+body.ui-imink #main-content .iw-analysis-overview .iw-activity-heatmap{order:5;margin:9px 0 2px!important;padding-top:8px;border-top:1px solid var(--line)}
