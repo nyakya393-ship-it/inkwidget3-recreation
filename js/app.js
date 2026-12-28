@@ -1391,9 +1391,10 @@ function renderIphoneBattleDetail(r){
  const powerRows=[['自分のリーグパワー',power.myLeague??r.myLeaguePower],['最高リーグパワー',power.maxLeague??r.maxLeaguePower],['味方の推定平均リーグパワー',power.allyAverage??r.allyAveragePower],['相手の推定平均リーグパワー',power.opponentAverage??r.opponentAveragePower]].filter(x=>hasActualValue(x[1]));
  const playersHtml=players.map(p=>{const w=p.weapon||p.mainWeapon,src=imageURL(w?.image||w?.imageUrl||p.weaponImage),avatar=imageURL(p.icon||p.userIcon||p.image),stats=[['K',p.kill??p.kills],['A',p.assist??p.assists],['D',p.death??p.deaths],['SP',p.specials??p.specialCount]].filter(x=>hasActualValue(x[1])),name=p.name||p.playerName,rank=p.rank||p.rankName,paint=p.paint??p.point??p.points;return '<div class="iphone-detail-player">'+(hasActualValue(rank)?'<b class="iphone-detail-x">'+esc(rank)+'</b>':'<span class="iphone-detail-x"></span>')+'<span class="iphone-detail-weapon">'+(src?'<img src="'+esc(src)+'" alt="">':'')+'</span><span class="iphone-detail-name">'+(hasActualValue(name)?'<b>'+esc(name)+'</b>':'')+(hasActualValue(paint)?'<small>'+esc(paint)+' p</small>':'')+'</span>'+(stats.length?'<span class="iphone-detail-stats">'+stats.map(x=>'<i>'+x[0]+'</i> '+esc(x[1])).join('　')+'</span>':'')+(avatar?'<img class="iphone-detail-avatar" src="'+esc(avatar)+'" alt="">':'<span class="iphone-detail-avatar"></span>')+'</div>';}).filter((_,i)=>{const p=players[i];return hasActualValue(p.name||p.playerName)||p.weapon||p.mainWeapon||hasActualValue(p.kill??p.kills??p.death??p.deaths);}).join('');
  const date=r.date&&Number.isFinite(Date.parse(r.date))?formatBattleDate(r.date):'',badge=win||lose?'<b class="'+(win?'win':'lose')+'">'+(win?'WIN!':'LOSE')+'</b>':'';
+ header(mode||'バトル詳細');
  const hasCard=!!(image||stage||badge||mode||powerRows.length||hasActualValue(r.resultLabel));
  const resultCard=hasCard?'<section class="iphone-detail-result"><div class="iphone-detail-stage">'+(image?'<img src="'+esc(image)+'" alt="">':'')+'<div class="iphone-detail-stage-head">'+badge+(mode?'<span>'+esc(mode)+'</span>':'')+'</div>'+(stage?'<b>'+stage+'</b>':'')+'</div>'+(hasActualValue(r.resultLabel)?'<div class="iphone-detail-result-ribbon">'+esc(r.resultLabel)+'</div>':'')+(powerRows.length?'<div class="iphone-detail-power">'+powerRows.map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(formatBattlePower(x[1]))+' power</b></div>').join('')+'</div>':'')+'</section>':'';
- return '<main class="iphone-battle-detail"><div class="iphone-detail-nav"><button data-action="back">‹</button>'+(mode?'<b>'+esc(mode)+'</b>':'')+'</div>'+(date?'<div class="iphone-detail-meta">'+(hasActualValue(r.id)?'No.'+esc(r.id)+'　':'')+esc(date)+'</div>':'')+resultCard+(playersHtml?'<div class="iphone-detail-roster">'+playersHtml+'</div>':'')+'</main>';
+ return '<main class="iphone-battle-detail">'+(date?'<div class="iphone-detail-meta">'+(hasActualValue(r.id)?'No.'+esc(r.id)+'　':'')+esc(date)+'</div>':'')+resultCard+(playersHtml?'<div class="iphone-detail-roster">'+playersHtml+'</div>':'')+'</main>';
 }
 function renderIminkBattleDetail(r){
  const players=alternatePlayers(r),image=alternateStageImage(r),stage=actualText(r.stage||r.stageName),result=String(r.result||''),win=/WIN|勝ち|勝利/i.test(result),lose=/LOSE|負け|敗北/i.test(result),mode=[r.battleType||r.mode,r.rule||r.ruleName].filter(hasActualValue).join(' / '),date=r.date&&Number.isFinite(Date.parse(r.date))?formatBattleDate(r.date):'';
@@ -1417,8 +1418,9 @@ function renderIphoneSalmonDetail(r){
  }).join('');
  const gold=own?.gold??own?.goldEggs??r.gold,red=own?.red??own?.redEggs??r.red,totals=(hasActualValue(gold)||hasActualValue(red))?'<div class="iphone-salmon-egg-total">'+(hasActualValue(gold)?'<span>金イクラ <b>'+esc(gold)+'</b></span>':'')+(hasActualValue(red)?'<span>赤イクラ <b>'+esc(red)+'</b></span>':'')+'</div>':'';
  const grade=r.evaluation||r.gradePoint||r.afterGradePoint||r.grade||'';
+ header(hasActualValue(grade)?String(grade):'サーモンラン');
  const hero=(image||stage||clear||fail||danger!==null)?'<section class="iphone-salmon-hero">'+(date||hasActualValue(r.id)?'<div class="iphone-salmon-meta">'+(hasActualValue(r.id)?'No. '+esc(r.id)+'　':'')+esc(date)+'</div>':'')+'<div class="iphone-salmon-cover">'+(image?'<img src="'+esc(image)+'" alt="">':'')+(clear||fail?'<b class="'+(clear?'clear':'fail')+'">'+(clear?'Clear!':'Failed')+'</b>':'')+(stage?'<span>'+stage+'</span>':'')+'</div>'+(danger!==null?'<div class="iphone-salmon-danger"><span>キケン度</span><b>'+danger.toFixed(1)+'%</b></div>':'')+totals+'</section>':'';
- return '<main class="iphone-salmon-detail"><div class="iphone-salmon-nav"><button data-action="back">‹ サーモンラン</button>'+(hasActualValue(grade)?'<b>'+esc(grade)+'</b>':'')+'</div>'+hero+(waveCards?'<div class="iphone-salmon-wave-grid">'+waveCards+'</div>':'')+(people?'<div class="iphone-salmon-roster">'+people+'</div>':'')+'</main>';
+ return '<main class="iphone-salmon-detail">'+hero+(waveCards?'<div class="iphone-salmon-wave-grid">'+waveCards+'</div>':'')+(people?'<div class="iphone-salmon-roster">'+people+'</div>':'')+'</main>';
 }
 function renderIminkSalmonDetail(r){
  const image=alternateStageImage(r),waves=Array.isArray(r.waves)?r.waves.slice(0,5):[],danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel),stage=actualText(r.stageName||r.stage),date=r.date&&Number.isFinite(Date.parse(r.date))?formatBattleDate(r.date):'',players=alternatePlayers(r),result=String(r.result||''),clear=/成功|クリア|clear|success/i.test(result),fail=/失敗|failed|failure/i.test(result);
@@ -1528,6 +1530,14 @@ function renderProfileNavigation(){
   ]
  };
  const tabs=profiles[uiDesign]||[['battle','sports_esports','バトル'],['salmon','set_meal','サーモンラン'],['analysis','analytics','分析'],['schedule','calendar_month','スケジュール']];
+ const detailOpen=uiDesign==='inkwidget2-iphone'&&!!detail&&['battle','salmon'].includes(detail.kind);
+ const leading=document.querySelector('.top-leading');
+ let detailBack=document.querySelector('#iphone-detail-back');
+ if(detailOpen){
+  if(!detailBack){detailBack=document.createElement('button');detailBack.id='iphone-detail-back';detailBack.className='icon-button';detailBack.dataset.action='back';detailBack.innerHTML='<span class="material-symbols-rounded">arrow_back</span><span class="iphone-detail-back-label"></span>';leading?.append(detailBack);}
+  detailBack.querySelector('.iphone-detail-back-label').textContent=detail.kind==='salmon'?'サーモンラン':'';
+ }else detailBack?.remove();
+ document.body.classList.toggle('iphone-salmon-detail-open',detailOpen&&detail.kind==='salmon');
  nav.classList.remove('profile-nav-iphone','profile-nav-android','profile-nav-imink');
  if(uiDesign==='inkwidget2-iphone')nav.classList.add('profile-nav-iphone');
  
