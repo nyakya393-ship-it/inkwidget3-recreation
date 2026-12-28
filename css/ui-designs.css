@@ -2679,3 +2679,44 @@ body.dark.ui-imink .imink-battle-card-stats b,body.dark.ui-imink .imink-battle-c
 .iphone-battle-detail .iphone-detail-avatar{width:23px;height:23px;border-radius:50%;object-fit:cover}
 .iphone-battle-detail .iphone-detail-stats{font-size:7.5px;letter-spacing:-.02em}
 @media (max-width:360px){.iphone-battle-detail .iphone-detail-player{grid-template-columns:15px 27px minmax(0,1fr) auto 22px;gap:3px;padding:0 5px}.iphone-battle-detail .iphone-detail-weapon img{width:26px;height:26px}.iphone-battle-detail .iphone-detail-stats{font-size:7px}}
+
+
+/* imink Salmon Run detail: compact four-player shift summary */
+.imink-salmon-detail .imink-salmon-cover{height:112px;margin:9px 12px 0;border-radius:8px;background:#f1f0f3}
+.imink-salmon-detail .imink-salmon-cover>img{width:62%;height:100%;object-fit:cover}
+.imink-salmon-detail .imink-salmon-cover-top{z-index:2;padding:5px 7px;background:linear-gradient(#0008,transparent)}
+.imink-salmon-detail .imink-salmon-cover-top>b,.imink-salmon-detail .imink-salmon-cover-top>small{font-size:8px;color:#fff;text-shadow:0 1px 2px #333}
+.imink-salmon-detail .imink-salmon-cover-bottom{right:auto;bottom:0;width:62%;box-sizing:border-box;padding:5px 7px;background:linear-gradient(transparent,#000b)}
+.imink-salmon-detail .imink-salmon-cover-bottom>b{font-size:9px;color:#fff}
+.imink-salmon-stamp{position:absolute;z-index:1;top:12px;right:5%;width:88px;height:76px;display:flex;align-items:center;justify-content:center;background:#27252b;color:#39e879;font-size:13px;font-weight:1000;transform:rotate(8deg);clip-path:polygon(50% 0%,61% 13%,77% 4%,82% 21%,100% 25%,91% 43%,100% 58%,82% 66%,85% 85%,65% 82%,52% 100%,39% 84%,20% 94%,17% 74%,0 65%,11% 47%,2% 30%,22% 24%,26% 6%,43% 15%)}
+.imink-salmon-stamp.fail{color:#ff6969}
+.imink-salmon-detail .imink-salmon-metrics{min-height:28px;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:4px 15px;border:0}
+.imink-salmon-metrics>span{display:inline-flex;align-items:center;gap:4px;font-size:9px}
+.imink-salmon-metrics>span>b{font-size:10px}
+.imink-egg-gold,.imink-egg-red{width:11px;height:11px;display:inline-block;border-radius:50%;background:#f5c72e}
+.imink-egg-red{background:#f26b43}
+.imink-salmon-metrics .imink-salmon-danger{padding:3px 7px;border-radius:10px;background:#f4f2f5;color:#777;font-size:8px}
+.imink-salmon-detail .imink-salmon-wave-grid{margin:5px 12px 7px;gap:6px}
+.imink-salmon-detail .imink-salmon-wave-grid article{min-height:67px;padding:0 3px 4px;border:0;border-radius:7px;background:#f7f6f8}
+.imink-salmon-detail .imink-salmon-wave-grid article>small{padding:4px 2px;background:#f5f5f7;color:#929098;font-size:7px}
+.imink-salmon-detail .imink-salmon-wave-grid article>small:after{content:" ↻";color:#45d98a}
+.imink-salmon-detail .imink-salmon-wave-grid article>span,.imink-salmon-detail .imink-salmon-wave-grid article>strong{font-size:7px;line-height:1.25}
+.imink-salmon-detail .imink-salmon-wave-grid article>strong{color:#d77a20}
+.imink-salmon-detail .imink-salmon-wave-count{margin-top:4px}
+.imink-salmon-detail .imink-salmon-wave-count>b{font-size:13px}
+.imink-salmon-detail .imink-salmon-wave-count>i{font-size:8px}
+.imink-salmon-detail .imink-salmon-players{margin:3px 12px;border:0}
+.imink-salmon-detail .imink-salmon-player{min-height:37px;grid-template-columns:24px minmax(0,1fr) auto;padding:3px 6px;border:0;border-radius:6px;background:#f7f6f8}
+.imink-salmon-detail .imink-salmon-player.is-self{background:#efffdc}
+.imink-salmon-detail .imink-salmon-player>img,.imink-salmon-detail .imink-salmon-avatar{width:22px;height:22px}
+.imink-salmon-detail .imink-salmon-player>section{gap:3px}
+.imink-salmon-detail .imink-salmon-player>section>b{font-size:8px}
+.imink-salmon-detail .imink-salmon-weapons img{width:18px;height:18px}
+.imink-salmon-detail .imink-salmon-player>aside{display:flex;gap:5px;font-size:7px}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-cover{background:#24212b}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-metrics .imink-salmon-danger{background:#302b36;color:#ccc}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-grid article,
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-player{background:#292633;color:#fff}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-grid article>small{background:#34303a;color:#bbb}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-count>b,
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-player>aside b{color:#fff}
