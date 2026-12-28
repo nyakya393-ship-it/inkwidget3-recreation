@@ -1499,6 +1499,12 @@ function pruneUnavailableUi(){
   const value=(row.textContent||'').replace(/\s+/g,' ').trim();
   if(!value||/^(?:K|A|D|SP|金|赤|救|死)\s*—(?:\s|$)/.test(value))row.remove();
  });
+ root.querySelectorAll('b,strong,small').forEach(node=>{
+  if(node.isConnected&&!node.textContent.trim()&&!node.querySelector('img,.material-symbols-rounded'))node.remove();
+ });
+ root.querySelectorAll('.iphone-result-copy,.iphone-detail-power>div,.android-result-info,.imink-feed-data,.imink-detail-result-grid>div,.iphone-stats-metric,.android-stats-metric').forEach(node=>{
+  if(node.isConnected&&!node.textContent.trim()&&!node.querySelector('img'))node.remove();
+ });
  root.querySelectorAll('.profile-detail-extra,.profile-detail-roster,.profile-detail-waves,.imink-detail-roster,.imink-salmon-players,.iphone-detail-roster,.android-detail-roster').forEach(section=>{
   if(!section.textContent.trim()&&!section.querySelector('img,button'))section.remove();
  });
