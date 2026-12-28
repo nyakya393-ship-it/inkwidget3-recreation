@@ -461,3 +461,69 @@ body.ui-imink .schedule-home .schedule-gear-section{display:none}
  body.ui-inkwidget2-iphone .tab-button{font-size:7px}
  body.ui-inkwidget2-iphone .tab-button .material-symbols-rounded{font-size:19px}
 }
+
+
+/* InkWidget2 iPhone reference: match result-detail hierarchy and compact roster rows. */
+body.ui-inkwidget2-iphone #main-content .iw3-battle-toolbar{
+ position:relative;min-height:38px;margin:0 -10px 8px;padding:5px 9px;background:#ed477e;color:#fff;border:0;border-radius:0;box-shadow:none;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-toolbar>b{font-size:10px;font-weight:650;color:#fff;text-align:center}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-toolbar .back-button,
+body.ui-inkwidget2-iphone #main-content .iw3-battle-toolbar .mini-icon{color:#fff;background:transparent;border:0}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-toolbar .mini-icon{width:25px;height:25px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage{
+ min-height:0;margin:0 0 8px;padding:0;border-radius:0;background:transparent;box-shadow:none;gap:0;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-header{
+ min-height:26px;padding:4px 7px;background:#fff;color:#222;display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-header .iw3-battle-result{
+ padding:0;background:transparent;box-shadow:none;font-size:13px;font-style:normal;line-height:1;color:#e83e79;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-header .iw3-battle-result.lose{color:#555}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-match{gap:4px;font-size:9px;color:#333}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-match-icon{width:15px;height:15px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-mode{padding:0;background:transparent;color:#777;font-size:8px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-visual{
+ height:clamp(145px,42vw,190px);border-radius:0;box-shadow:none;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-visual .iw3-battle-stage-shade{
+ background:linear-gradient(180deg,#0000 40%,#0008 100%);
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-name{
+ right:auto;left:8px;bottom:8px;padding:3px 7px;border-radius:2px;background:#111b;font-size:12px;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-name.has-score{bottom:38px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-score{height:31px;bottom:0;padding:5px 8px;font-size:11px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-roster{
+ gap:0;border-radius:0;background:#fff;box-shadow:none;border-top:1px solid #e8e8e8;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-team+.iw3-battle-team{border-top:2px solid #eee}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player{
+ grid-template-columns:31px minmax(0,1fr) minmax(92px,auto) 22px 14px 10px;
+ min-height:43px;gap:4px;padding:4px 5px;border-left-width:3px;border-bottom:1px solid #eee;background:#fff;color:#222;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player.is-self{background:#fff8fb}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-weapon{width:29px;height:29px;border-radius:2px;background:transparent}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-name>b{font-size:9px;line-height:1.1}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-name>small{font-size:7px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-stats{gap:3px;font-size:8px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-stats b{font-size:8px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-special{width:19px;height:19px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-special-count{font-size:8px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-chevron{font-size:13px}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-extra,
+body.ui-inkwidget2-iphone #main-content .iw3-battle-awards{border-radius:0;box-shadow:none}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-hero{margin:0 -10px 8px}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-summary{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:5px;margin:7px 0 9px}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-rank,
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-total-stats,
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-points{padding:7px;border-radius:3px}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-rank>b{font-size:15px}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave-list{gap:2px}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave{min-height:175px}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-player{border-radius:0;box-shadow:none;border-bottom:1px solid #eee}
+@media(max-width:360px){
+ body.ui-inkwidget2-iphone #main-content .iw3-battle-player{grid-template-columns:27px minmax(0,1fr) minmax(78px,auto) 19px 12px 8px;gap:3px;padding:3px}
+ body.ui-inkwidget2-iphone #main-content .iw3-battle-player-weapon{width:25px;height:25px}
+}
