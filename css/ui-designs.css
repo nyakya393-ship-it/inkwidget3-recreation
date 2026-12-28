@@ -2720,3 +2720,28 @@ body.dark.ui-imink .imink-salmon-detail .imink-salmon-player{background:#292633;
 body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-grid article>small{background:#34303a;color:#bbb}
 body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-count>b,
 body.dark.ui-imink .imink-salmon-detail .imink-salmon-player>aside b{color:#fff}
+
+
+/* imink Salmon Run archive: compact shift cards based on the supplied reference */
+.imink-salmon-feed{gap:7px}
+.imink-salmon-feed-card{display:block;padding:7px 8px;border:1px solid #eee5df;border-radius:9px;background:#fff;text-align:left}
+.imink-salmon-feed-head{min-height:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.imink-salmon-feed-head>span{min-width:0;display:flex;align-items:center;gap:7px;color:#e67c1c;font-size:9px;font-weight:900}
+.imink-salmon-feed-head>span small{color:#999;font-size:8px;font-weight:600}
+.imink-salmon-feed-head>b{padding:3px 7px;border-radius:10px;background:#25232a;color:#35df78;font-size:9px;font-weight:950}
+.imink-salmon-feed-head>b.fail{color:#ff6b6b}
+.imink-salmon-feed-main{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:9px;margin-top:5px}
+.imink-salmon-feed-main>img,.imink-salmon-feed-placeholder{width:104px;height:58px;display:block;border-radius:5px;background:#efedf0;object-fit:cover}
+.imink-salmon-feed-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
+.imink-salmon-feed-copy>b{overflow:hidden;color:#333039;font-size:10px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+.imink-salmon-feed-copy>small{color:#999;font-size:7px}
+.imink-salmon-feed-metrics{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:3px}
+.imink-salmon-feed-metrics>span{display:inline-flex;align-items:center;gap:3px;color:#777;font-size:8px}
+.imink-salmon-feed-metrics>span>b{color:#37333b;font-size:9px}
+.imink-salmon-feed-metrics .imink-egg-gold,.imink-salmon-feed-metrics .imink-egg-red{width:9px;height:9px}
+.imink-salmon-feed-metrics .imink-salmon-feed-danger{padding:2px 5px;border-radius:8px;background:#fff1df;color:#b66a19;font-size:7px}
+body.dark.ui-imink .imink-salmon-feed-card{border-color:#403846;background:#25212d;color:#f3eff5}
+body.dark.ui-imink .imink-salmon-feed-copy>b,body.dark.ui-imink .imink-salmon-feed-metrics>span>b{color:#f3eff5}
+body.dark.ui-imink .imink-salmon-feed-main>img,body.dark.ui-imink .imink-salmon-feed-placeholder{background:#34303a}
+body.dark.ui-imink .imink-salmon-feed-metrics .imink-salmon-feed-danger{background:#382d25;color:#ffc078}
+@media(max-width:360px){.imink-salmon-feed-main{grid-template-columns:88px minmax(0,1fr);gap:7px}.imink-salmon-feed-main>img,.imink-salmon-feed-placeholder{width:88px;height:52px}}
