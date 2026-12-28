@@ -1427,17 +1427,33 @@ function renderAlternateDetail(kind,r){
  if(uiDesign==='inkwidget2-android')return kind==='battle'?renderAndroidBattleDetail(r):renderAndroidSalmonDetail(r);
  return kind==='battle'?renderIminkBattleDetail(r):renderIminkSalmonDetail(r);
 }
-function profileStatsPage(){
+function profileStatsModel(){
  const battle=analysisMode==='battle',rows=battle?(analysisHistory.battle||data.battles||[]):(analysisHistory.salmon||data.jobs||[]);
  const wins=rows.filter(r=>battle?/WIN|勝ち|勝利/i.test(String(r.result||'')):/成功|クリア|clear|success/i.test(String(r.result||''))).length;
  const losses=rows.filter(r=>battle?/LOSE|負け|敗北/i.test(String(r.result||'')):/失敗|failed|failure/i.test(String(r.result||''))).length;
  const draws=battle?rows.filter(r=>/DRAW|ドロー|引き分け/i.test(String(r.result||''))).length:0,total=wins+losses,rate=total?wins/total*100:0;
  const battles=analysisHistory.battle||data.battles||[],jobs=analysisHistory.salmon||data.jobs||[],history=[...battles,...jobs],heat=buildActivityHeatmap(history);
- const dimension=battle?'battleType':'type',groups=new Map();
- rows.forEach(r=>{const label=String(battle?(r.battleType||r.mode||'その他'):salmonTypeLabel(r)||'その他');if(!groups.has(label))groups.set(label,[]);groups.get(label).push(r);});
+ const groups=new Map();rows.forEach(r=>{const label=String(battle?(r.battleType||r.mode||'その他'):salmonTypeLabel(r)||'その他');if(!groups.has(label))groups.set(label,[]);groups.get(label).push(r);});
  const breakdown=[...groups.entries()].map(([name,list])=>{const w=list.filter(r=>battle?/WIN|勝ち|勝利/i.test(String(r.result||'')):/成功|クリア|clear|success/i.test(String(r.result||''))).length,l=list.filter(r=>battle?/LOSE|負け|敗北/i.test(String(r.result||'')):/失敗|failed|failure/i.test(String(r.result||''))).length;return{name,count:list.length,rate:w+l?w/(w+l)*100:null};}).sort((a,b)=>b.count-a.count).slice(0,8);
- header(uiDesign==='imink'?'Stats':'統計');
- return '<div class="profile-page profile-stats '+(uiDesign==='imink'?'is-imink':'is-'+uiDesign)+'"><div class="profile-page-heading"><div><small>PLAYER DATA</small><h2>プレイ統計</h2></div><span>'+history.length.toLocaleString('ja-JP')+'<small> GAMES</small></span></div><div class="profile-stats-switch"><button data-analysis="battle" class="'+(battle?'active':'')+'">バトル</button><button data-analysis="salmon" class="'+(!battle?'active':'')+'">サーモンラン</button></div><section class="profile-stats-hero"><div class="profile-rate-ring" style="--profile-rate:'+rate+'%"><div><b>'+(total?rate.toFixed(1)+'%':'—')+'</b><small>'+(battle?'WIN RATE':'CLEAR RATE')+'</small></div></div><div class="profile-wdl"><div><b>'+wins+'</b><small>'+(battle?'WIN':'CLEAR')+'</small></div><div><b>'+draws+'</b><small>DRAW</small></div><div><b>'+losses+'</b><small>'+(battle?'LOSE':'FAIL')+'</small></div></div></section><div class="profile-stat-counters"><div><small>'+ (battle?'BATTLE':'SALMON RUN')+'</small><b>'+rows.length.toLocaleString('ja-JP')+'</b></div><div><small>WIN / CLEAR</small><b>'+wins.toLocaleString('ja-JP')+'</b></div><div><small>LOSE / FAIL</small><b>'+losses.toLocaleString('ja-JP')+'</b></div></div><section class="profile-activity"><h3>プレイ履歴</h3>'+heat+'</section><section class="profile-breakdown"><div class="profile-breakdown-heading"><h3>'+(battle?'モード別の成績':'バイト別の成績')+'</h3><small>'+rows.length+' RECORDS</small></div>'+(breakdown.length?breakdown.map(g=>'<div class="profile-breakdown-row"><span>'+esc(g.name)+'</span><div><i style="width:'+(g.rate===null?0:g.rate)+'%"></i></div><b>'+(g.rate===null?'—':g.rate.toFixed(1)+'%')+'</b><small>'+g.count+'件</small></div>').join(''):'<div class="profile-empty">分析できる記録がありません</div>')+'</section></div>';
+ return {battle,rows,wins,losses,draws,total,rate,history,heat,breakdown};
+}
+function renderIphoneStats(m){
+ header('統計');
+ return '<main class="iphone-stats"><div class="iphone-stats-title"><b>プレイ統計</b><span>'+m.history.length+' RECORDS</span></div><div class="iphone-stats-tabs"><button data-analysis="battle" class="'+(m.battle?'active':'')+'">バトル</button><button data-analysis="salmon" class="'+(!m.battle?'active':'')+'">サーモンラン</button></div><section class="iphone-stats-summary"><div class="iphone-stats-ring" style="--rate:'+m.rate+'%"><div><b>'+ (m.total?m.rate.toFixed(0)+'%':'—')+'</b><small>WIN RATE</small></div></div><div class="iphone-stats-wdl"><div><b>'+m.wins+'</b><small>WIN</small></div><div><b>'+m.draws+'</b><small>DRAW</small></div><div><b>'+m.losses+'</b><small>LOSE</small></div></div></section><div class="iphone-stats-counts"><div><small>データ数</small><b>'+m.rows.length+'</b></div><div><small>勝ち / 成功</small><b>'+m.wins+'</b></div><div><small>負け / 失敗</small><b>'+m.losses+'</b></div></div><section class="iphone-stats-heat"><h3>プレイ履歴</h3>'+m.heat+'</section><section class="iphone-stats-breakdown"><h3>モード別の成績</h3>'+m.breakdown.map(x=>'<div><span>'+esc(x.name)+'</span><b>'+x.count+'</b><i><em style="width:'+(x.rate||0)+'%"></em></i><strong>'+(x.rate===null?'—':x.rate.toFixed(1)+'%')+'</strong></div>').join('')+'</section></main>';
+}
+function renderAndroidStats(m){
+ header('統計');
+ return '<main class="android-stats"><div class="android-stats-head"><b>統計</b><span>'+m.history.length+' GAMES</span></div><div class="android-stats-toggle"><button data-analysis="battle" class="'+(m.battle?'active':'')+'">バトル</button><button data-analysis="salmon" class="'+(!m.battle?'active':'')+'">サーモンラン</button></div><section class="android-stats-card"><div class="android-stats-ring" style="--rate:'+m.rate+'%"><b>'+(m.total?m.rate.toFixed(1)+'%':'—')+'</b></div><div class="android-stats-numbers"><span><b>'+m.wins+'</b> WIN</span><span><b>'+m.draws+'</b> DRAW</span><span><b>'+m.losses+'</b> LOSE</span></div></section><div class="android-stats-metrics"><div><b>'+m.rows.length+'</b><small>総試合数</small></div><div><b>'+m.wins+'</b><small>勝利</small></div><div><b>'+m.losses+'</b><small>敗北</small></div></div><section class="android-stats-calendar"><h3>プレイ履歴</h3>'+m.heat+'</section><section class="android-stats-modes"><h3>モード別</h3>'+m.breakdown.map(x=>'<div><b>'+esc(x.name)+'</b><span>'+x.count+' 件</span><strong>'+(x.rate===null?'—':x.rate.toFixed(1)+'%')+'</strong><i><em style="width:'+(x.rate||0)+'%"></em></i></div>').join('')+'</section></main>';
+}
+function renderIminkStats(m){
+ header('Stats');
+ return '<main class="imink-stats"><header><small>INKWIDGET ANALYTICS</small><h2>プレイデータ</h2></header><nav><button data-analysis="battle" class="'+(m.battle?'active':'')+'">BATTLE</button><button data-analysis="salmon" class="'+(!m.battle?'active':'')+'">SALMON RUN</button></nav><section class="imink-stats-score"><div class="imink-stats-donut" style="--rate:'+m.rate+'%"><b>'+(m.total?m.rate.toFixed(1)+'%':'—')+'</b></div><div><small>WIN RATE</small><strong>'+m.wins+' <i>W</i></strong><strong>'+m.losses+' <i>L</i></strong><small>'+m.rows.length+' MATCHES</small></div></section><section class="imink-stats-history"><h3>ACTIVITY</h3>'+m.heat+'</section><section class="imink-stats-breakdown"><h3>MODE BREAKDOWN</h3>'+m.breakdown.map(x=>'<article><div><b>'+esc(x.name)+'</b><span>'+x.count+'</span></div><i><em style="width:'+(x.rate||0)+'%"></em></i><small>'+(x.rate===null?'—':x.rate.toFixed(1)+'%')+'</small></article>').join('')+'</section></main>';
+}
+function profileStatsPage(){
+ const m=profileStatsModel();
+ if(uiDesign==='inkwidget2-iphone')return renderIphoneStats(m);
+ if(uiDesign==='inkwidget2-android')return renderAndroidStats(m);
+ return renderIminkStats(m);
 }
 function applyUiDesign(){
  const designs={
