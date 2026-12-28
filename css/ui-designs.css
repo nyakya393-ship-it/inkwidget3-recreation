@@ -2907,3 +2907,27 @@ body.dark.ui-imink .imink-battle-card-result.win{color:#ff75b4}
 body.dark.ui-imink .imink-battle-card-result.lose{color:#45df7c}
 body.dark.ui-imink .imink-salmon-feed-card{border:0;background:#25212d}
 @media(max-width:360px){.imink-battle-card{padding-left:6px;padding-right:6px}.imink-battle-card-bottom{grid-template-columns:minmax(0,1fr) 36px auto}.imink-battle-card-weapon,.imink-battle-card-weapon-empty{width:35px}.imink-salmon-feed-main{grid-template-columns:82px minmax(0,1fr)}.imink-salmon-feed-main>img,.imink-salmon-feed-placeholder{width:82px;height:48px}}
+
+/* Layout safety: keep alternate-profile content inside the viewport. */
+body.ui-imink #main-content{min-width:0;max-width:100%;overflow-x:hidden;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.ui-imink .topbar{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);padding-left:10px;padding-right:10px}
+body.ui-imink .heading{min-width:0}
+body.ui-imink .heading h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ui-imink .tabbar{width:100%;max-width:760px;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+body.ui-imink .tab-button{min-width:0;overflow:hidden}
+body.ui-imink main{box-sizing:border-box;max-width:100%;min-width:0}
+.imink-battle-card-result{text-align:center;letter-spacing:.04em}
+.imink-battle-card-top,.imink-battle-card-bottom{min-width:0}
+.imink-battle-card-stats{min-width:0}
+.imink-battle-card-bottom>span:first-child{overflow:hidden}
+.imink-salmon-feed-card,.imink-battle-card{min-width:0}
+.imink-home-stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.imink-home-stage-grid article{min-width:0;overflow:hidden}
+.imink-home-stage-grid article>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:340px){
+ body.ui-imink .topbar{padding-left:6px;padding-right:6px}
+ body.ui-imink .tab-button{font-size:8px}
+ .imink-home-today-cards{grid-template-columns:1fr}
+ .imink-home-stage-grid{gap:5px}
+ .imink-battle-card-bottom{grid-template-columns:minmax(0,1fr) 32px auto;gap:3px}
+}
