@@ -971,3 +971,56 @@ body.dark.ui-imink .iw3-salmon-points{background:#30251f!important;color:#fff0df
 body.dark.ui-inkwidget2-iphone .iw-stats-export-button,
 body.dark.ui-inkwidget2-android .iw-stats-export-button,
 body.dark.ui-imink .iw-stats-export-button{color:#fff!important}
+
+
+/* Remaining page surfaces in dark mode: schedule, gear catalog and settings panels. */
+body.dark.ui-inkwidget2-iphone #main-content .schedule-home-card,
+body.dark.ui-inkwidget2-android #main-content .schedule-home-card,
+body.dark.ui-imink #main-content .schedule-home-card,
+body.dark.ui-inkwidget2-iphone #main-content .schedule-section,
+body.dark.ui-inkwidget2-android #main-content .schedule-section,
+body.dark.ui-imink #main-content .schedule-section,
+body.dark.ui-inkwidget2-iphone #main-content .schedule-list-item,
+body.dark.ui-inkwidget2-android #main-content .schedule-list-item,
+body.dark.ui-imink #main-content .schedule-list-item,
+body.dark.ui-inkwidget2-iphone #main-content .gear-tile,
+body.dark.ui-inkwidget2-android #main-content .gear-tile,
+body.dark.ui-imink #main-content .gear-tile,
+body.dark.ui-inkwidget2-iphone #main-content .gear-detail-content,
+body.dark.ui-inkwidget2-android #main-content .gear-detail-content,
+body.dark.ui-imink #main-content .gear-detail-content,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-history-options,
+body.dark.ui-inkwidget2-android #main-content .iw3-history-options,
+body.dark.ui-imink #main-content .iw3-history-options,
+body.dark.ui-inkwidget2-iphone #main-content .group-toggle,
+body.dark.ui-inkwidget2-android #main-content .group-toggle,
+body.dark.ui-imink #main-content .group-toggle{
+ background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none;
+}
+body.dark.ui-inkwidget2-iphone #main-content .schedule-section-heading h2,
+body.dark.ui-inkwidget2-android #main-content .schedule-section-heading h2,
+body.dark.ui-imink #main-content .schedule-section-heading h2,
+body.dark.ui-inkwidget2-iphone #main-content .schedule-home-card *,
+body.dark.ui-inkwidget2-android #main-content .schedule-home-card *,
+body.dark.ui-imink #main-content .schedule-home-card *,
+body.dark.ui-inkwidget2-iphone #main-content .gear-tile>b,
+body.dark.ui-inkwidget2-android #main-content .gear-tile>b,
+body.dark.ui-imink #main-content .gear-tile>b,
+body.dark.ui-inkwidget2-iphone #main-content .gear-detail-title,
+body.dark.ui-inkwidget2-android #main-content .gear-detail-title,
+body.dark.ui-imink #main-content .gear-detail-title{color:var(--ink)!important}
+body.dark.ui-inkwidget2-iphone #main-content .gear-tile-image,
+body.dark.ui-inkwidget2-android #main-content .gear-tile-image,
+body.dark.ui-imink #main-content .gear-tile-image{background:#35313b}
+body.dark.ui-inkwidget2-iphone #main-content .schedule-home-stage,
+body.dark.ui-inkwidget2-android #main-content .schedule-home-stage,
+body.dark.ui-imink #main-content .schedule-home-stage{border-color:var(--line)}
+body.dark.ui-inkwidget2-iphone #main-content .schedule-section-heading,
+body.dark.ui-inkwidget2-android #main-content .schedule-section-heading,
+body.dark.ui-imink #main-content .schedule-section-heading{border-color:var(--line)}
+body.dark.ui-inkwidget2-iphone .topbar,
+body.dark.ui-inkwidget2-android .topbar,
+body.dark.ui-imink .topbar{color:#fff}
+body.dark.ui-inkwidget2-iphone .heading h1,
+body.dark.ui-inkwidget2-android .heading h1,
+body.dark.ui-imink .heading h1{color:#fff}
