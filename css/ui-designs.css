@@ -370,3 +370,61 @@ body.dark.ui-inkwidget2-iphone .salmon-history-record.is-clear,
 body.dark.ui-inkwidget2-android .salmon-history-record.is-clear{background:#303a27}
 body.dark.ui-inkwidget2-iphone .salmon-history-record.is-failure,
 body.dark.ui-inkwidget2-android .salmon-history-record.is-failure{background:#29292d}
+
+
+/* Alternate-profile analysis dashboard: compact activity heatmap and readable summaries. */
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview,
+body.ui-inkwidget2-android #main-content .iw-analysis-overview,
+body.ui-imink #main-content .iw-analysis-overview{
+ padding:11px 12px;border-radius:5px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);
+}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-top,
+body.ui-inkwidget2-android #main-content .iw-analysis-top,
+body.ui-imink #main-content .iw-analysis-top{
+ grid-template-columns:minmax(70px,.62fr) minmax(0,1.6fr)!important;gap:7px!important;min-height:88px!important;
+}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-top .analysis-overview-head strong,
+body.ui-inkwidget2-android #main-content .iw-analysis-top .analysis-overview-head strong,
+body.ui-imink #main-content .iw-analysis-top .analysis-overview-head strong{font-size:23px!important;color:var(--ink)!important}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-top .analysis-overview-head small,
+body.ui-inkwidget2-android #main-content .iw-analysis-top .analysis-overview-head small,
+body.ui-imink #main-content .iw-analysis-top .analysis-overview-head small{color:var(--muted)!important;font-size:9px!important}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heatmap-wrap,
+body.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heatmap-wrap,
+body.ui-imink #main-content .iw-analysis-top .iw-heatmap-wrap{padding-left:15px!important}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heat-cell,
+body.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heat-cell,
+body.ui-imink #main-content .iw-analysis-top .iw-heat-cell{border-radius:1px!important}
+body.ui-inkwidget2-iphone #main-content .iw-overview-rate,
+body.ui-inkwidget2-android #main-content .iw-overview-rate,
+body.ui-imink #main-content .iw-overview-rate{grid-template-columns:76px minmax(0,1fr)!important;gap:10px!important;padding:10px 0!important;margin-top:8px!important}
+body.ui-inkwidget2-iphone #main-content .iw-summary-score,
+body.ui-inkwidget2-android #main-content .iw-summary-score,
+body.ui-imink #main-content .iw-summary-score{padding:8px 0!important}
+body.ui-inkwidget2-iphone #main-content .iw-average,
+body.ui-inkwidget2-android #main-content .iw-average,
+body.ui-imink #main-content .iw-average{border-radius:4px!important;padding:8px 7px!important}
+body.ui-imink #main-content .iw-analysis-overview{border-top:3px solid #d83b91!important}
+body.ui-inkwidget2-iphone #main-content .iw-analysis-overview{border-top:3px solid #f23883!important}
+body.ui-inkwidget2-android #main-content .iw-analysis-overview{border-top:3px solid #ec347d!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-overview,
+body.dark.ui-inkwidget2-android #main-content .iw-analysis-overview,
+body.dark.ui-imink #main-content .iw-analysis-overview{background:var(--paper);border-color:var(--line);color:var(--ink)}
+body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-top .analysis-overview-head strong,
+body.dark.ui-inkwidget2-android #main-content .iw-analysis-top .analysis-overview-head strong,
+body.dark.ui-imink #main-content .iw-analysis-top .analysis-overview-head strong{color:var(--ink)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heat-cell,
+body.dark.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heat-cell,
+body.dark.ui-imink #main-content .iw-analysis-top .iw-heat-cell{background:#403941!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heat-cell.level-1,
+body.dark.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heat-cell.level-1,
+body.dark.ui-imink #main-content .iw-analysis-top .iw-heat-cell.level-1{background:#63334b!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heat-cell.level-2,
+body.dark.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heat-cell.level-2,
+body.dark.ui-imink #main-content .iw-analysis-top .iw-heat-cell.level-2{background:#9c416a!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heat-cell.level-3,
+body.dark.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heat-cell.level-3,
+body.dark.ui-imink #main-content .iw-analysis-top .iw-heat-cell.level-3{background:#d14d8a!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heat-cell.level-4,
+body.dark.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heat-cell.level-4,
+body.dark.ui-imink #main-content .iw-analysis-top .iw-heat-cell.level-4{background:#f16aa6!important}
