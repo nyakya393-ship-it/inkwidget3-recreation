@@ -1540,7 +1540,7 @@ function renderProfileNavigation(){
   if(!iminkBack){iminkBack=document.createElement('button');iminkBack.id='imink-detail-back';iminkBack.className='icon-button';iminkBack.dataset.action='back';iminkBack.innerHTML='<span class="material-symbols-rounded">arrow_back</span><span class="imink-detail-back-label"></span>';leading?.append(iminkBack);}
   iminkBack.querySelector('.imink-detail-back-label').textContent=detail.kind==='salmon'?'サーモンラン':'バトル';
  }else iminkBack?.remove();
- if(detailOpen){
+ if(uiDesign==='inkwidget2-iphone'&&detailOpen){
   if(!detailBack){detailBack=document.createElement('button');detailBack.id='iphone-detail-back';detailBack.className='icon-button';detailBack.dataset.action='back';detailBack.innerHTML='<span class="material-symbols-rounded">arrow_back</span><span class="iphone-detail-back-label"></span>';leading?.append(detailBack);}
   detailBack.querySelector('.iphone-detail-back-label').textContent=detail.kind==='salmon'?'サーモンラン':'';
  }else detailBack?.remove();
