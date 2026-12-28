@@ -2983,3 +2983,76 @@ body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave>span,
 body.dark.ui-imink .imink-salmon-detail .imink-salmon-player>aside{color:#c5bdcc!important}
 body.dark.ui-imink .imink-salmon-detail .imink-salmon-metrics b,
 body.dark.ui-imink .imink-salmon-detail .imink-salmon-player>aside b{color:#f3eff5!important}
+
+/* imink battle detail — geometry tuned to the supplied 392x696 reference */
+body.ui-imink .imink-battle-detail{
+ min-height:100%;padding:0 0 22px;background:#fff;color:#29272d;
+}
+body.ui-imink .imink-battle-detail .imink-detail-heading{
+ height:43px;min-height:43px;position:relative;display:flex;align-items:center;justify-content:center;
+ padding:0 12px;background:#fff;color:#29272d;border:0;
+}
+body.ui-imink .imink-battle-detail .imink-detail-heading button{
+ position:absolute;left:10px;top:50%;transform:translateY(-50%);padding:0;
+ color:#f23883;font-size:12px;font-weight:500;
+}
+body.ui-imink .imink-battle-detail .imink-detail-heading>b{
+ font-size:12px;font-weight:800;color:#29272d;
+}
+body.ui-imink .imink-battle-detail .imink-detail-cover{
+ position:relative;margin:8px 10px 0;border-radius:8px 8px 0 0;background:#fff;overflow:hidden;
+}
+body.ui-imink .imink-battle-detail .imink-detail-cover>img{
+ display:block;width:100%;height:108px;object-fit:cover;
+}
+body.ui-imink .imink-battle-detail .imink-detail-cover-date{
+ top:6px;right:7px;padding:3px 5px;background:#ffffffdf;color:#777;font-size:7px;
+}
+body.ui-imink .imink-battle-detail .imink-detail-cover-bottom{
+ min-height:28px;display:flex;align-items:center;gap:6px;padding:4px 8px;
+ background:#ff3d82;color:#fff;
+}
+body.ui-imink .imink-battle-detail .imink-detail-cover-bottom>b:not(.imink-detail-result){font-size:9px;font-weight:900}
+body.ui-imink .imink-battle-detail .imink-detail-cover-bottom>.imink-detail-result{font-size:11px;font-weight:1000}
+body.ui-imink .imink-battle-detail .imink-detail-cover-bottom>small{margin-left:auto;font-size:7px;color:#fff}
+body.ui-imink .imink-battle-detail .imink-detail-result-grid{
+ min-height:39px;margin:0 10px 5px;padding:4px 2px;display:flex;justify-content:space-around;
+ background:#fff;border-bottom:1px solid #ededf0;
+}
+body.ui-imink .imink-battle-detail .imink-detail-result-grid>div{
+ flex:1;padding:2px 3px;text-align:center;border:0!important;
+}
+body.ui-imink .imink-battle-detail .imink-detail-result-grid small{display:block;font-size:7px;color:#888}
+body.ui-imink .imink-battle-detail .imink-detail-result-grid b{display:block;margin-top:2px;font-size:10px;color:#333}
+body.ui-imink .imink-battle-detail .imink-detail-roster{
+ display:grid;gap:0;margin:0 10px;background:#fff;
+}
+body.ui-imink .imink-battle-detail .imink-detail-player{
+ min-height:29px;grid-template-columns:24px 22px 29px minmax(0,1fr);
+ align-items:center;gap:3px;padding:2px 3px;border:0;border-bottom:1px solid #ededf0;
+ border-radius:0;background:#fff;color:#333;
+}
+body.ui-imink .imink-battle-detail .imink-detail-player>strong{font-size:9px;color:#6bc900;text-align:center}
+body.ui-imink .imink-battle-detail .imink-detail-rank{font-size:9px;text-align:center}
+body.ui-imink .imink-battle-detail .imink-detail-avatar{display:flex;align-items:center;justify-content:center}
+body.ui-imink .imink-battle-detail .imink-detail-avatar img{width:27px;height:25px;object-fit:contain}
+body.ui-imink .imink-battle-detail .imink-detail-player-name{
+ min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;
+}
+body.ui-imink .imink-battle-detail .imink-detail-player-name>b{
+ min-width:0;flex:1;font-size:8px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.ui-imink .imink-battle-detail .imink-detail-player-name>small{
+ flex:none;margin-left:auto;font-size:6px;line-height:1;color:#666;white-space:nowrap;
+}
+body.dark.ui-imink .imink-battle-detail{background:#19151d;color:#f4eff6}
+body.dark.ui-imink .imink-battle-detail .imink-detail-heading{background:#19151d;color:#f4eff6}
+body.dark.ui-imink .imink-battle-detail .imink-detail-heading>b{color:#f4eff6}
+body.dark.ui-imink .imink-battle-detail .imink-detail-cover,
+body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid,
+body.dark.ui-imink .imink-battle-detail .imink-detail-roster,
+body.dark.ui-imink .imink-battle-detail .imink-detail-player{background:#29232e;color:#f4eff6}
+body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid{border-color:#45394b}
+body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid b,
+body.dark.ui-imink .imink-battle-detail .imink-detail-player-name>small{color:#e5dce9}
+body.dark.ui-imink .imink-battle-detail .imink-detail-player{border-color:#45394b}
