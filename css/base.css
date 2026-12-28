@@ -3361,9 +3361,12 @@ body.iw-splatoon2-font-active .material-symbols-rounded{
 }
 /* Apply kana/kanji and Latin font fallbacks throughout the app UI, not only the main content.
    Material Symbols are excluded so icon ligatures continue to render correctly. */
-body.iw-fonts-active :not(.material-symbols-rounded):not(.material-symbols-rounded *){
+html.iw-fonts-active,
+html.iw-fonts-active body,
+html.iw-fonts-active body :not(.material-symbols-rounded):not(.material-symbols-rounded *){
  font-family:var(--iw3-font-family)!important;
 }
-body.iw-fonts-active .material-symbols-rounded{
+html.iw-fonts-active .material-symbols-rounded,
+html.iw-fonts-active .material-symbols-rounded *{
  font-family:"Material Symbols Rounded"!important;
 }
