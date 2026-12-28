@@ -1892,3 +1892,77 @@ body.dark.ui-inkwidget2-android .android-history-tools input{background:#25232b;
 .imink-salmon-players{display:grid;gap:5px}
 .imink-salmon-players>div{display:flex;justify-content:space-between;gap:6px;padding:9px;border-radius:7px;background:#25212d;font-size:9px}
 .imink-salmon-players>div>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Independent statistics dashboards */
+.iphone-stats{padding:0 0 24px;background:#fff;color:#29272a}
+.iphone-stats-title{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#f23883;color:#fff}
+.iphone-stats-title>b{font-size:12px}
+.iphone-stats-title>span{font-size:8px}
+.iphone-stats-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #ddd}
+.iphone-stats-tabs button{height:34px;border:0;background:#fff;color:#999;font-size:10px}
+.iphone-stats-tabs button.active{color:#f23883;border-bottom:3px solid #f23883;font-weight:900}
+.iphone-stats-summary{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:14px 18px;border-bottom:1px solid #eee}
+.iphone-stats-ring{width:100px;height:100px;display:grid;place-items:center;margin:auto;border-radius:50%;background:conic-gradient(#f23883 var(--rate),#e8e8e8 0)}
+.iphone-stats-ring>div{width:82px;height:82px;display:grid;align-content:center;justify-items:center;border-radius:50%;background:#fff}
+.iphone-stats-ring b{font-size:20px;color:#f23883}
+.iphone-stats-ring small{font-size:8px;color:#888}
+.iphone-stats-wdl{display:grid;gap:9px}
+.iphone-stats-wdl>div{display:flex;justify-content:space-between;align-items:center}
+.iphone-stats-wdl b{font-size:17px}
+.iphone-stats-wdl small{font-size:8px;color:#888}
+.iphone-stats-counts{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 6px;border-bottom:1px solid #eee}
+.iphone-stats-counts>div{text-align:center;border-right:1px solid #eee}
+.iphone-stats-counts>div:last-child{border:0}
+.iphone-stats-counts small{display:block;color:#888;font-size:8px}
+.iphone-stats-counts b{font-size:17px}
+.iphone-stats-heat,.iphone-stats-breakdown{padding:10px 11px;border-bottom:1px solid #eee}
+.iphone-stats-heat h3,.iphone-stats-breakdown h3{margin:0 0 8px;font-size:11px}
+.iphone-stats-breakdown>div{display:grid;grid-template-columns:minmax(0,1fr) 35px 65px 42px;align-items:center;gap:6px;padding:5px 0;font-size:8px}
+.iphone-stats-breakdown>div>i,.android-stats-modes i,.imink-stats-breakdown i{height:6px;background:#eee;overflow:hidden}
+.iphone-stats-breakdown>div>i>em,.android-stats-modes i>em,.imink-stats-breakdown i>em{display:block;height:100%;background:#f23883}
+.iphone-stats-breakdown strong{text-align:right}
+.android-stats{padding:0 0 24px;background:#f0eff5;color:#39363b}
+.android-stats-head{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;background:#ed5578;color:#fff}
+.android-stats-head>b{font-size:16px}
+.android-stats-head>span{font-size:9px}
+.android-stats-toggle{display:flex;padding:7px;background:#fff}
+.android-stats-toggle button{flex:1;height:31px;border:0;background:#f3f2f5;color:#888;font-size:10px}
+.android-stats-toggle button.active{background:#ed5578;color:#fff;font-weight:900}
+.android-stats-card{display:grid;grid-template-columns:130px 1fr;align-items:center;padding:16px;background:#fff}
+.android-stats-ring{width:112px;height:112px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#ed5578 var(--rate),#ddd 0)}
+.android-stats-ring>b{width:91px;height:91px;display:grid;place-items:center;border-radius:50%;background:#fff;font-size:20px}
+.android-stats-numbers{display:grid;gap:8px}
+.android-stats-numbers span{font-size:10px;color:#888}
+.android-stats-numbers b{display:inline-block;min-width:35px;font-size:18px;color:#ed5578}
+.android-stats-metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0;background:#fff}
+.android-stats-metrics>div{text-align:center;padding:10px;border-right:1px solid #ddd}
+.android-stats-metrics b{display:block;font-size:19px}
+.android-stats-metrics small{font-size:9px;color:#888}
+.android-stats-calendar,.android-stats-modes{margin-top:8px;padding:12px;background:#fff}
+.android-stats-calendar h3,.android-stats-modes h3{margin:0 0 9px;font-size:12px}
+.android-stats-modes>div{display:grid;grid-template-columns:minmax(0,1fr) 42px 48px;gap:5px;align-items:center;padding:6px 0;font-size:9px}
+.android-stats-modes>div>i{grid-column:1/-1}
+.android-stats-modes>div>strong{text-align:right}
+.imink-stats{padding:12px 11px 24px;background:#17151d;color:#f8f4fb;min-height:100%}
+.imink-stats>header small{font-size:8px;letter-spacing:.15em;color:#aaa}
+.imink-stats>header h2{margin:4px 0 12px;font-size:19px}
+.imink-stats>nav{display:flex;gap:6px;margin-bottom:10px}
+.imink-stats>nav button{flex:1;height:32px;border:1px solid #443747;border-radius:6px;background:#24202b;color:#aaa;font-size:9px;font-weight:900}
+.imink-stats>nav button.active{background:#e83d91;border-color:#e83d91;color:#fff}
+.imink-stats-score{display:grid;grid-template-columns:128px 1fr;gap:15px;align-items:center;padding:14px;border:1px solid #3b3341;border-radius:9px;background:#24202b}
+.imink-stats-donut{width:112px;height:112px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#ef46a1 var(--rate),#48404c 0)}
+.imink-stats-donut>b{width:89px;height:89px;display:grid;place-items:center;border-radius:50%;background:#24202b;font-size:20px}
+.imink-stats-score>div:last-child{display:grid;gap:5px}
+.imink-stats-score small{font-size:8px;color:#aaa}
+.imink-stats-score strong{font-size:18px}
+.imink-stats-score strong i{font-size:9px;color:#ed4a9d}
+.imink-stats-history,.imink-stats-breakdown{margin-top:10px;padding:12px;border:1px solid #3b3341;border-radius:9px;background:#24202b}
+.imink-stats-history h3,.imink-stats-breakdown h3{margin:0 0 9px;font-size:10px;letter-spacing:.1em}
+.imink-stats-breakdown article{display:grid;grid-template-columns:minmax(0,1fr) 35px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #3b3341}
+.imink-stats-breakdown article>div{display:flex;justify-content:space-between;font-size:9px}
+.imink-stats-breakdown article>i{grid-column:1/-1}
+.imink-stats-breakdown article>small{text-align:right;color:#aaa;font-size:8px}
+body.dark.ui-inkwidget2-iphone .iphone-stats{background:#fff;color:#29272a}
+body.dark.ui-inkwidget2-android .android-stats{background:#24212a;color:#f3f1f4}
+body.dark.ui-inkwidget2-android .android-stats-card,body.dark.ui-inkwidget2-android .android-stats-metrics,body.dark.ui-inkwidget2-android .android-stats-calendar,body.dark.ui-inkwidget2-android .android-stats-modes{background:#302d36;color:#f3f1f4}
+body.dark.ui-inkwidget2-android .android-stats-ring>b{background:#302d36;color:#fff}
