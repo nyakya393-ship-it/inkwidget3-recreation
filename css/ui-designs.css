@@ -3129,3 +3129,26 @@ body.dark.ui-imink .imink-salmon-detail .imink-salmon-player>aside{color:var(--i
  body.ui-imink .imink-battle-detail .imink-detail-player{grid-template-columns:21px 20px 26px minmax(0,1fr);gap:2px}
  body.ui-imink .imink-salmon-detail .imink-salmon-players{margin-left:8px;margin-right:8px}
 }
+
+
+/* Reference geometry corrections — measured from the supplied 392×696 iPhone captures. */
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-result{margin:0 18px 23px;border-radius:16px}
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-stage{height:137px}
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-stage-head{min-height:36px}
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-result-ribbon{min-height:32px}
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-power{padding:4px 28px 5px}
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-power>div{padding:2px 0;font-size:10px;line-height:1.25}
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-player{height:41px;grid-template-columns:17px 31px minmax(0,1fr) auto 25px;gap:4px}
+body.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-avatar{width:22px;height:22px}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-hero{width:calc(100% - 86px);max-width:306px;margin:0 auto 10px;border-radius:17px}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-cover{height:105px}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-wave-grid{gap:7px;padding:0 15px 10px}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-wave{min-height:132px;border-radius:9px}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-wave>div{height:34px;border-bottom:5px solid #ffc900}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-wave>strong{font-size:21px}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-player{min-height:49px;grid-template-columns:28px minmax(0,1fr) auto;gap:7px;padding:4px 15px}
+body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-player.is-self{background:#e3ffe3}
+body.dark.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-player.is-self{background:#263b2b}
+body.ui-inkwidget2-iphone .iphone-stats-save p{margin:0 auto 9px;max-width:330px;color:#777;font-size:9px;line-height:1.5}
+body.dark.ui-inkwidget2-iphone .iphone-stats-save p{color:#c5bdcc}
+@media(max-width:360px){body.ui-inkwidget2-iphone .iphone-salmon-detail .iphone-salmon-hero{width:calc(100% - 48px)}}
