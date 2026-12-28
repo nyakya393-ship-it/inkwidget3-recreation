@@ -1341,11 +1341,11 @@ function renderIphoneHistory(kind,m){
   const state=win||lose?'<b class="iphone-result-mark '+(win?'win':'lose')+'">'+(win?'WIN!':'LOSE')+'</b>':'';
   if(battle){
    const w=battleWeaponInfo(r),mode=[r.battleType||r.mode,r.rule||r.ruleName].filter(hasActualValue).join(' / '),score=/ナワバリ|TURF/i.test(mode)&&hasActualValue(r.myPercent)&&hasActualValue(r.opponentPercent)?'<em>'+esc(Number(r.myPercent).toFixed(1)+'% - '+Number(r.opponentPercent).toFixed(1)+'%')+'</em>':'';
-   const meta=[mode,time].filter(Boolean).join(' · ');
+   const meta=[mode,time].filter(Boolean).join(' · ');if(!state&&!stage&&!meta&&!w?.image)continue;
    out+='<button class="iphone-result-row" data-open="battle" data-id="'+esc(r.id)+'">'+state+'<span class="iphone-result-copy">'+(stage?'<strong>'+stage+'</strong>':'')+(meta?'<small>'+esc(meta)+'</small>':'')+score+'</span><span class="iphone-result-weapon">'+(w?.image?'<img src="'+esc(w.image)+'" alt="">':'')+'</span></button>';
   }else{
    const own=salmonOwnPlayer(r),danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel),gold=own?.gold??own?.goldEggs;
-   const meta=[salmonTypeLabel(r),time,danger!==null?danger+'%':''].filter(hasActualValue).join(' · ');
+   const meta=[salmonTypeLabel(r),time,danger!==null?danger+'%':''].filter(hasActualValue).join(' · ');if(!state&&!stage&&!meta&&!hasActualValue(gold))continue;
    out+='<button class="iphone-salmon-row" data-open="salmon" data-id="'+esc(r.id)+'">'+(win||lose?'<b class="iphone-salmon-mark '+(win?'clear':'fail')+'">'+(win?'CLEAR':'FAIL')+'</b>':'')+'<span>'+(stage?'<strong>'+stage+'</strong>':'')+(meta?'<small>'+esc(meta)+'</small>':'')+'</span>'+(hasActualValue(gold)?'<span class="iphone-salmon-eggs"><b>'+esc(gold)+'</b><small>金イクラ</small></span>':'')+'</button>';
   }
  }
@@ -1358,10 +1358,10 @@ function renderIminkHistory(kind,m){
  for(const r of m.visible){
   const win=/WIN|勝ち|成功|クリア/i.test(String(r.result||'')),lose=/LOSE|負け|失敗|敗北/i.test(String(r.result||'')),stage=actualText(r.stage||r.stageName),date=actualDate(r.date),state=win||lose?'<span class="imink-feed-state '+(win?'win':'lose')+'">'+(win?'WIN!':'LOSE')+'</span>':'';
   if(battle){
-   const w=battleWeaponInfo(r),mode=[r.battleType||r.mode,r.rule||r.ruleName].filter(hasActualValue).join(' / '),meta=[mode,date].filter(Boolean).join(' · ');
+   const w=battleWeaponInfo(r),mode=[r.battleType||r.mode,r.rule||r.ruleName].filter(hasActualValue).join(' / '),meta=[mode,date].filter(Boolean).join(' · ');if(!state&&!stage&&!meta&&!w?.image)continue;
    out+='<button class="imink-feed-battle" data-open="battle" data-id="'+esc(r.id)+'">'+state+'<span class="imink-feed-data">'+(stage?'<b>'+stage+'</b>':'')+(meta?'<small>'+esc(meta)+'</small>':'')+'</span><span class="imink-feed-weapon">'+(w?.image?'<img src="'+esc(w.image)+'" alt="">':'')+'</span><span class="material-symbols-rounded">chevron_right</span></button>';
   }else{
-   const own=salmonOwnPlayer(r),gold=own?.gold??own?.goldEggs,danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel),meta=[salmonTypeLabel(r),date,danger!==null?danger+'%':''].filter(hasActualValue).join(' · ');
+   const own=salmonOwnPlayer(r),gold=own?.gold??own?.goldEggs,danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel),meta=[salmonTypeLabel(r),date,danger!==null?danger+'%':''].filter(hasActualValue).join(' · ');if(!state&&!stage&&!meta&&!hasActualValue(gold))continue;
    out+='<button class="imink-feed-salmon" data-open="salmon" data-id="'+esc(r.id)+'">'+state+'<span class="imink-feed-data">'+(stage?'<b>'+stage+'</b>':'')+(meta?'<small>'+esc(meta)+'</small>':'')+'</span>'+(hasActualValue(gold)?'<span class="imink-feed-eggs">'+esc(gold)+' <small>GOLD</small></span>':'')+'<span class="material-symbols-rounded">chevron_right</span></button>';
   }
  }
