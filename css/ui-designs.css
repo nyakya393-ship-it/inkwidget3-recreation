@@ -3188,7 +3188,7 @@ body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #settings-but
 
 
 /* iPhone detail navigation is the app shell's single top bar (not an extra page header). */
-body.ui-inkwidget2-iphone.profile-detail-open .topbar{position:relative;background:#ff3e79;color:#fff}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar{display:grid;position:relative;background:#ff3e79;color:#fff}
 body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-leading{display:flex;position:absolute;left:7px;top:0;z-index:3}
 body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #settings-button,
 body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #refresh-button{display:none}
@@ -3201,7 +3201,7 @@ body.ui-inkwidget2-iphone.iphone-salmon-detail-open .topbar .heading h1{color:#f
 
 
 /* imink detail uses the single white navigation bar shown in the supplied captures. */
-body.ui-imink.profile-detail-open .topbar{height:43px;grid-template-columns:1fr 1fr 1fr;padding:0 9px;background:#fff;color:#242229;border-bottom:1px solid #eee;box-shadow:none}
+body.ui-imink.profile-detail-open .topbar{display:grid;height:43px;grid-template-columns:1fr 1fr 1fr;padding:0 9px;background:#fff;color:#242229;border-bottom:1px solid #eee;box-shadow:none}
 body.ui-imink.profile-detail-open .topbar .top-leading{display:flex;align-items:center;position:absolute;left:7px;top:0;z-index:3}
 body.ui-imink.profile-detail-open .topbar .top-leading #friends-button{display:none}
 body.ui-imink.profile-detail-open .topbar .top-actions{display:none}
