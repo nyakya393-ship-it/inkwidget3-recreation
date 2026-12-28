@@ -318,9 +318,12 @@ function scheduleListCard(x,kind){
  return '<article class="schedule-list-item '+(salmon?'is-salmon':'is-battle')+'"><div class="schedule-list-item-head"><div><span class="schedule-status '+(active?'is-current':'')+'">'+(active?'開催中':'開催予定')+'</span><span class="schedule-detail-title">'+(modeIcon?'<img class="schedule-mode-icon" src="'+esc(modeIcon)+'" alt="">':'')+'<b>'+esc(x.label||(salmon?salmonModeLabel(x.category):'スケジュール'))+'</b></span>'+ruleHtml+'</div><time>'+esc(dateRange(x))+'</time></div>'+eventInfo+stageHtml+salmonInfo+'</article>';
 }
 function gearEntries(root){
- const g=unwrap(root)?.gesotown||unwrap(root)||{},seen=new Set();
- const normalize=(list,group)=>arr(list).map(x=>x?.gear?{...x.gear,saleId:x.id,saleStartTime:x.saleStartTime||x.startTime,saleEndTime:x.saleEndTime||x.endTime,price:x.price,isAlreadyOrdered:x.isAlreadyOrdered,ownedGear:x.ownedGear,gesoGroup:group}:({...x,gesoGroup:group}));
- return [...normalize(g.brandGears,'daily'),...normalize(g.limitedGears,'regular')].filter(x=>{const id=x.saleId||x.id||x.__splatoon3ink_id||x.name;if(!id||seen.has(id))return false;seen.add(id);return true;});
+ const g=unwrap(root)?.gesotown||unwrap(root)||{},pickup=g.pickupBrand||{},seen=new Set();
+ const normalize=(list,group,brandFallback=null)=>arr(list).map(x=>{
+  const source=x?.gear||x||{},gear={...source,brand:source.brand||brandFallback};
+  return {...gear,saleId:x?.id||source.saleId,saleStartTime:x?.saleStartTime||x?.startTime||source.saleStartTime,saleEndTime:x?.saleEndTime||x?.endTime||source.saleEndTime,price:x?.price??source.price,isAlreadyOrdered:x?.isAlreadyOrdered??source.isAlreadyOrdered,ownedGear:x?.ownedGear??source.ownedGear,gesoGroup:group};
+ });
+ return [...normalize(pickup.brandGears,'daily',pickup.brand),...normalize(g.brandGears,'daily',pickup.brand),...normalize(g.limitedGears,'regular')].filter(x=>{const id=x.saleId||x.id||x.__splatoon3ink_id||x.name;if(!id||seen.has(id))return false;seen.add(id);return true;});
 }
 function gesoPrice(value,large=false){
  if(value===undefined||value===null||value==='')return '';
@@ -329,6 +332,9 @@ function gesoPrice(value,large=false){
 function gearCard(g){
  const price=gesoPrice(g.price),brandImage=imageOf(g.brand),expiry=g.saleEndTime?'<small class="geso-card-expiry">販売終了 '+esc(formatDate(g.saleEndTime))+'</small>':'';
  return '<button class="geso-product-card" data-action="open-gear" data-gear-id="'+esc(gearId(g))+'"><span class="geso-product-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'</span><span class="geso-product-copy">'+expiry+'<b>'+esc(gearName(g))+'</b><small class="geso-card-brand">'+(brandImage?'<img src="'+esc(brandImage)+'" alt="">':'')+esc(localeText(g.brand)||'ブランド不明')+'</small><span class="geso-card-power">'+esc(primaryPower(g))+'</span>'+slots(slotCount(g))+price+'</span></button>';
+}
+function gearPreviewCard(g){
+ return '<span class="geso-pickup-preview-item"><span class="geso-pickup-preview-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="" loading="lazy">':'')+'</span><b>'+esc(gearName(g))+'</b></span>';
 }
 function gearName(g){return localeText(g)||'ギア';}
 function primaryPower(g){return localeText(g.primaryGearPower)||'—';}
@@ -353,8 +359,8 @@ export function renderSchedulePage(){
  const battles=battleSchedules(scheduleState.schedules),salmon=salmonSchedules(scheduleState.schedules),gear=gearEntries(scheduleState.gear);
  const battleHtml=BATTLE_CATEGORIES.map(([key,label,ic])=>{const items=battles.filter(x=>x.category===key),pair=activeAndNext(items);return items.length?homeScheduleCard(key,label,ic,pair.current,pair.next,'battle'):'';}).join('');
  const salmonHtml=SALMON_CATEGORIES.map(([key,label,ic])=>{const items=salmon.filter(x=>x.category===key),pair=activeAndNext(items);return items.length?homeScheduleCard(key,key==='salmon-regular'?'サーモンラン':label,ic,pair.current,pair.next,'salmon'):'';}).join('');
- const dailyGear=gear.filter(g=>g.gesoGroup==='daily'),regularGear=gear.filter(g=>g.gesoGroup!=='daily');
- const gearHtml=gear.length?'<div class="geso-catalog">'+(dailyGear.length?'<section class="geso-catalog-section"><div class="geso-catalog-heading"><div><span>DAILY PICKUP</span><h3>本日のおすすめ</h3></div><b>'+esc(localeText(dailyGear[0].brand)||'ブランドギア')+'</b></div><div class="geso-product-grid geso-daily-grid">'+dailyGear.map(gearCard).join('')+'</div></section>':'')+(regularGear.length?'<section class="geso-catalog-section"><div class="geso-catalog-heading"><div><span>LIMITED LINEUP</span><h3>販売中のギア</h3></div><b>'+regularGear.length+' アイテム</b></div><div class="geso-product-grid">'+regularGear.map(gearCard).join('')+'</div></section>':'')+'</div>':'<div class="schedule-empty">ゲソタウンの商品情報を取得できませんでした。</div>';
+ const dailyGear=gear.filter(g=>g.gesoGroup==='daily');
+ const gearHtml=gear.length?'<button type="button" class="geso-pickup-card" data-action="open-gear-catalog"><span class="geso-pickup-card-head"><span><small>DAILY PICKUP</small><b>本日のピックアップ</b></span><span class="geso-pickup-card-count">'+gear.length+' アイテム <span class="material-symbols-rounded">chevron_right</span></span></span><span class="geso-pickup-preview">'+(dailyGear.length?dailyGear.map(gearPreviewCard).join(''):'<span class="schedule-empty">ピックアップギアはありません。</span>')+'</span><span class="geso-pickup-card-foot">販売中のギアをすべて見る <span class="material-symbols-rounded">arrow_forward</span></span></button>':'<div class="schedule-empty">ゲソタウンの商品情報を取得できませんでした。</div>';
  const loading=scheduleState.loading?'<div class="schedule-notice">スケジュールを読み込んでいます…</div>':'';
  const error=scheduleState.error?'<div class="schedule-notice is-error">最新データを取得できませんでした。時間をおいて再度開いてください。</div>':'';
  return '<div class="schedule-page schedule-home">'+loading+error+'<h2 class="schedule-home-title">開催スケジュール</h2><section class="schedule-home-group">'+(battleHtml||'<div class="schedule-empty">バトルの開催予定はありません。</div>')+(salmonHtml||'<div class="schedule-empty">サーモンランの開催予定はありません。</div>')+'</section><section class="schedule-section schedule-gear-section"><div class="schedule-section-heading"><div><h2>ゲソタウン</h2><p>ブランドギアと販売中のギア</p></div><span class="material-symbols-rounded">storefront</span></div>'+gearHtml+'</section><p class="schedule-credit">スケジュール・ギアデータ：<a href="https://splatoon3.ink/" target="_blank" rel="noopener noreferrer">Splatoon3.ink</a></p></div>';
@@ -377,12 +383,18 @@ function brandAbility(brand,keys){
  for(const key of keys){const value=brand?.[key];if(value)return Array.isArray(value)?value[0]:value;}
  return null;
 }
+export function renderGearCatalog(){
+ const title=document.getElementById('page-title');if(title)title.textContent='ゲソタウン';
+ const gear=gearEntries(scheduleState.gear),daily=gear.filter(g=>g.gesoGroup==='daily'),regular=gear.filter(g=>g.gesoGroup!=='daily');
+ const group=(label,items)=>items.length?'<section class="geso-catalog-section"><div class="geso-catalog-heading"><div><span>'+esc(label==='本日のピックアップ'?'DAILY PICKUP':'LIMITED LINEUP')+'</span><h3>'+esc(label)+'</h3></div><b>'+items.length+' アイテム</b></div><div class="geso-product-grid">'+items.map(gearCard).join('')+'</div></section>':'';
+ return '<div class="schedule-page geso-all-page"><button class="schedule-all-back" data-action="schedule-back"><span class="material-symbols-rounded">arrow_back</span>ゲソタウンに戻る</button><div class="schedule-all-heading"><h2>販売中のギア</h2><span>'+gear.length+'件</span></div><p class="schedule-all-description">現在ゲソタウンで取得できるギアをすべて表示しています。</p><div class="geso-catalog">'+group('本日のピックアップ',daily)+group('通常販売',regular)+'</div>'+(gear.length?'':'<div class="schedule-empty">取得できるギアがありません。</div>')+'</div>';
+}
 export function renderGearDetail(g){
  const title=document.getElementById('page-title');if(title)title.textContent='ゲソタウン';
  const endText=formatDate(g.saleEndTime),startText=formatDate(g.saleStartTime),brand=localeText(g.brand)||'—',price=g.price,brandImage=imageOf(g.brand);
  const powerImage=imageOf(g.primaryGearPower)||g.primaryGearPower?.image?.url||g.primaryGearPower?.image2d?.url||'';
- const commonAbility=brandAbility(g.brand,['frequentGearPowers','commonGearPowers','favoredGearPowers','favoriteGearPowers']);
- const uncommonAbility=brandAbility(g.brand,['uncommonGearPowers','rareGearPowers','disfavoredGearPowers','unfavoredGearPowers']);
+ const commonAbility=brandAbility(g.brand,['usualGearPower','usualGearPowers','frequentGearPowers','commonGearPowers','favoredGearPowers','favoriteGearPowers']);
+ const uncommonAbility=brandAbility(g.brand,['unusualGearPower','unusualGearPowers','rareGearPower','rareGearPowers','uncommonGearPowers','disfavoredGearPowers','unfavoredGearPowers']);
  const owned=!!g.ownedGear,ownedGear=typeof g.ownedGear==='object'?g.ownedGear:g,ownedSlots=owned?slotCount(ownedGear):0;
  const ownedPrimary=imageOf(ownedGear?.primaryGearPower)||ownedGear?.primaryGearPower?.image?.url||'';
  const ownedSubs=Array.isArray(ownedGear?.additionalGearPowers)?ownedGear.additionalGearPowers:[];
@@ -401,6 +413,7 @@ export function handleScheduleClick(action,target,callbacks){
  if(action==='open-schedule-list'){callbacks.setScheduleList(target.closest('[data-schedule-category]')?.dataset.scheduleCategory);return true;}
  if(action==='schedule-home-back'){callbacks.backSchedule();return true;}
  if(action==='schedule-back'){callbacks.back();return true;}
+ if(action==='open-gear-catalog'){callbacks.setGearCatalog();return true;}
  if(action==='open-gear'){
   const id=target.closest('[data-gear-id]')?.dataset.gearId,item=gearEntries(scheduleState.gear).find(g=>gearId(g)===id);
   if(item)callbacks.setDetail(item);
