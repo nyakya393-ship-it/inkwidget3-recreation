@@ -1355,6 +1355,12 @@ function applyUiDesign(){
  const appleIcon=document.querySelector('link[rel="apple-touch-icon"]');if(appleIcon&&appleIcon.getAttribute('href')!=='./assets/icon-180.png?v=icon-v2')appleIcon.setAttribute('href','./assets/icon-180.png?v=icon-v2');
  const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content=selected.color;
 }
+function profileHomeRecord(r,kind){
+ const battle=kind==='battle',result=String(r.result||''),win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result);
+ const stage=esc(r.stage||r.stageName||'ステージ情報なし'),date=esc(r.date?new Intl.DateTimeFormat('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(r.date)):'');
+ const extra=battle?[r.battleType||r.mode,r.rule||r.ruleName].filter(Boolean).join(' / '):salmonTypeLabel(r);
+ return '<button class="imink-home-record" data-open="'+kind+'" data-id="'+esc(r.id)+'"><span class="imink-home-record-result '+(win?'win':lose?'lose':'')+'">'+(win?(battle?'WIN':'CLEAR'):lose?(battle?'LOSE':'FAIL'):'—')+'</span><span><b>'+stage+'</b><small>'+esc(extra)+'　'+date+'</small></span><span class="material-symbols-rounded">chevron_right</span></button>';
+}
 function iminkHomePage(){
  header('Home');
  const battles=Array.isArray(data.battles)?data.battles:[];
@@ -1365,11 +1371,11 @@ function iminkHomePage(){
  const decided=wins+losses,rate=decided?wins/decided*100:null;
  const history=[...battles,...jobs].sort((a,b)=>Date.parse(b.date||'')-Date.parse(a.date||''));
  const heatmap=buildActivityHeatmap(history);
- const latest=(rows,kind)=>rows.slice().sort((a,b)=>Date.parse(b.date||'')-Date.parse(a.date||'')).slice(0,3).map(r=>recordRow(r,kind)).join('');
+ const latest=(rows,kind)=>rows.slice().sort((a,b)=>Date.parse(b.date||'')-Date.parse(a.date||'')).slice(0,3).map(r=>profileHomeRecord(r,kind)).join('');
  const battleList=latest(battles,'battle'),salmonList=latest(jobs,'salmon');
  const overview='<section class="imink-home-overview"><div class="imink-home-heading"><b>プレイデータ</b><small>保存済みの記録</small></div><div class="imink-home-metrics"><div><small>バトル</small><b>'+battles.length.toLocaleString('ja-JP')+'</b></div><div><small>サーモンラン</small><b>'+jobs.length.toLocaleString('ja-JP')+'</b></div><div><small>勝率</small><b>'+(rate===null?'—':rate.toFixed(1)+'%')+'</b></div></div><div class="imink-home-results"><span>WIN <b>'+wins+'</b></span><span>DRAW <b>'+draws+'</b></span><span>LOSE <b>'+losses+'</b></span></div>'+heatmap+'</section>';
  const section=(title,kind,rows)=>'<section class="imink-home-section"><div class="imink-home-section-title"><b>'+title+'</b><button type="button" data-tab="'+kind+'">すべて見る <span class="material-symbols-rounded">chevron_right</span></button></div><div class="battle-record-list">'+(rows||'<div class="empty">保存された記録はありません</div>')+'</div></section>';
- return overview+section('最近のバトル','battle',battleList)+section('最近のサーモンラン','salmon',salmonList)+'<div class="imink-home-schedule-title">スケジュール</div>'+renderSchedulePage();
+ return overview+section('最近のバトル','battle',battleList)+section('最近のサーモンラン','salmon',salmonList)+'<div class="imink-home-schedule-title">スケジュール</div>'+renderProfileSchedulePage('imink');
 }
 function renderProfileNavigation(){
  const nav=document.querySelector('.tabbar');if(!nav)return;
