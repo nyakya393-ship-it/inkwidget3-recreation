@@ -399,7 +399,7 @@ function renderIphoneSchedule(){
   const range=dateRange(x),stage=x.coopStage,stageTitle=stageName(stage),stageImg=imageOf(stage),weapons=salmonWeaponImages(x);
   const startAt=Date.parse(x.startTime||''),hours=Number.isFinite(startAt)?Math.max(0,Math.ceil((startAt-now)/3600000)):null;
   if(!range&&!stageTitle&&!stageImg&&!weapons)return '';
-  return '<article class="iphone-sr-rotation">'+(range||hours!==null?'<div>'+(range?'<b>'+esc(range)+'</b>':'')+(hours!==null?'<strong>'+hours+'じかん</strong>':'')+'</div>':'')+'<div class="iphone-sr-rotation-body">'+(stageImg||stageTitle?'<span class="iphone-sr-stage">'+(stageImg?'<img src="'+esc(stageImg)+'" alt="">':'')+(stageTitle?'<b>'+esc(stageTitle)+'</b>':'')+'</span>':'')+weapons+'</div></article>';
+  return '<article class="iphone-sr-rotation">'+(range||hours!==null?'<div>'+(range?'<b>'+esc(range)+'</b>':'')+(hours!==null?'<strong>'+hours+'じかん</strong>':'')+'</div>':'')+((stageImg||stageTitle||weapons)?'<div class="iphone-sr-rotation-body">'+(stageImg||stageTitle?'<span class="iphone-sr-stage">'+(stageImg?'<img src="'+esc(stageImg)+'" alt="">':'')+(stageTitle?'<b>'+esc(stageTitle)+'</b>':'')+'</span>':'')+weapons+'</div>':'')+'</article>';
  }).filter(Boolean).join('');
  const stageSection=(heading,rows)=>{
   const groups=new Map();
