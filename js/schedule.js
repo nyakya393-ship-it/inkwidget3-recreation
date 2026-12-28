@@ -385,7 +385,8 @@ export function renderScheduleList(category){
  const all=[...battles,...salmon],items=all.filter(x=>x.category===category);
  const isSalmon=category.startsWith('salmon-');
  const label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||'スケジュール';
- const heading=isSalmon&&category==='salmon-regular'?'<h2><img class="schedule-all-heading-icon" src="'+esc(salmonModeIcon(category))+'" alt="">サーモンラン</h2>':'<h2>'+esc(label)+'</h2>';
+ const modeIcon=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[2]||'';
+ const heading='<h2><img class="schedule-all-heading-icon" src="'+esc(modeIcon)+'" alt="">'+esc(label)+'</h2>';
  return '<div class="schedule-page schedule-all-page"><button class="schedule-all-back" data-action="schedule-home-back"><span class="material-symbols-rounded">arrow_back</span>ホームに戻る</button><div class="schedule-all-heading">'+heading+'<span>'+items.length+'件</span></div><p class="schedule-all-description">開催中・開催予定のスケジュールをすべて表示しています。</p><div class="schedule-all-list">'+(items.length?items.map(x=>scheduleListCard(x,isSalmon?'salmon':'battle')).join(''):'<div class="schedule-empty">開催予定はありません。</div>')+'</div></div>';
 }
 function gearAbilityMarkup(value,kind){
