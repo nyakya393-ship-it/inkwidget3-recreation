@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "InkWidget2 iPhone版（Splatoon 3データ対応）",
+  "short_name": "InkWidget2 iPhone",
+  "description": "Splatoon 3のバトル・サーモンランなどのデータを表示するアプリ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#f23883",
+  "icons": [
+    {
+      "src": "./assets/icon-inkwidget2-iphone.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
