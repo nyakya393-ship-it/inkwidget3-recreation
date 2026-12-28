@@ -1609,3 +1609,18 @@ body.dark.ui-inkwidget2-android .profile-gear-image{background:#343139}
 body.dark.ui-imink .imink-home-record{background:var(--paper);border-color:var(--line);color:var(--ink)}
 body.dark.ui-imink .imink-home-record-result{background:#403b44;color:#ddd}
 @media(max-width:390px){.profile-gear-row{grid-template-columns:45px minmax(0,1fr) 20px 27px auto;gap:5px}.profile-gear-image{width:43px;height:43px}}
+
+.profile-schedule-back{border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:850;padding:5px 0 10px}
+.profile-schedule-list-item{padding:11px 8px;margin:7px 0;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--line)}
+.profile-schedule-list-item.is-current{border-left-color:var(--accent)}
+.profile-schedule-list-item>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.profile-schedule-list-item>div:first-child>b{font-size:12px}
+.profile-schedule-status{font-size:9px;color:var(--muted);font-weight:850}
+.profile-schedule-list-item.is-current .profile-schedule-status{color:var(--accent)}
+.profile-schedule-list-item>time{display:block;margin-top:4px;color:var(--muted);font-size:9px}
+.profile-schedule-list-item .profile-schedule-body{margin-top:8px}
+.profile-schedule-list.is-android .profile-schedule-list-item{border-left:0;border-top:2px solid #ec347d;border-radius:2px}
+.profile-schedule-list.is-imink .profile-schedule-list-item{border-radius:9px;border-left:3px solid #d83b91}
+body.dark.ui-inkwidget2-iphone .profile-schedule-list-item,
+body.dark.ui-inkwidget2-android .profile-schedule-list-item,
+body.dark.ui-imink .profile-schedule-list-item{background:var(--paper);border-color:var(--line)}
