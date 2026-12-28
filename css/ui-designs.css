@@ -3184,29 +3184,29 @@ body.ui-inkwidget2-iphone .top-actions #iphone-export-button{
  position:absolute;right:7px;top:7px;display:block;padding:5px 0;border:0;background:transparent;color:#fff;font-size:10px;font-weight:700;
 }
 body.ui-inkwidget2-iphone .top-actions #settings-button{position:absolute;left:4px;top:0}
-body.ui-inkwidget2-iphone .topbar.profile-detail-open .top-actions #settings-button{display:none}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #settings-button{display:none}
 
 
 /* iPhone detail navigation is the app shell's single top bar (not an extra page header). */
-body.ui-inkwidget2-iphone .topbar.profile-detail-open{position:relative;background:#ff3e79;color:#fff}
-body.ui-inkwidget2-iphone .topbar.profile-detail-open .top-leading{display:flex;position:absolute;left:7px;top:0;z-index:3}
-body.ui-inkwidget2-iphone .topbar.profile-detail-open .top-actions #settings-button,
-body.ui-inkwidget2-iphone .topbar.profile-detail-open .top-actions #refresh-button{display:none}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar{position:relative;background:#ff3e79;color:#fff}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-leading{display:flex;position:absolute;left:7px;top:0;z-index:3}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #settings-button,
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #refresh-button{display:none}
 body.ui-inkwidget2-iphone #iphone-detail-back{display:flex;align-items:center;gap:2px;width:auto;min-width:28px;padding:0;border:0;background:transparent;color:#fff}
 body.ui-inkwidget2-iphone #iphone-detail-back .material-symbols-rounded{font-size:23px}
 body.ui-inkwidget2-iphone #iphone-detail-back .iphone-detail-back-label{font-size:10px;white-space:nowrap}
-body.ui-inkwidget2-iphone .topbar.profile-detail-open .heading{grid-column:1/-1}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .heading{grid-column:1/-1}
 body.ui-inkwidget2-iphone.iphone-salmon-detail-open .topbar{background:#ff941e}
 body.ui-inkwidget2-iphone.iphone-salmon-detail-open .topbar .heading h1{color:#fff}
 
 
 /* imink detail uses the single white navigation bar shown in the supplied captures. */
-body.ui-imink .topbar.profile-detail-open{height:43px;grid-template-columns:1fr 1fr 1fr;padding:0 9px;background:#fff;color:#242229;border-bottom:1px solid #eee;box-shadow:none}
-body.ui-imink .topbar.profile-detail-open .top-leading{display:flex;align-items:center;position:absolute;left:7px;top:0;z-index:3}
-body.ui-imink .topbar.profile-detail-open .top-leading #friends-button{display:none}
-body.ui-imink .topbar.profile-detail-open .top-actions{display:none}
-body.ui-imink .topbar.profile-detail-open .heading{grid-column:1/-1}
-body.ui-imink .topbar.profile-detail-open .heading h1{color:#242229;font-size:12px;font-weight:800}
+body.ui-imink.profile-detail-open .topbar{height:43px;grid-template-columns:1fr 1fr 1fr;padding:0 9px;background:#fff;color:#242229;border-bottom:1px solid #eee;box-shadow:none}
+body.ui-imink.profile-detail-open .topbar .top-leading{display:flex;align-items:center;position:absolute;left:7px;top:0;z-index:3}
+body.ui-imink.profile-detail-open .topbar .top-leading #friends-button{display:none}
+body.ui-imink.profile-detail-open .topbar .top-actions{display:none}
+body.ui-imink.profile-detail-open .topbar .heading{grid-column:1/-1}
+body.ui-imink.profile-detail-open .topbar .heading h1{color:#242229;font-size:12px;font-weight:800}
 body.ui-imink #imink-detail-back{display:flex;align-items:center;gap:2px;width:auto;min-width:28px;padding:0;border:0;background:transparent;color:#f23883}
 body.ui-imink #imink-detail-back .material-symbols-rounded{font-size:20px}
 body.ui-imink #imink-detail-back .imink-detail-back-label{font-size:11px;white-space:nowrap}
