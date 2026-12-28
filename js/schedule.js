@@ -428,9 +428,17 @@ function renderIminkScheduleList(category){
 }
 function renderIphoneGearCatalog(){
  const gear=gearEntries(scheduleState.gear),daily=gear.filter(g=>g.gesoGroup==='daily'),brands=gear.filter(g=>g.gesoGroup!=='daily');
- const row=g=>'<article class="iphone-gear-row"><span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'</span><div><b>'+esc(gearName(g))+'</b><small>'+esc(localeText(g.brand)||'')+'</small></div><strong>'+esc(g.price??'')+'</strong><aside>'+(imageOf(g.primaryGearPower)?'<img src="'+esc(imageOf(g.primaryGearPower))+'" alt="">':'')+Array.from({length:slotCount(g)},()=>'<i></i>').join('')+'</aside></article>';
- return '<main class="iphone-gesotown"><header><b>ゲソタウン</b></header><h3>商品一覧</h3>'+daily.map(row).join('')+'<h3>ブランド別商品</h3>'+brands.map(row).join('')+'</main>';
+ const row=g=>{
+  const end=Date.parse(g.saleEndTime||''),remaining=Number.isFinite(end)?Math.max(0,Math.ceil((end-Date.now())/60000)):null;
+  const remainingLabel=remaining===null?'':remaining<60?'残り '+remaining+'分':'残り '+Math.floor(remaining/60)+'時間'+(remaining%60)+'分';
+  const mainPower=imageOf(g.primaryGearPower),brandImage=imageOf(g.brand),common=imageOf(brandAbility(g.brand,['usualGearPower','usualGearPowers','frequentGearPowers','commonGearPowers','favoredGearPowers','favoriteGearPowers']));
+  const slots=Array.from({length:slotCount(g)},()=>'<i>?</i>').join('');
+  return '<article class="iphone-gear-row"><span class="iphone-gear-product">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'</span><div><b>'+esc(gearName(g))+'</b>'+(remainingLabel?'<small>'+esc(remainingLabel)+'</small>':'')+'</div><strong>'+(hasPrice(g.price)?'C '+esc(g.price):'')+'</strong><aside><span class="iphone-gear-main-power">'+(mainPower?'<img src="'+esc(mainPower)+'" alt="">':'')+'<span>'+slots+'</span></span><span class="iphone-gear-brand-power">'+(brandImage?'<img class="brand" src="'+esc(brandImage)+'" alt="">':'')+(common?'<img class="common" src="'+esc(common)+'" alt="">':'')+'</span><b class="iphone-gear-chevron">›</b></aside></article>';
+ };
+ return '<main class="iphone-gesotown"><h3>商品一覧</h3>'+daily.map(row).join('')+'<h3>ブランド早見表</h3>'+brands.map(g=>'<article class="iphone-brand-row">'+(imageOf(g.brand)?'<img src="'+esc(imageOf(g.brand))+'" alt="">':'')+'<b>'+esc(localeText(g.brand)||'')+'</b><span>'+(imageOf(brandAbility(g.brand,['usualGearPower','usualGearPowers','frequentGearPowers','commonGearPowers']))?'<img src="'+esc(imageOf(brandAbility(g.brand,['usualGearPower','usualGearPowers','frequentGearPowers','commonGearPowers'])))+'" alt="">':'')+'</span></article>').join('')+'</main>';
 }
+function hasPrice(value){return value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value));}
+
 function renderIminkGearCatalog(){
  const gear=gearEntries(scheduleState.gear);
  return '<main class="imink-gesotown"><header><small>GEAR / DROP</small><h2>Gesotown</h2><b>'+gear.length+' ITEMS</b></header><div class="imink-gear-feed">'+gear.map(g=>'<article><span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'</span><div><b>'+esc(gearName(g))+'</b><small>'+esc(localeText(g.brand)||'')+'</small><strong>'+esc(g.price??'')+'</strong></div><aside>'+Array.from({length:slotCount(g)},()=>'<i></i>').join('')+'</aside></article>').join('')+'</div></main>';
