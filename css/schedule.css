@@ -1134,3 +1134,78 @@ body.dark #main-content .geso-card-price{color:#f7f7f8}
 @media(max-width:650px){
  #main-content .geso-card-gear-image{height:68px;min-height:68px}
 }
+
+
+/* Gesotown catalogue: match the reference card proportions and alignment without changing theme colors. */
+#main-content .geso-all-page .geso-product-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:18px;
+}
+#main-content .geso-all-page .geso-product-card{
+ border-radius:15px;
+}
+#main-content .geso-card-art{
+ display:flex;
+ height:clamp(210px,23vw,255px);
+ min-height:0;
+ padding:13px 13px 11px;
+}
+#main-content .geso-card-top{
+ min-height:31px;
+}
+#main-content .geso-card-gear-image{
+ flex:1 1 auto;
+ width:100%;
+ height:auto;
+ min-height:0;
+}
+#main-content .geso-card-gear-image>img{
+ width:78%;
+ height:100%;
+ max-width:78%;
+ max-height:100%;
+ padding:0;
+ transform:none;
+ object-fit:contain;
+}
+#main-content .geso-card-abilities{
+ min-height:32px;
+}
+#main-content .geso-card-name{
+ min-height:51px;
+ padding:7px 12px;
+}
+#main-content .geso-card-price{
+ min-height:57px;
+ justify-content:flex-end;
+ padding:0 13px;
+}
+@media(max-width:650px){
+ #main-content .geso-all-page .geso-product-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+ }
+ #main-content .geso-card-art{
+  height:clamp(158px,42vw,190px);
+  min-height:0;
+  padding:9px 8px 8px;
+ }
+ #main-content .geso-card-top{
+  min-height:26px;
+ }
+ #main-content .geso-card-gear-image>img{
+  width:78%;
+  max-width:78%;
+ }
+ #main-content .geso-card-abilities{
+  min-height:28px;
+ }
+ #main-content .geso-card-name{
+  min-height:40px;
+  padding:6px 7px;
+ }
+ #main-content .geso-card-price{
+  min-height:42px;
+  padding:0 9px;
+ }
+}
