@@ -2317,3 +2317,18 @@ body.ui-inkwidget2-iphone .tabbar{width:min(100%,392px);height:calc(49px + env(s
 body.ui-imink .tabbar{width:min(100%,430px);height:calc(64px + env(safe-area-inset-bottom));padding:5px 5px calc(5px + env(safe-area-inset-bottom))}
 body.ui-inkwidget2-iphone .app-shell{max-width:392px}
 body.ui-imink .app-shell{max-width:430px}
+
+
+/* Alternate profiles use the exact same viewport width and bottom tab geometry as current UI. */
+body.ui-inkwidget2-iphone .app-shell,
+body.ui-imink .app-shell{width:100%;max-width:760px;min-width:0;margin-left:auto;margin-right:auto}
+body.ui-inkwidget2-iphone .tabbar,
+body.ui-imink .tabbar{
+ position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;
+ transform:translateX(-50%)!important;width:min(100%,760px)!important;max-width:760px!important;
+ height:calc(68px + env(safe-area-inset-bottom))!important;
+ padding:7px 6px calc(7px + env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;z-index:1000!important;
+}
+body.ui-inkwidget2-iphone #main-content,
+body.ui-imink #main-content{box-sizing:border-box;min-width:0;max-width:100%;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-x:clip}
