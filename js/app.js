@@ -249,7 +249,7 @@ function analysisDimensionVisual(dimension,name,rows){
  return '<span class="iw-analysis-category-image"><span class="material-symbols-rounded">'+fallback+'</span></span>';
 }
 function recordRow(r,k){
- if(k==='salmon')r=resolveStoredDetail('salmon',r);
+ if(k==='battle'||k==='salmon')r=resolveStoredDetail(k,r);
  const result=String(r.result||'');
  const win=/WIN|勝ち|成功|クリア/i.test(result),lose=/LOSE|負け|失敗|敗北/i.test(result),draw=/DRAW|ドロー|引き分け/i.test(result);
  const resultLabel=win?'WIN!':lose?'LOSE...':draw?'DRAW':result||'—';
@@ -343,7 +343,7 @@ function listPage(k){
  const hasMore=fullHistory[k]?rows.length>visibleLimit:(k==='battle'?battleHasMore:salmonHasMore);
  const totalCount=k==='battle'?battleTotalCount:salmonTotalCount;
  const visibleRows=rows.slice(0,visibleLimit);
- if(hasActiveFilter)ensureVisibleDetails(k,visibleRows);
+ ensureVisibleDetails(k,visibleRows);
  let html=dataNotice()+'<div class="list-intro"><div><strong>'+rows.length+'</strong><span>件を読み込み済み'+(dataIsPartial?' / 保存済み '+totalCount+'件':'')+'</span></div><span>'+(k==='battle'?'BATTLE HISTORY':'SALMON RUN HISTORY')+'</span></div>';
  if(rows.length>visibleRows.length)html+='<div class="list-visible-count">'+visibleRows.length+'件を表示中 / 全'+rows.length+'件</div>';
   html+='<div class="iw3-history-options"><div class="iw3-history-option"><span>日付ごとの区切り</span><button type="button" class="iw3-history-toggle '+(grouping?'is-on':'')+'" data-action="'+(k==='battle'?'toggle-battle-group':'toggle-salmon-group')+'" aria-pressed="'+grouping+'">'+(grouping?'ON':'OFF')+'</button></div><div class="iw3-history-option"><span>並び順</span><button type="button" class="iw3-history-toggle" data-action="'+(k==='battle'?'toggle-battle-sort':'toggle-salmon-sort')+'">'+(sortOrder==='newest'?'新しい順':'古い順')+'</button></div></div>';
