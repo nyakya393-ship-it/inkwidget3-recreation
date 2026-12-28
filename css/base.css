@@ -3218,7 +3218,7 @@ body.dark .friend-row-reference .friend-state{background:transparent}
  font-family:"Project Paintball Beta";
  src:url("../assets/fonts/paintball_beta_2.otf") format("opentype");
  font-style:normal;
- font-weight:100 900;
+ font-weight:400;
  font-display:swap;
  unicode-range:U+0020-007E;
 }
@@ -3227,7 +3227,7 @@ body.iw-paintball-font-scope .heading h1,
 body.iw-paintball-font-scope .section-heading h2,
 body.iw-paintball-font-scope .tab-button,
 body .tab-button{
- font-family:"Project Paintball Beta",inherit;
+ font-family:"Project Paintball Beta",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 body.iw-paintball-font-scope .material-symbols-rounded,
 body .material-symbols-rounded{
