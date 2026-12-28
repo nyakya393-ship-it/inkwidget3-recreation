@@ -3220,7 +3220,7 @@ body.dark .friend-row-reference .friend-state{background:transparent}
  font-style:normal;
  font-weight:400;
  font-display:swap;
- unicode-range:U+0020-007E;
+ unicode-range:U+0030-0039,U+0041-005A,U+0061-007A;
 }
 body.iw-paintball-font-scope #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
 body.iw-paintball-font-scope .heading h1,
