@@ -1774,7 +1774,7 @@ body.dark.ui-imink .profile-detail-hero{background:var(--paper);border-color:var
 .imink-feed-eggs small{display:block;font-size:7px;color:#999}
 body.dark.ui-imink .imink-history{background:#17151d;color:#f3eff5}
 body.dark.ui-imink .imink-feed-battle,body.dark.ui-imink .imink-feed-salmon,body.dark.ui-imink .imink-history-tools input{background:#25212d;border-color:#403846;color:#f3eff5}
-body.dark.ui-inkwidget2-iphone .iphone-history{background:#fff;color:#29272a}
+body.dark.ui-inkwidget2-iphone .iphone-history{background:#17151d;color:#f8f4fb}
 body.dark.ui-inkwidget2-android .android-history{background:#25232b;color:#f3f1f4}
 body.dark.ui-inkwidget2-android .android-history-toolbar,body.dark.ui-inkwidget2-android .android-result-row,body.dark.ui-inkwidget2-android .android-salmon-row{background:#302d36;color:#f3f1f4;border-color:#49454f}
 body.dark.ui-inkwidget2-android .android-history-tools input{background:#25232b;color:#fff;border-color:#49454f}
@@ -1962,7 +1962,7 @@ body.dark.ui-inkwidget2-android .android-history-tools input{background:#25232b;
 .imink-stats-breakdown article>div{display:flex;justify-content:space-between;font-size:9px}
 .imink-stats-breakdown article>i{grid-column:1/-1}
 .imink-stats-breakdown article>small{text-align:right;color:#aaa;font-size:8px}
-body.dark.ui-inkwidget2-iphone .iphone-stats{background:#fff;color:#29272a}
+body.dark.ui-inkwidget2-iphone .iphone-stats{background:#17151d;color:#f8f4fb}
 body.dark.ui-inkwidget2-android .android-stats{background:#24212a;color:#f3f1f4}
 body.dark.ui-inkwidget2-android .android-stats-card,body.dark.ui-inkwidget2-android .android-stats-metrics,body.dark.ui-inkwidget2-android .android-stats-calendar,body.dark.ui-inkwidget2-android .android-stats-modes{background:#302d36;color:#f3f1f4}
 body.dark.ui-inkwidget2-android .android-stats-ring>b{background:#302d36;color:#fff}
@@ -2281,7 +2281,7 @@ body.dark.ui-imink .imink-home-stages>header button.active{background:#4b3b4e;co
 .android-stats-dimensions button{height:55px;border:0;border-right:1px solid #ed5578;background:#fff;color:#d85a7a;font-size:15px}
 .android-stats-dimensions button:last-child{border:0}
 .android-stats-dimensions button.active{background:#ed5578;color:#fff}
-body.dark.ui-inkwidget2-iphone .iphone-stats-save,body.dark.ui-inkwidget2-iphone .iphone-stats-summary{background:#fff}
+body.dark.ui-inkwidget2-iphone .iphone-stats-save,body.dark.ui-inkwidget2-iphone .iphone-stats-summary{background:#24212b;color:#f8f4fb;border-color:#3a3542}
 body.dark.ui-inkwidget2-android .android-stats-save,body.dark.ui-inkwidget2-android .android-stats-summary{background:#fff;color:#555}
 @media(max-width:430px){
  .android-stats-save{padding:18px 15px}
