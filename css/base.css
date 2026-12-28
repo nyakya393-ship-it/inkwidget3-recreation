@@ -3359,14 +3359,9 @@ body.iw-splatoon2-font-active .material-symbols-rounded{
  src:url("../assets/fonts/Splatoon2JP-hiragana-katakana.0ae63426.otf") format("opentype");
  font-style:normal;font-weight:100 900;font-display:swap;
 }
-body.iw-fonts-active #main-content :not(.material-symbols-rounded),
-body.iw-fonts-active .heading h1,
-body.iw-fonts-active .section-heading h2,
-body.iw-fonts-active .tab-button,
-body.iw-fonts-active #main-content .analysis-detail-overlay,
-body.iw-fonts-active #main-content .player-detail-overlay :not(.material-symbols-rounded),
-body.iw-fonts-active #sync-progress,
-body.iw-fonts-active #sync-progress :not(.material-symbols-rounded){
+/* Apply kana/kanji and Latin font fallbacks throughout the app UI, not only the main content.
+   Material Symbols are excluded so icon ligatures continue to render correctly. */
+body.iw-fonts-active :not(.material-symbols-rounded):not(.material-symbols-rounded *){
  font-family:var(--iw3-font-family)!important;
 }
 body.iw-fonts-active .material-symbols-rounded{
