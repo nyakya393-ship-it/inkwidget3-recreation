@@ -1146,3 +1146,157 @@ body.dark.ui-imink #main-content .iw3-battle-player.is-self{border-left-color:#f
 body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-result,
 body.dark.ui-inkwidget2-android #main-content .iw3-battle-result{filter:brightness(1.25)}
 body.dark.ui-imink #main-content .iw3-battle-stage-header .iw3-battle-result{color:#fff}
+
+
+/* Salmon Run detail: consistent orange identity with explicit light-theme surfaces. */
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-hero,
+body.ui-inkwidget2-android #main-content .iw3-salmon-hero,
+body.ui-imink #main-content .iw3-salmon-hero{
+ background:var(--paper);color:var(--ink);border-color:var(--line);
+}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-stage .iw3-battle-stage-header,
+body.ui-inkwidget2-android #main-content .iw3-salmon-stage .iw3-battle-stage-header,
+body.ui-imink #main-content .iw3-salmon-stage .iw3-battle-stage-header{
+ background:#ef812d;color:#fff;border:0;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-stage .iw3-battle-result,
+body.ui-inkwidget2-android #main-content .iw3-salmon-stage .iw3-battle-result,
+body.ui-imink #main-content .iw3-salmon-stage .iw3-battle-result{color:#fff}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-summary,
+body.ui-inkwidget2-android #main-content .iw3-salmon-summary,
+body.ui-imink #main-content .iw3-salmon-summary{color:var(--ink)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-rank,
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-total-stats,
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-points,
+body.ui-inkwidget2-android #main-content .iw3-salmon-rank,
+body.ui-inkwidget2-android #main-content .iw3-salmon-total-stats,
+body.ui-inkwidget2-android #main-content .iw3-salmon-points,
+body.ui-imink #main-content .iw3-salmon-rank,
+body.ui-imink #main-content .iw3-salmon-total-stats,
+body.ui-imink #main-content .iw3-salmon-points{
+ background:var(--paper);color:var(--ink);border-color:var(--line);
+}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-summary small,
+body.ui-inkwidget2-android #main-content .iw3-salmon-summary small,
+body.ui-imink #main-content .iw3-salmon-summary small,
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave-meta,
+body.ui-inkwidget2-android #main-content .iw3-salmon-wave-meta,
+body.ui-imink #main-content .iw3-salmon-wave-meta,
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-boss-note,
+body.ui-inkwidget2-android #main-content .iw3-salmon-boss-note,
+body.ui-imink #main-content .iw3-salmon-boss-note{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave,
+body.ui-inkwidget2-android #main-content .iw3-salmon-wave,
+body.ui-imink #main-content .iw3-salmon-wave{
+ background:var(--paper);color:var(--ink);border-color:var(--line);
+}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave-head,
+body.ui-inkwidget2-android #main-content .iw3-salmon-wave-head,
+body.ui-imink #main-content .iw3-salmon-wave-head{
+ background:#f28a32;color:#fff;
+}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave-result,
+body.ui-inkwidget2-android #main-content .iw3-salmon-wave-result,
+body.ui-imink #main-content .iw3-salmon-wave-result{color:#fff}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-player-list,
+body.ui-inkwidget2-android #main-content .iw3-salmon-player-list,
+body.ui-imink #main-content .iw3-salmon-player-list{background:var(--paper);border-color:var(--line)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-player,
+body.ui-inkwidget2-android #main-content .iw3-salmon-player,
+body.ui-imink #main-content .iw3-salmon-player{
+ background:var(--paper);color:var(--ink);border-color:var(--line);
+}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-player-main small,
+body.ui-inkwidget2-android #main-content .iw3-salmon-player-main small,
+body.ui-imink #main-content .iw3-salmon-player-main small{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-player-stats,
+body.ui-inkwidget2-android #main-content .iw3-salmon-player-stats,
+body.ui-imink #main-content .iw3-salmon-player-stats{color:var(--ink)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-boss-section,
+body.ui-inkwidget2-android #main-content .iw3-salmon-boss-section,
+body.ui-imink #main-content .iw3-salmon-boss-section{background:var(--paper);color:var(--ink);border-color:var(--line)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-boss-row,
+body.ui-inkwidget2-android #main-content .iw3-salmon-boss-row,
+body.ui-imink #main-content .iw3-salmon-boss-row{background:var(--paper);color:var(--ink);border-color:var(--line)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-section-heading,
+body.ui-inkwidget2-android #main-content .iw3-salmon-section-heading,
+body.ui-imink #main-content .iw3-salmon-section-heading{color:var(--ink);border-color:#ed8a3d}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-equation,
+body.ui-inkwidget2-android #main-content .iw3-salmon-equation,
+body.ui-imink #main-content .iw3-salmon-equation{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-danger-score,
+body.ui-inkwidget2-android #main-content .iw3-salmon-danger-score,
+body.ui-imink #main-content .iw3-salmon-danger-score{background:#211b18d9}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave.is-clear,
+body.ui-inkwidget2-android #main-content .iw3-salmon-wave.is-clear,
+body.ui-imink #main-content .iw3-salmon-wave.is-clear{border-color:#b8d98b}
+body.ui-inkwidget2-iphone #main-content .iw3-salmon-wave.is-fail,
+body.ui-inkwidget2-android #main-content .iw3-salmon-wave.is-fail,
+body.ui-imink #main-content .iw3-salmon-wave.is-fail{border-color:#d5a2a2}
+
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-hero,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-hero,
+body.dark.ui-imink #main-content .iw3-salmon-hero{
+ background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-summary,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-summary,
+body.dark.ui-imink #main-content .iw3-salmon-summary,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-rank,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-total-stats,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-points,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-rank,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-total-stats,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-points,
+body.dark.ui-imink #main-content .iw3-salmon-rank,
+body.dark.ui-imink #main-content .iw3-salmon-total-stats,
+body.dark.ui-imink #main-content .iw3-salmon-points{
+ background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-summary small,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-summary small,
+body.dark.ui-imink #main-content .iw3-salmon-summary small,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-wave-meta,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-wave-meta,
+body.dark.ui-imink #main-content .iw3-salmon-wave-meta,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-player-main small,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-player-main small,
+body.dark.ui-imink #main-content .iw3-salmon-player-main small,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-boss-note,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-boss-note,
+body.dark.ui-imink #main-content .iw3-salmon-boss-note{color:var(--muted)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-wave,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-wave,
+body.dark.ui-imink #main-content .iw3-salmon-wave,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-player,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-player,
+body.dark.ui-imink #main-content .iw3-salmon-player,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-boss-section,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-boss-section,
+body.dark.ui-imink #main-content .iw3-salmon-boss-section,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-boss-row,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-boss-row,
+body.dark.ui-imink #main-content .iw3-salmon-boss-row{
+ background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-player-stats,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-player-stats,
+body.dark.ui-imink #main-content .iw3-salmon-player-stats{color:var(--ink)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-section-heading,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-section-heading,
+body.dark.ui-imink #main-content .iw3-salmon-section-heading{color:var(--ink)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-equation,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-equation,
+body.dark.ui-imink #main-content .iw3-salmon-equation{color:var(--muted)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-wave.is-clear,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-wave.is-clear,
+body.dark.ui-imink #main-content .iw3-salmon-wave.is-clear{border-color:#668b43!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-wave.is-fail,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-wave.is-fail,
+body.dark.ui-imink #main-content .iw3-salmon-wave.is-fail{border-color:#9d6262!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-stage .iw3-battle-stage-header,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-stage .iw3-battle-stage-header,
+body.dark.ui-imink #main-content .iw3-salmon-stage .iw3-battle-stage-header{background:#bd6425!important;color:#fff!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-salmon-wave-head,
+body.dark.ui-inkwidget2-android #main-content .iw3-salmon-wave-head,
+body.dark.ui-imink #main-content .iw3-salmon-wave-head{background:#a95c25!important;color:#fff!important}
