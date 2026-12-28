@@ -9,7 +9,7 @@ function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255
 function zipFile(entries,method=8,dataDescriptor=false){
  const locals=[],centrals=[];let offset=0;
  for(const entry of entries){
-  const name=encoder.encode(entry.name),body=encoder.encode(JSON.stringify(entry.value)),packed=method===8?deflateRawSync(body):body,crc=crc32(body);
+  const name=encoder.encode(entry.name),body=entry.value instanceof Uint8Array?entry.value:encoder.encode(JSON.stringify(entry.value)),packed=method===8?deflateRawSync(body):body,crc=crc32(body);
   const descriptor=dataDescriptor?new Uint8Array(16):new Uint8Array(0);
   if(dataDescriptor){const dv=new DataView(descriptor.buffer);dv.setUint32(0,0x08074b50,true);dv.setUint32(4,crc,true);dv.setUint32(8,packed.length,true);dv.setUint32(12,body.length,true);}
   const local=new Uint8Array(30+name.length+packed.length+descriptor.length),lv=new DataView(local.buffer);
@@ -126,4 +126,23 @@ test("streamed Horagai imports do not retain thousands of summaries in the parse
  assert.equal(result.jobs.length,0);
  assert.deepEqual(result.battleDetails,{});
  assert.deepEqual(result.coopDetails,{});
+});
+
+test("Horagai import recursively reads JSON files inside nested ZIP archives",async()=>{
+ const inner=zipFile([
+  {name:"deeper/battles/inside-one.json",value:battle},
+  {name:"deeper/coops/inside-two.json",value:coop}
+ ],8,true);
+ const innerBytes=new Uint8Array(await inner.arrayBuffer());
+ const outer=zipFile([
+  {name:"root/battles/outside.json",value:{vsHistoryDetail:{...battle.vsHistoryDetail,id:"battle-outside"}}},
+  {name:"archives/inner-backup.zip",value:innerBytes}
+ ]);
+ Object.defineProperty(outer,"name",{value:"nested-horagai.zip"});
+ const result=await readHoragaiBayBackup(outer);
+ assert.equal(result.recognized,true);
+ assert.equal(result.battles.length,2);
+ assert.equal(result.jobs.length,1);
+ assert.equal(result.sourceFiles,3);
+ assert.equal(result.archives,2);
 });
