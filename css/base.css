@@ -3348,17 +3348,17 @@ body.iw-splatoon2-font-active .material-symbols-rounded{
  font-family:"Splatoon1 JP Kana";
  src:url("../assets/fonts/Splatoon1JP-hiragana-katakana.f22d0d26.otf") format("opentype");
  font-style:normal;font-weight:100 900;font-display:swap;
-}
+ unicode-range:U+3000-30FF,U+4E00-9FFF,U+F900-FAFF;}
 @font-face{
  font-family:"Splatoon1 JP Kanji";
  src:url("../assets/fonts/Splatoon1JP-level1.3f19244c.otf") format("opentype");
  font-style:normal;font-weight:100 900;font-display:swap;
-}
+ unicode-range:U+3000-30FF,U+4E00-9FFF,U+F900-FAFF;}
 @font-face{
  font-family:"Splatoon2 JP Kana";
  src:url("../assets/fonts/Splatoon2JP-hiragana-katakana.0ae63426.otf") format("opentype");
  font-style:normal;font-weight:100 900;font-display:swap;
-}
+ unicode-range:U+3000-30FF,U+4E00-9FFF,U+F900-FAFF;}
 /* Apply kana/kanji and Latin font fallbacks throughout the app UI, not only the main content.
    Material Symbols are excluded so icon ligatures continue to render correctly. */
 html.iw-fonts-active,
