@@ -392,12 +392,6 @@ function renderIphoneSchedule(){
  const pickup=m.gear.filter(g=>g.gesoGroup==='daily').slice(0,3);
  return '<main class="iphone-schedule"><div class="iphone-schedule-title"><b>スケジュール</b></div>'+(rotations?'<section class="iphone-sr-rotations"><h3>SalmonRun</h3>'+rotations+'</section>':'')+(stageCards?'<section class="iphone-current-stages"><header><b>現在のステージ</b>'+(current[0]&&dateRange(current[0])?'<time>'+esc(dateRange(current[0]))+'</time>':'')+'</header><div class="iphone-stage-grid">'+stageCards+'</div></section>':'')+(later?'<section class="iphone-next-rotations"><h3>次のスケジュール</h3>'+later+'</section>':'')+(pickup.length?'<section class="iphone-schedule-geso"><h3>ゲソタウン</h3><div>'+pickup.map(g=>'<span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+(gearName(g)?'<b>'+esc(gearName(g))+'</b>':'')+'</span>').join('')+'</div><button data-tab="gesotown">すべて見る　›</button></section>':'')+'</main>';
 }
-function renderAndroidSchedule(){
- const m=scheduleProfileModel();
- const tiles=m.groups.map(g=>'<section class="android-widget-group"><header><b>'+esc(g.label)+'</b><small>'+g.items.length+' ROTATIONS</small></header><div class="android-widget-tiles">'+g.items.slice(0,2).map(x=>{const stages=g.kind==='salmon'?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<button data-action="open-schedule-list" data-schedule-category="'+esc(x.category)+'"><b>'+esc(x.label||g.label)+'</b><small>'+esc(dateRange(x))+'</small><div>'+stages.slice(0,2).map(profileScheduleStageThumb).join('')+(g.kind==='salmon'?salmonWeaponImages(x):'')+'</div></button>';}).join('')+'</div></section>').join('');
- return '<main class="android-schedule"><div class="android-widget-head"><span>WIDGET</span><b>スケジュール</b></div>'+(scheduleState.loading?'<p>データを読み込んでいます…</p>':'')+tiles+'<button class="android-widget-geso" data-tab="gesotown"><b>ゲソタウン</b><span>販売中の商品を確認　›</span></button></main>';
-}
-
 function renderIminkSchedule(){
  const m=scheduleProfileModel(),current=m.groups.map(g=>({group:g,items:g.items.slice(0,1)})).filter(x=>x.items.length);
  const cards=current.map(({group:g,items})=>items.map(x=>{
@@ -412,10 +406,6 @@ function renderIphoneScheduleList(category){
  const m=scheduleProfileModel(),isSalmon=String(category||'').startsWith('salmon-'),items=(isSalmon?m.salmon:m.battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||''
  return '<main class="iphone-schedule-list"><button data-action="schedule-home-back">‹ スケジュール</button><h2>'+esc(label)+'</h2>'+items.map(x=>{const stages=isSalmon?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<article><b>'+esc(x.label||label)+'</b><time>'+esc(dateRange(x))+'</time><div>'+stages.map(profileScheduleStageThumb).join('')+(isSalmon?salmonWeaponImages(x):'')+'</div></article>';}).join('')+'</main>';
 }
-function renderAndroidScheduleList(category){
- const m=scheduleProfileModel(),isSalmon=String(category||'').startsWith('salmon-'),items=(isSalmon?m.salmon:m.battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||'スケジュール';
- return '<main class="android-schedule-list"><header><button data-action="schedule-home-back">‹ 戻る</button><b>'+esc(label)+'</b></header>'+items.map(x=>{const stages=isSalmon?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<section><div><b>'+esc(x.label||label)+'</b><time>'+esc(dateRange(x))+'</time></div><div>'+stages.map(profileScheduleStageThumb).join('')+(isSalmon?salmonWeaponImages(x):'')+'</div></section>';}).join('')+'</main>';
-}
 function renderIminkScheduleList(category){
  const m=scheduleProfileModel(),isSalmon=String(category||'').startsWith('salmon-'),items=(isSalmon?m.salmon:m.battles).filter(x=>x.category===category),label=[...BATTLE_CATEGORIES,...SALMON_CATEGORIES].find(x=>x[0]===category)?.[1]||''
  return '<main class="imink-schedule-list"><button data-action="schedule-home-back">← SCHEDULE</button><h2>'+esc(label)+'</h2>'+items.map(x=>{const stages=isSalmon?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<article><small>'+esc(dateRange(x))+'</small><b>'+esc(x.label||label)+'</b><div>'+stages.map(profileScheduleStageThumb).join('')+'</div></article>';}).join('')+'</main>';
@@ -425,22 +415,18 @@ function renderIphoneGearCatalog(){
  const row=g=>'<article class="iphone-gear-row"><span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'</span><div><b>'+esc(gearName(g))+'</b><small>'+esc(localeText(g.brand)||'')+'</small></div><strong>'+esc(g.price??'')+'</strong><aside>'+(imageOf(g.primaryGearPower)?'<img src="'+esc(imageOf(g.primaryGearPower))+'" alt="">':'')+Array.from({length:slotCount(g)},()=>'<i></i>').join('')+'</aside></article>';
  return '<main class="iphone-gesotown"><header><b>ゲソタウン</b></header><h3>商品一覧</h3>'+daily.map(row).join('')+'<h3>ブランド別商品</h3>'+brands.map(row).join('')+'</main>';
 }
-function renderAndroidGearCatalog(){
- const gear=gearEntries(scheduleState.gear);
- return '<main class="android-gesotown"><header><button data-action="schedule-home-back">‹ Widget</button><b>ゲソタウン</b></header><div class="android-geso-count">'+gear.length+' ITEMS AVAILABLE</div><div class="android-geso-grid">'+gear.map(g=>'<article><div>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'</div><b>'+esc(gearName(g))+'</b><small>'+esc(localeText(g.brand)||'')+'</small><strong>'+esc(g.price??'')+'</strong></article>').join('')+'</div></main>';
-}
 function renderIminkGearCatalog(){
  const gear=gearEntries(scheduleState.gear);
  return '<main class="imink-gesotown"><header><small>GEAR / DROP</small><h2>Gesotown</h2><b>'+gear.length+' ITEMS</b></header><div class="imink-gear-feed">'+gear.map(g=>'<article><span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'</span><div><b>'+esc(gearName(g))+'</b><small>'+esc(localeText(g.brand)||'')+'</small><strong>'+esc(g.price??'')+'</strong></div><aside>'+Array.from({length:slotCount(g)},()=>'<i></i>').join('')+'</aside></article>').join('')+'</div></main>';
 }
 export function renderProfileSchedulePage(design='inkwidget2-iphone'){
- return design==='inkwidget2-iphone'?renderIphoneSchedule():design==='inkwidget2-android'?renderAndroidSchedule():renderIminkSchedule();
+ return design==='inkwidget2-iphone'?renderIphoneSchedule():renderIminkSchedule();
 }
 export function renderProfileScheduleList(category,design='inkwidget2-iphone'){
- return design==='inkwidget2-iphone'?renderIphoneScheduleList(category):design==='inkwidget2-android'?renderAndroidScheduleList(category):renderIminkScheduleList(category);
+ return design==='inkwidget2-iphone'?renderIphoneScheduleList(category):renderIminkScheduleList(category);
 }
 export function renderProfileGearCatalog(design='inkwidget2-iphone'){
- return design==='inkwidget2-iphone'?renderIphoneGearCatalog():design==='inkwidget2-android'?renderAndroidGearCatalog():renderIminkGearCatalog();
+ return design==='inkwidget2-iphone'?renderIphoneGearCatalog():renderIminkGearCatalog();
 }
 export function renderSchedulePage(){
  const title=document.getElementById('page-title');if(title)title.textContent='スケジュール';
