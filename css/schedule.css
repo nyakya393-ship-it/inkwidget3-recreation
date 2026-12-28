@@ -1376,3 +1376,5 @@ body.dark #main-content .geso-card-price{color:#f7f7f8}
  #main-content .geso-card-help,
  #main-content .geso-card-ability-fallback{width:25px;height:25px;min-width:25px;flex-basis:25px}
 }
+
+#main-content .geso-card-help>img{display:block;width:100%;height:100%;padding:0;object-fit:contain;background:transparent}
