@@ -2637,3 +2637,37 @@ body.dark.ui-imink .imink-feed-stats b{color:#f8f4fb}
 .imink-salmon-detail .imink-salmon-player>aside b{color:#29282d}
 .imink-salmon-avatar{width:25px;height:25px;border-radius:50%;object-fit:cover}
 .imink-salmon-avatar-placeholder{width:25px;height:25px}
+
+
+/* imink battle history: compact reference-style cards */
+.imink-battle-history{min-height:100%;padding:9px 10px 22px;background:#f7f7fa;color:#292633}
+.imink-live-banner{min-height:55px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:2px 0 8px;border-radius:8px;background:#fff;color:#33313a}
+.imink-live-banner>b{font-size:12px;font-weight:950;color:#888}
+.imink-live-banner>strong{font-size:13px;font-weight:950;letter-spacing:.02em}
+.imink-battle-feed{display:grid;gap:6px}
+.imink-battle-card{width:100%;display:block;padding:6px 7px 5px;border:0;border-radius:8px;background:#fff;color:#292633;text-align:left;box-shadow:0 1px 4px #0000000a}
+.imink-battle-card-top{min-height:22px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
+.imink-battle-card-mode{min-width:0;display:flex;align-items:center;gap:5px;color:#ef3b91}
+.imink-battle-card-mode img{width:14px;height:14px;object-fit:contain}
+.imink-battle-card-mode b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:900}
+.imink-battle-card-top>strong{font-size:10px;font-weight:950;color:#999;white-space:nowrap}
+.imink-battle-card-top>strong.win{color:#ef368e}
+.imink-battle-card-top>strong.lose{color:#13bd50}
+.imink-battle-card-stats{display:flex;gap:5px;align-items:center;color:#777;font-size:8px;white-space:nowrap}
+.imink-battle-card-stats i{font-style:normal}
+.imink-battle-card-stats b{color:#393640;font-size:8px}
+.imink-battle-card-bottom{min-height:29px;display:grid;grid-template-columns:minmax(0,1fr) 42px auto;align-items:center;gap:6px}
+.imink-battle-card-bottom>span:first-child{min-width:0;display:flex;align-items:center;gap:5px;color:#999}
+.imink-battle-card-bottom>span:first-child>b{font-size:8px;white-space:nowrap}
+.imink-battle-card-bottom>span:first-child>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
+.imink-battle-card-weapon{width:40px;height:29px;object-fit:contain}
+.imink-battle-card-weapon-empty{width:40px;height:29px}
+.imink-battle-card-count{font-size:9px;color:#888;white-space:nowrap}
+.imink-battle-card-count small{font-size:7px;font-weight:500}
+.imink-battle-card-progress{height:4px;overflow:hidden;border-radius:4px;background:#c9c9ce}
+.imink-battle-card-progress>i{display:block;height:100%;background:#ef368e}
+.imink-battle-card-progress.lose>i{background:#18c65a}
+.imink-battle-card-progress:not(.win):not(.lose)>i{background:#999}
+body.dark.ui-imink .imink-battle-history{background:#17151d;color:#f3eff5}
+body.dark.ui-imink .imink-live-banner,body.dark.ui-imink .imink-battle-card{background:#25212d;color:#f3eff5}
+body.dark.ui-imink .imink-battle-card-stats b,body.dark.ui-imink .imink-battle-card-count{color:#ddd}
