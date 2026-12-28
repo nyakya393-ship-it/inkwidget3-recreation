@@ -3312,3 +3312,27 @@ body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded){
 body.iw-splatoon2-font-active .material-symbols-rounded{
  font-family:"Material Symbols Rounded"!important;
 }
+
+
+/* Splatoon 2 font override: force the Latin-only face on selected UI text.
+   The font's unicode-range keeps Japanese glyphs on the existing Japanese fonts. */
+@font-face{
+ font-family:"Splatoon2 Common Latin";
+ src:url("../assets/fonts/splatoon2-latin.otf") format("opentype");
+ font-style:normal;
+ font-weight:100 900;
+ font-display:swap;
+ unicode-range:U+0020-007E;
+}
+body.iw-splatoon2-font-active .heading h1,
+body.iw-splatoon2-font-active .section-heading h2,
+body.iw-splatoon2-font-active .tab-button,
+body.iw-splatoon2-font-active #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
+body.iw-splatoon2-font-active #main-content .player-detail-overlay :not(.material-symbols-rounded),
+body.iw-splatoon2-font-active #sync-progress,
+body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded){
+ font-family:"Splatoon2 Common Latin",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+}
+body.iw-splatoon2-font-active .material-symbols-rounded{
+ font-family:"Material Symbols Rounded"!important;
+}
