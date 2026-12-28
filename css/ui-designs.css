@@ -248,3 +248,69 @@ body.dark.ui-imink .iw3-salmon-hero{background:#30251f;border-color:#62432e}
  body.ui-inkwidget2-iphone #main-content .gear-tile-image{width:44px;height:44px}
  body.ui-inkwidget2-iphone .iw3-battle-player{gap:4px;padding:4px 5px}
 }
+
+/* Statistics dashboard: a real, data-driven win-rate ring alongside the existing W/D/L totals. */
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-overview-rate,
+body.ui-imink .iw-analysis-overview .iw-overview-rate{
+ display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px;padding:13px 10px;border-top:1px solid #eee7ec;border-bottom:1px solid #eee7ec;
+}
+body.ui-inkwidget2-iphone .iw-rate-summary,
+body.ui-imink .iw-rate-summary{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+body.ui-inkwidget2-iphone .iw-rate-summary>small,
+body.ui-imink .iw-rate-summary>small{font-size:9px;font-weight:800;color:#777}
+body.ui-inkwidget2-iphone .iw-rate-donut,
+body.ui-imink .iw-rate-donut{
+ width:82px;height:82px;display:grid;place-items:center;border-radius:50%;
+ background:conic-gradient(#ed3989 0 var(--rate),#e8e5e8 var(--rate) 100%);
+ position:relative;isolation:isolate;
+}
+body.ui-inkwidget2-iphone .iw-rate-donut:before,
+body.ui-imink .iw-rate-donut:before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--paper);z-index:-1}
+body.ui-inkwidget2-iphone .iw-rate-donut>b,
+body.ui-imink .iw-rate-donut>b{font-size:14px;font-weight:950;color:var(--ink);font-variant-numeric:tabular-nums}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-overview-result,
+body.ui-imink .iw-analysis-overview .iw-overview-result{min-width:0}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-overview-label,
+body.ui-imink .iw-analysis-overview .iw-overview-label{display:flex;justify-content:space-between;gap:5px;font-size:9px;font-weight:850}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-winloss-bar,
+body.ui-imink .iw-analysis-overview .iw-winloss-bar{height:9px;border-radius:2px;overflow:hidden}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-winloss-label,
+body.ui-imink .iw-analysis-overview .iw-winloss-label{display:flex;justify-content:space-between;gap:5px;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-summary-score,
+body.ui-imink .iw-analysis-overview .iw-summary-score{padding:11px 10px;border-bottom:1px solid #eee7ec}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-total-score,
+body.ui-imink .iw-analysis-overview .iw-total-score{padding:10px}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-summary-label,
+body.ui-imink .iw-analysis-overview .iw-summary-label{font-size:9px;font-weight:850;color:#777;margin-bottom:7px}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-average-main,
+body.ui-imink .iw-analysis-overview .iw-average-main{display:flex;justify-content:space-around;gap:7px;flex-wrap:wrap}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-total-row,
+body.ui-imink .iw-analysis-overview .iw-total-row{display:flex;justify-content:space-around;gap:7px;flex-wrap:wrap}
+body.ui-inkwidget2-iphone .iw-analysis-overview .analysis-overview-head,
+body.ui-imink .iw-analysis-overview .analysis-overview-head{padding:10px 10px 5px}
+body.ui-inkwidget2-iphone .iw-analysis-overview .analysis-overview-head strong,
+body.ui-imink .iw-analysis-overview .analysis-overview-head strong{font-size:23px;font-weight:950}
+body.ui-inkwidget2-iphone .iw-analysis-overview .iw-activity-heatmap,
+body.ui-imink .iw-analysis-overview .iw-activity-heatmap{margin:6px 10px 11px}
+body.ui-inkwidget2-iphone .iw-dimension-tabs{gap:5px;overflow-x:auto;flex-wrap:nowrap;padding:3px 1px 8px}
+body.ui-inkwidget2-iphone .iw-dimension-tabs button{flex:0 0 auto;border-radius:3px;padding:6px 9px;font-size:9px}
+body.ui-inkwidget2-iphone .iw-analysis-sort{margin:8px 0;padding:7px 9px;border:1px solid #eee7ec;border-radius:4px}
+body.ui-inkwidget2-iphone .iw-breakdown-card{border-radius:4px;box-shadow:none;border:1px solid #eee7ec}
+body.ui-inkwidget2-iphone .iw-breakdown-heading{padding:8px 9px;border-bottom:1px solid #f0e9ed}
+body.ui-inkwidget2-iphone .iw-breakdown-content{padding:9px}
+body.ui-inkwidget2-iphone .iw-breakdown-win>strong{font-size:17px}
+body.ui-inkwidget2-iphone .iw-analysis-overview{border-radius:4px;box-shadow:none}
+body.ui-inkwidget2-android .iw-rate-summary{display:flex;align-items:center;gap:8px}
+body.ui-inkwidget2-android .iw-rate-donut{width:60px;height:60px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#ed3989 0 var(--rate),#e8e5e8 var(--rate) 100%);position:relative;isolation:isolate}
+body.ui-inkwidget2-android .iw-rate-donut:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--paper);z-index:-1}
+body.ui-inkwidget2-android .iw-rate-donut>b{font-size:11px;font-weight:900;color:var(--ink)}
+body.ui-inkwidget2-android .iw-analysis-overview{border-radius:3px;box-shadow:none}
+body.ui-imink .iw-analysis-overview{border-radius:10px;overflow:hidden}
+body.ui-imink .iw-analysis-overview .iw-overview-rate{grid-template-columns:96px minmax(0,1fr)}
+body.ui-imink .iw-rate-donut{width:76px;height:76px;background:conic-gradient(#d83b91 0 var(--rate),#eee5ef var(--rate) 100%)}
+body.dark.ui-inkwidget2-iphone .iw-analysis-overview .iw-overview-rate,
+body.dark.ui-imink .iw-analysis-overview .iw-overview-rate,
+body.dark.ui-inkwidget2-iphone .iw-analysis-overview .iw-summary-score,
+body.dark.ui-imink .iw-analysis-overview .iw-summary-score{border-color:var(--line)}
+body.dark.ui-inkwidget2-iphone .iw-analysis-overview .iw-summary-label,
+body.dark.ui-imink .iw-analysis-overview .iw-summary-label{color:var(--muted)}
