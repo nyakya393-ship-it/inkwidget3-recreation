@@ -3370,3 +3370,25 @@ html.iw-fonts-active .material-symbols-rounded,
 html.iw-fonts-active .material-symbols-rounded *{
  font-family:"Material Symbols Rounded"!important;
 }
+
+
+/* Final typography authority: the selected font must cover every visible character.
+   Only Material Symbols keep their dedicated icon font. */
+html.iw-fonts-active body,
+html.iw-fonts-active body *,
+html.iw-fonts-active body *::before,
+html.iw-fonts-active body *::after,
+html.iw-fonts-active body *::placeholder,
+html.iw-fonts-active body *::marker,
+html.iw-fonts-active body input,
+html.iw-fonts-active body textarea,
+html.iw-fonts-active body select,
+html.iw-fonts-active body button {
+ font-family:var(--iw3-font-family)!important;
+}
+html.iw-fonts-active body .material-symbols-rounded,
+html.iw-fonts-active body .material-symbols-rounded *,
+html.iw-fonts-active body .material-symbols-rounded::before,
+html.iw-fonts-active body .material-symbols-rounded::after {
+ font-family:"Material Symbols Rounded"!important;
+}
