@@ -1127,6 +1127,8 @@ body.dark #main-content .geso-card-name{background:#36373f;color:#f7f7f8;border-
 body.dark #main-content .geso-card-price{color:#f7f7f8}
 
 
-/* Gesotown list: keep the complete gear artwork inside each product tile. */
-#main-content .geso-product-image{overflow:hidden}
-#main-content .geso-product-image img{width:82%;height:82%;object-fit:contain}
+
+/* Scale the actual Gesotown gear artwork containers so every item stays fully visible. */
+#main-content .geso-card-gear-image{overflow:hidden}
+#main-content .geso-card-gear-image>img{width:82%;height:82%;padding:0;object-fit:contain}
+#main-content .geso-pickup-preview-image img{width:82%;height:82%;padding:0;object-fit:contain}
