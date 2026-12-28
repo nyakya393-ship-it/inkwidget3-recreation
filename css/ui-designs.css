@@ -1,0 +1,135 @@
+/* Alternate visual profiles for v1.2.0. The default profile has no selectors here. */
+body.ui-inkwidget2-iphone{
+ --bg:#f4f4f4;--paper:#fff;--ink:#26232a;--muted:#89858d;--line:#e8e5e9;--soft:#f5eef2;
+ --pink:#f23883;--accent:#f23883;--shadow:0 1px 5px #35202b12;--radius:5px;
+ font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+body.ui-inkwidget2-android{
+ --bg:#f2f2f2;--paper:#fff;--ink:#242424;--muted:#858585;--line:#e4e4e4;--soft:#f7edf2;
+ --pink:#ec347d;--accent:#ec347d;--shadow:0 1px 3px #00000014;--radius:3px;
+ font-family:Roboto,"Arial",sans-serif;
+}
+body.ui-imink{
+ --bg:#f5f3f7;--paper:#fff;--ink:#29232e;--muted:#8c8492;--line:#e9e3ed;--soft:#f6edf5;
+ --pink:#d83b91;--accent:#d83b91;--shadow:0 2px 9px #29152d12;--radius:12px;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+}
+body.ui-inkwidget2-iphone .topbar,
+body.ui-inkwidget2-android .topbar{
+ height:58px;background:#f23883;color:#fff;border:0;box-shadow:0 2px 5px #00000018;
+}
+body.ui-inkwidget2-android .topbar{background:#ec347d;height:56px}
+body.ui-inkwidget2-iphone .heading h1,
+body.ui-inkwidget2-android .heading h1{color:#fff;font-size:16px;font-weight:700}
+body.ui-inkwidget2-iphone .icon-button,
+body.ui-inkwidget2-android .icon-button{color:#fff;border-radius:4px}
+body.ui-inkwidget2-iphone .tabbar,
+body.ui-inkwidget2-android .tabbar{
+ background:#fff;border-top:1px solid #e8e3e7;backdrop-filter:none;
+ box-shadow:0 -2px 7px #0000000b;
+}
+body.ui-inkwidget2-iphone .tab-button.is-active,
+body.ui-inkwidget2-iphone .tab-button.is-active .material-symbols-rounded,
+body.ui-inkwidget2-android .tab-button.is-active,
+body.ui-inkwidget2-android .tab-button.is-active .material-symbols-rounded{color:#f23883}
+body.ui-inkwidget2-iphone .tab-button,
+body.ui-inkwidget2-android .tab-button{font-size:9px;font-weight:600}
+body.ui-inkwidget2-iphone #main-content,
+body.ui-inkwidget2-android #main-content{padding:12px 10px 28px}
+body.ui-inkwidget2-iphone .section-heading,
+body.ui-inkwidget2-android .section-heading{
+ margin:15px 1px 8px;padding:0 0 5px;border-bottom:2px solid #f23883;
+}
+body.ui-inkwidget2-iphone .section-heading h2,
+body.ui-inkwidget2-android .section-heading h2{font-size:13px;color:#3b343a}
+body.ui-inkwidget2-iphone .card,
+body.ui-inkwidget2-android .card{
+ border:1px solid #e9e5e8;border-radius:5px;box-shadow:0 1px 3px #0000000c;padding:11px;margin-bottom:9px;
+}
+body.ui-inkwidget2-iphone .iw3-history-options,
+body.ui-inkwidget2-android .iw3-history-options{border-radius:4px;border-color:#e7dce2}
+body.ui-inkwidget2-iphone .iw3-history-toggle,
+body.ui-inkwidget2-android .iw3-history-toggle,
+body.ui-inkwidget2-iphone .group-toggle,
+body.ui-inkwidget2-android .group-toggle{border-radius:3px}
+body.ui-inkwidget2-iphone .battle-record-list,
+body.ui-inkwidget2-android .battle-record-list{border:1px solid #e9e4e8;border-radius:4px;background:#fff;overflow:hidden}
+body.ui-inkwidget2-iphone .battle-record,
+body.ui-inkwidget2-android .battle-record{border-bottom:1px solid #eee9ed;min-height:62px;padding:7px 8px}
+body.ui-inkwidget2-iphone .record-result-text.win,
+body.ui-inkwidget2-android .record-result-text.win{color:#ec3d83}
+body.ui-inkwidget2-iphone .record-result-text.lose,
+body.ui-inkwidget2-android .record-result-text.lose{color:#4b91c9}
+body.ui-inkwidget2-iphone .record-weapon,
+body.ui-inkwidget2-android .record-weapon{background:#f7f4f6;border-radius:3px}
+body.ui-inkwidget2-iphone .iw3-battle-stage,
+body.ui-inkwidget2-android .iw3-battle-stage{border-radius:4px;min-height:205px}
+body.ui-inkwidget2-iphone .iw3-battle-result,
+body.ui-inkwidget2-android .iw3-battle-result{border-radius:2px}
+body.ui-inkwidget2-iphone .iw3-battle-score-bar,
+body.ui-inkwidget2-android .iw3-battle-score-bar{border-radius:2px}
+body.ui-inkwidget2-iphone .iw3-battle-player,
+body.ui-inkwidget2-android .iw3-battle-player{border-radius:2px}
+body.ui-inkwidget2-iphone .iw-analysis-overview,
+body.ui-inkwidget2-android .iw-analysis-overview{border-top:3px solid #f23883}
+body.ui-inkwidget2-iphone .iw-overview-rate strong,
+body.ui-inkwidget2-android .iw-overview-rate strong{color:#e93480}
+body.ui-inkwidget2-iphone .iw-breakdown-card,
+body.ui-inkwidget2-android .iw-breakdown-card{border:1px solid #eee8ed;border-radius:4px;box-shadow:none}
+body.ui-inkwidget2-iphone .schedule-section,
+body.ui-inkwidget2-android .schedule-section{border-radius:4px}
+body.ui-inkwidget2-iphone .schedule-section-head,
+body.ui-inkwidget2-android .schedule-section-head{background:#f23883;color:#fff}
+body.ui-inkwidget2-iphone .salmon-history-card,
+body.ui-inkwidget2-android .salmon-history-card{border-radius:4px;border:1px solid #e9e4e8}
+body.ui-inkwidget2-iphone .salmon-history-record.is-clear,
+body.ui-inkwidget2-android .salmon-history-record.is-clear{background:#f2f9e9}
+body.ui-inkwidget2-iphone .salmon-history-record.is-failure,
+body.ui-inkwidget2-android .salmon-history-record.is-failure{background:#f4f4f4}
+
+/* The iPhone build is the newer, denser card layout with stronger pink navigation. */
+body.ui-inkwidget2-iphone .list-intro{background:#fff;border-left:4px solid #f23883;padding:10px 12px;margin-bottom:9px}
+body.ui-inkwidget2-iphone .list-intro>span{color:#f23883;font-weight:800}
+body.ui-inkwidget2-iphone .battle-record{grid-template-columns:42px 35px minmax(0,1fr) auto}
+body.ui-inkwidget2-iphone .record-copy>b{font-size:11px}
+body.ui-inkwidget2-iphone .iw3-salmon-hero{background:#fff;padding:8px 0;border:1px solid #eee5eb;border-radius:5px}
+body.ui-inkwidget2-iphone .iw3-salmon-stage-visual{border-radius:4px}
+body.ui-inkwidget2-iphone .iw3-salmon-danger-strip{border-radius:0 0 4px 4px}
+body.ui-inkwidget2-iphone .iw3-salmon-wave{border-radius:4px}
+
+/* Android build follows the older, simpler row-and-panel presentation. */
+body.ui-inkwidget2-android .list-intro{padding:8px 10px;border-bottom:2px solid #ec347d;margin-bottom:8px}
+body.ui-inkwidget2-android .battle-record{min-height:66px;grid-template-columns:40px 34px minmax(0,1fr) auto}
+body.ui-inkwidget2-android .record-result-text{font-size:13px}
+body.ui-inkwidget2-android .iw3-battle-stage{box-shadow:none}
+body.ui-inkwidget2-android .iw3-battle-player{border-bottom:1px solid #eee;border-radius:0}
+body.ui-inkwidget2-android .iw3-battle-player:last-child{border-bottom:0}
+body.ui-inkwidget2-android .iw-analysis-overview{border-radius:3px}
+body.ui-inkwidget2-android .iw-breakdown-card{padding:10px}
+
+/* imink-inspired profile: vivid pink-purple surfaces, with Salmon Run kept orange. */
+body.ui-imink .topbar{background:linear-gradient(105deg,#ed3989,#9b45c7);color:#fff;border:0}
+body.ui-imink .heading h1{color:#fff}
+body.ui-imink .icon-button{color:#fff}
+body.ui-imink .tabbar{background:#fff;border-top:1px solid #e9dce9;backdrop-filter:blur(10px)}
+body.ui-imink .tab-button.is-active,
+body.ui-imink .tab-button.is-active .material-symbols-rounded{color:#d83b91}
+body.ui-imink .section-heading h2{color:#a93687}
+body.ui-imink .card{border:1px solid #eee4ef}
+body.ui-imink .battle-record-list{border:1px solid #eadfea;border-radius:10px;overflow:hidden}
+body.ui-imink .battle-record{border-bottom:1px solid #f0e8f0}
+body.ui-imink .battle-record .record-result-text.win{color:#ed3989}
+body.ui-imink .battle-record .record-result-text.lose{color:#4989cf}
+body.ui-imink .iw3-battle-stage{border-radius:10px}
+body.ui-imink .iw3-battle-result{color:#ed3989}
+body.ui-imink .iw-analysis-overview{border-top:3px solid #d83b91}
+body.ui-imink .iw-breakdown-card{border:1px solid #eee4ef}
+body.ui-imink .salmon-history-record.is-clear{background:#f2f8e9}
+body.ui-imink .salmon-history-record.is-failure{background:#f5f5f5}
+body.ui-imink .iw3-salmon-result.success{color:#a5ce37}
+body.ui-imink .iw3-salmon-result.failed{color:#e45a35}
+@media(max-width:390px){
+ body.ui-inkwidget2-iphone .battle-record,
+ body.ui-inkwidget2-android .battle-record{gap:5px;padding:5px 6px}
+ body.ui-imink #main-content{padding-left:11px;padding-right:11px}
+}
