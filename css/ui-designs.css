@@ -1542,3 +1542,70 @@ body.dark.ui-imink .tabbar{background:#211f25;border-color:#403840}
  .profile-record{grid-template-columns:48px minmax(0,1fr) 31px;gap:6px}
  .profile-record-status{min-width:42px;font-size:9px}
 }
+
+.profile-schedule{padding-bottom:10px}
+.profile-schedule-layout{display:grid;gap:8px}
+.profile-schedule-group{padding:9px;background:var(--paper);border:1px solid var(--line);border-left:3px solid #f23883}
+.profile-schedule-group.is-salmon{border-left-color:#f28a24}
+.profile-schedule-group h3{margin:0 0 7px;font-size:12px;font-weight:900;color:var(--accent)}
+.profile-schedule-group.is-salmon h3{color:#e97825}
+.profile-schedule-item{width:100%;display:block;padding:8px 0;text-align:left;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--line)}
+.profile-schedule-item:first-of-type{border-top:0}
+.profile-schedule-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.profile-schedule-top>b{font-size:11px;font-weight:850}
+.profile-schedule-top>time{font-size:9px;color:var(--muted);white-space:nowrap}
+.profile-schedule-body{display:flex;align-items:center;gap:7px;margin-top:7px;min-width:0}
+.profile-schedule-stage{position:relative;display:block;flex:1;min-width:0;height:60px;background:var(--soft);overflow:hidden}
+.profile-schedule-stage img{width:100%;height:100%;object-fit:cover}
+.profile-schedule-stage b{position:absolute;left:0;right:0;bottom:0;padding:3px 4px;background:#0009;color:#fff;font-size:8px}
+.profile-schedule-rule{font-size:10px;padding:5px 7px;background:var(--soft);border-radius:3px}
+.profile-schedule-body .schedule-weapon-images{display:flex;gap:3px;flex-wrap:wrap}
+.profile-schedule-body .schedule-weapon-images span{width:30px;height:30px;background:var(--soft);border-radius:3px}
+.profile-schedule-body .schedule-weapon-images img{width:100%;height:100%;object-fit:contain}
+.profile-schedule-message{padding:8px;background:var(--soft);font-size:10px;color:var(--muted)}
+.profile-gear-preview{margin-top:13px;padding:10px;background:var(--paper);border:1px solid var(--line)}
+.profile-gear-preview>div:first-child small{font-size:8px;letter-spacing:.12em;color:var(--muted);font-weight:900}
+.profile-gear-preview h3{margin:2px 0 8px;font-size:14px}
+.profile-gear-preview-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.profile-gear-preview>button{width:100%;margin-top:8px;padding:8px;border:0;background:var(--soft);color:var(--accent);font-size:10px;font-weight:850}
+.profile-gear-preview-list>span{min-width:0;font-size:8px;color:var(--muted)}
+.profile-gear-preview-list img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:var(--soft);margin-bottom:3px}
+.profile-gear-preview-list b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-schedule.is-android .profile-schedule-group{border-left:0;border-top:2px solid #ec347d;border-radius:2px}
+.profile-schedule.is-android .profile-schedule-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.profile-schedule.is-android .profile-schedule-body{grid-column:1/-1;margin-top:2px}
+.profile-schedule.is-android .profile-schedule-stage{height:68px}
+.profile-gear-catalog .profile-gear-section{margin-top:14px}
+.profile-gear-section h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--accent);font-size:14px}
+.profile-gear-section h3 small{font-size:9px;color:var(--muted)}
+.profile-gear-row{display:grid;grid-template-columns:55px minmax(0,1fr) 25px 34px auto;align-items:center;gap:7px;min-height:64px;padding:5px 2px;border-bottom:1px solid var(--line);background:var(--paper)}
+.profile-gear-image{width:52px;height:52px;background:var(--soft)}
+.profile-gear-image img{width:100%;height:100%;object-fit:contain}
+.profile-gear-copy{min-width:0}
+.profile-gear-copy b{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-gear-copy small{display:block;margin-top:3px;font-size:8px;color:var(--muted)}
+.profile-gear-primary img{width:23px;height:23px;object-fit:contain}
+.profile-gear-slots{display:flex;gap:2px}
+.profile-gear-slots i{width:7px;height:7px;border:1px solid var(--muted);border-radius:50%}
+.profile-gear-price{font-size:10px;white-space:nowrap;color:var(--accent)}
+body.ui-inkwidget2-iphone .profile-schedule-group{border-radius:3px}
+body.ui-inkwidget2-iphone .profile-gear-row{grid-template-columns:50px minmax(0,1fr) 22px 30px auto;min-height:59px}
+body.ui-inkwidget2-iphone .profile-gear-image{width:47px;height:47px}
+body.ui-inkwidget2-android .profile-gear-row{min-height:67px}
+body.dark.ui-inkwidget2-iphone .profile-schedule-item,
+body.dark.ui-inkwidget2-android .profile-schedule-item{color:var(--ink)}
+body.dark.ui-inkwidget2-iphone .profile-gear-row,
+body.dark.ui-inkwidget2-android .profile-gear-row{background:var(--paper);border-color:var(--line)}
+body.dark.ui-inkwidget2-iphone .profile-gear-image,
+body.dark.ui-inkwidget2-android .profile-gear-image{background:#343139}
+.imink-home-record{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) 16px;align-items:center;gap:8px;padding:9px 7px;text-align:left;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;margin:5px 0}
+.imink-home-record-result{padding:5px 2px;text-align:center;font-size:9px;font-weight:950;background:#eee;color:#777;border-radius:4px}
+.imink-home-record-result.win{background:#fce5f1;color:#df3282}
+.imink-home-record-result.lose{background:#e7f0fb;color:#4989cf}
+.imink-home-record>span:nth-child(2){min-width:0}
+.imink-home-record b{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imink-home-record small{display:block;margin-top:3px;color:var(--muted);font-size:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imink-home-record>.material-symbols-rounded{font-size:16px;color:var(--muted)}
+body.dark.ui-imink .imink-home-record{background:var(--paper);border-color:var(--line);color:var(--ink)}
+body.dark.ui-imink .imink-home-record-result{background:#403b44;color:#ddd}
+@media(max-width:390px){.profile-gear-row{grid-template-columns:45px minmax(0,1fr) 20px 27px auto;gap:5px}.profile-gear-image{width:43px;height:43px}}
