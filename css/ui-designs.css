@@ -1024,3 +1024,125 @@ body.dark.ui-imink .topbar{color:#fff}
 body.dark.ui-inkwidget2-iphone .heading h1,
 body.dark.ui-inkwidget2-android .heading h1,
 body.dark.ui-imink .heading h1{color:#fff}
+
+
+/* Detail-page contrast pass: keep the branded bars, theme every information surface. */
+body.ui-inkwidget2-iphone #main-content .iw3-battle-stage-header,
+body.ui-inkwidget2-android #main-content .iw3-battle-stage-header{
+ background:var(--paper);color:var(--ink);
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-match,
+body.ui-inkwidget2-android #main-content .iw3-battle-match,
+body.ui-imink #main-content .iw3-battle-match{color:var(--ink)}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-mode,
+body.ui-inkwidget2-android #main-content .iw3-battle-mode,
+body.ui-imink #main-content .iw3-battle-mode{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-roster,
+body.ui-inkwidget2-android #main-content .iw3-battle-roster,
+body.ui-imink #main-content .iw3-battle-roster{background:var(--paper);color:var(--ink);border-color:var(--line)}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-team+.iw3-battle-team,
+body.ui-inkwidget2-android #main-content .iw3-battle-team+.iw3-battle-team,
+body.ui-imink #main-content .iw3-battle-team+.iw3-battle-team{border-color:var(--line)}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-extra,
+body.ui-inkwidget2-iphone #main-content .iw3-battle-awards,
+body.ui-inkwidget2-android #main-content .iw3-battle-extra,
+body.ui-inkwidget2-android #main-content .iw3-battle-awards,
+body.ui-imink #main-content .iw3-battle-extra,
+body.ui-imink #main-content .iw3-battle-awards{
+ background:var(--paper);color:var(--ink);border:1px solid var(--line);
+}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-extra small,
+body.ui-inkwidget2-android #main-content .iw3-battle-extra small,
+body.ui-imink #main-content .iw3-battle-extra small,
+body.ui-inkwidget2-iphone #main-content .iw3-battle-awards small,
+body.ui-inkwidget2-android #main-content .iw3-battle-awards small,
+body.ui-imink #main-content .iw3-battle-awards small{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-stats,
+body.ui-inkwidget2-android #main-content .iw3-battle-player-stats,
+body.ui-imink #main-content .iw3-battle-player-stats{color:var(--ink)}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-stats small,
+body.ui-inkwidget2-android #main-content .iw3-battle-player-stats small,
+body.ui-imink #main-content .iw3-battle-player-stats small{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .record-score,
+body.ui-inkwidget2-android #main-content .record-score,
+body.ui-imink #main-content .record-score{color:var(--ink)}
+body.ui-inkwidget2-iphone #main-content .record-trailing,
+body.ui-inkwidget2-android #main-content .record-trailing,
+body.ui-imink #main-content .record-trailing{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .record-weapon,
+body.ui-inkwidget2-android #main-content .record-weapon,
+body.ui-imink #main-content .record-weapon{background:var(--soft)}
+body.ui-inkwidget2-iphone #main-content .iw3-history-options,
+body.ui-inkwidget2-android #main-content .iw3-history-options,
+body.ui-imink #main-content .iw3-history-options{background:var(--paper);color:var(--ink);border-color:var(--line)}
+body.ui-inkwidget2-iphone #main-content .iw3-history-option>span,
+body.ui-inkwidget2-android #main-content .iw3-history-option>span,
+body.ui-imink #main-content .iw3-history-option>span{color:var(--ink)}
+body.ui-inkwidget2-iphone #main-content .list-intro,
+body.ui-inkwidget2-android #main-content .list-intro,
+body.ui-imink #main-content .list-intro{color:var(--ink)}
+body.ui-inkwidget2-iphone #main-content .list-visible-count,
+body.ui-inkwidget2-android #main-content .list-visible-count,
+body.ui-imink #main-content .list-visible-count{color:var(--muted)}
+body.ui-inkwidget2-iphone #main-content .iw3-battle-player-weapon,
+body.ui-inkwidget2-android #main-content .iw3-battle-player-weapon,
+body.ui-imink #main-content .iw3-battle-player-weapon{background:transparent}
+
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-stage-header,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-stage-header,
+body.dark.ui-imink #main-content .iw3-battle-stage-header{
+ background:var(--paper)!important;color:var(--ink)!important;
+}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-match,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-match,
+body.dark.ui-imink #main-content .iw3-battle-match,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-player-stats,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-player-stats,
+body.dark.ui-imink #main-content .iw3-battle-player-stats,
+body.dark.ui-inkwidget2-iphone #main-content .record-score,
+body.dark.ui-inkwidget2-android #main-content .record-score,
+body.dark.ui-imink #main-content .record-score{color:var(--ink)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-mode,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-mode,
+body.dark.ui-imink #main-content .iw3-battle-mode,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-player-stats small,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-player-stats small,
+body.dark.ui-imink #main-content .iw3-battle-player-stats small,
+body.dark.ui-inkwidget2-iphone #main-content .record-trailing,
+body.dark.ui-inkwidget2-android #main-content .record-trailing,
+body.dark.ui-imink #main-content .record-trailing{color:var(--muted)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-roster,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-roster,
+body.dark.ui-imink #main-content .iw3-battle-roster,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-extra,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-awards,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-extra,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-awards,
+body.dark.ui-imink #main-content .iw3-battle-extra,
+body.dark.ui-imink #main-content .iw3-battle-awards,
+body.dark.ui-inkwidget2-iphone #main-content .iw3-history-options,
+body.dark.ui-inkwidget2-android #main-content .iw3-history-options,
+body.dark.ui-imink #main-content .iw3-history-options{
+ background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important;
+}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-team+.iw3-battle-team,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-team+.iw3-battle-team,
+body.dark.ui-imink #main-content .iw3-battle-team+.iw3-battle-team{border-color:var(--line)!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-history-option>span,
+body.dark.ui-inkwidget2-android #main-content .iw3-history-option>span,
+body.dark.ui-imink #main-content .iw3-history-option>span,
+body.dark.ui-inkwidget2-iphone #main-content .list-intro,
+body.dark.ui-inkwidget2-android #main-content .list-intro,
+body.dark.ui-imink #main-content .list-intro{color:var(--ink)!important}
+body.dark.ui-inkwidget2-iphone #main-content .list-visible-count,
+body.dark.ui-inkwidget2-android #main-content .list-visible-count,
+body.dark.ui-imink #main-content .list-visible-count{color:var(--muted)!important}
+body.dark.ui-inkwidget2-iphone #main-content .record-weapon,
+body.dark.ui-inkwidget2-android #main-content .record-weapon,
+body.dark.ui-imink #main-content .record-weapon{background:#38333e!important}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-player.is-self,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-player.is-self,
+body.dark.ui-imink #main-content .iw3-battle-player.is-self{border-left-color:#ff80b5}
+body.dark.ui-inkwidget2-iphone #main-content .iw3-battle-result,
+body.dark.ui-inkwidget2-android #main-content .iw3-battle-result{filter:brightness(1.25)}
+body.dark.ui-imink #main-content .iw3-battle-stage-header .iw3-battle-result{color:#fff}
