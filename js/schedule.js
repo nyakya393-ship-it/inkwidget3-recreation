@@ -376,9 +376,19 @@ function scheduleProfileModel(){
 }
 function profileScheduleStageThumb(stage){return '<span class="profile-schedule-stage">'+(imageOf(stage)?'<img src="'+esc(imageOf(stage))+'" alt="">':'')+'<b>'+esc(stageName(stage)||'ステージ')+'</b></span>';}
 function renderIphoneSchedule(){
- const m=scheduleProfileModel(),groups=m.groups.map(g=>'<section class="iphone-rotation-group"><h3>'+esc(g.label)+'</h3>'+g.items.slice(0,2).map(x=>{const stages=g.kind==='salmon'?(x.coopStage?[x.coopStage]:[]):arr(x.stages);return '<button data-action="open-schedule-list" data-schedule-category="'+esc(x.category)+'"><span class="iphone-rotation-dates">'+esc(dateRange(x))+'</span><span class="iphone-rotation-preview">'+stages.slice(0,2).map(profileScheduleStageThumb).join('')+(g.kind==='salmon'?salmonWeaponImages(x):'')+'</span></button>';}).join('')+'</section>').join('');
- const pickup=m.gear.filter(g=>g.gesoGroup==='daily').slice(0,4);
- return '<main class="iphone-schedule"><div class="iphone-schedule-title"><b>スケジュール</b><span>Schedule</span></div>'+(scheduleState.loading?'<p class="iphone-schedule-state">読み込み中…</p>':'')+(scheduleState.error?'<p class="iphone-schedule-state">データを取得できませんでした</p>':'')+groups+'<section class="iphone-schedule-geso"><h3>ゲソタウン</h3><div>'+pickup.map(g=>'<span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'<b>'+esc(gearName(g))+'</b></span>').join('')+'</div><button data-tab="gesotown">すべて見る　›</button></section></main>';
+ const m=scheduleProfileModel(),now=Date.now();
+ const rotations=m.salmon.slice(0,5).map(x=>{
+  const duration=Math.max(0,Math.round((Date.parse(x.endTime)-Date.parse(x.startTime))/3600000));
+  const stage=x.coopStage,stageImg=imageOf(stage);
+  return '<article class="iphone-sr-rotation"><div><b>'+esc(dateRange(x))+'</b><strong>'+duration+'時間</strong></div><div class="iphone-sr-rotation-body">'+(stageImg?'<span class="iphone-sr-stage"><img src="'+esc(stageImg)+'" alt=""><b>'+esc(stageName(stage))+'</b></span>':'')+salmonWeaponImages(x)+'</div></article>';
+ }).join('');
+ const current=m.battles.filter(x=>Date.parse(x.startTime||'')<=now&&Date.parse(x.endTime||'')>now);
+ const stageMap=new Map();current.forEach(x=>arr(x.stages).forEach(st=>{const key=stageName(st)||String(st?.id||'');if(key&&!stageMap.has(key))stageMap.set(key,{stage:st,category:x.category,rule:x.rule});}));
+ const stages=[...stageMap.values()];
+ const stageCards=stages.map(x=>'<article><span class="iphone-stage-kind">'+esc(x.rule||x.category)+'</span>'+(imageOf(x.stage)?'<img src="'+esc(imageOf(x.stage))+'" alt="">':'')+'<b>'+esc(stageName(x.stage))+'</b></article>').join('');
+ const later=m.groups.filter(g=>g.kind==='battle').map(g=>{const next=g.items.find(x=>Date.parse(x.startTime||'')>now);return next?'<button data-action="open-schedule-list" data-schedule-category="'+esc(g.key)+'"><b>'+esc(g.label)+'</b><time>'+esc(dateRange(next))+'</time></button>':'';}).join('');
+ const pickup=m.gear.filter(g=>g.gesoGroup==='daily').slice(0,3);
+ return '<main class="iphone-schedule"><div class="iphone-schedule-title"><b>スケジュール</b></div><section class="iphone-sr-rotations"><h3>SalmonRun</h3>'+(rotations||'<p>開催予定はありません</p>')+'</section><section class="iphone-current-stages"><header><b>現在のステージ</b><time>'+esc(current[0]?dateRange(current[0]):'')+'</time></header><div class="iphone-stage-grid">'+(stageCards||'<p>現在開催中のステージはありません</p>')+'</div></section><section class="iphone-next-rotations"><h3>次のスケジュール</h3>'+later+'</section><section class="iphone-schedule-geso"><h3>ゲソタウン</h3><div>'+pickup.map(g=>'<span>'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="">':'')+'<b>'+esc(gearName(g))+'</b></span>').join('')+'</div><button data-tab="gesotown">すべて見る　›</button></section></main>';
 }
 function renderAndroidSchedule(){
  const m=scheduleProfileModel();
