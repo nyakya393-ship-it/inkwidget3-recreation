@@ -2871,3 +2871,39 @@ body.dark.ui-imink .imink-home-heat .iw-heat-cell.level-2{background:#b83d7b}
 body.dark.ui-imink .imink-home-heat .iw-heat-cell.level-3{background:#ed3893}
 body.dark.ui-imink .imink-home-heat .iw-heat-cell.level-4{background:#ff83bd}
 body.dark.ui-imink .imink-home-stage-grid article>b{color:#f4eff7}
+
+/* imink Battle history: compact rows based on the reference screenshot */
+.imink-battle-feed{gap:5px}
+.imink-battle-card{position:relative;min-height:66px;padding:5px 7px 6px;border-radius:7px;box-shadow:none}
+.imink-battle-card-top{min-height:15px;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.imink-battle-card-mode{gap:4px}
+.imink-battle-card-mode img{width:13px;height:13px}
+.imink-battle-card-mode b{font-size:8px}
+.imink-battle-card-stats{gap:6px;font-size:7px}
+.imink-battle-card-stats b{font-size:7px}
+.imink-battle-card-result{height:13px;font-size:9px;line-height:13px;font-weight:1000;color:#999}
+.imink-battle-card-result.win{color:#f23883}
+.imink-battle-card-result.lose{color:#12bd50}
+.imink-battle-card-result.draw{color:#888}
+.imink-battle-card-bottom{min-height:25px;grid-template-columns:minmax(0,1fr) 42px auto;gap:5px}
+.imink-battle-card-bottom>span:first-child{gap:4px}
+.imink-battle-card-bottom>span:first-child>b{font-size:7px}
+.imink-battle-card-bottom>span:first-child>small{font-size:7px}
+.imink-battle-card-weapon{width:39px;height:26px}
+.imink-battle-card-weapon-empty{width:39px;height:26px}
+.imink-battle-card-count{font-size:8px}
+.imink-battle-card-count-empty{min-width:40px}
+.imink-battle-card-progress{height:4px;margin-top:2px}
+.imink-salmon-feed{gap:5px}
+.imink-salmon-feed-card{padding:6px 7px;border:0;border-radius:7px;box-shadow:0 1px 3px #0000000a}
+.imink-salmon-feed-head{min-height:15px}
+.imink-salmon-feed-main{grid-template-columns:92px minmax(0,1fr);gap:8px;margin-top:4px}
+.imink-salmon-feed-main>img,.imink-salmon-feed-placeholder{width:92px;height:52px}
+.imink-salmon-feed-copy{gap:2px}
+.imink-salmon-feed-copy>b{font-size:9px}
+.imink-salmon-feed-metrics{gap:6px;margin-top:2px}
+body.dark.ui-imink .imink-battle-card-result{color:#aaa}
+body.dark.ui-imink .imink-battle-card-result.win{color:#ff75b4}
+body.dark.ui-imink .imink-battle-card-result.lose{color:#45df7c}
+body.dark.ui-imink .imink-salmon-feed-card{border:0;background:#25212d}
+@media(max-width:360px){.imink-battle-card{padding-left:6px;padding-right:6px}.imink-battle-card-bottom{grid-template-columns:minmax(0,1fr) 36px auto}.imink-battle-card-weapon,.imink-battle-card-weapon-empty{width:35px}.imink-salmon-feed-main{grid-template-columns:82px minmax(0,1fr)}.imink-salmon-feed-main>img,.imink-salmon-feed-placeholder{width:82px;height:48px}}
