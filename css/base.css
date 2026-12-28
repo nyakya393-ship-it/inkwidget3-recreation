@@ -3298,13 +3298,13 @@ body.dark #main-content .salmon-analysis-overview .iw-total-row>span>small.iw-sa
  unicode-range:U+0020-007E;
 }
 body.iw-splatoon2-font-active .tab-button,
-body.iw-paintball-font-scope.iw-splatoon2-font-active #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
-body.iw-paintball-font-scope.iw-splatoon2-font-active .heading h1,
-body.iw-paintball-font-scope.iw-splatoon2-font-active .section-heading h2,
-body.iw-paintball-font-scope.iw-splatoon2-font-active #main-content .analysis-detail-overlay,
-body.iw-paintball-font-scope.iw-splatoon2-font-active #main-content .schedule-page,
-body.iw-paintball-font-scope.iw-splatoon2-font-active #sync-progress,
-body.iw-paintball-font-scope.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded),
+body.iw-splatoon2-font-active #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
+body.iw-splatoon2-font-active .heading h1,
+body.iw-splatoon2-font-active .section-heading h2,
+body.iw-splatoon2-font-active #main-content .analysis-detail-overlay,
+body.iw-splatoon2-font-active #main-content .schedule-page,
+body.iw-splatoon2-font-active #sync-progress,
+body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded),
 body.iw-splatoon2-font-active #sync-progress,
 body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded){
  font-family:"Splatoon2 Common Latin",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
