@@ -1209,3 +1209,115 @@ body.dark #main-content .geso-card-price{color:#f7f7f8}
   padding:0 9px;
  }
 }
+
+
+/* Gesotown catalog structure follows the reference: centered vertical pickup rows and a three-column regular lineup. Colors continue to come from the existing theme variables. */
+#main-content .geso-all-page .geso-daily-grid{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:14px;
+}
+#main-content .geso-all-page .geso-daily-grid .geso-product-card{
+ display:grid;
+ grid-template-columns:148px minmax(0,1fr) 142px;
+ align-items:center;
+ width:min(100%,540px);
+ min-height:148px;
+ overflow:hidden;
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:var(--paper);
+ color:var(--ink);
+}
+#main-content .geso-all-page .geso-daily-grid .geso-card-art{
+ display:grid;
+ grid-template-rows:25px minmax(0,1fr) 30px;
+ width:148px;
+ height:148px;
+ min-height:0;
+ padding:8px;
+ background:var(--soft);
+}
+#main-content .geso-all-page .geso-daily-grid .geso-card-top{min-height:25px}
+#main-content .geso-all-page .geso-daily-grid .geso-card-gear-image{height:auto;min-height:0}
+#main-content .geso-all-page .geso-daily-grid .geso-card-gear-image>img{
+ width:90%;height:100%;max-width:90%;max-height:100%;transform:none;object-fit:contain
+}
+#main-content .geso-all-page .geso-daily-grid .geso-card-abilities{min-height:30px}
+#main-content .geso-all-page .geso-daily-grid .geso-card-name{
+ min-height:0;
+ margin:0;
+ padding:12px;
+ border:0;
+ background:transparent;
+ color:var(--ink);
+ text-align:left;
+ font-size:clamp(13px,1.5vw,17px);
+}
+#main-content .geso-all-page .geso-daily-grid .geso-card-price{
+ min-height:0;
+ justify-content:flex-end;
+ padding:12px;
+}
+#main-content .geso-all-page .geso-regular-grid{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:14px;
+}
+#main-content .geso-all-page .geso-regular-grid .geso-product-card{
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ overflow:hidden;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:var(--paper);
+ color:var(--ink);
+}
+#main-content .geso-all-page .geso-regular-grid .geso-card-art{
+ display:flex;
+ height:clamp(170px,20vw,230px);
+ min-height:0;
+ padding:12px;
+ background:var(--soft);
+}
+#main-content .geso-all-page .geso-regular-grid .geso-card-gear-image{
+ flex:1 1 auto;
+ height:auto;
+ min-height:0;
+}
+#main-content .geso-all-page .geso-regular-grid .geso-card-gear-image>img{
+ width:82%;height:100%;max-width:82%;max-height:100%;padding:0;transform:none;object-fit:contain
+}
+#main-content .geso-all-page .geso-regular-grid .geso-card-name{
+ min-height:44px;
+ margin:0;
+ padding:8px;
+ border-top:1px solid var(--line);
+ background:var(--soft);
+ color:var(--ink);
+}
+#main-content .geso-all-page .geso-regular-grid .geso-card-price{
+ min-height:44px;
+ justify-content:flex-end;
+ padding:0 12px;
+}
+@media(max-width:650px){
+ #main-content .geso-all-page .geso-daily-grid .geso-product-card{
+  grid-template-columns:104px minmax(0,1fr) 90px;
+  min-height:112px;
+ }
+ #main-content .geso-all-page .geso-daily-grid .geso-card-art{
+  width:104px;height:112px;padding:6px;grid-template-rows:21px minmax(0,1fr) 25px
+ }
+ #main-content .geso-all-page .geso-daily-grid .geso-card-top{min-height:21px}
+ #main-content .geso-all-page .geso-daily-grid .geso-card-abilities{min-height:25px;gap:5px}
+ #main-content .geso-all-page .geso-daily-grid .geso-card-abilities>img,
+ #main-content .geso-all-page .geso-daily-grid .geso-card-help{width:23px;height:23px}
+ #main-content .geso-all-page .geso-daily-grid .geso-card-name{padding:7px;font-size:12px}
+ #main-content .geso-all-page .geso-daily-grid .geso-card-price{gap:4px;padding:6px}
+ #main-content .geso-all-page .geso-daily-grid .geso-card-price>img{width:18px;height:18px}
+ #main-content .geso-all-page .geso-daily-grid .geso-card-price>b{font-size:13px}
+ #main-content .geso-all-page .geso-regular-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #main-content .geso-all-page .geso-regular-grid .geso-card-art{height:clamp(145px,42vw,180px);padding:8px}
+}
