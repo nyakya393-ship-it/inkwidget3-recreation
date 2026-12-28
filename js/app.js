@@ -1444,15 +1444,14 @@ function renderAlternateDetail(kind,r){
 function profileStatsModel(){
  const battle=analysisMode==='battle',rows=battle?(analysisHistory.battle||data.battles||[]):(analysisHistory.salmon||data.jobs||[]);
  const wins=rows.filter(r=>battle?/WIN|勝ち|勝利/i.test(String(r.result||'')):/成功|クリア|clear|success/i.test(String(r.result||''))).length;
- const losses=rows.filter(r=>battle?/LOSE|負け|敗北/i.test(String(r.result||'')):/失敗|failed|failure/i.test(String(r.result||''))).length;
- const draws=battle?rows.filter(r=>/DRAW|ドロー|引き分け/i.test(String(r.result||''))).length:0,total=wins+losses,rate=total?wins/total*100:0;
- const battles=analysisHistory.battle||data.battles||[],jobs=analysisHistory.salmon||data.jobs||[],history=[...battles,...jobs],heat=buildActivityHeatmap(history);
- const ownName=String(data.profile?.name||data.profile?.nickname||'').trim(),ownRows=battles.flatMap(r=>(Array.isArray(r.players)?r.players:[]).filter(p=>(p.isSelf||p.isMe||p.isMyself||(ownName&&String(p.name||p.playerName||'').trim()===ownName))&&(hasActualValue(p.kill??p.kills)||hasActualValue(p.death??p.deaths)))),killRows=ownRows.filter(p=>hasActualValue(p.kill??p.kills)),deathRows=ownRows.filter(p=>hasActualValue(p.death??p.deaths)),kills=killRows.length?killRows.reduce((n,p)=>n+Number(p.kill??p.kills),0):null,deaths=deathRows.length?deathRows.reduce((n,p)=>n+Number(p.death??p.deaths),0):null,kd=deaths!==null?(kills??0)/deaths:kills!==null?kills:null,profileAvatar=(data.profile?.name||data.profile?.nickname||data.profile?.image||data.profile?.imageUrl||data.profile?.icon)?avatar(data.profile?.name||data.profile?.nickname||'',false,data.profile?.image||data.profile?.imageUrl||data.profile?.icon):'';
+ const losses=rows.filter(r=>battle?/LOSE|負け|敗北|DEEMED_LOSE|EXEMPTED_LOSE/i.test(String(r.result||'')):/失敗|failed|failure/i.test(String(r.result||''))).length;
+ const draws=battle?rows.filter(r=>/DRAW|ドロー|引き分け/i.test(String(r.result||''))).length:0,total=wins+losses,rate=total?wins/total*100:null;
+ const history=rows,heat=buildActivityHeatmap(history);
+ const battles=analysisHistory.battle||data.battles||[],ownName=String(data.profile?.name||data.profile?.nickname||'').trim(),ownRows=battles.flatMap(r=>(Array.isArray(r.players)?r.players:[]).filter(p=>(p.isSelf||p.isMe||p.isMyself||(ownName&&String(p.name||p.playerName||'').trim()===ownName))&&(hasActualValue(p.kill??p.kills)||hasActualValue(p.death??p.deaths)))),killRows=ownRows.filter(p=>hasActualValue(p.kill??p.kills)),deathRows=ownRows.filter(p=>hasActualValue(p.death??p.deaths)),kills=killRows.length?killRows.reduce((n,p)=>n+Number(p.kill??p.kills),0):null,deaths=deathRows.length?deathRows.reduce((n,p)=>n+Number(p.death??p.deaths),0):null,kd=deaths!==null?(kills??0)/deaths:kills!==null?kills:null,profileAvatar=(data.profile?.name||data.profile?.nickname||data.profile?.image||data.profile?.imageUrl||data.profile?.icon)?avatar(data.profile?.name||data.profile?.nickname||'',false,data.profile?.image||data.profile?.imageUrl||data.profile?.icon):'';
  const groups=new Map();rows.forEach(r=>{const label=String(battle?(r.battleType||r.mode||'その他'):salmonTypeLabel(r)||'その他');if(!groups.has(label))groups.set(label,[]);groups.get(label).push(r);});
- const breakdown=[...groups.entries()].map(([name,list])=>{const w=list.filter(r=>battle?/WIN|勝ち|勝利/i.test(String(r.result||'')):/成功|クリア|clear|success/i.test(String(r.result||''))).length,l=list.filter(r=>battle?/LOSE|負け|敗北/i.test(String(r.result||'')):/失敗|failed|failure/i.test(String(r.result||''))).length;return{name,count:list.length,rate:w+l?w/(w+l)*100:null};}).sort((a,b)=>b.count-a.count).slice(0,8);
+ const breakdown=[...groups.entries()].map(([name,list])=>{const w=list.filter(r=>battle?/WIN|勝ち|勝利/i.test(String(r.result||'')):/成功|クリア|clear|success/i.test(String(r.result||''))).length,l=list.filter(r=>battle?/LOSE|負け|敗北|DEEMED_LOSE|EXEMPTED_LOSE/i.test(String(r.result||'')):/失敗|failed|failure/i.test(String(r.result||''))).length;return{name,count:list.length,rate:w+l?w/(w+l)*100:null};}).sort((a,b)=>b.count-a.count).slice(0,8);
  return {battle,rows,wins,losses,draws,total,rate,history,heat,breakdown,kills,deaths,kd,profileAvatar,profileName:data.profile?.name||data.profile?.nickname||'',profileTitle:data.profile?.title||data.profile?.rank||''};
 }
-
 function renderIphoneStats(m){
  header('統計');
  const tabs=[['battleType','All'],['period','日付'],['battleType','モード'],['rule','ルール'],['stage','場所'],['weapon','ブキ']];
@@ -1462,8 +1461,12 @@ function renderIphoneStats(m){
 }
 function renderIminkStats(m){
  header('Stats');
- const score=m.rows.length?'<section class="imink-stats-score"><div class="imink-stats-donut" style="--rate:'+m.rate+'%"><b>'+m.rate.toFixed(1)+'%</b></div><div><small>WIN RATE</small><strong>'+m.wins+' <i>W</i></strong><strong>'+m.losses+' <i>L</i></strong><small>'+m.rows.length+' MATCHES</small></div></section><section class="imink-stats-history"><h3>ACTIVITY</h3>'+m.heat+'</section><section class="imink-stats-breakdown"><h3>MODE BREAKDOWN</h3>'+m.breakdown.map(x=>'<article><div><b>'+esc(x.name)+'</b><span>'+x.count+'</span></div><i><em style="width:'+(x.rate||0)+'%"></em></i>'+(x.rate!==null?'<small>'+x.rate.toFixed(1)+'%</small>':'')+'</article>').join('')+'</section>':'<p class="profile-no-data">戦績データがありません</p>';
- return '<main class="imink-stats"><header><small>INKWIDGET ANALYTICS</small><h2>プレイデータ</h2></header><nav><button data-analysis="battle" class="'+(m.battle?'active':'')+'">BATTLE</button><button data-analysis="salmon" class="'+(!m.battle?'active':'')+'">SALMON RUN</button></nav>'+score+'</main>';
+ const isBattle=m.battle,kindLabel=isBattle?'BATTLE':'SALMON RUN',winLabel=isBattle?'W':'CLEAR',loseLabel=isBattle?'L':'FAILED';
+ const score=m.total?'<section class="imink-stats-score"><div class="imink-stats-donut" style="--rate:'+m.rate.toFixed(1)+'%"><b>'+m.rate.toFixed(1)+'%</b></div><div><small>'+(isBattle?'WIN RATE':'CLEAR RATE')+'</small><strong>'+m.wins+' <i>'+winLabel+'</i></strong><strong>'+m.losses+' <i>'+loseLabel+'</i></strong>'+(m.draws?'<strong>'+m.draws+' <i>DRAW</i></strong>':'')+'<small>'+m.rows.length+' '+(isBattle?'MATCHES':'JOBS')+'</small></div></section>':'';
+ const activity=m.rows.length?'<section class="imink-stats-history"><h3>ACTIVITY</h3>'+m.heat+'</section>':'';
+ const breakdown=m.breakdown.length?'<section class="imink-stats-breakdown"><h3>'+(isBattle?'MODE BREAKDOWN':'JOB TYPE BREAKDOWN')+'</h3>'+m.breakdown.map(x=>'<article><div><b>'+esc(x.name)+'</b><span>'+x.count+'</span></div><i><em style="width:'+(x.rate||0)+'%"></em></i>'+(x.rate!==null?'<small>'+x.rate.toFixed(1)+'%</small>':'')+'</article>').join('')+'</section>':'';
+ const empty=m.rows.length?'':'<p class="imink-stats-empty">記録がありません</p>';
+ return '<main class="imink-stats"><header><small>INKWIDGET ANALYTICS</small><h2>プレイデータ</h2></header><nav><button data-analysis="battle" class="'+(isBattle?'active':'')+'">BATTLE</button><button data-analysis="salmon" class="'+(!isBattle?'active':'')+'">SALMON RUN</button></nav>'+(score||empty)+activity+breakdown+'</main>';
 }
 function profileStatsPage(){
  const m=profileStatsModel();
