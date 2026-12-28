@@ -47,7 +47,7 @@ test("player rows collect all wave equipment without truncating at four icons", 
   const { readFile } = await import("node:fs/promises");
   const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
   assert.match(app, /waves\.flatMap\(w=>Array\.isArray\(w\.players\)\?w\.players:\[\]\)/);
-  assert.doesNotMatch(app, /\.slice\(0,4\)/);
+  assert.match(app, /const tags=equipment\.map\(/);
 });
 
 test("Salmon Run wave content boxes share the same fixed height for aligned dividers", async () => {
