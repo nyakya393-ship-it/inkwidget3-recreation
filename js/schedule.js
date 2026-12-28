@@ -396,7 +396,7 @@ function renderIphoneSchedule(){
  const m=scheduleProfileModel(),now=Date.now();
  const rotations=m.salmon.slice(0,5).map(x=>{
   const range=dateRange(x),stage=x.coopStage,stageTitle=stageName(stage),stageImg=imageOf(stage),weapons=salmonWeaponImages(x);
-  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||''),duration=Number.isFinite(a)&&Number.isFinite(b)?Math.max(0,Math.round((b-a)/3600000)):null;
+  const a=Date.parse(x.startTime||''),b=Date.parse(x.endTime||''),duration=Number.isFinite(b)?Math.max(0,Math.ceil((b-now)/3600000)):null;
   if(!range&&!stageTitle&&!stageImg&&!weapons)return '';
   return '<article class="iphone-sr-rotation">'+(range||duration!==null?'<div>'+(range?'<b>'+esc(range)+'</b>':'')+(duration!==null?'<strong>'+duration+'時間</strong>':'')+'</div>':'')+'<div class="iphone-sr-rotation-body">'+(stageImg||stageTitle?'<span class="iphone-sr-stage">'+(stageImg?'<img src="'+esc(stageImg)+'" alt="">':'')+(stageTitle?'<b>'+esc(stageTitle)+'</b>':'')+'</span>':'')+weapons+'</div></article>';
  }).filter(Boolean).join('');
