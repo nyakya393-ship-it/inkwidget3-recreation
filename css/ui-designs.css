@@ -2115,3 +2115,12 @@ body.ui-imink #main-content{padding:0 0 14px;min-height:calc(100dvh - 118px);bac
  body.ui-inkwidget2-android .app-shell{max-width:100%}
  body.ui-imink .app-shell{max-width:100%}
 }
+
+body.profile-detail-open.ui-inkwidget2-iphone .topbar,
+body.profile-detail-open.ui-inkwidget2-android .topbar,
+body.profile-detail-open.ui-imink .topbar{display:none}
+body.ui-inkwidget2-iphone .top-leading{display:none}
+body.ui-inkwidget2-iphone .topbar{grid-template-columns:1fr 38px}
+body.ui-inkwidget2-iphone .top-actions{position:absolute;left:4px;top:4px}
+body.ui-inkwidget2-iphone .top-actions #settings-button{display:grid}
+body.ui-inkwidget2-iphone .top-actions #refresh-button{display:none}
