@@ -400,7 +400,11 @@ function brandAbility(brand,keys){
 export function renderGearCatalog(){
  const title=document.getElementById('page-title');if(title)title.textContent='ゲソタウン';
  const gear=gearEntries(scheduleState.gear),daily=gear.filter(g=>g.gesoGroup==='daily'),regular=gear.filter(g=>g.gesoGroup!=='daily');
- const group=(label,items)=>items.length?'<section class="geso-catalog-section"><div class="geso-catalog-heading"><div><span>'+esc(label==='本日のピックアップ'?'DAILY PICKUP':'LIMITED LINEUP')+'</span><h3>'+esc(label)+'</h3></div><b>'+items.length+' アイテム</b></div><div class="geso-product-grid">'+items.map(gearCard).join('')+'</div></section>':'';
+ const group=(label,items)=>{
+  if(!items.length)return '';
+  const dailyGroup=label==='本日のピックアップ';
+  return '<section class="geso-catalog-section '+(dailyGroup?'geso-daily-section':'geso-regular-section')+'"><div class="geso-catalog-heading"><div><span>'+esc(dailyGroup?'DAILY PICKUP':'LIMITED LINEUP')+'</span><h3>'+esc(label)+'</h3></div><b>'+items.length+' アイテム</b></div><div class="geso-product-grid '+(dailyGroup?'geso-daily-grid':'geso-regular-grid')+'">'+items.map(gearCard).join('')+'</div></section>';
+ };
  return '<div class="schedule-page geso-all-page"><button class="schedule-all-back" data-action="schedule-back"><span class="material-symbols-rounded">arrow_back</span>ゲソタウンに戻る</button><div class="schedule-all-heading"><h2>販売中のギア</h2><span>'+gear.length+'件</span></div><p class="schedule-all-description">現在ゲソタウンで取得できるギアをすべて表示しています。</p><div class="geso-catalog">'+group('本日のピックアップ',daily)+group('通常販売',regular)+'</div>'+(gear.length?'':'<div class="schedule-empty">取得できるギアがありません。</div>')+'</div>';
 }
 export function renderGearDetail(g){
