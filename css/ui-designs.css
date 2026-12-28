@@ -2400,3 +2400,89 @@ body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid{background:#24
 body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid b{color:#fff}
 body.dark.ui-imink .imink-battle-detail .imink-detail-player{background:#24212b;color:#fff;border-color:#393541}
 body.dark.ui-imink .imink-battle-detail .imink-detail-player-name>small{color:#bbb}
+
+
+/* Salmon Run detail layouts follow their own supplied app screenshots. */
+.iphone-salmon-detail{background:#fff;color:#28272b;padding:0 0 82px}
+.iphone-salmon-nav{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#ff941e;color:#fff}
+.iphone-salmon-nav button{border:0;background:none;color:#fff;font-size:13px;font-weight:700}
+.iphone-salmon-nav>b{font-size:14px;font-weight:950}
+.iphone-salmon-hero{margin:0 16px 9px;border-radius:0 0 15px 15px;overflow:hidden;background:#fff;box-shadow:0 4px 15px #0002}
+.iphone-salmon-meta{height:27px;display:flex;align-items:center;padding:0 14px;color:#888;font-size:9px}
+.iphone-salmon-cover{height:105px;position:relative;overflow:hidden;background:#454047}
+.iphone-salmon-cover>img{width:100%;height:100%;display:block;object-fit:cover}
+.iphone-salmon-cover> b{position:absolute;top:4px;left:8px;font-size:23px;font-weight:1000;font-style:italic;text-shadow:0 1px 3px #0008}
+.iphone-salmon-cover> b.clear{color:#ffb400}
+.iphone-salmon-cover> b.fail{color:#eee}
+.iphone-salmon-cover>span{position:absolute;right:8px;bottom:8px;padding:3px 7px;border-radius:3px;background:#252525bb;color:#fff;font-size:9px;font-weight:800}
+.iphone-salmon-danger{height:33px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(90deg,#ff8b00 0 58%,#7778 58%);color:#fff;font-size:11px;font-weight:900}
+.iphone-salmon-danger>b{font-size:14px}
+.iphone-salmon-egg-total{min-height:32px;display:flex;align-items:center;justify-content:space-around;padding:4px;background:#fff;font-size:9px}
+.iphone-salmon-egg-total b{font-size:13px}
+.iphone-salmon-wave-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 15px 10px}
+.iphone-salmon-wave{min-height:126px;padding:0 5px 7px;border-radius:9px;background:#fff;box-shadow:0 3px 14px #0001;text-align:center;overflow:hidden}
+.iphone-salmon-wave>div{height:28px;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid #ffc900}
+.iphone-salmon-wave>div>b{font-size:9px}
+.iphone-salmon-wave>div>strong{font-size:9px;color:#ff9c00}
+.iphone-salmon-wave>strong{display:block;margin:9px 0 7px;color:#242329;font-size:21px;font-weight:1000;white-space:nowrap}
+.iphone-salmon-wave>strong>small{font-size:13px}
+.iphone-salmon-wave>span{display:block;font-size:9px;color:#777}
+.iphone-salmon-roster{display:grid;margin-top:1px;border-top:1px solid #ddd}
+.iphone-salmon-player{min-height:49px;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:7px;padding:4px 10px;border-bottom:1px solid #e8e8e8;background:#fff}
+.iphone-salmon-player.is-self{background:#e3ffe3}
+.iphone-salmon-avatar{width:27px;height:27px;border-radius:50%;object-fit:cover}
+.iphone-salmon-player-main{min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.iphone-salmon-player-main>b{width:100%;font-size:11px;line-height:1.1}
+.iphone-salmon-weapon{width:23px;height:23px;object-fit:contain}
+.iphone-salmon-player-main>small{font-size:8px;color:#777}
+.iphone-salmon-player-stats{display:flex;flex-direction:column;gap:2px;text-align:right;font-size:9px;white-space:nowrap}
+.iphone-salmon-player-stats span{color:#555}
+.iphone-salmon-player-stats b{color:#29272b;font-size:11px}
+
+.imink-salmon-detail{min-height:100%;padding:0 0 84px;background:#fff;color:#29282d}
+.imink-salmon-detail .imink-detail-heading{height:43px;display:grid;grid-template-columns:1fr auto;align-items:center;padding:0 12px;border-bottom:1px solid #eee;background:#fff}
+.imink-salmon-detail .imink-detail-heading button{color:#ff3d80;font-size:12px;text-align:left}
+.imink-salmon-detail .imink-detail-heading>b{font-size:12px;color:#222}
+.imink-salmon-cover{height:151px;position:relative;margin:10px 12px 0;border-radius:9px;overflow:hidden;background:#eee}
+.imink-salmon-cover>img{display:block;width:100%;height:100%;object-fit:cover;opacity:1}
+.imink-salmon-cover-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:7px 9px;background:linear-gradient(#fffE,transparent)}
+.imink-salmon-cover-top>b{font-size:9px;color:#ff5722}
+.imink-salmon-cover-top>small{font-size:9px;color:#333}
+.imink-salmon-cover-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:linear-gradient(transparent,#000a);color:#fff}
+.imink-salmon-cover-bottom>b{font-size:10px}
+.imink-salmon-cover-bottom>strong{font-size:17px;color:#28d56a}
+.imink-salmon-cover-bottom>strong.fail{color:#ff5a5a}
+.imink-salmon-metrics{display:flex;justify-content:flex-end;gap:14px;padding:6px 15px;font-size:9px;color:#777}
+.imink-salmon-metrics b{margin-left:3px;color:#29282d;font-size:11px}
+.imink-salmon-detail .imink-salmon-wave-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 12px 8px}
+.imink-salmon-detail .imink-salmon-wave-grid article{min-height:66px;padding:7px 5px;border-radius:8px;background:#f5f4f7;text-align:center}
+.imink-salmon-detail .imink-salmon-wave-grid small{display:block;color:#888;font-size:8px}
+.imink-salmon-detail .imink-salmon-wave-grid b{display:inline-block;margin-top:6px;color:#28272d;font-size:15px}
+.imink-salmon-detail .imink-salmon-wave-grid i{font-size:10px;color:#777}
+.imink-salmon-detail .imink-salmon-wave-grid span{display:block;font-size:8px;color:#777}
+.imink-salmon-players{display:grid;gap:3px;margin:5px 12px}
+.imink-salmon-player{min-height:39px;display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 7px;border-radius:7px;background:#f6f5f8}
+.imink-salmon-player.is-self{background:#efffdc}
+.imink-salmon-player>img{width:25px;height:25px;border-radius:50%;object-fit:cover}
+.imink-salmon-player>section{min-width:0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.imink-salmon-player>section>b{width:100%;font-size:9px}
+.imink-salmon-player>section>img{width:22px;height:22px;object-fit:contain}
+.imink-salmon-player>aside{font-size:8px;color:#555;white-space:nowrap}
+
+body.dark.ui-inkwidget2-iphone .iphone-salmon-detail{background:#17151d;color:#fff}
+body.dark.ui-inkwidget2-iphone .iphone-salmon-hero,
+body.dark.ui-inkwidget2-iphone .iphone-salmon-player{background:#24212b}
+body.dark.ui-inkwidget2-iphone .iphone-salmon-wave{background:#292633}
+body.dark.ui-inkwidget2-iphone .iphone-salmon-wave>strong,
+body.dark.ui-inkwidget2-iphone .iphone-salmon-player-stats b{color:#fff}
+body.dark.ui-inkwidget2-iphone .iphone-salmon-player.is-self{background:#263b2b}
+body.dark.ui-imink .imink-salmon-detail,
+body.dark.ui-imink .imink-salmon-detail .imink-detail-heading{background:#17151d;color:#fff}
+body.dark.ui-imink .imink-salmon-detail .imink-detail-heading{border-color:#393541}
+body.dark.ui-imink .imink-salmon-detail .imink-detail-heading>b,
+body.dark.ui-imink .imink-salmon-metrics b{color:#fff}
+body.dark.ui-imink .imink-salmon-detail .imink-salmon-wave-grid article,
+body.dark.ui-imink .imink-salmon-player{background:#292633;color:#fff}
+body.dark.ui-imink .imink-salmon-player.is-self{background:#263b2b}
+body.dark.ui-imink .imink-salmon-metrics,
+body.dark.ui-imink .imink-salmon-player>aside{color:#ccc}
