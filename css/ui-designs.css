@@ -2486,3 +2486,96 @@ body.dark.ui-imink .imink-salmon-player{background:#292633;color:#fff}
 body.dark.ui-imink .imink-salmon-player.is-self{background:#263b2b}
 body.dark.ui-imink .imink-salmon-metrics,
 body.dark.ui-imink .imink-salmon-player>aside{color:#ccc}
+
+
+/* History rows: compact, readable layouts based on the supplied references. */
+.iphone-history{padding:0 0 84px;background:#fff;color:#29272c}
+.iphone-history-caption{height:35px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #eee}
+.iphone-history-caption>b{font-size:13px}
+.iphone-history-caption>span{font-size:8px;color:#999}
+.iphone-history-tools{padding:8px 10px;background:#fff}
+.iphone-history-tools input{height:34px;border:1px solid #e6e2e7;border-radius:6px;background:#fafafa;color:#29272c}
+.iphone-history-sort{padding:5px 12px;color:#999;font-size:9px}
+.iphone-history-sort button{color:#f23883}
+.iphone-history-day{padding:8px 12px 4px;color:#777;font-size:11px;font-weight:850;background:#f7f6f8}
+.iphone-result-row{min-height:69px;grid-template-columns:37px minmax(0,1fr) 65px;gap:6px;padding:7px 9px;border-bottom:1px solid #ece9ed}
+.iphone-result-mark{align-self:start;padding-top:4px;font-size:10px}
+.iphone-result-mark.win{color:#f23883}
+.iphone-result-mark.lose{color:#21b65d}
+.iphone-result-copy{display:flex;min-width:0;flex-direction:column;gap:2px}
+.iphone-history-mode{font-size:8px;color:#f23883;line-height:1.2}
+.iphone-result-copy>strong{font-size:10px;line-height:1.2}
+.iphone-result-copy>strong.win{color:#f23883}
+.iphone-result-copy>strong.lose{color:#22b65d}
+.iphone-result-copy>small{margin:0;font-size:8px}
+.iphone-history-progress{height:4px;margin-top:3px;border-radius:5px;background:#c9c9ce;overflow:hidden}
+.iphone-history-progress>i{display:block;height:100%;background:#f23883}
+.iphone-result-weapon{display:flex;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+.iphone-result-weapon img{width:37px;height:34px}
+.iphone-result-weapon>small{font-size:7px;color:#777;white-space:nowrap}
+.iphone-salmon-row{min-height:63px;grid-template-columns:43px minmax(0,1fr) 50px;gap:7px;padding:6px 9px;border-bottom:1px solid #eee}
+.iphone-salmon-mark{align-self:start;padding-top:4px;font-size:9px}
+.iphone-salmon-mark.clear{color:#ff941e}
+.iphone-salmon-mark.fail{color:#888}
+.iphone-salmon-row>span:nth-child(2){min-width:0}
+.iphone-salmon-row strong{font-size:10px;color:#333}
+.iphone-salmon-row small{font-size:8px}
+.iphone-salmon-eggs{font-size:12px;color:#333}
+.iphone-history.salmon .iphone-history-day{background:#fff7ed;color:#a85b11}
+
+.imink-history{padding:0 0 84px;background:#fff;color:#29272d}
+.imink-history-title{min-height:58px;padding:9px 13px;background:#fff;border-bottom:1px solid #eee}
+.imink-history-title small{color:#999;font-size:8px;letter-spacing:.08em}
+.imink-history-title h2{margin:3px 0 0;font-size:15px;color:#29272d}
+.imink-history-title>strong{font-size:16px;color:#aaa}
+.imink-history-tools{display:flex;gap:7px;padding:9px 10px;background:#fff}
+.imink-history-tools input{height:34px;min-width:0;flex:1;border:1px solid #e5e2e8;border-radius:5px;background:#fafafa;color:#29272d;font-size:10px}
+.imink-history-tools button{height:34px;border:0;border-radius:5px;background:#f23883;color:#fff;font-size:9px;font-weight:900}
+.imink-history-controls{padding:5px 12px;color:#999;font-size:8px}
+.imink-history-controls button{color:#f23883;font-size:9px}
+.imink-history-day{padding:7px 12px 4px;background:#f7f6f8;color:#777;font-size:10px;font-weight:850}
+.imink-history-feed{display:grid;gap:5px;padding:5px 7px;background:#f5f4f7}
+.imink-feed-battle,.imink-feed-salmon{display:block;width:100%;min-height:66px;padding:6px 8px;border:0;border-radius:7px;background:#fff;color:#29272d;text-align:left;box-shadow:0 1px 3px #0000000c}
+.imink-feed-topline{height:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.imink-feed-mode{overflow:hidden;color:#f23883;font-size:8px;font-weight:900;white-space:nowrap;text-overflow:ellipsis}
+.imink-feed-topline>b{font-size:10px;font-weight:1000;color:#aaa}
+.imink-feed-topline>b.win{color:#f23883}
+.imink-feed-topline>b.lose{color:#20b65b}
+.imink-feed-main{min-height:34px;display:grid;grid-template-columns:minmax(0,1fr) 48px 82px;align-items:center;gap:5px}
+.imink-feed-data{min-width:0;display:flex;flex-direction:column;gap:2px}
+.imink-feed-data>b{overflow:hidden;font-size:9px;font-weight:850;white-space:nowrap;text-overflow:ellipsis}
+.imink-feed-data>small{overflow:hidden;color:#999;font-size:7px;white-space:nowrap;text-overflow:ellipsis}
+.imink-feed-weapon{display:flex;align-items:center;justify-content:center}
+.imink-feed-weapon img{width:37px;height:31px;object-fit:contain}
+.imink-feed-stats{display:flex;justify-content:flex-end;gap:5px;color:#777;white-space:nowrap}
+.imink-feed-stats>i{font-size:7px;font-style:normal}
+.imink-feed-stats b{font-size:8px;color:#555}
+.imink-feed-progress{height:4px;margin-top:3px;border-radius:5px;background:#c8c8ce;overflow:hidden}
+.imink-feed-progress>i{display:block;height:100%;background:#f23883}
+.imink-feed-salmon .imink-feed-mode{color:#e98920}
+.imink-feed-salmon .imink-feed-main{grid-template-columns:minmax(0,1fr) auto}
+.imink-feed-eggs{color:#b87516;font-size:11px;font-weight:900;white-space:nowrap}
+.imink-feed-eggs small{font-size:7px}
+.imink-history.salmon .imink-history-day{background:#fff4e6;color:#a85b11}
+body.dark.ui-inkwidget2-iphone .iphone-history{background:#17151d;color:#f8f4fb}
+body.dark.ui-inkwidget2-iphone .iphone-history-caption,
+body.dark.ui-inkwidget2-iphone .iphone-history-tools,
+body.dark.ui-inkwidget2-iphone .iphone-result-row,
+body.dark.ui-inkwidget2-iphone .iphone-salmon-row{background:#24212b;color:#f8f4fb;border-color:#3a3542}
+body.dark.ui-inkwidget2-iphone .iphone-history-day{background:#302a37;color:#ddd}
+body.dark.ui-inkwidget2-iphone .iphone-result-copy>small,
+body.dark.ui-inkwidget2-iphone .iphone-salmon-row small{color:#c4bdca}
+body.dark.ui-inkwidget2-iphone .iphone-history-progress{background:#514b59}
+body.dark.ui-inkwidget2-iphone .iphone-salmon-row strong,
+body.dark.ui-inkwidget2-iphone .iphone-salmon-eggs{color:#fff}
+body.dark.ui-imink .imink-history,
+body.dark.ui-imink .imink-history-title,
+body.dark.ui-imink .imink-history-tools{background:#17151d;color:#f8f4fb}
+body.dark.ui-imink .imink-history-title h2{color:#f8f4fb}
+body.dark.ui-imink .imink-history-day{background:#292431;color:#ddd}
+body.dark.ui-imink .imink-history-feed{background:#100e14}
+body.dark.ui-imink .imink-feed-battle,
+body.dark.ui-imink .imink-feed-salmon{background:#25212d;color:#f8f4fb}
+body.dark.ui-imink .imink-feed-data>small,
+body.dark.ui-imink .imink-feed-stats{color:#c4bdca}
+body.dark.ui-imink .imink-feed-stats b{color:#f8f4fb}
