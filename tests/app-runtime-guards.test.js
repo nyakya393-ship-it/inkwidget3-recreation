@@ -15,9 +15,14 @@ test("the app uses the collection helper for multi-element queries", async () =>
   assert.doesNotMatch(app, /(?<!\$)\$\([^;\n]*?\)\.(?:forEach|map|filter|reduce)\s*\(/);
 });
 
-test("Salmon Run history rows map their stored detail payload before rendering", async () => {
+test("battle and Salmon Run history rows map their stored detail payload before rendering", async () => {
   const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
-  assert.match(app, /function recordRow\(r,k\)\{\s*if\(k==='salmon'\)r=resolveStoredDetail\('salmon',r\);/);
+  assert.match(app, /function recordRow\(r,k\)\{\s*if\(k==='battle'\|\|k==='salmon'\)r=resolveStoredDetail\(k,r\);/);
+});
+
+test("visible history rows load stored details even without an active filter", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.match(app, /const visibleRows=rows\.slice\(0,visibleLimit\);\s*ensureVisibleDetails\(k,visibleRows\);/);
 });
 
 test("initial and normal sync only request details for newly fetched records", async () => {
