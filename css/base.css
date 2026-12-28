@@ -3211,3 +3211,28 @@ body.dark .friend-row-reference .friend-state{background:transparent}
   flex-basis:24px!important;width:24px!important;max-width:24px!important;min-width:24px!important;height:24px!important;
  }
 }
+
+
+/* Project Paintball Beta: Latin-only typography for selected InkWidget screens. */
+@font-face{
+ font-family:"Project Paintball Beta";
+ src:url("../assets/fonts/paintball_beta_2.otf") format("opentype");
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+ unicode-range:U+0030-0039,U+0041-005A,U+0061-007A;
+}
+body.iw-paintball-font-scope #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
+body.iw-paintball-font-scope .heading h1,
+body.iw-paintball-font-scope .section-heading h2,
+body.iw-paintball-font-scope .tab-button,
+body .tab-button{
+ font-family:"Project Paintball Beta",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body.iw-paintball-font-scope #main-content .analysis-detail-overlay{
+ font-family:"Project Paintball Beta",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body.iw-paintball-font-scope .material-symbols-rounded,
+body .material-symbols-rounded{
+ font-family:"Material Symbols Rounded"!important;
+}
