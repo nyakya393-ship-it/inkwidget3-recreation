@@ -33,7 +33,7 @@ test("wave player results retain each wave's weapons and special image data", ()
         { waveNumber: 1, myResult: { player: { name: "Player" }, weapons: [{ name: "Weapon 1", image: { url: "https://example.com/w1.png" } }], specialWeapon: { name: "Special 1", image: { url: "https://example.com/s1.png" } } } },
         { waveNumber: 2, myResult: { player: { name: "Player" }, weapons: [{ name: "Weapon 2", image: { url: "https://example.com/w2.png" } }], specialWeapon: { name: "Special 2", image: { url: "https://example.com/s2.png" } } } },
         { waveNumber: 3, myResult: { player: { name: "Player" }, weapons: [{ name: "Weapon 3", image: { url: "https://example.com/w3.png" } }], specialWeapon: { name: "Special 3", image: { url: "https://example.com/s3.png" } } } },
-        { waveNumber: 4, myResult: { player: { name: "Player" }, weapons: [{ name: "Weapon 4", image: { url: "https://example.com/w4.png" } }], specialWeapon: { name: "Special 4", image: { url: "https://example.com/s4.png" } } },
+        { waveNumber: 4, myResult: { player: { name: "Player" }, weapons: [{ name: "Weapon 4", image: { url: "https://example.com/w4.png" } }], specialWeapon: { name: "Special 4", image: { url: "https://example.com/s4.png" } } } },
         { waveNumber: 5, myResult: { player: { name: "Player" }, weapons: [{ name: "Weapon 5", image: { url: "https://example.com/w5.png" } }], specialWeapon: { name: "Special 5", image: { url: "https://example.com/s5.png" } } }
       ]
     }
