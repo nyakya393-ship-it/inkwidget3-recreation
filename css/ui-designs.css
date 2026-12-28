@@ -428,3 +428,36 @@ body.dark.ui-imink #main-content .iw-analysis-top .iw-heat-cell.level-3{backgrou
 body.dark.ui-inkwidget2-iphone #main-content .iw-analysis-top .iw-heat-cell.level-4,
 body.dark.ui-inkwidget2-android #main-content .iw-analysis-top .iw-heat-cell.level-4,
 body.dark.ui-imink #main-content .iw-analysis-top .iw-heat-cell.level-4{background:#f16aa6!important}
+
+
+/* Reference navigation structure: InkWidget2 iPhone has five destinations. */
+body.ui-inkwidget2-iphone .tabbar{grid-template-columns:repeat(5,minmax(0,1fr));height:58px;padding:4px 3px calc(4px + env(safe-area-inset-bottom))}
+body.ui-inkwidget2-iphone .tab-button{gap:2px;font-size:8px;letter-spacing:-.02em;border-radius:0}
+body.ui-inkwidget2-iphone .tab-button .material-symbols-rounded{font-size:21px}
+body.ui-inkwidget2-iphone .tab-button.is-active{background:transparent;color:#f23883}
+body.ui-inkwidget2-iphone .tab-button.is-active .material-symbols-rounded{color:#f23883}
+body.ui-inkwidget2-iphone .top-leading #friends-button{display:none}
+body.ui-inkwidget2-iphone .topbar{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;padding:0 8px}
+body.ui-inkwidget2-iphone .top-actions #refresh-button{display:none}
+body.ui-inkwidget2-iphone .top-actions{justify-content:flex-end}
+body.ui-inkwidget2-iphone .schedule-home .schedule-gear-section{display:none}
+body.ui-inkwidget2-iphone .geso-all-page .schedule-all-back{display:none}
+body.ui-inkwidget2-iphone .geso-all-page .schedule-all-heading{margin-top:5px}
+body.ui-inkwidget2-android .tabbar{grid-template-columns:repeat(4,minmax(0,1fr));height:56px}
+body.ui-inkwidget2-android .tab-button{gap:2px;font-size:9px}
+body.ui-inkwidget2-android .top-leading #friends-button{display:none}
+body.ui-inkwidget2-android .top-actions #refresh-button{display:none}
+body.ui-inkwidget2-android .topbar{grid-template-columns:36px minmax(0,1fr) 36px}
+body.ui-inkwidget2-android .schedule-home .schedule-gear-section{display:none}
+body.ui-imink .tabbar{grid-template-columns:repeat(4,minmax(0,1fr));height:60px}
+body.ui-imink .tab-button{font-size:9px;gap:3px}
+body.ui-imink .tab-button.is-active{color:#e83291;background:#fff0f8}
+body.ui-imink .topbar{background:#19191f;color:#fff;border:0}
+body.ui-imink .heading h1{color:#fff}
+body.ui-imink .top-leading #friends-button{display:none}
+body.ui-imink .top-actions #refresh-button{display:none}
+body.ui-imink .schedule-home .schedule-gear-section{display:none}
+@media(max-width:360px){
+ body.ui-inkwidget2-iphone .tab-button{font-size:7px}
+ body.ui-inkwidget2-iphone .tab-button .material-symbols-rounded{font-size:19px}
+}
