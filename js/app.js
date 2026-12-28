@@ -1400,8 +1400,9 @@ function renderIminkBattleDetail(r){
  const players=alternatePlayers(r),image=alternateStageImage(r),stage=actualText(r.stage||r.stageName),result=String(r.result||''),win=/WIN|勝ち|勝利/i.test(result),lose=/LOSE|負け|敗北/i.test(result),mode=[r.battleType||r.mode,r.rule||r.ruleName].filter(hasActualValue).join(' / '),date=r.date&&Number.isFinite(Date.parse(r.date))?formatBattleDate(r.date):'';
  const rows=players.map(p=>{const w=p.weapon||p.mainWeapon,src=imageURL(w?.image||w?.imageUrl||p.weaponImage),name=p.name||p.playerName,rank=p.rank||p.rankName,paint=p.paint??p.point??p.points,stats=[['K',p.kill??p.kills],['A',p.assist??p.assists],['D',p.death??p.deaths],['SP',p.specials??p.specialCount]].filter(x=>hasActualValue(x[1]));if(!hasActualValue(name)&&!src&&!stats.length)return '';return '<div class="imink-detail-player">'+(hasActualValue(p.paint??p.point??p.points)?'<strong>'+esc(paint)+'</strong>':'')+(hasActualValue(rank)?'<b class="imink-detail-rank">'+esc(rank)+'</b>':'')+'<span class="imink-detail-avatar">'+(src?'<img src="'+esc(src)+'" alt="">':'')+'</span><span class="imink-detail-player-name">'+(hasActualValue(name)?'<b>'+esc(name)+'</b>':'')+(stats.length?'<small>'+stats.map(x=>x[0]+' '+esc(x[1])).join('　')+'</small>':'')+'</span></div>';}).join('');
  const badge=win||lose?'<b class="imink-detail-result '+(win?'win':'lose')+'">'+(win?'WIN!':'LOSE')+'</b>':'',left=r.myPercent??r.myCount,right=r.opponentPercent??r.opponentCount,score=hasActualValue(left)||hasActualValue(right)?'<div class="imink-detail-result-grid">'+(hasActualValue(left)?'<div><small>MY TEAM</small><b>'+esc(left)+'</b></div>':'')+(hasActualValue(right)?'<div><small>OPPONENT</small><b>'+esc(right)+'</b></div>':'')+'</div>':'';
+ header(hasActualValue(r.id)?'ID: '+String(r.id):'バトル');
  const cover=(image||stage||badge||mode||date)?'<section class="imink-detail-cover">'+(date?'<div class="imink-detail-cover-date">'+esc(date)+'</div>':'')+(image?'<img src="'+esc(image)+'" alt="">':'')+'<div class="imink-detail-cover-bottom">'+(mode?'<b>'+esc(mode)+'</b>':'')+badge+(stage?'<small>'+stage+'</small>':'')+'</div></section>':'';
- return '<main class="imink-battle-detail"><div class="imink-detail-heading"><button data-action="back">‹ バトル</button>'+(hasActualValue(r.id)?'<b>ID: '+esc(r.id)+'</b>':'')+'</div>'+cover+score+(rows?'<div class="imink-detail-roster">'+rows+'</div>':'')+'</main>';
+ return '<main class="imink-battle-detail">'+cover+score+(rows?'<div class="imink-detail-roster">'+rows+'</div>':'')+'</main>';
 }
 function renderIphoneSalmonDetail(r){
  const waves=Array.isArray(r.waves)?r.waves.slice(0,5):[],image=alternateStageImage(r),own=salmonOwnPlayer(r),danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel),players=alternatePlayers(r),stage=actualText(r.stageName||r.stage),date=r.date&&Number.isFinite(Date.parse(r.date))?formatBattleDate(r.date):'',result=String(r.result||''),clear=/成功|クリア|clear|success/i.test(result),fail=/失敗|failed|failure/i.test(result);
@@ -1425,6 +1426,7 @@ function renderIphoneSalmonDetail(r){
 function renderIminkSalmonDetail(r){
  const image=alternateStageImage(r),waves=Array.isArray(r.waves)?r.waves.slice(0,5):[],danger=salmonDangerPercent(r.danger??r.dangerRate??r.hazardLevel),stage=actualText(r.stageName||r.stage),date=r.date&&Number.isFinite(Date.parse(r.date))?formatBattleDate(r.date):'',players=alternatePlayers(r),result=String(r.result||''),clear=/成功|クリア|clear|success/i.test(result),fail=/失敗|failed|failure/i.test(result);
  const gold=r.teamGold??r.gold,red=r.teamRed??r.red,hasResult=clear||fail;
+ header(hasActualValue(r.id)?'ID: '+String(r.id):'サーモンラン');
  const bossStats=Array.isArray(r.bossStats)?r.bossStats:[],bosses=bossStats.filter(b=>imageURL(b.image)&&Number(b.teamDefeatCount??b.defeatCount??0)>0).map(b=>'<span title="'+esc(b.name||'')+'"><img src="'+esc(imageURL(b.image))+'" alt="'+esc(b.name||'')+'">'+(hasActualValue(b.teamDefeatCount??b.defeatCount)?'<b>'+esc(b.teamDefeatCount??b.defeatCount)+'</b>':'')+'</span>').join('');
  const cover=(image||stage||date||hasResult||bosses)?'<section class="imink-salmon-summary">'+(date?'<div class="imink-salmon-date">'+esc(date)+'</div>':'')+'<div class="imink-salmon-summary-main">'+(image?'<img class="imink-salmon-stage-image" src="'+esc(image)+'" alt="">':'')+(hasResult?'<div class="imink-salmon-stamp '+(clear?'clear':'fail')+'">'+(clear?'Clear!':'Failed')+'</div>':'')+'</div>'+(stage?'<b class="imink-salmon-stage-name">'+stage+'</b>':'')+(bosses?'<div class="imink-salmon-bosses">'+bosses+'</div>':'')+'</section>':'';
  const metrics=(hasActualValue(gold)||hasActualValue(red)||danger!==null)?'<div class="imink-salmon-metrics">'+(hasActualValue(gold)?'<span><i class="imink-egg-gold"></i><b>'+esc(gold)+'</b></span>':'')+(hasActualValue(red)?'<span><i class="imink-egg-red"></i><b>'+esc(red)+'</b></span>':'')+(danger!==null?'<span class="imink-salmon-danger">キケン度 <b>'+danger.toFixed(0)+'%</b></span>':'')+'</div>':'';
@@ -1438,7 +1440,7 @@ function renderIminkSalmonDetail(r){
   if(!hasActualValue(name)&&!avatarSrc&&!weaponImages&&!spSrc&&!stats.length)return '';
   return '<div class="imink-salmon-player'+(p.isSelf||p.isMe||p.isMyself?' is-self':'')+'">'+(avatarSrc?'<img class="imink-salmon-avatar" src="'+esc(avatarSrc)+'" alt="">':'<span class="imink-salmon-avatar-placeholder"></span>')+'<section>'+(hasActualValue(name)?'<b>'+esc(name)+'</b>':'')+'<div class="imink-salmon-player-icons">'+weaponImages+(spSrc?'<img class="imink-salmon-player-special" src="'+esc(spSrc)+'" alt="">':'')+'</div></section>'+(stats.length?'<aside>'+stats.map(x=>'<span>'+x[0]+' <b>'+esc(x[1])+'</b></span>').join('')+'</aside>':'')+'</div>';
  }).join('');
- return '<main class="imink-salmon-detail"><div class="imink-detail-heading"><button data-action="back">‹ サーモンラン</button>'+(hasActualValue(r.id)?'<b>ID: '+esc(r.id)+'</b>':'')+'</div>'+cover+metrics+(waveHtml?'<div class="imink-salmon-wave-grid">'+waveHtml+'</div>':'')+(people?'<div class="imink-salmon-players">'+people+'</div>':'')+'</main>';
+ return '<main class="imink-salmon-detail">'+cover+metrics+(waveHtml?'<div class="imink-salmon-wave-grid">'+waveHtml+'</div>':'')+(people?'<div class="imink-salmon-players">'+people+'</div>':'')+'</main>';
 }
 function renderAlternateDetail(kind,r){
  if(uiDesign==='inkwidget2-iphone')return kind==='battle'?renderIphoneBattleDetail(r):renderIphoneSalmonDetail(r);
@@ -1530,9 +1532,14 @@ function renderProfileNavigation(){
   ]
  };
  const tabs=profiles[uiDesign]||[['battle','sports_esports','バトル'],['salmon','set_meal','サーモンラン'],['analysis','analytics','分析'],['schedule','calendar_month','スケジュール']];
- const detailOpen=uiDesign==='inkwidget2-iphone'&&!!detail&&['battle','salmon'].includes(detail.kind);
+ const detailOpen=(uiDesign==='inkwidget2-iphone'||uiDesign==='imink')&&!!detail&&['battle','salmon'].includes(detail.kind);
  const leading=document.querySelector('.top-leading');
  let detailBack=document.querySelector('#iphone-detail-back');
+ let iminkBack=document.querySelector('#imink-detail-back');
+ if(uiDesign==='imink'&&detailOpen){
+  if(!iminkBack){iminkBack=document.createElement('button');iminkBack.id='imink-detail-back';iminkBack.className='icon-button';iminkBack.dataset.action='back';iminkBack.innerHTML='<span class="material-symbols-rounded">arrow_back</span><span class="imink-detail-back-label"></span>';leading?.append(iminkBack);}
+  iminkBack.querySelector('.imink-detail-back-label').textContent=detail.kind==='salmon'?'サーモンラン':'バトル';
+ }else iminkBack?.remove();
  if(detailOpen){
   if(!detailBack){detailBack=document.createElement('button');detailBack.id='iphone-detail-back';detailBack.className='icon-button';detailBack.dataset.action='back';detailBack.innerHTML='<span class="material-symbols-rounded">arrow_back</span><span class="iphone-detail-back-label"></span>';leading?.append(detailBack);}
   detailBack.querySelector('.iphone-detail-back-label').textContent=detail.kind==='salmon'?'サーモンラン':'';
