@@ -34,9 +34,9 @@ async function directory(file){
  }
  return entries;
 }
-async function readEntry(file,entry){
+async function readEntryBytes(file,entry){
  const headBytes=await file.slice(entry.localOffset,entry.localOffset+30).arrayBuffer(),head=new DataView(headBytes);
- if(head.byteLength!==30||head.getUint32(0,true)!==0x04034b50)throw Error("ZIP内のJSONヘッダーが壊れています");
+ if(head.byteLength!==30||head.getUint32(0,true)!==0x04034b50)throw Error("ZIP内のファイルヘッダーが壊れています");
  if(head.getUint16(6,true)!==entry.flags||head.getUint16(8,true)!==entry.method)throw Error("ZIPヘッダーが一致しません");
  const nameLength=head.getUint16(26,true),extraLength=head.getUint16(28,true),nameBytes=new Uint8Array(await file.slice(entry.localOffset+30,entry.localOffset+30+nameLength).arrayBuffer());
  if(decoder.decode(nameBytes)!==entry.name)throw Error("ZIPヘッダーが一致しません");
@@ -51,45 +51,70 @@ async function readEntry(file,entry){
   try{
    while(true){
     const part=await reader.read();if(part.done)break;
-    if(offset+part.value.length>bytes.length){await reader.cancel();throw Error("ZIP内のJSON検証に失敗しました");}
+    if(offset+part.value.length>bytes.length){await reader.cancel();throw Error("ZIP内のファイル検証に失敗しました");}
     bytes.set(part.value,offset);offset+=part.value.length;
    }
-  }catch{throw Error("ZIP内のJSON検証に失敗しました");}
-  if(offset!==bytes.length)throw Error("ZIP内のJSON検証に失敗しました");
+  }catch{throw Error("ZIP内のファイル検証に失敗しました");}
+  if(offset!==bytes.length)throw Error("ZIP内のファイル検証に失敗しました");
  }
- if(bytes.length!==entry.uncompressedSize||crc32(bytes)!==entry.crc)throw Error("ZIP内のJSON検証に失敗しました");
- return JSON.parse(decoder.decode(bytes));
+ if(bytes.length!==entry.uncompressedSize||crc32(bytes)!==entry.crc)throw Error("ZIP内のファイル検証に失敗しました");
+ return bytes;
 }
+async function readEntry(file,entry){return JSON.parse(decoder.decode(await readEntryBytes(file,entry)));}
 export async function readHoragaiBayBackup(file,onProgress=()=>{},onRecord=null){
  if(!file||!file.name?.toLowerCase().endsWith(".zip"))return null;
- const entries=await directory(file);
- const manifest=entries.find(entry=>entry.name.toLowerCase()==="manifest.json");
- if(manifest){
-  const metadata=await readEntry(file,manifest);
-  if(metadata?.format==="InkWidget3Accounts")return{recognized:false};
+ const battles=new Map(),coops=new Map(),battleRows=[],jobRows=[],seenBattles=new Set(),seenCoops=new Set();
+ let processed=0,recognized=0,skipped=0,sourceFiles=0,archiveCount=0,totalUncompressed=0;
+ const MAX_NESTED_ARCHIVES=100,MAX_NESTING_DEPTH=8;
+ async function scanArchive(archive,depth=0){
+  if(depth>MAX_NESTING_DEPTH)throw Error("ZIPの入れ子が深すぎます（最大8階層）");
+  if(++archiveCount>MAX_NESTED_ARCHIVES)throw Error("ZIPファイルの数が上限を超えています");
+  const entries=await directory(archive);
+  const manifest=entries.find(entry=>entry.name.toLowerCase()==="manifest.json");
+  if(manifest){
+   const metadata=await readEntry(archive,manifest);
+   if(metadata?.format==="InkWidget3Accounts")return;
+  }
+  for(const entry of entries){
+   const lower=entry.name.toLowerCase();
+   if(lower.endsWith(".zip")){
+    const nestedBytes=await readEntryBytes(archive,entry);
+    const nested=new File([nestedBytes],entry.name.split("/").pop()||"nested.zip",{type:"application/zip"});
+    await scanArchive(nested,depth+1);
+    continue;
+   }
+   if(!lower.endsWith(".json"))continue;
+   totalUncompressed+=entry.uncompressedSize;
+   if(totalUncompressed>MAX_TOTAL_UNCOMPRESSED)throw Error("ZIP全体の展開サイズが上限を超えています");
+   const payload=await readEntry(archive,entry);
+   if(payload?.vsHistoryDetail&&typeof payload.vsHistoryDetail==="object"){
+    const mapped=mapHoragaiBattleDetail(payload);
+    if(mapped?.id){
+     recognized++;const id=String(mapped.id);
+     if(onRecord){if(!seenBattles.has(id)){seenBattles.add(id);const{detailPayload,...summary}=mapped;await onRecord({kind:"battle",id,summary,detail:detailPayload});}}
+     else if(!battles.has(id)){const{detailPayload,...summary}=mapped;battles.set(id,{summary,raw:detailPayload});}
+    }else skipped++;
+   }else if(payload?.coopHistoryDetail&&typeof payload.coopHistoryDetail==="object"){
+    const mapped=mapHoragaiCoopDetail(payload);
+    if(mapped?.id){
+     recognized++;const id=String(mapped.id);
+     if(onRecord){if(!seenCoops.has(id)){seenCoops.add(id);const{detailPayload,...summary}=mapped;await onRecord({kind:"salmon",id,summary,detail:detailPayload});}}
+     else if(!coops.has(id)){const{detailPayload,...summary}=mapped;coops.set(id,{summary,raw:detailPayload});}
+    }else skipped++;
+   }else skipped++;
+   processed++;sourceFiles++;
+   if(processed%10===0)onProgress({done:processed,total:Math.max(processed,entries.length),stage:"ZIP内のファイルを検査・変換しています"});
+  }
  }
- const battles=new Map(),coops=new Map(),battleRows=[],jobRows=[],seenBattles=new Set(),seenCoops=new Set();let processed=0,recognized=0,skipped=0;
- for(const entry of entries){
-  const payload=await readEntry(file,entry);
-  if(payload?.vsHistoryDetail&&typeof payload.vsHistoryDetail==="object"){
-   const mapped=mapHoragaiBattleDetail(payload);
-   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenBattles.has(id)){seenBattles.add(id);const {detailPayload,...summary}=mapped;await onRecord({kind:"battle",id,summary,detail:detailPayload});}}else if(!battles.has(id)){const {detailPayload,...summary}=mapped;battles.set(id,{summary,raw:detailPayload});}}
-   else skipped++;
-  }else if(payload?.coopHistoryDetail&&typeof payload.coopHistoryDetail==="object"){
-   const mapped=mapHoragaiCoopDetail(payload);
-   if(mapped?.id){recognized++;const id=String(mapped.id);if(onRecord){if(!seenCoops.has(id)){seenCoops.add(id);const {detailPayload,...summary}=mapped;await onRecord({kind:"salmon",id,summary,detail:detailPayload});}}else if(!coops.has(id)){const {detailPayload,...summary}=mapped;coops.set(id,{summary,raw:detailPayload});}}
-   else skipped++;
-  }else skipped++;
-  processed++;
-  if(processed===entries.length||processed%10===0)onProgress({done:processed,total:entries.length,stage:"JSONを検査・変換しています"});
- }
+ await scanArchive(file);
  if(!recognized)return{recognized:false};
  const battleDetails={},coopDetails={};
  if(!onRecord){
-  for(const [id,value] of battles){battleRows.push(value.summary);battleDetails[id]=value.raw;}
-  for(const [id,value] of coops){jobRows.push(value.summary);coopDetails[id]=value.raw;}
+  for(const[id,value]of battles){battleRows.push(value.summary);battleDetails[id]=value.raw;}
+  for(const[id,value]of coops){jobRows.push(value.summary);coopDetails[id]=value.raw;}
  }
  const byDate=(a,b)=>String(b.date||"").localeCompare(String(a.date||""));
  battleRows.sort(byDate);jobRows.sort(byDate);
- return{recognized:true,battles: battleRows,jobs:jobRows,battleDetails,coopDetails,sourceFiles:entries.length,skipped,staged:!!onRecord};
+ onProgress({done:processed,total:processed,stage:"ZIP内のデータを読み込みました"});
+ return{recognized:true,battles:battleRows,jobs:jobRows,battleDetails,coopDetails,sourceFiles,skipped,staged:!!onRecord,archives:archiveCount};
 }
