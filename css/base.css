@@ -3229,7 +3229,9 @@ body.iw-paintball-font-scope .tab-button,
 body .tab-button{
  font-family:"Project Paintball Beta",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-body.iw-paintball-font-scope #main-content .analysis-detail-overlay,
+body.iw-paintball-font-scope #main-content .analysis-detail-overlay{
+ font-family:"Project Paintball Beta",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
 body.iw-paintball-font-scope .material-symbols-rounded,
 body .material-symbols-rounded{
  font-family:"Material Symbols Rounded"!important;
