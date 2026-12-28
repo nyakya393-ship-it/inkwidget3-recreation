@@ -3270,3 +3270,17 @@ body.iw-paintball-font-scope #main-content .schedule-page .material-symbols-roun
 #sync-progress .material-symbols-rounded{
  font-family:"Material Symbols Rounded"!important;
 }
+
+
+/* Fit long player names inside the nameplate without clipping. */
+.player-detail-profile .player-nameplate-name{
+ font-size:calc(clamp(36px,5vw,58px) * var(--iw3-player-name-scale,1))!important;
+ max-width:calc(100% - 40px)!important;
+}
+
+/* Salmon Run total-score assist golden-egg label should use the main text color. */
+#main-content .iw-analysis-overview .iw-total-row.is-salmon-total>span>small{
+ color:var(--ink)!important;
+ font-size:10px!important;
+ font-weight:800!important;
+}
