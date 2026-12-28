@@ -2332,3 +2332,71 @@ body.ui-imink .tabbar{
 }
 body.ui-inkwidget2-iphone #main-content,
 body.ui-imink #main-content{box-sizing:border-box;min-width:0;max-width:100%;padding-bottom:calc(78px + env(safe-area-inset-bottom));overflow-x:clip}
+
+
+/* Reference-accurate battle detail layouts: keep each product's composition independent. */
+.iphone-battle-detail{background:#fff;color:#303036;padding:0 0 82px}
+.iphone-battle-detail .iphone-detail-nav{height:40px;background:#ff3e79;padding:0 10px;justify-content:flex-start}
+.iphone-battle-detail .iphone-detail-nav>b{font-size:14px;font-weight:800}
+.iphone-battle-detail .iphone-detail-meta{text-align:center;padding:8px 8px 4px;color:#777;font-size:11px;line-height:1.25}
+.iphone-battle-detail .iphone-detail-result{margin:0 18px 23px;padding:0;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 5px 19px #0002}
+.iphone-battle-detail .iphone-detail-stage{height:170px;background:#34383d}
+.iphone-battle-detail .iphone-detail-stage>img{display:block;width:100%;height:100%;object-fit:cover}
+.iphone-battle-detail .iphone-detail-stage-head{position:absolute;z-index:1;top:0;left:0;right:0;min-height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#24282dcc;color:#fff}
+.iphone-battle-detail .iphone-detail-stage-head>b{font-size:17px;font-weight:1000}
+.iphone-battle-detail .iphone-detail-stage-head>b.win{color:#ff3f80}
+.iphone-battle-detail .iphone-detail-stage-head>b.lose{color:#ddd}
+.iphone-battle-detail .iphone-detail-stage-head>span{font-size:10px;font-weight:900;text-align:right}
+.iphone-battle-detail .iphone-detail-stage>b{bottom:0;padding:8px 12px;background:#ff3e79ed;font-size:14px}
+.iphone-battle-detail .iphone-detail-result-ribbon{min-height:32px;display:flex;align-items:center;padding:5px 12px;background:#ff3e79;color:#fff;font-size:13px;font-weight:950}
+.iphone-battle-detail .iphone-detail-power{padding:6px 28px 9px}
+.iphone-battle-detail .iphone-detail-power>div{padding:3px 0;font-size:10px;line-height:1.35}
+.iphone-battle-detail .iphone-detail-power>div>b{font-size:11px;font-weight:900}
+.iphone-battle-detail .iphone-detail-roster{background:#fff}
+.iphone-battle-detail .iphone-detail-player{height:45px;grid-template-columns:16px 31px minmax(0,1fr) auto;gap:5px;padding:0 9px;border-top:1px solid #e8e8e8}
+.iphone-battle-detail .iphone-detail-x{font-size:13px;font-weight:950}
+.iphone-battle-detail .iphone-detail-weapon img{width:29px;height:29px;object-fit:contain}
+.iphone-battle-detail .iphone-detail-name>b{font-size:10px;line-height:1.15}
+.iphone-battle-detail .iphone-detail-name>small{font-size:8px}
+.iphone-battle-detail .iphone-detail-stats{font-size:8px;color:#45454a}
+.iphone-battle-detail .iphone-detail-stats i{font-style:normal;color:#888;font-weight:700}
+
+.imink-battle-detail{min-height:100%;padding:0 0 84px;background:#fff;color:#29282d}
+.imink-battle-detail .imink-detail-heading{height:43px;display:grid;grid-template-columns:1fr auto;align-items:center;padding:0 12px;border-bottom:1px solid #eee;background:#fff}
+.imink-battle-detail .imink-detail-heading button{color:#ff3c80;font-size:12px;font-weight:700;text-align:left}
+.imink-battle-detail .imink-detail-heading>b{font-size:12px;color:#17171b}
+.imink-battle-detail .imink-detail-cover{height:auto;min-height:0;margin:12px 12px 0;border-radius:9px 9px 0 0;overflow:hidden;background:#eee}
+.imink-battle-detail .imink-detail-cover>img{display:block;width:100%;height:145px;object-fit:cover;opacity:1}
+.imink-battle-detail .imink-detail-cover-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:9px 11px;color:#f52d83;background:linear-gradient(#fffD,transparent)}
+.imink-battle-detail .imink-detail-cover-top>span{font-size:10px;font-weight:950}
+.imink-battle-detail .imink-detail-cover-top>small{font-size:8px;color:#777}
+.imink-battle-detail .imink-detail-cover-bottom{position:relative;display:flex;align-items:center;gap:10px;padding:7px 10px;background:#ff3d82;color:#fff}
+.imink-battle-detail .imink-detail-cover-bottom>.imink-detail-result{font-size:14px;font-weight:1000}
+.imink-battle-detail .imink-detail-cover-bottom>.imink-detail-result.lose{color:#eee}
+.imink-battle-detail .imink-detail-cover-bottom>b:not(.imink-detail-result){font-size:11px}
+.imink-battle-detail .imink-detail-result-grid{margin:0 12px 8px;padding:5px 8px;display:flex;justify-content:space-around;background:#f5f5f7}
+.imink-battle-detail .imink-detail-result-grid>div{padding:3px 8px;border:0;border-radius:0;background:transparent;text-align:center}
+.imink-battle-detail .imink-detail-result-grid small{font-size:8px;color:#777}
+.imink-battle-detail .imink-detail-result-grid b{font-size:12px;color:#28272c}
+.imink-battle-detail .imink-detail-roster{display:grid;gap:3px;margin:7px 12px 0}
+.imink-battle-detail .imink-detail-player{min-height:39px;grid-template-columns:31px 26px minmax(0,1fr);gap:5px;padding:3px 6px;border:0;border-bottom:1px solid #ececf0;border-radius:0;background:#fff;color:#303036}
+.imink-battle-detail .imink-detail-player>strong{font-size:11px;color:#58c900;text-align:center}
+.imink-battle-detail .imink-detail-rank{font-size:10px;text-align:center}
+.imink-battle-detail .imink-detail-avatar img{width:25px;height:25px;object-fit:contain}
+.imink-battle-detail .imink-detail-player-name{min-width:0;display:flex;flex-direction:column;gap:1px}
+.imink-battle-detail .imink-detail-player-name>b{font-size:9px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imink-battle-detail .imink-detail-player-name>small{font-size:8px;color:#666;white-space:nowrap}
+
+body.dark.ui-inkwidget2-iphone .iphone-battle-detail{background:#17151d;color:#f5f3f7}
+body.dark.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-result,
+body.dark.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-roster{background:#24212b}
+body.dark.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-player{border-color:#393541}
+body.dark.ui-inkwidget2-iphone .iphone-battle-detail .iphone-detail-stats{color:#eee}
+body.dark.ui-imink .imink-battle-detail,
+body.dark.ui-imink .imink-battle-detail .imink-detail-heading{background:#17151d;color:#f5f3f7}
+body.dark.ui-imink .imink-battle-detail .imink-detail-heading{border-color:#393541}
+body.dark.ui-imink .imink-battle-detail .imink-detail-heading>b{color:#fff}
+body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid{background:#24212b}
+body.dark.ui-imink .imink-battle-detail .imink-detail-result-grid b{color:#fff}
+body.dark.ui-imink .imink-battle-detail .imink-detail-player{background:#24212b;color:#fff;border-color:#393541}
+body.dark.ui-imink .imink-battle-detail .imink-detail-player-name>small{color:#bbb}
