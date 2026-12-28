@@ -3185,3 +3185,16 @@ body.ui-inkwidget2-iphone .top-actions #iphone-export-button{
 }
 body.ui-inkwidget2-iphone .top-actions #settings-button{position:absolute;left:4px;top:0}
 body.ui-inkwidget2-iphone .topbar.profile-detail-open .top-actions #settings-button{display:none}
+
+
+/* iPhone detail navigation is the app shell's single top bar (not an extra page header). */
+body.ui-inkwidget2-iphone.profile-detail-open .topbar{position:relative;background:#ff3e79;color:#fff}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-leading{display:flex;position:absolute;left:7px;top:0;z-index:3}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #settings-button,
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .top-actions #refresh-button{display:none}
+body.ui-inkwidget2-iphone #iphone-detail-back{display:flex;align-items:center;gap:2px;width:auto;min-width:28px;padding:0;border:0;background:transparent;color:#fff}
+body.ui-inkwidget2-iphone #iphone-detail-back .material-symbols-rounded{font-size:23px}
+body.ui-inkwidget2-iphone #iphone-detail-back .iphone-detail-back-label{font-size:10px;white-space:nowrap}
+body.ui-inkwidget2-iphone.profile-detail-open .topbar .heading{grid-column:1/-1}
+body.ui-inkwidget2-iphone.iphone-salmon-detail-open .topbar{background:#ff941e}
+body.ui-inkwidget2-iphone.iphone-salmon-detail-open .topbar .heading h1{color:#fff}
