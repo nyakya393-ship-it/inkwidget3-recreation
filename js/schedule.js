@@ -329,9 +329,23 @@ function gesoPrice(value,large=false){
  if(value===undefined||value===null||value==='')return '';
  return '<span class="geso-price '+(large?'is-large':'')+'"><img class="geso-price-icon" src="./assets/gesotown/geso.svg" alt="" aria-hidden="true"><b>'+esc(value)+'</b></span>';
 }
+function gearRemaining(endTime){
+ const end=Date.parse(endTime||''),left=end-Date.now();
+ if(!Number.isFinite(end)||left<=0)return '';
+ const minutes=Math.ceil(left/60000),hours=Math.floor(minutes/60),days=Math.floor(hours/24);
+ if(days>0)return '残り'+days+'日';
+ if(hours>0)return '残り'+hours+'時間';
+ return '残り'+minutes+'分';
+}
 function gearCard(g){
- const price=gesoPrice(g.price),brandImage=imageOf(g.brand),expiry=g.saleEndTime?'<small class="geso-card-expiry">販売終了 '+esc(formatDate(g.saleEndTime))+'</small>':'';
- return '<button class="geso-product-card" data-action="open-gear" data-gear-id="'+esc(gearId(g))+'"><span class="geso-product-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'</span><span class="geso-product-copy">'+expiry+'<b>'+esc(gearName(g))+'</b><small class="geso-card-brand">'+(brandImage?'<img src="'+esc(brandImage)+'" alt="">':'')+esc(localeText(g.brand)||'ブランド不明')+'</small><span class="geso-card-power">'+esc(primaryPower(g))+'</span>'+slots(slotCount(g))+price+'</span></button>';
+ const brandImage=imageOf(g.brand),powerImage=imageOf(g.primaryGearPower),remaining=gearRemaining(g.saleEndTime);
+ return '<button class="geso-product-card" data-action="open-gear" data-gear-id="'+esc(gearId(g))+'">'+
+ '<span class="geso-card-art">'+
+ '<span class="geso-card-top">'+(remaining?'<span class="geso-card-remaining">'+esc(remaining)+'</span>':'<span></span>')+(brandImage?'<img class="geso-card-brand-mark" src="'+esc(brandImage)+'" alt="'+esc(localeText(g.brand))+'">':'')+'</span>'+
+ '<span class="geso-card-gear-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="" loading="lazy">':'<span class="schedule-stage-placeholder">画像なし</span>')+'</span>'+
+ '<span class="geso-card-abilities">'+(powerImage?'<img src="'+esc(powerImage)+'" alt="'+esc(primaryPower(g))+'">':'<span class="geso-card-ability-fallback">★</span>')+'<span class="geso-card-help">?</span></span>'+
+ '</span><span class="geso-card-name">'+esc(gearName(g))+'</span>'+
+ '<span class="geso-card-price">'+(g.price!==undefined&&g.price!==null?'<img src="./assets/gesotown/geso.svg" alt=""><b>'+esc(g.price)+'</b>':'')+'</span></button>';
 }
 function gearPreviewCard(g){
  return '<span class="geso-pickup-preview-item"><span class="geso-pickup-preview-image">'+(gearImage(g)?'<img src="'+esc(gearImage(g))+'" alt="" loading="lazy">':'')+'</span><b>'+esc(gearName(g))+'</b></span>';
