@@ -4090,22 +4090,23 @@ body .tabbar .tab-button .material-symbols-rounded {
 }
 
 
-/* Analysis mode/rule artwork uses landscape assets; give them a landscape frame. */
+/* Analysis category artwork: preserve each asset's natural aspect ratio. */
 #main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image,
 #main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image{
- display:flex!important;
- flex:0 0 54px!important;
- width:54px!important;
- height:30px!important;
+ display:grid!important;
+ flex:0 0 36px!important;
+ width:36px!important;
+ height:36px!important;
+ min-width:36px!important;
  align-items:center!important;
- justify-content:center!important;
+ justify-items:center!important;
  overflow:hidden!important;
 }
 #main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image>img,
 #main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image>img{
  display:block!important;
- width:100%!important;
- height:100%!important;
+ width:auto!important;
+ height:auto!important;
  max-width:100%!important;
  max-height:100%!important;
  object-fit:contain!important;
