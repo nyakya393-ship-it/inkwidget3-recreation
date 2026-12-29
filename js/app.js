@@ -563,7 +563,7 @@ function battleDetail(r){
  const leftLabel=knockout?'':percent?(total?(leftNum/total*100).toFixed(1):'0.0')+'%':fmt(left)+'カウント';
  const rightLabel=knockout?'':percent?(total?(rightNum/total*100).toFixed(1):'0.0')+'%':fmt(right)+'カウント';
  const knockoutLabel=knockout&&winnerColor
-  ?'<b class="iw3-battle-knockout" style="'+(win?'left:0':'right:0')+';background:'+winnerColor+'">ノックアウト！</b>':'';
+  ?'<b class="iw3-battle-knockout" style="'+(win?'left:0':'right:0')+';background:'+winnerColor+'">ノックアウト!</b>':'';
  const leftSegment=leftNum>0
   ?'<i style="width:'+leftWidth+'%;background:'+myColor+'"><b>'+leftLabel+'</b></i>':'';
  const rightSegment=rightNum>0
