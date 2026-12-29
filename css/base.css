@@ -4281,3 +4281,83 @@ body .tabbar .tab-button .material-symbols-rounded {
  margin-left:auto!important;
  white-space:nowrap!important;
 }
+
+
+/* Requested refinements: Salmon list result font, score labels, analysis artwork, and wave badges. */
+/* The Salmon Run list's English Clear!! / Failure labels belong to the list result font setting. */
+html.iw-fonts-active body #main-content .salmon-history-result,
+html.iw-fonts-active body #main-content .salmon-history-result * {
+ font-family:var(--iw3-component-font-list-salmonResult,var(--iw3-font-family))!important;
+}
+
+/* Keep the two-team score values against the outside edges; tricolor's middle team stays centered. */
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-child {
+ justify-content:flex-start!important;
+ padding-left:11px!important;
+ padding-right:3px!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-child {
+ justify-content:flex-end!important;
+ padding-left:3px!important;
+ padding-right:11px!important;
+}
+#main-content .iw3-battle-score-bar-three>i:first-child {justify-content:flex-start!important;padding-left:7px!important;padding-right:2px!important;}
+#main-content .iw3-battle-score-bar-three>i:nth-child(2) {justify-content:center!important;padding-left:2px!important;padding-right:2px!important;}
+#main-content .iw3-battle-score-bar-three>i:last-child {justify-content:flex-end!important;padding-left:2px!important;padding-right:7px!important;}
+#main-content .iw3-battle-score-bar>i>b {width:100%;}
+
+/* Dedicated analysis detail: double both artwork dimensions for four times the image area. */
+#main-content .analysis-detail-panel .analysis-focus-title {
+ min-height:150px!important;
+ gap:20px!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image {
+ flex:0 0 128px!important;
+ width:128px!important;
+ height:128px!important;
+ min-width:128px!important;
+ min-height:128px!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image img {
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;transform:none!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image>.material-symbols-rounded {
+ font-size:84px!important;
+}
+@media(max-width:600px){
+ #main-content .analysis-detail-panel .analysis-focus-title {min-height:108px!important;gap:12px!important;}
+ #main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image {
+  flex-basis:96px!important;width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important;
+ }
+ #main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image>.material-symbols-rounded {font-size:64px!important;}
+}
+
+/* Make the analysis overview's category artwork clearer without cropping or shrinking the source image. */
+#main-content .iw-breakdown-heading .iw-analysis-category-image {
+ flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image {
+ flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>img {
+ width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;transform:none!important;
+}
+
+/* Keep GJ! / NG in the wave header's right-side badge lane, away from WAVE 1 text. */
+#main-content .iw3-salmon-wave {position:relative!important;}
+#main-content .iw3-salmon-wave-head {
+ justify-content:flex-start!important;
+ padding-left:7px!important;
+ padding-right:54px!important;
+}
+#main-content .iw3-salmon-wave-head>b {min-width:0!important;white-space:nowrap!important;}
+#main-content .iw3-salmon-wave-result {
+ top:5px!important;right:7px!important;left:auto!important;transform:none!important;
+ min-width:38px!important;z-index:3!important;
+}
+@media(max-width:430px){
+ #main-content .iw3-salmon-wave-head {padding-left:5px!important;padding-right:45px!important;}
+ #main-content .iw3-salmon-wave-result {right:5px!important;top:4px!important;min-width:34px!important;}
+}
