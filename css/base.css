@@ -878,8 +878,8 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .filter-group{border-bottom:1px solid var(--line)}
 .filter-group>summary{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;font-size:11px;font-weight:850}
 .filter-group>summary::-webkit-details-marker{display:none}
-.filter-group>summary:after{content:'expand_more';font-family:'Material Symbols Rounded';font-size:18px;color:var(--muted)}
-.filter-group[open]>summary:after{content:'expand_less'}
+.filter-group>summary>.material-symbols-rounded{font-size:18px;color:var(--muted);flex:none}
+.filter-group[open]>summary>.material-symbols-rounded{transform:rotate(180deg)}
 .filter-group>summary small{margin-left:auto;color:var(--muted);font-size:9px;font-weight:650}
 .filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 8px;padding:0 0 9px}
 .filter-option{min-width:0;display:flex;align-items:center;gap:7px;padding:7px 4px;font-size:10px}
