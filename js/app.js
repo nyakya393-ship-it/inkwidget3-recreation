@@ -948,31 +948,42 @@ return '<div class="segmented"><button data-analysis="battle" class="active">バ
 '<div class="iw-dimension-tabs">'+dims.map(([key,label])=>'<button data-analysis-dimension="'+key+'" class="'+(dimension===key?'active':'')+'">'+label+'</button>').join('')+'</div>'+analysisSortControl()+
 '<div class="iw-breakdown-list">'+(groupCards||'<div class="empty">分析できる記録がありません</div>')+'</div>';
 }
+async function readAnalysisDetailsInBatches(kind, rows){
+ const result={};
+ const batches=[];
+ for(let offset=0;offset<rows.length;offset+=250)batches.push(rows.slice(offset,offset+250));
+ for(let offset=0;offset<batches.length;offset+=4){
+  const pages=await Promise.all(batches.slice(offset,offset+4).map(batch=>readAccountDetailsByIds(db,ACCOUNT,kind,batch.map(row=>String(row.id)))));
+  for(const page of pages)Object.assign(result,page||{});
+ }
+ return result;
+}
 async function ensureAnalysisHistory(kind){
  if(analysisHistory[kind])return analysisHistory[kind];
  if(analysisHistoryLoading[kind])return analysisHistoryLoading[kind];
  if(!db){analysisHistory[kind]=kind==='battle'?data.battles:data.jobs;return analysisHistory[kind];}
  analysisHistoryLoading[kind]=(async()=>{
-  let rows=await readAllAccountRecords(db,ACCOUNT,kind);
+  const rows=await readAllAccountRecords(db,ACCOUNT,kind);
   if(kind==='battle'&&rows.length){
-   const enriched=[];
-   for(let offset=0;offset<rows.length;offset+=100){
-    const batch=rows.slice(offset,offset+100),details=await readAccountDetailsByIds(db,ACCOUNT,'battle',batch.map(r=>String(r.id)));
-    for(const row of batch){
-     const detail=details?.[String(row.id)]||{},players=Array.isArray(detail.players)?detail.players:[],own=players.find(p=>p?.isMyself)||players.find(p=>p?.team==='my')||players.find(p=>String(p?.name||p?.playerName||'').trim()===String(data.profile?.name||data.profile?.nickname||'').trim())||{};
-     enriched.push({...row,kill:row.kill??detail.kill??own.kill??null,assist:row.assist??row.assists??row.assistCount??row.assistKills??row.killAssist??row.kill_assist??detail.assist??detail.assists??detail.assistCount??detail.assistKills??detail.killAssist??detail.kill_assist??own.assist??own.assists??own.assistCount??own.assistKills??own.killAssist??own.kill_assist??null,death:row.death??detail.death??own.death??null,specials:row.specials??detail.specials??own.specials??null,paint:row.paint??detail.paint??own.paint??null});
-    }
-   }
-   rows=enriched;
+   const details=await readAnalysisDetailsInBatches('battle',rows);
+   const playerNames=new Set([data.profile?.name,data.profile?.nickname].filter(Boolean).map(value=>String(value).trim()));
+   rows=rows.map(row=>{
+    const detail=details?.[String(row.id)]||{},players=Array.isArray(detail.players)?detail.players:[];
+    const own=players.find(player=>player?.isMyself)||players.find(player=>player?.team==='my')||players.find(player=>playerNames.has(String(player?.name||player?.playerName||'').trim()))||{};
+    return {...row,
+     kill:row.kill??detail.kill??own.kill??null,
+     assist:row.assist??row.assists??row.assistCount??row.assistKills??row.killAssist??row.kill_assist??detail.assist??detail.assists??detail.assistCount??detail.assistKills??detail.killAssist??detail.kill_assist??own.assist??own.assists??own.assistCount??own.assistKills??own.killAssist??own.kill_assist??null,
+     death:row.death??detail.death??own.death??null,
+     specials:row.specials??detail.specials??own.specials??null,
+     paint:row.paint??detail.paint??own.paint??null
+    };
+   });
   }else if(kind==='salmon'&&rows.length){
-   const details={};
-   for(let offset=0;offset<rows.length;offset+=100){
-    const batch=rows.slice(offset,offset+100),page=await readAccountDetailsByIds(db,ACCOUNT,'salmon',batch.map(r=>String(r.id)));
-    Object.assign(details,page||{});
-   }
+   const details=await readAnalysisDetailsInBatches('salmon',rows);
    data.coopDetails={...data.coopDetails,...details};
   }
-  analysisHistory[kind]=rows;return rows;
+  analysisHistory[kind]=rows;
+  return rows;
  })().catch(error=>{console.warn('[analysis] summary history load failed',error);return kind==='battle'?data.battles:data.jobs;}).finally(()=>{analysisHistoryLoading[kind]=null;});
  return analysisHistoryLoading[kind];
 }
@@ -1020,7 +1031,7 @@ function refreshAnalysisBreakdown(){
   html=buildAnalysisPage();
   if(!analysisHtmlCache[kind])analysisHtmlCache[kind]={};
   analysisHtmlCache[kind][dimension]=html;
-  if(db){const entries={...analysisHtmlCache[kind]};dbPut(ACCOUNT+':analysis-cache:'+kind,{version:2,entries,updatedAt:Date.now()}).catch(()=>{});}
+  if(db){const entries={...analysisHtmlCache[kind]};dbPut(ACCOUNT+':analysis-cache:'+kind,{version:3,entries,updatedAt:Date.now()}).catch(()=>{});}
  }
  const parsed=document.createElement('div');
  parsed.innerHTML=html;
