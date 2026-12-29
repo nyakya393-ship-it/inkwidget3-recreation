@@ -152,8 +152,6 @@ function battleWeaponNames(r){
 }
 function filterValues(kind,key,rows){
  const values=[];
- if(kind==='battle'&&key==='battleType')values.push('レギュラーマッチ','バンカラマッチ','バンカラマッチ（オープン）','バンカラマッチ（チャレンジ）','Xマッチ','イベントマッチ','フェスマッチ','フェスマッチ（オープン）','フェスマッチ（チャレンジ）','トリカラマッチ','プライベートマッチ');
- if(kind==='battle'&&key==='rule')values.push('ナワバリバトル','ガチエリア','ガチヤグラ','ガチホコバトル','ガチアサリ','トリカラマッチ');
  for(const r of rows){
   const found=kind==='battle'?(key==='weapon'?battleWeaponNames(r):[r[key]]):(key==='special'?salmonSpecials(r):key==='type'?[salmonTypeLabel(r)]:key==='stage'?[r.stage,r.stageName]:[r[key]]);
   for(const raw of found){const value=weaponLabel(raw)||String(raw??'').trim();if(value&&!values.includes(value))values.push(value);}
