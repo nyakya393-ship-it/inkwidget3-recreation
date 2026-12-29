@@ -3553,3 +3553,96 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-c
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-eggs,
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-eggs * {font-family:var(--iw3-component-font-list-salmonStats,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy strong {font-family:var(--iw3-component-font-list-salmonMeta,var(--iw3-font-family))!important;}
+
+
+/* Reviewed per-component font groups: profile, catalog, schedule, analysis and app chrome. */
+html.iw-fonts-active body #main-content .player-detail-overlay-content .player-nameplate-name {font-family:var(--iw3-component-font-profileName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .player-detail-overlay-content .player-nameplate-title,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .player-nameplate-number,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .player-nameplate-badges {font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .player-detail-overlay-content .player-equipment-section,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .player-equipment-section *,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .salmon-weapon-list,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .salmon-weapon-list *,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .weapon-tile {font-family:var(--iw3-component-font-profileEquipment,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .player-detail-overlay-content .metric-grid,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .metric-grid *,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .boss-stat,
+html.iw-fonts-active body #main-content .player-detail-overlay-content .boss-stat * {font-family:var(--iw3-component-font-profileStats,var(--iw3-font-family))!important;}
+
+html.iw-fonts-active body #main-content .geso-card-name,
+html.iw-fonts-active body #main-content .geso-name,
+html.iw-fonts-active body #main-content .geso-pickup-preview-item b {font-family:var(--iw3-component-font-gearName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .weapon-name,
+html.iw-fonts-active body #main-content .weapon-tile b,
+html.iw-fonts-active body #main-content .player-equipment-heading {font-family:var(--iw3-component-font-weaponName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .stage-name,
+html.iw-fonts-active body #main-content .schedule-home-stage b,
+html.iw-fonts-active body #main-content .schedule-salmon-stage-row b {font-family:var(--iw3-component-font-stageName,var(--iw3-font-family))!important;}
+
+html.iw-fonts-active body #main-content .schedule-home-card-head b,
+html.iw-fonts-active body #main-content .schedule-salmon-type b,
+html.iw-fonts-active body #main-content .schedule-status {font-family:var(--iw3-component-font-scheduleMode,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .schedule-home-rule,
+html.iw-fonts-active body #main-content .schedule-list-rule,
+html.iw-fonts-active body #main-content .schedule-event-name {font-family:var(--iw3-component-font-scheduleRule,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .schedule-home-stages,
+html.iw-fonts-active body #main-content .schedule-home-stages *,
+html.iw-fonts-active body #main-content .schedule-salmon-visual,
+html.iw-fonts-active body #main-content .schedule-salmon-visual * {font-family:var(--iw3-component-font-scheduleStage,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .schedule-home-period,
+html.iw-fonts-active body #main-content .schedule-info-row,
+html.iw-fonts-active body #main-content .schedule-list-item time,
+html.iw-fonts-active body #main-content .geso-period {font-family:var(--iw3-component-font-scheduleTime,var(--iw3-font-family))!important;}
+
+html.iw-fonts-active body #main-content .iw-analysis-overview .analysis-overview-head strong,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-overview-rate strong,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-breakdown-win strong,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-average-main,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-average-sub,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-total-row,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-breakdown-win strong,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-average-main,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-average-sub,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-total-row,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-winloss-label {font-family:var(--iw3-component-font-analysisNumbers,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw-analysis-overview small,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-summary-label,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-average-title,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-overview-label,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-breakdown-heading,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-average-title,
+html.iw-fonts-active body #main-content .iw-dimension-tabs,
+html.iw-fonts-active body #main-content .iw-analysis-sort {font-family:var(--iw3-component-font-analysisLabels,var(--iw3-font-family))!important;}
+
+html.iw-fonts-active body #page-title {font-family:var(--iw3-component-font-commonTitle,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .section-heading h2,
+html.iw-fonts-active body #main-content .schedule-home-title,
+html.iw-fonts-active body #main-content .schedule-all-heading h2 {font-family:var(--iw3-component-font-commonHeading,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .segmented,
+html.iw-fonts-active body #main-content .segmented *,
+html.iw-fonts-active body #main-content .iw-dimension-tabs,
+html.iw-fonts-active body #main-content .iw-dimension-tabs *,
+html.iw-fonts-active body .tab-button,
+html.iw-fonts-active body .tab-button * {font-family:var(--iw3-component-font-commonNavigation,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .wide-button,
+html.iw-fonts-active body #main-content .detail-toolbar,
+html.iw-fonts-active body #main-content .detail-toolbar *,
+html.iw-fonts-active body #main-content .filter-sheet,
+html.iw-fonts-active body #main-content .filter-sheet * {font-family:var(--iw3-component-font-commonControls,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .settings-v14,
+html.iw-fonts-active body #main-content .settings-v14 * {font-family:var(--iw3-component-font-settingsText,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .record-count,
+html.iw-fonts-active body #main-content .history-count,
+html.iw-fonts-active body #main-content .list-count,
+html.iw-fonts-active body #main-content .iw-count,
+html.iw-fonts-active body #main-content .count-value,
+html.iw-fonts-active body #main-content .list-intro strong,
+html.iw-fonts-active body #main-content .list-visible-count {font-family:var(--iw3-component-font-counts,var(--iw3-font-family))!important;}
+html.iw-fonts-active body .material-symbols-rounded,
+html.iw-fonts-active body .material-symbols-rounded * {font-family:"Material Symbols Rounded"!important;}
+
+.iw-font-section{margin-top:16px;}
+.iw-font-section:first-of-type{margin-top:0;}
+.iw-font-section-title{margin:0 0 6px;padding:0 2px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.04em;}
+.iw-font-section .iw-component-font-row{margin:0;}
