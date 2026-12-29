@@ -963,7 +963,7 @@ async function ensureAnalysisHistory(kind){
  if(analysisHistoryLoading[kind])return analysisHistoryLoading[kind];
  if(!db){analysisHistory[kind]=kind==='battle'?data.battles:data.jobs;return analysisHistory[kind];}
  analysisHistoryLoading[kind]=(async()=>{
-  const rows=await readAllAccountRecords(db,ACCOUNT,kind);
+  let rows=await readAllAccountRecords(db,ACCOUNT,kind);
   if(kind==='battle'&&rows.length){
    const details=await readAnalysisDetailsInBatches('battle',rows);
    const playerNames=new Set([data.profile?.name,data.profile?.nickname].filter(Boolean).map(value=>String(value).trim()));
