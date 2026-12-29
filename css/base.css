@@ -4054,3 +4054,6 @@ html.iw-fonts-active body #main-content .material-symbols-rounded::before,
 html.iw-fonts-active body #main-content .material-symbols-rounded::after {
  font-family:"Material Symbols Rounded"!important;
 }
+
+/* Standard system font: slightly heavier default weight for comfortable reading. */
+html,body{font-weight:500}
