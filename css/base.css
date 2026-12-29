@@ -3655,3 +3655,10 @@ html.iw-fonts-active body #main-content .geso-detail-pricebar,
 html.iw-fonts-active body #main-content .geso-card-price,
 html.iw-fonts-active body #main-content .geso-card-top,
 html.iw-fonts-active body #main-content .geso-period {font-family:var(--iw3-component-font-gearInfo,var(--iw3-font-family))!important;}
+
+html.iw-fonts-active body #main-content .iw3-battle-player-name,
+html.iw-fonts-active body #main-content .iw3-battle-player-name *,
+html.iw-fonts-active body #main-content .iw3-battle-player-name-line {font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-weapon-name {font-family:var(--iw3-component-font-weaponName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-player-main,
+html.iw-fonts-active body #main-content .iw3-salmon-player-main * {font-family:var(--iw3-component-font-salmonPlayerName,var(--iw3-font-family))!important;}
