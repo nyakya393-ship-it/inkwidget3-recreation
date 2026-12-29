@@ -3397,3 +3397,6 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 .topbar{position:sticky}
 .topbar>.heading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 150px);min-width:0;text-align:center;pointer-events:none}
 .topbar>.heading h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Material Symbols used through CSS pseudo-elements (filter expand/collapse arrows). */
+.filter-group>summary:after,.filter-group[open]>summary:after{font-family:'Material Symbols Rounded'!important;font-variant-ligatures:normal!important;font-feature-settings:'liga' 1!important;text-transform:none!important;letter-spacing:normal!important;-webkit-font-smoothing:antialiased}
