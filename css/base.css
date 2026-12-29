@@ -3400,88 +3400,88 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 
 
 /* Per-component typography overrides. Punctuation inherits its containing component's font. */
-#main-content .friend-list-card .friend-info,
-#main-content .friend-list-card .friend-info * {font-family:var(--iw3-component-font-friends,var(--iw3-font-family))!important;}
-#main-content .friend-list-card .friend-state,
-#main-content .friend-list-card .friend-info small {font-family:var(--iw3-component-font-friendStatus,var(--iw3-font-family))!important;}
-#main-content .friend-list-card .section-heading span,
-#main-content .friend-list-card .friend-count,
-#main-content .friend-list-card .friend-list-count {font-family:var(--iw3-component-font-friendCount,var(--iw3-font-family))!important;}
-#main-content .iw3-battle-result {font-family:var(--iw3-component-font-battleResult,var(--iw3-font-family))!important;}
-#main-content .iw3-battle-roster,
-#main-content .iw3-battle-roster *,
-#main-content .iw3-battle-player,
-#main-content .iw3-battle-player *,
-#main-content .iw3-battle-stat,
-#main-content .iw3-battle-stat *,
-#main-content .iw3-battle-team-stats {font-family:var(--iw3-component-font-battleStats,var(--iw3-font-family))!important;}
-#main-content .iw3-battle-score-bar,
-#main-content .iw3-battle-score-bar *,
-#main-content .iw3-battle-stage-score,
-#main-content .iw3-battle-stage-score *,
-#main-content .iw3-battle-count,
-#main-content .iw3-battle-count * {font-family:var(--iw3-component-font-battleScore,var(--iw3-font-family))!important;}
-#main-content .iw3-battle-meta-line,
-#main-content .iw3-battle-date,
-#main-content .iw3-battle-stage-date {font-family:var(--iw3-component-font-battleMeta,var(--iw3-font-family))!important;}
-#main-content .iw3-salmon-result,
-#main-content .iw3-salmon-stage .iw3-battle-result,
-#main-content .iw3-salmon-wave-result {font-family:var(--iw3-component-font-salmonResult,var(--iw3-font-family))!important;}
-#main-content .iw3-salmon-wave,
-#main-content .iw3-salmon-wave *,
-#main-content .iw3-salmon-wave-meta,
-#main-content .iw3-salmon-wave-eggs {font-family:var(--iw3-component-font-salmonWave,var(--iw3-font-family))!important;}
-#main-content .iw3-salmon-stat,
-#main-content .iw3-salmon-stat *,
-#main-content .iw3-salmon-player-stat,
-#main-content .iw3-salmon-player-stat *,
-#main-content .iw3-salmon-eggs,
-#main-content .iw3-salmon-rescue {font-family:var(--iw3-component-font-salmonStats,var(--iw3-font-family))!important;}
-#main-content .iw3-salmon-danger-value,
-#main-content .iw3-salmon-danger-score,
-#main-content .iw3-salmon-danger-score *,
-#main-content .iw3-salmon-evaluation,
-#main-content .iw3-salmon-job-meta {font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;}
-#main-content .iw-analysis-overview,
-#main-content .iw-analysis-overview *,
-#main-content .iw-breakdown-list,
-#main-content .iw-breakdown-list *,
-#main-content .analysis-detail-overlay,
-#main-content .analysis-detail-overlay * {font-family:var(--iw3-component-font-analysis,var(--iw3-font-family))!important;}
-#main-content .player-detail-overlay-content,
-#main-content .player-detail-overlay-content *,
-#main-content .player-nameplate-copy,
-#main-content .player-nameplate-copy * {font-family:var(--iw3-component-font-profile,var(--iw3-font-family))!important;}
-#main-content .gear-detail,
-#main-content .gear-detail *,
-#main-content .schedule-page,
-#main-content .schedule-page *,
-#main-content .schedule-list,
-#main-content .schedule-list * {font-family:var(--iw3-component-font-schedule,var(--iw3-font-family))!important;}
-#main-content .iw3-gear,
-#main-content .iw3-gear *,
-#main-content .weapon-name,
-#main-content .stage-name {font-family:var(--iw3-component-font-gear,var(--iw3-font-family))!important;}
-#main-content .section-heading,
-#main-content .section-heading *,
-#main-content .segmented,
-#main-content .segmented *,
-#main-content .filter-sheet,
-#main-content .filter-sheet *,
-#main-content .settings-v14,
-#main-content .settings-v14 *,
-#main-content .detail-toolbar,
-#main-content .detail-toolbar *,
-#main-content .wide-button,
-#main-content .tab-button {font-family:var(--iw3-component-font-common,var(--iw3-font-family))!important;}
-#main-content .record-count,
-#main-content .history-count,
-#main-content .list-count,
-#main-content .iw-count,
-#main-content .count-value {font-family:var(--iw3-component-font-counts,var(--iw3-font-family))!important;}
-#main-content .material-symbols-rounded,
-#main-content .material-symbols-rounded *,
-#main-content .settings-v14 .material-symbols-rounded {font-family:"Material Symbols Rounded"!important;}
+html.iw-fonts-active body #main-content .friend-list-card .friend-info,
+html.iw-fonts-active body #main-content .friend-list-card .friend-info * {font-family:var(--iw3-component-font-friends,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .friend-list-card .friend-state,
+html.iw-fonts-active body #main-content .friend-list-card .friend-info small {font-family:var(--iw3-component-font-friendStatus,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .friend-list-card .section-heading span,
+html.iw-fonts-active body #main-content .friend-list-card .friend-count,
+html.iw-fonts-active body #main-content .friend-list-card .friend-list-count {font-family:var(--iw3-component-font-friendCount,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-result {font-family:var(--iw3-component-font-battleResult,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-roster,
+html.iw-fonts-active body #main-content .iw3-battle-roster *,
+html.iw-fonts-active body #main-content .iw3-battle-player,
+html.iw-fonts-active body #main-content .iw3-battle-player *,
+html.iw-fonts-active body #main-content .iw3-battle-stat,
+html.iw-fonts-active body #main-content .iw3-battle-stat *,
+html.iw-fonts-active body #main-content .iw3-battle-team-stats {font-family:var(--iw3-component-font-battleStats,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-score-bar,
+html.iw-fonts-active body #main-content .iw3-battle-score-bar *,
+html.iw-fonts-active body #main-content .iw3-battle-stage-score,
+html.iw-fonts-active body #main-content .iw3-battle-stage-score *,
+html.iw-fonts-active body #main-content .iw3-battle-count,
+html.iw-fonts-active body #main-content .iw3-battle-count * {font-family:var(--iw3-component-font-battleScore,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-meta-line,
+html.iw-fonts-active body #main-content .iw3-battle-date,
+html.iw-fonts-active body #main-content .iw3-battle-stage-date {font-family:var(--iw3-component-font-battleMeta,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-result,
+html.iw-fonts-active body #main-content .iw3-salmon-stage .iw3-battle-result,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result {font-family:var(--iw3-component-font-salmonResult,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-wave,
+html.iw-fonts-active body #main-content .iw3-salmon-wave *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-meta,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs {font-family:var(--iw3-component-font-salmonWave,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-stat,
+html.iw-fonts-active body #main-content .iw3-salmon-stat *,
+html.iw-fonts-active body #main-content .iw3-salmon-player-stat,
+html.iw-fonts-active body #main-content .iw3-salmon-player-stat *,
+html.iw-fonts-active body #main-content .iw3-salmon-eggs,
+html.iw-fonts-active body #main-content .iw3-salmon-rescue {font-family:var(--iw3-component-font-salmonStats,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-danger-value,
+html.iw-fonts-active body #main-content .iw3-salmon-danger-score,
+html.iw-fonts-active body #main-content .iw3-salmon-danger-score *,
+html.iw-fonts-active body #main-content .iw3-salmon-evaluation,
+html.iw-fonts-active body #main-content .iw3-salmon-job-meta {font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw-analysis-overview,
+html.iw-fonts-active body #main-content .iw-analysis-overview *,
+html.iw-fonts-active body #main-content .iw-breakdown-list,
+html.iw-fonts-active body #main-content .iw-breakdown-list *,
+html.iw-fonts-active body #main-content .analysis-detail-overlay,
+html.iw-fonts-active body #main-content .analysis-detail-overlay * {font-family:var(--iw3-component-font-analysis,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .player-detail-overlay-content,
+html.iw-fonts-active body #main-content .player-detail-overlay-content *,
+html.iw-fonts-active body #main-content .player-nameplate-copy,
+html.iw-fonts-active body #main-content .player-nameplate-copy * {font-family:var(--iw3-component-font-profile,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .gear-detail,
+html.iw-fonts-active body #main-content .gear-detail *,
+html.iw-fonts-active body #main-content .schedule-page,
+html.iw-fonts-active body #main-content .schedule-page *,
+html.iw-fonts-active body #main-content .schedule-list,
+html.iw-fonts-active body #main-content .schedule-list * {font-family:var(--iw3-component-font-schedule,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-gear,
+html.iw-fonts-active body #main-content .iw3-gear *,
+html.iw-fonts-active body #main-content .weapon-name,
+html.iw-fonts-active body #main-content .stage-name {font-family:var(--iw3-component-font-gear,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .section-heading,
+html.iw-fonts-active body #main-content .section-heading *,
+html.iw-fonts-active body #main-content .segmented,
+html.iw-fonts-active body #main-content .segmented *,
+html.iw-fonts-active body #main-content .filter-sheet,
+html.iw-fonts-active body #main-content .filter-sheet *,
+html.iw-fonts-active body #main-content .settings-v14,
+html.iw-fonts-active body #main-content .settings-v14 *,
+html.iw-fonts-active body #main-content .detail-toolbar,
+html.iw-fonts-active body #main-content .detail-toolbar *,
+html.iw-fonts-active body #main-content .wide-button,
+html.iw-fonts-active body #main-content .tab-button {font-family:var(--iw3-component-font-common,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .record-count,
+html.iw-fonts-active body #main-content .history-count,
+html.iw-fonts-active body #main-content .list-count,
+html.iw-fonts-active body #main-content .iw-count,
+html.iw-fonts-active body #main-content .count-value {font-family:var(--iw3-component-font-counts,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .material-symbols-rounded,
+html.iw-fonts-active body #main-content .material-symbols-rounded *,
+html.iw-fonts-active body #main-content .settings-v14 .material-symbols-rounded {font-family:"Material Symbols Rounded"!important;}
 .iw-component-font-row{gap:12px;align-items:center;}
 .iw-component-font-row>span{min-width:0;flex:1;}
 .iw-component-font-row select{width:148px;flex:0 0 148px;}
