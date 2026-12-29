@@ -914,7 +914,7 @@ function applyDetailedFonts(){
   const latin=saved.latin&&saved.latin!=='inherit'?saved.latin:fontStyle;
   const japanese=saved.japanese&&saved.japanese!=='inherit'?saved.japanese:japaneseFontStyle;
   const hasOverride=(saved.latin&&saved.latin!=='inherit')||(saved.japanese&&saved.japanese!=='inherit');
-  document.querySelectorAll('#main-content '+group.selector).forEach(el=>{
+  document.querySelectorAll('#main-content :is('+group.selector+')').forEach(el=>{
    if(!hasOverride){el.style.removeProperty('font-family');return;}
    const stack=[latinFaceFor(latin),...japaneseFacesFor(japanese),systemFaces].filter(Boolean).join(',');
    el.style.setProperty('font-family',stack,'important');
