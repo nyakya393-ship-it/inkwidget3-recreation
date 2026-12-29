@@ -66,7 +66,7 @@ const COMPONENT_FONT_SECTIONS = [
 const COMPONENT_FONT_GROUPS = COMPONENT_FONT_SECTIONS.flatMap(([,items]) => items);
 const COMPONENT_FONT_MIGRATIONS = {
  profileName:'profile', profilePlate:'profile', profileEquipment:'profile', profileStats:'profile',
- gearName:'gear', weaponName:'gear', stageName:'gear',
+ gearName:'gear', gearInfo:'gear', weaponName:'gear', stageName:'gear',
  scheduleMode:'schedule', scheduleRule:'schedule', scheduleStage:'schedule', scheduleTime:'schedule',
  analysisNumbers:'analysis', analysisLabels:'analysis',
  commonTitle:'common', commonHeading:'common', commonNavigation:'common', commonControls:'common', settingsText:'common'
