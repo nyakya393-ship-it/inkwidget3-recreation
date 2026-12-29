@@ -3669,31 +3669,23 @@ html.iw-fonts-active body #main-content .battle-record-list .battle-record .reco
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy > b,
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy > b * {font-family:var(--iw3-component-font-list-salmonStageName,var(--iw3-font-family))!important;}
 
-/* Apply each selected list font to punctuation and symbols inside the same text unit.
-   Icon glyphs remain on their dedicated icon font. */
 html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-result-text,
-html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-result-text *,
-html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy > b,
-html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy > b *,
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-result-text * {font-family:var(--iw3-component-font-list-battleResult,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy .battle-mode-label,
-html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy .battle-mode-label *,
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy .battle-mode-label * {font-family:var(--iw3-component-font-list-battleMeta,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-score-battle-score,
-html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-score-battle-score *,
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-score-battle-score * {font-family:var(--iw3-component-font-list-battleScore,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-score-battle-stats,
-html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-score-battle-stats *,
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-score-battle-stats * {font-family:var(--iw3-component-font-list-battleStats,var(--iw3-font-family))!important;}
+
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-result,
-html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-result *,
-html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy > b,
-html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy > b *,
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-result * {font-family:var(--iw3-component-font-list-salmonResult,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy small,
-html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy small *,
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy small * {font-family:var(--iw3-component-font-list-salmonMeta,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy strong,
-html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy strong *,
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy strong * {font-family:var(--iw3-component-font-list-salmonMeta,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-eggs,
-html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-eggs * {
- font-kerning:normal;
- font-variant-numeric:normal;
-}
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-eggs * {font-family:var(--iw3-component-font-list-salmonStats,var(--iw3-font-family))!important;}
 
 /* Preserve icon fonts even inside a list row whose text descendants inherit a component font. */
 html.iw-fonts-active body #main-content .battle-record-list .material-symbols-rounded,
