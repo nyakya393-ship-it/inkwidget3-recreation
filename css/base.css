@@ -4500,3 +4500,10 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
  overflow:hidden!important;
 }
 #main-content .iw-breakdown-heading .iw-analysis-category-image.image-fallback>img{display:none!important}
+
+
+/* Analysis category artwork: do not draw the fallback symbol over a successfully loaded image.
+   The image and fallback share the same grid cell; show the fallback only after onerror marks the wrapper. */
+#main-content .iw-analysis-category-image:not(.image-fallback)>img:not([hidden])+.material-symbols-rounded{
+ display:none!important;
+}
