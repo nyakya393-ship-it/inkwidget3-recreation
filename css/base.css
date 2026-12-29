@@ -3798,3 +3798,14 @@ html.iw-fonts-active body .material-symbols-rounded::before,
 html.iw-fonts-active body .material-symbols-rounded::after {
  font-family:"Material Symbols Rounded"!important;
 }
+
+
+/* Player names and result labels have their own controls, separate from statistics. */
+html.iw-fonts-active body #main-content .iw3-battle-player-name,
+html.iw-fonts-active body #main-content .iw3-battle-player-name *,
+html.iw-fonts-active body #main-content .iw3-battle-player-name-line,
+html.iw-fonts-active body #main-content .iw3-battle-player-name-line * {font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-player-main,
+html.iw-fonts-active body #main-content .iw3-salmon-player-main * {font-family:var(--iw3-component-font-salmonPlayerName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-result,
+html.iw-fonts-active body #main-content .iw3-battle-result * {font-family:var(--iw3-component-font-battleResult,var(--iw3-font-family))!important;}
