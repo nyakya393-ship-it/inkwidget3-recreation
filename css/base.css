@@ -630,7 +630,7 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-player-special .material-symbols-rounded{color:#fff}
 .iw3-battle-special-count{min-width:14px;color:var(--ink);font-size:12px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums}
 .iw3-battle-special-count.is-empty{visibility:hidden}
-.iw3-battle-chevron{font-size:17px;color:var(--muted)}
+.iw3-battle-chevron{display:block;flex:none;width:8px;height:8px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);font-size:0;line-height:0}
 .iw3-battle-awards{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px auto 0;width:100%;text-align:center}
 .iw3-battle-awards>span{display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border-radius:18px;background:#f5c936;color:#302b18;font-size:10px;font-weight:800}
 .iw3-battle-awards .material-symbols-rounded{font-size:15px}
@@ -3397,3 +3397,147 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 .topbar{position:sticky}
 .topbar>.heading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 150px);min-width:0;text-align:center;pointer-events:none}
 .topbar>.heading h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* Per-component typography overrides. Punctuation inherits its containing component's font. */
+#main-content .friend-list-card .friend-info,
+#main-content .friend-list-card .friend-info * {font-family:var(--iw3-component-font-friends,var(--iw3-font-family))!important;}
+#main-content .friend-list-card .friend-state,
+#main-content .friend-list-card .friend-info small {font-family:var(--iw3-component-font-friendStatus,var(--iw3-font-family))!important;}
+#main-content .friend-list-card .section-heading span,
+#main-content .friend-list-card .friend-count,
+#main-content .friend-list-card .friend-list-count {font-family:var(--iw3-component-font-friendCount,var(--iw3-font-family))!important;}
+#main-content .iw3-battle-result {font-family:var(--iw3-component-font-battleResult,var(--iw3-font-family))!important;}
+#main-content .iw3-battle-roster,
+#main-content .iw3-battle-roster *,
+#main-content .iw3-battle-player,
+#main-content .iw3-battle-player *,
+#main-content .iw3-battle-stat,
+#main-content .iw3-battle-stat *,
+#main-content .iw3-battle-team-stats {font-family:var(--iw3-component-font-battleStats,var(--iw3-font-family))!important;}
+#main-content .iw3-battle-score-bar,
+#main-content .iw3-battle-score-bar *,
+#main-content .iw3-battle-stage-score,
+#main-content .iw3-battle-stage-score *,
+#main-content .iw3-battle-count,
+#main-content .iw3-battle-count * {font-family:var(--iw3-component-font-battleScore,var(--iw3-font-family))!important;}
+#main-content .iw3-battle-meta-line,
+#main-content .iw3-battle-date,
+#main-content .iw3-battle-stage-date {font-family:var(--iw3-component-font-battleMeta,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-result,
+#main-content .iw3-salmon-stage .iw3-battle-result,
+#main-content .iw3-salmon-wave-result {font-family:var(--iw3-component-font-salmonResult,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-wave,
+#main-content .iw3-salmon-wave *,
+#main-content .iw3-salmon-wave-meta,
+#main-content .iw3-salmon-wave-eggs {font-family:var(--iw3-component-font-salmonWave,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-stat,
+#main-content .iw3-salmon-stat *,
+#main-content .iw3-salmon-player-stat,
+#main-content .iw3-salmon-player-stat *,
+#main-content .iw3-salmon-eggs,
+#main-content .iw3-salmon-rescue {font-family:var(--iw3-component-font-salmonStats,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-danger-value,
+#main-content .iw3-salmon-danger-score,
+#main-content .iw3-salmon-danger-score *,
+#main-content .iw3-salmon-evaluation,
+#main-content .iw3-salmon-job-meta {font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;}
+#main-content .iw-analysis-overview,
+#main-content .iw-analysis-overview *,
+#main-content .iw-breakdown-list,
+#main-content .iw-breakdown-list *,
+#main-content .analysis-detail-overlay,
+#main-content .analysis-detail-overlay * {font-family:var(--iw3-component-font-analysis,var(--iw3-font-family))!important;}
+#main-content .player-detail-overlay-content,
+#main-content .player-detail-overlay-content *,
+#main-content .player-nameplate-copy,
+#main-content .player-nameplate-copy * {font-family:var(--iw3-component-font-profile,var(--iw3-font-family))!important;}
+#main-content .gear-detail,
+#main-content .gear-detail *,
+#main-content .schedule-page,
+#main-content .schedule-page *,
+#main-content .schedule-list,
+#main-content .schedule-list * {font-family:var(--iw3-component-font-schedule,var(--iw3-font-family))!important;}
+#main-content .iw3-gear,
+#main-content .iw3-gear *,
+#main-content .weapon-name,
+#main-content .stage-name {font-family:var(--iw3-component-font-gear,var(--iw3-font-family))!important;}
+#main-content .section-heading,
+#main-content .section-heading *,
+#main-content .segmented,
+#main-content .segmented *,
+#main-content .filter-sheet,
+#main-content .filter-sheet *,
+#main-content .settings-v14,
+#main-content .settings-v14 *,
+#main-content .detail-toolbar,
+#main-content .detail-toolbar *,
+#main-content .wide-button,
+#main-content .tab-button {font-family:var(--iw3-component-font-common,var(--iw3-font-family))!important;}
+#main-content .record-count,
+#main-content .history-count,
+#main-content .list-count,
+#main-content .iw-count,
+#main-content .count-value {font-family:var(--iw3-component-font-counts,var(--iw3-font-family))!important;}
+#main-content .material-symbols-rounded,
+#main-content .material-symbols-rounded *,
+#main-content .settings-v14 .material-symbols-rounded {font-family:"Material Symbols Rounded"!important;}
+.iw-component-font-row{gap:12px;align-items:center;}
+.iw-component-font-row>span{min-width:0;flex:1;}
+.iw-component-font-row select{width:148px;flex:0 0 148px;}
+.iw-font-settings-note{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.65;}
+.iw-font-settings-back{margin-bottom:14px;}
+@media(max-width:420px){.iw-component-font-row select{width:126px;flex-basis:126px;}}
+
+
+/* Match the concrete record/detail classes used by the current renderer. */
+#main-content:has(.friend-list-card) .section-heading span {font-family:var(--iw3-component-font-friendCount,var(--iw3-font-family))!important;}
+#main-content .iw3-battle-player-name,
+#main-content .iw3-battle-player-name-line,
+#main-content .iw3-battle-player-stats,
+#main-content .iw3-battle-player-special,
+#main-content .iw3-battle-special-count,
+#main-content .iw3-battle-awards {font-family:var(--iw3-component-font-battleStats,var(--iw3-font-family))!important;}
+#main-content .salmon-history-result,
+#main-content .iw3-salmon-wave-result {font-family:var(--iw3-component-font-salmonResult,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-summary,
+#main-content .iw3-salmon-rank,
+#main-content .iw3-salmon-grade-track,
+#main-content .iw3-salmon-equation,
+#main-content .iw3-salmon-danger-value {font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-stats-stack,
+#main-content .iw3-salmon-total-stats,
+#main-content .iw3-salmon-special-counts,
+#main-content .iw3-salmon-points,
+#main-content .iw3-salmon-player-stats,
+#main-content .iw3-salmon-wave-delivery,
+#main-content .salmon-history-eggs,
+#main-content .salmon-history-eggs * {font-family:var(--iw3-component-font-salmonStats,var(--iw3-font-family))!important;}
+#main-content .player-equipment-section,
+#main-content .player-equipment-section *,
+#main-content .player-nameplate,
+#main-content .player-nameplate * {font-family:var(--iw3-component-font-profile,var(--iw3-font-family))!important;}
+#main-content .battle-record,
+#main-content .battle-record *,
+#main-content .salmon-history-record,
+#main-content .salmon-history-record *,
+#main-content .record-score {font-family:var(--iw3-component-font-counts,var(--iw3-font-family))!important;}
+
+
+/* Draw the battle roster chevron with CSS so it cannot fall back to icon-name text. */
+.iw3-battle-chevron{display:block;flex:none;width:8px;height:8px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);font-size:0;line-height:0}
+.iw3-filter-history-loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;min-height:116px;padding:18px;color:var(--muted);text-align:center;font-size:12px}
+.iw3-filter-history-loading .material-symbols-rounded{font-size:25px;animation:analysis-spinner-rotate .8s linear infinite}
+.iw3-filter-history-loading small{font-size:10px;font-variant-numeric:tabular-nums}
+
+
+/* Chevron navigation arrows are CSS shapes, independent of remote icon-font loading. */
+.iw-css-chevron{display:inline-block;width:8px;height:8px;flex:none;border-top:2px solid currentColor;border-right:2px solid currentColor;vertical-align:middle;font-size:0;line-height:0}
+.iw-css-chevron-right{transform:rotate(45deg)}
+.iw-css-chevron-left{transform:rotate(-135deg)}
+.iw3-filter-history-error{margin:8px 0;padding:9px 11px;border-radius:8px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.5}
+
+
+/* Record-list chevrons: draw only the battle and Salmon Run row affordance. */
+.record-trailing.iw-record-chevron{width:12px;min-width:12px;height:18px;justify-content:center;color:var(--muted);font-size:0;line-height:0}
+.record-trailing.iw-record-chevron::before{content:"";display:block;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
