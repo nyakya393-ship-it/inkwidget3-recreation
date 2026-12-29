@@ -12,29 +12,71 @@ let syncProgress={visible:false,percent:0,title:'同期を準備しています'
 let syncBusy=false,syncRequested=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=true,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
 let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=false,analysisMode='battle',analysisDimension='battleType',filter={},filterDraft={},filterPanelOpen=false,filterSearchTimer=null,currentFilteredHistoryIds=[],battleSortOrder=localStorage.getItem('iw3-battle-sort-order')==='oldest'?'oldest':'newest',salmonSortOrder=localStorage.getItem('iw3-salmon-sort-order')==='oldest'?'oldest':'newest',filterOpenGroups=new Set(),theme=localStorage.getItem('iw3-theme')||'system',fontStyle=(()=>{const v=localStorage.getItem('iw3-font');return ['normal','splatoon1','splatoon2'].includes(v)?v:'normal';})(),japaneseFontStyle=(()=>{const v=localStorage.getItem('iw3-jp-font');return ['normal','splatoon1','splatoon2'].includes(v)?v:'normal';})(),compact=localStorage.getItem('iw3-compact')==='true',animations=localStorage.getItem('iw3-animations')!=='false',battleRecordHeight=Math.max(55,Math.min(83,Number(localStorage.getItem('iw3-battle-record-height'))||55));
 
-const COMPONENT_FONT_GROUPS = [
- ['friends','フレンドの名前・一覧'],
- ['friendStatus','オンライン状態・プレイ状況'],
- ['friendCount','フレンド人数・件数'],
- ['battleResult','WIN!・LOSE...・DRAWなどの勝敗表示'],
- ['battleStats','キル・デス・スペシャルなどの戦績'],
- ['battleScore','塗り％・カウント・スコア表示'],
- ['battleMeta','Xパワー・試合時間・日時'],
- ['salmonResult','成功・失敗・GJ!・NG'],
- ['salmonWave','WAVE・潮位・各WAVE情報'],
- ['salmonStats','納品数・金イクラ・赤イクラ・救助数'],
- ['salmonMeta','危険度・評価・バイト情報'],
- ['analysis','分析の数値・割合・グラフ・項目名'],
- ['profile','プロフィール・プレイヤー詳細・プレート'],
- ['gear','ギア・ブキ・ステージなどの名称'],
- ['schedule','スケジュール・開催情報'],
- ['common','画面タイトル・見出し・タブ・ボタン・設定'],
- ['counts','共通のカウント・件数・数値']
+const COMPONENT_FONT_SECTIONS = [
+ ['フレンド', [
+  ['friends','フレンドの名前'],
+  ['friendStatus','オンライン状態・プレイ状況'],
+  ['friendCount','フレンド人数・件数']
+ ]],
+ ['バトル', [
+  ['battleResult','勝敗表示（WIN!・LOSE...・DRAW）'],
+  ['battleStats','戦績（キル・デス・スペシャルなど）'],
+  ['battleScore','スコア（塗り％・カウントなど）'],
+  ['battleMeta','試合情報（モード・ルール・Xパワー・試合時間・日時）']
+ ]],
+ ['サーモンラン', [
+  ['salmonResult','結果（成功・失敗・GJ!・NG）'],
+  ['salmonWave','WAVE・潮位・各WAVE情報'],
+  ['salmonStats','戦績（納品数・金イクラ・赤イクラ・救助数）'],
+  ['salmonMeta','バイト情報（危険度・評価・種類など）']
+ ]],
+ ['プレイヤー詳細', [
+  ['profileName','プレイヤー名'],
+  ['profilePlate','プレートの二つ名・番号・バッジ'],
+  ['profileEquipment','装備（ブキ・ギア・つなぎ）'],
+  ['profileStats','プレイヤー成績・オオモノシャケ撃破数']
+ ]],
+ ['ギア・ブキ・ステージ', [
+  ['gearName','ギアの名前・ブランド・ギア情報'],
+  ['weaponName','ブキ・サブ・スペシャルの名前'],
+  ['stageName','ステージ名']
+ ]],
+ ['スケジュール', [
+  ['scheduleMode','開催モード・バイトの種類'],
+  ['scheduleRule','ルール・イベント名'],
+  ['scheduleStage','開催ステージ・支給ブキ'],
+  ['scheduleTime','開催日時・期間・開催状況']
+ ]],
+ ['分析', [
+  ['analysisNumbers','分析の数値・割合・成績'],
+  ['analysisLabels','分析の項目名・見出し・グラフのラベル']
+ ]],
+ ['アプリ共通', [
+  ['commonTitle','アプリ名・画面タイトル'],
+  ['commonHeading','セクション見出し'],
+  ['commonNavigation','下部タブ・切り替えタブ'],
+  ['commonControls','ボタン・操作メニュー・フィルター'],
+  ['settingsText','設定画面・設定項目']
+ ]],
+ ['共通数値', [
+  ['counts','件数・カウント・共通の数値']
+ ]]
 ];
+const COMPONENT_FONT_GROUPS = COMPONENT_FONT_SECTIONS.flatMap(([,items]) => items);
+const COMPONENT_FONT_MIGRATIONS = {
+ profileName:'profile', profilePlate:'profile', profileEquipment:'profile', profileStats:'profile',
+ gearName:'gear', weaponName:'gear', stageName:'gear',
+ scheduleMode:'schedule', scheduleRule:'schedule', scheduleStage:'schedule', scheduleTime:'schedule',
+ analysisNumbers:'analysis', analysisLabels:'analysis',
+ commonTitle:'common', commonHeading:'common', commonNavigation:'common', commonControls:'common', settingsText:'common'
+};
 let componentFonts = (() => {
  try {
   const saved = JSON.parse(localStorage.getItem('iw3-component-fonts') || '{}');
-  return Object.fromEntries(COMPONENT_FONT_GROUPS.map(([key]) => [key, ['global','normal','splatoon1','splatoon2'].includes(saved[key]) ? saved[key] : 'global']));
+  return Object.fromEntries(COMPONENT_FONT_GROUPS.map(([key]) => {
+   const value = saved[key] ?? saved[COMPONENT_FONT_MIGRATIONS[key]];
+   return [key, ['global','normal','splatoon1','splatoon2'].includes(value) ? value : 'global'];
+  }));
  } catch { return Object.fromEntries(COMPONENT_FONT_GROUPS.map(([key]) => [key, 'global'])); }
 })();
 const LIST_DETAIL_FONT_GROUPS = new Set(['battleResult','battleStats','battleScore','battleMeta','salmonResult','salmonWave','salmonStats','salmonMeta']);
@@ -65,13 +107,13 @@ function componentFontSettingsPage() {
  header('個別フォント設定');
  const choices = [['global','全体設定に従う'],['normal','標準'],['splatoon1','Splatoon 1'],['splatoon2','Splatoon 2']];
  const choiceSelect = (key, attribute, value) => '<select class="filter-select" ' + attribute + '="' + key + '">' + choices.map(([option,name]) => '<option value="' + option + '" ' + ((value || 'global') === option ? 'selected' : '') + '>' + name + '</option>').join('') + '</select>';
- const rows = COMPONENT_FONT_GROUPS.map(([key,label]) => {
-  const detailLabel = LIST_DETAIL_FONT_GROUPS.has(key) ? label + '（詳細画面）' : label;
-  const detailRow = '<label class="settings-row iw-component-font-row"><span><b>' + detailLabel + '</b><small>この項目の日本語・英数字・記号に適用</small></span>' + choiceSelect(key,'data-component-font',componentFonts[key]) + '</label>';
+ const renderRow = ([key,label]) => {
+  const detailRow = '<label class="settings-row iw-component-font-row"><span><b>' + label + (LIST_DETAIL_FONT_GROUPS.has(key) ? '（詳細画面）' : '') + '</b><small>この項目の日本語・英数字・記号に適用</small></span>' + choiceSelect(key,'data-component-font',componentFonts[key]) + '</label>';
   if (!LIST_DETAIL_FONT_GROUPS.has(key)) return detailRow;
   return detailRow + '<label class="settings-row iw-component-font-row"><span><b>' + label + '（一覧画面）</b><small>一覧に表示されるこの項目の日本語・英数字・記号に適用</small></span>' + choiceSelect(key,'data-component-font-list',componentFontsList[key]) + '</label>';
- }).join('');
- return '<div class="settings-v14"><button class="wide-button iw-font-settings-back" data-action="close-component-fonts"><span class="material-symbols-rounded">arrow_back</span> 設定に戻る</button>' + title('個別フォント設定') + card('<p class="iw-font-settings-note">項目ごとにフォントを指定できます。個別フォント設定は全体フォント設定より優先されます。バトル・サーモンランの8項目は、詳細画面と一覧画面を別々に設定できます。「全体設定に従う」を選ぶと、全体設定の英字・数字／日本語フォントが使われます。記号や句読点も、その項目のフォントに合わせて切り替わります。アイコンは専用フォントのまま維持されます。</p><button class="wide-button iw-font-reset-all" data-action="reset-component-fonts">すべて全体設定に従う</button>' + rows) + '</div>';
+ };
+ const rows = COMPONENT_FONT_SECTIONS.map(([section,items]) => '<section class="iw-font-section"><h3 class="iw-font-section-title">' + section + '</h3>' + items.map(renderRow).join('') + '</section>').join('');
+ return '<div class="settings-v14"><button class="wide-button iw-font-settings-back" data-action="close-component-fonts"><span class="material-symbols-rounded">arrow_back</span> 設定に戻る</button>' + title('個別フォント設定') + card('<p class="iw-font-settings-note">アプリ内の文字を表示内容ごとに設定できます。個別フォント設定は全体フォント設定より優先されます。バトル・サーモンランは一覧画面と詳細画面を別々に設定できます。「全体設定に従う」を選ぶと、全体設定の英字・数字／日本語フォントが使われます。アイコンは専用フォントのまま維持されます。</p><button class="wide-button iw-font-reset-all" data-action="reset-component-fonts">すべて全体設定に従う</button>' + rows) + '</div>';
 }
 
 let data={profile:null,friends:[],battles:[],battleDetails:{},jobs:[],coopDetails:{}};
