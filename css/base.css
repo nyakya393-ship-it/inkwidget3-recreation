@@ -4296,15 +4296,23 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
  padding-left:11px!important;
  padding-right:3px!important;
 }
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-child>b {
+ display:block!important;width:100%!important;text-align:left!important;
+}
 #main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-child {
  justify-content:flex-end!important;
  padding-left:3px!important;
  padding-right:11px!important;
 }
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-child>b {
+ display:block!important;width:100%!important;text-align:right!important;
+}
 #main-content .iw3-battle-score-bar-three>i:first-child {justify-content:flex-start!important;padding-left:7px!important;padding-right:2px!important;}
+#main-content .iw3-battle-score-bar-three>i:first-child>b {display:block!important;width:100%!important;text-align:left!important;}
 #main-content .iw3-battle-score-bar-three>i:nth-child(2) {justify-content:center!important;padding-left:2px!important;padding-right:2px!important;}
+#main-content .iw3-battle-score-bar-three>i:nth-child(2)>b {display:block!important;width:100%!important;text-align:center!important;}
 #main-content .iw3-battle-score-bar-three>i:last-child {justify-content:flex-end!important;padding-left:2px!important;padding-right:7px!important;}
-#main-content .iw3-battle-score-bar>i>b {width:100%;}
+#main-content .iw3-battle-score-bar-three>i:last-child>b {display:block!important;width:100%!important;text-align:right!important;}
 
 /* Dedicated analysis detail: double both artwork dimensions for four times the image area. */
 #main-content .analysis-detail-panel .analysis-focus-title {
@@ -4335,14 +4343,14 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
 
 /* Make the analysis overview's category artwork clearer without cropping or shrinking the source image. */
 #main-content .iw-breakdown-heading .iw-analysis-category-image {
- flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+ flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
 }
 #main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image {
- flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+ flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;
 }
 #main-content .iw-breakdown-heading .iw-analysis-category-image>img {
- width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;
- object-fit:contain!important;transform:none!important;
+ display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important;transform:none!important;
 }
 
 /* Keep GJ! / NG in the wave header's right-side badge lane, away from WAVE 1 text. */
@@ -4350,14 +4358,15 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
 #main-content .iw3-salmon-wave-head {
  justify-content:flex-start!important;
  padding-left:7px!important;
- padding-right:54px!important;
+ padding-right:7px!important;
 }
 #main-content .iw3-salmon-wave-head>b {min-width:0!important;white-space:nowrap!important;}
 #main-content .iw3-salmon-wave-result {
- top:5px!important;right:7px!important;left:auto!important;transform:none!important;
+ top:0!important;right:7px!important;left:auto!important;
+ transform:translateY(-4px)!important;
  min-width:38px!important;z-index:3!important;
 }
 @media(max-width:430px){
- #main-content .iw3-salmon-wave-head {padding-left:5px!important;padding-right:45px!important;}
- #main-content .iw3-salmon-wave-result {right:5px!important;top:4px!important;min-width:34px!important;}
+ #main-content .iw3-salmon-wave-head {padding-left:5px!important;padding-right:5px!important;}
+ #main-content .iw3-salmon-wave-result {right:5px!important;top:0!important;transform:translateY(-4px)!important;min-width:34px!important;}
 }
