@@ -4474,3 +4474,29 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
   font-size:22px!important;
   line-height:1!important;
 }
+
+
+/* Analysis overview: render mode, rule and weapon artwork at the intended size.
+   Do not apply the old half-scale transform to category images. */
+#main-content .iw-breakdown-heading .iw-analysis-category-image>img{
+ display:block!important;
+ width:auto!important;
+ height:auto!important;
+ max-width:28px!important;
+ max-height:28px!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ transform:none!important;
+ transform-origin:center!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 32px!important;
+ width:32px!important;
+ height:32px!important;
+ min-width:32px!important;
+ min-height:32px!important;
+ overflow:hidden!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image.image-fallback>img{display:none!important}
