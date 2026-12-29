@@ -4143,16 +4143,21 @@ body .tabbar .tab-button .material-symbols-rounded {
 /* Shrink score labels when a team's count/percentage segment is narrow. */
 #main-content .iw3-battle-score-bar>i{
  container-type:inline-size;
- padding-inline:2px!important;
+ justify-content:center!important;
+ padding-inline:1px!important;
  min-width:0!important;
 }
 #main-content .iw3-battle-score-bar>i>b{
  display:block;
+ width:100%;
  max-width:100%;
+ min-width:0;
+ box-sizing:border-box;
  overflow:hidden;
  white-space:nowrap;
+ text-align:center;
  text-overflow:clip;
- font-size:clamp(5px,14cqi,17px)!important;
+ font-size:clamp(5px,24cqi,17px)!important;
  line-height:1.1;
 }
 
