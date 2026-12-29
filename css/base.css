@@ -4370,3 +4370,30 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
  #main-content .iw3-salmon-wave-head {padding-left:5px!important;padding-right:5px!important;}
  #main-content .iw3-salmon-wave-result {right:5px!important;top:0!important;transform:translateY(-4px)!important;min-width:34px!important;}
 }
+
+
+/* Final cascade corrections: target the actual higher-specificity selectors. */
+/* The right score segment is followed by the knockout label, so use last-of-type rather than last-child. */
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type {justify-content:flex-start!important;padding-left:11px!important;padding-right:3px!important;}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type>b {display:block!important;width:100%!important;text-align:left!important;}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type {justify-content:flex-end!important;padding-left:3px!important;padding-right:11px!important;}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type>b {display:block!important;width:100%!important;text-align:right!important;}
+
+/* Override the more-specific 36px battle/rule image rules on the analysis overview page. */
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image {
+ flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+}
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image>img,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image>img {
+ max-width:100%!important;max-height:100%!important;transform:none!important;object-fit:contain!important;
+}
+
+/* Lift GJ!/NG above the WAVE label without clipping the badge at the card edge. */
+#main-content .iw3-salmon-wave {overflow:visible!important;}
+#main-content .iw3-salmon-wave-result {
+ top:-8px!important;right:7px!important;left:auto!important;transform:none!important;z-index:4!important;
+}
+@media(max-width:430px){
+ #main-content .iw3-salmon-wave-result {top:-7px!important;right:5px!important;transform:none!important;}
+}
