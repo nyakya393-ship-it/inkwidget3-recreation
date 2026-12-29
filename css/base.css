@@ -3536,3 +3536,8 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 .iw-css-chevron-right{transform:rotate(45deg)}
 .iw-css-chevron-left{transform:rotate(-135deg)}
 .iw3-filter-history-error{margin:8px 0;padding:9px 11px;border-radius:8px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.5}
+
+
+/* Record-list chevrons: draw only the battle and Salmon Run row affordance. */
+.record-trailing.iw-record-chevron{width:12px;min-width:12px;height:18px;justify-content:center;color:var(--muted);font-size:0;line-height:0}
+.record-trailing.iw-record-chevron::before{content:"";display:block;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
