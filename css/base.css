@@ -3397,3 +3397,13 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 .topbar{position:sticky}
 .topbar>.heading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 150px);min-width:0;text-align:center;pointer-events:none}
 .topbar>.heading h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* Detailed per-component font settings */
+.font-detail-row{align-items:stretch!important}
+.font-detail-row>div{width:100%;min-width:0}
+.font-detail-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.font-detail-controls label{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:10px;font-weight:750}
+.font-detail-controls .filter-select{width:100%;min-width:0}
+.settings-description{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:360px){.font-detail-controls{grid-template-columns:1fr}}
