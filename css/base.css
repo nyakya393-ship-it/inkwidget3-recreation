@@ -3541,3 +3541,16 @@ html.iw-fonts-active body #main-content .settings-v14 .material-symbols-rounded 
 /* Record-list chevrons: draw only the battle and Salmon Run row affordance. */
 .record-trailing.iw-record-chevron{width:12px;min-width:12px;height:18px;justify-content:center;color:var(--muted);font-size:0;line-height:0}
 .record-trailing.iw-record-chevron::before{content:"";display:block;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+
+
+/* Independent typography choices for Battle and Salmon Run history lists. */
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-result-text {font-family:var(--iw3-component-font-list-battleResult,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-score {font-family:var(--iw3-component-font-list-battleScore,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy .battle-mode-label {font-family:var(--iw3-component-font-list-battleMeta,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy {font-family:var(--iw3-component-font-list-battleStats,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .battle-record-list .battle-record .record-copy *:not(.battle-mode-label):not(.record-score) {font-family:var(--iw3-component-font-list-battleStats,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-result {font-family:var(--iw3-component-font-list-salmonResult,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy small {font-family:var(--iw3-component-font-list-salmonWave,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-eggs,
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-eggs * {font-family:var(--iw3-component-font-list-salmonStats,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-copy strong {font-family:var(--iw3-component-font-list-salmonMeta,var(--iw3-font-family))!important;}
