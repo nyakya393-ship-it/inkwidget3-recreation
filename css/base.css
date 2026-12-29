@@ -4183,3 +4183,101 @@ body .tabbar .tab-button .material-symbols-rounded {
  text-align:center;
  font-variant-numeric:tabular-nums;
 }
+
+
+/* Analysis image layout preview: consistent icon boxes and natural artwork sizing. */
+#main-content .iw-breakdown-heading{
+ display:flex!important;
+ align-items:center!important;
+ gap:10px!important;
+ min-height:38px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 32px!important;
+ width:32px!important;
+ height:32px!important;
+ min-width:32px!important;
+ min-height:32px!important;
+ overflow:visible!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image{
+ position:relative!important;
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 32px!important;
+ width:32px!important;
+ height:32px!important;
+ min-width:32px!important;
+ min-height:32px!important;
+ overflow:hidden!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>img{
+ display:block!important;
+ grid-area:1 / 1!important;
+ width:auto!important;
+ height:auto!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ transform:none!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>.material-symbols-rounded{
+ grid-area:1 / 1!important;
+ font-size:21px!important;
+ line-height:1!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image.image-fallback>img{
+ display:none!important;
+}
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-award-icon,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-award-icon,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading>.iw-analysis-category-image,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading>.iw-analysis-category-image{
+ flex-basis:38px!important;
+ width:38px!important;
+ height:38px!important;
+ min-width:38px!important;
+ min-height:38px!important;
+}
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image{
+ flex-basis:36px!important;
+ width:36px!important;
+ height:36px!important;
+ min-width:36px!important;
+ min-height:36px!important;
+}
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-award-icon,
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-analysis-category-image{
+ flex-basis:32px!important;
+ width:32px!important;
+ height:32px!important;
+ min-width:32px!important;
+ min-height:32px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image{
+ flex-basis:30px!important;
+ width:30px!important;
+ height:30px!important;
+ min-width:30px!important;
+ min-height:30px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image>img{
+ max-width:100%!important;
+ max-height:100%!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image>.material-symbols-rounded{
+ font-size:20px!important;
+}
+#main-content .iw-breakdown-heading>b{
+ align-self:center!important;
+ line-height:1.35!important;
+}
+#main-content .iw-breakdown-heading>small{
+ align-self:center!important;
+ margin-left:auto!important;
+ white-space:nowrap!important;
+}
