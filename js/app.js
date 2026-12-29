@@ -199,7 +199,7 @@ function battleWeaponNames(r){
 function filterValues(kind,key,rows){
  const values=[];
  for(const r of rows){
-  const found=kind==='battle'?(key==='weapon'?battleWeaponNames(r):[r[key]]):(key==='special'?salmonSpecials(r):key==='type'?[salmonTypeLabel(r)]:key==='stage'?[r.stage,r.stageName]:[r[key]]);
+  const found=kind==='battle'?(key==='weapon'?battleWeaponNames(r):key==='battleType'?[r.battleType||r.mode||r.matchType||r.match?.type||r.match?.mode||'']:key==='rule'?[r.rule||r.ruleName||r.match?.rule||'']:[r[key]]):(key==='special'?salmonSpecials(r):key==='type'?[salmonTypeLabel(r)]:key==='stage'?[r.stage,r.stageName]:[r[key]]);
   for(const raw of found){const value=weaponLabel(raw)||String(raw??'').trim();if(value&&!values.includes(value))values.push(value);}
  }
  return values.sort((a,b)=>a.localeCompare(b,'ja'));
@@ -223,7 +223,9 @@ function filterBar(kind){
  const chips=[];
  for(const [key,label] of defs)for(const value of (Array.isArray(filter[key])?filter[key]:[]))chips.push(filterChip(label+'：'+value,key,value));
  if(filter.dateFrom||filter.dateTo)chips.push(filterChip('日付：'+(filter.dateFrom||'指定なし')+' ～ '+(filter.dateTo||'指定なし'),'date'));
- const categories=defs.map(([key,label])=>{
+ const categories=(kind==='battle'&&filterPanelOpen&&db&&!fullHistory.battle)
+  ? '<div class="filter-options iw3-filter-history-loading" role="status"><span class="material-symbols-rounded">autorenew</span><span>保存済みの履歴からモード・ルールなどの候補を読み込んでいます</span><small data-history-load-progress="battle">読み込み中…</small></div>'
+  : defs.map(([key,label])=>{
   const values=key==='result'?['勝ち','負け','ドロー','その他']:filterValues(kind,key,rows);
   const selected=Array.isArray(filterDraft[key])?filterDraft[key]:[];
   return '<details class="filter-group" data-filter-group="'+key+'" '+(filterOpenGroups.has(key)?'open':'')+'><summary><span>'+label+'</span><small>'+selected.length+'件選択</small><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><div class="filter-options">'+values.map(value=>'<label class="filter-option"><input type="checkbox" data-filter-option="'+key+'" value="'+esc(value)+'" '+(selected.includes(value)?'checked':'')+'><span>'+fmt(value)+'</span></label>').join('')+'</div></details>';
@@ -349,10 +351,10 @@ function listPage(k){
  const sortOrder=k==='battle'?battleSortOrder:salmonSortOrder;
  const valuesFor=(r,key)=>{
   if(key==='result')return [battleResultCategory(r)];
-  if(key==='battleType')return [r.battleType||r.mode||''];
+  if(key==='battleType')return [r.battleType||r.mode||r.matchType||r.match?.type||r.match?.mode||''];
   if(key==='weapon')return battleWeaponNames(r);
   if(key==='stage')return [r.stage,r.stageName];
-  if(key==='rule')return [r.rule,r.ruleName];
+  if(key==='rule')return [r.rule||r.ruleName||r.match?.rule||''];
   if(key==='type')return [salmonTypeLabel(r)];
   if(key==='special')return salmonSpecials(r);
   return [];
@@ -483,7 +485,7 @@ function battleDetail(r){
     '<span class="iw3-battle-player-name"><span class="iw3-battle-player-name-line"><b>'+fmt(p.name||p.playerName||p.nickname)+'</b>'+(p.faction?'<em class="iw3-battle-player-faction">'+fmt(p.faction)+'</em>':'')+'</span>'+(title?'<small>'+fmt(title)+'</small>':'')+'</span>'+
     '<span class="iw3-battle-player-stats">'+(stats||'<small>成績情報なし</small>')+'</span>'+
     '<span class="iw3-battle-player-special">'+(image(specialImage,'iw3-battle-special-image')||'<span class="material-symbols-rounded">bolt</span>')+'</span>'+(specials!==undefined&&specials!==null?'<b class="iw3-battle-special-count">'+fmt(specials)+'</b>':'<b class="iw3-battle-special-count is-empty">ー</b>')+
-    '<span class="material-symbols-rounded iw3-battle-chevron">chevron_right</span></button>';
+    '<span class="iw3-battle-chevron" aria-hidden="true"></span></button>';
   }).join('')+'</section>';
  }).join(''):'<div class="empty">参加者情報がありません。詳細データを取得できていない可能性があります。</div>';
  const awards=Array.isArray(r.awards)?r.awards:Array.isArray(r.myAwards)?r.myAwards:Array.isArray(r.selfAwards)?r.selfAwards:[];
