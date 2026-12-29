@@ -4112,3 +4112,29 @@ body .tabbar .tab-button .material-symbols-rounded {
  object-fit:contain!important;
  object-position:center!important;
 }
+
+
+/* Analysis category images: compact sizing across all analysis dimensions. */
+#main-content .iw-breakdown-heading .iw-analysis-category-image{
+ display:grid!important;
+ flex:0 0 26px!important;
+ width:26px!important;
+ height:26px!important;
+ min-width:26px!important;
+ min-height:26px!important;
+ align-items:center!important;
+ justify-items:center!important;
+ overflow:hidden!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>img{
+ display:block!important;
+ width:auto!important;
+ height:auto!important;
+ max-width:26px!important;
+ max-height:26px!important;
+ object-fit:contain!important;
+ object-position:center!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>.material-symbols-rounded{
+ font-size:20px!important;
+}
