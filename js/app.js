@@ -37,7 +37,8 @@ const COMPONENT_FONT_SECTIONS = [
   ['profileStats','プレイヤー成績・オオモノシャケ撃破数']
  ]],
  ['ギア・ブキ・ステージ', [
-  ['gearName','ギアの名前・ブランド・ギア情報'],
+  ['gearName','ギアの名前'],
+  ['gearInfo','ギアの詳細情報（ブランド・ギアパワー・価格・販売期間）'],
   ['weaponName','ブキ・サブ・スペシャルの名前'],
   ['stageName','ステージ名']
  ]],
