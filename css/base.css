@@ -4183,3 +4183,270 @@ body .tabbar .tab-button .material-symbols-rounded {
  text-align:center;
  font-variant-numeric:tabular-nums;
 }
+
+
+/* Analysis image layout preview: consistent icon boxes and natural artwork sizing. */
+#main-content .iw-breakdown-heading{
+ display:flex!important;
+ align-items:center!important;
+ gap:10px!important;
+ min-height:38px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 32px!important;
+ width:32px!important;
+ height:32px!important;
+ min-width:32px!important;
+ min-height:32px!important;
+ overflow:visible!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image{
+ position:relative!important;
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 32px!important;
+ width:32px!important;
+ height:32px!important;
+ min-width:32px!important;
+ min-height:32px!important;
+ overflow:hidden!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>img{
+ display:block!important;
+ grid-area:1 / 1!important;
+ width:auto!important;
+ height:auto!important;
+ max-width:100%!important;
+ max-height:100%!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ transform:none!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>.material-symbols-rounded{
+ grid-area:1 / 1!important;
+ font-size:21px!important;
+ line-height:1!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image.image-fallback>img{
+ display:none!important;
+}
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-award-icon,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-award-icon,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading>.iw-analysis-category-image,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading>.iw-analysis-category-image{
+ flex-basis:38px!important;
+ width:38px!important;
+ height:38px!important;
+ min-width:38px!important;
+ min-height:38px!important;
+}
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image{
+ flex-basis:36px!important;
+ width:36px!important;
+ height:36px!important;
+ min-width:36px!important;
+ min-height:36px!important;
+}
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-award-icon,
+#main-content .salmon-analysis-card .iw-breakdown-heading .iw-analysis-category-image{
+ flex-basis:32px!important;
+ width:32px!important;
+ height:32px!important;
+ min-width:32px!important;
+ min-height:32px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image{
+ flex-basis:30px!important;
+ width:30px!important;
+ height:30px!important;
+ min-width:30px!important;
+ min-height:30px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image>img{
+ max-width:100%!important;
+ max-height:100%!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image>.material-symbols-rounded{
+ font-size:20px!important;
+}
+#main-content .iw-breakdown-heading>b{
+ align-self:center!important;
+ line-height:1.35!important;
+}
+#main-content .iw-breakdown-heading>small{
+ align-self:center!important;
+ margin-left:auto!important;
+ white-space:nowrap!important;
+}
+
+
+/* Requested refinements: Salmon list result font, score labels, analysis artwork, and wave badges. */
+/* The Salmon Run list's English Clear!! / Failure labels belong to the list result font setting. */
+html.iw-fonts-active body #main-content .salmon-history-result,
+html.iw-fonts-active body #main-content .salmon-history-result * {
+ font-family:var(--iw3-component-font-list-salmonResult,var(--iw3-font-family))!important;
+}
+
+/* Keep the two-team score values against the outside edges; tricolor's middle team stays centered. */
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-child {
+ justify-content:flex-start!important;
+ padding-left:11px!important;
+ padding-right:3px!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-child>b {
+ display:block!important;width:100%!important;text-align:left!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-child {
+ justify-content:flex-end!important;
+ padding-left:3px!important;
+ padding-right:11px!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-child>b {
+ display:block!important;width:100%!important;text-align:right!important;
+}
+#main-content .iw3-battle-score-bar-three>i:first-child {justify-content:flex-start!important;padding-left:7px!important;padding-right:2px!important;}
+#main-content .iw3-battle-score-bar-three>i:first-child>b {display:block!important;width:100%!important;text-align:left!important;}
+#main-content .iw3-battle-score-bar-three>i:nth-child(2) {justify-content:center!important;padding-left:2px!important;padding-right:2px!important;}
+#main-content .iw3-battle-score-bar-three>i:nth-child(2)>b {display:block!important;width:100%!important;text-align:center!important;}
+#main-content .iw3-battle-score-bar-three>i:last-child {justify-content:flex-end!important;padding-left:2px!important;padding-right:7px!important;}
+#main-content .iw3-battle-score-bar-three>i:last-child>b {display:block!important;width:100%!important;text-align:right!important;}
+
+/* Dedicated analysis detail: double both artwork dimensions for four times the image area. */
+#main-content .analysis-detail-panel .analysis-focus-title {
+ min-height:150px!important;
+ gap:20px!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image {
+ flex:0 0 128px!important;
+ width:128px!important;
+ height:128px!important;
+ min-width:128px!important;
+ min-height:128px!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image img {
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;transform:none!important;
+}
+#main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image>.material-symbols-rounded {
+ font-size:84px!important;
+}
+@media(max-width:600px){
+ #main-content .analysis-detail-panel .analysis-focus-title {min-height:108px!important;gap:12px!important;}
+ #main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image {
+  flex-basis:96px!important;width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important;
+ }
+ #main-content .analysis-detail-panel .analysis-focus-title .iw-analysis-category-image>.material-symbols-rounded {font-size:64px!important;}
+}
+
+/* Make the analysis overview's category artwork clearer without cropping or shrinking the source image. */
+#main-content .iw-breakdown-heading .iw-analysis-category-image {
+ flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+}
+#main-content .iw-breakdown-heading>.iw-award-icon>.iw-analysis-category-image {
+ flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;
+}
+#main-content .iw-breakdown-heading .iw-analysis-category-image>img {
+ display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important;transform:none!important;
+}
+
+/* Keep GJ! / NG in the wave header's right-side badge lane, away from WAVE 1 text. */
+#main-content .iw3-salmon-wave {position:relative!important;}
+#main-content .iw3-salmon-wave-head {
+ justify-content:flex-start!important;
+ padding-left:7px!important;
+ padding-right:7px!important;
+}
+#main-content .iw3-salmon-wave-head>b {min-width:0!important;white-space:nowrap!important;}
+#main-content .iw3-salmon-wave-result {
+ top:0!important;right:7px!important;left:auto!important;
+ transform:translateY(-4px)!important;
+ min-width:38px!important;z-index:3!important;
+}
+@media(max-width:430px){
+ #main-content .iw3-salmon-wave-head {padding-left:5px!important;padding-right:5px!important;}
+ #main-content .iw3-salmon-wave-result {right:5px!important;top:0!important;transform:translateY(-4px)!important;min-width:34px!important;}
+}
+
+
+/* Final cascade corrections: target the actual higher-specificity selectors. */
+/* The right score segment is followed by the knockout label, so use last-of-type rather than last-child. */
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type {justify-content:flex-start!important;padding-left:11px!important;padding-right:3px!important;}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type>b {display:block!important;width:100%!important;text-align:left!important;}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type {justify-content:flex-end!important;padding-left:3px!important;padding-right:11px!important;}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type>b {display:block!important;width:100%!important;text-align:right!important;}
+
+/* Override the more-specific 36px battle/rule image rules on the analysis overview page. */
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image {
+ flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+}
+#main-content .iw-breakdown-card[data-analysis-group-dimension="battleType"] .iw-breakdown-heading .iw-analysis-category-image>img,
+#main-content .iw-breakdown-card[data-analysis-group-dimension="rule"] .iw-breakdown-heading .iw-analysis-category-image>img {
+ max-width:100%!important;max-height:100%!important;transform:none!important;object-fit:contain!important;
+}
+
+/* Lift GJ!/NG above the WAVE label without clipping the badge at the card edge. */
+#main-content .iw3-salmon-wave {overflow:visible!important;}
+#main-content .iw3-salmon-wave-result {
+ top:-8px!important;right:7px!important;left:auto!important;transform:none!important;z-index:4!important;
+}
+@media(max-width:430px){
+ #main-content .iw3-salmon-wave-result {top:-7px!important;right:5px!important;transform:none!important;}
+}
+
+
+/* Align ordinary count and percentage values to the true outer edges of each side. */
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type{
+ justify-content:flex-start!important;padding-left:2px!important;padding-right:2px!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type>b{
+ display:block!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;
+ text-align:left!important;margin:0!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type{
+ justify-content:flex-end!important;padding-left:2px!important;padding-right:2px!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type>b{
+ display:block!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;
+ text-align:right!important;margin:0!important;
+}
+#main-content .iw3-battle-score-bar-three>i{justify-content:center!important;}
+#main-content .iw3-battle-score-bar-three>i>b{
+ display:block!important;width:100%!important;text-align:center!important;
+}
+
+/* Tricolor score bars: outer groups align to the bar edges; center group stays centered. */
+#main-content .iw3-battle-score-bar.iw3-battle-score-bar-three>i:first-of-type{
+  justify-content:flex-start!important;
+  padding-left:2px!important;
+  padding-right:2px!important;
+}
+#main-content .iw3-battle-score-bar.iw3-battle-score-bar-three>i:first-of-type>b{
+  display:block!important;
+  width:100%!important;
+  text-align:left!important;
+}
+#main-content .iw3-battle-score-bar.iw3-battle-score-bar-three>i:nth-of-type(2){
+  justify-content:center!important;
+  padding-left:2px!important;
+  padding-right:2px!important;
+}
+#main-content .iw3-battle-score-bar.iw3-battle-score-bar-three>i:nth-of-type(2)>b{
+  display:block!important;
+  width:100%!important;
+  text-align:center!important;
+}
+#main-content .iw3-battle-score-bar.iw3-battle-score-bar-three>i:last-of-type{
+  justify-content:flex-end!important;
+  padding-left:2px!important;
+  padding-right:2px!important;
+}
+#main-content .iw3-battle-score-bar.iw3-battle-score-bar-three>i:last-of-type>b{
+  display:block!important;
+  width:100%!important;
+  text-align:right!important;
+}
