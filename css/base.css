@@ -630,7 +630,7 @@ main{padding:15px 14px 28px;min-height:calc(100dvh - 132px)}
 .iw3-battle-player-special .material-symbols-rounded{color:#fff}
 .iw3-battle-special-count{min-width:14px;color:var(--ink);font-size:12px;font-weight:950;text-align:center;font-variant-numeric:tabular-nums}
 .iw3-battle-special-count.is-empty{visibility:hidden}
-.iw3-battle-chevron{font-size:17px;color:var(--muted)}
+.iw3-battle-chevron{display:block;flex:none;width:8px;height:8px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);font-size:0;line-height:0}
 .iw3-battle-awards{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px auto 0;width:100%;text-align:center}
 .iw3-battle-awards>span{display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border-radius:18px;background:#f5c936;color:#302b18;font-size:10px;font-weight:800}
 .iw3-battle-awards .material-symbols-rounded{font-size:15px}
@@ -3522,3 +3522,10 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 #main-content .salmon-history-record,
 #main-content .salmon-history-record *,
 #main-content .record-score {font-family:var(--iw3-component-font-counts,var(--iw3-font-family))!important;}
+
+
+/* Draw the battle roster chevron with CSS so it cannot fall back to icon-name text. */
+.iw3-battle-chevron{display:block;flex:none;width:8px;height:8px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);font-size:0;line-height:0}
+.iw3-filter-history-loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;min-height:116px;padding:18px;color:var(--muted);text-align:center;font-size:12px}
+.iw3-filter-history-loading .material-symbols-rounded{font-size:25px;animation:analysis-spinner-rotate .8s linear infinite}
+.iw3-filter-history-loading small{font-size:10px;font-variant-numeric:tabular-nums}
