@@ -12,30 +12,88 @@ let syncProgress={visible:false,percent:0,title:'同期を準備しています'
 let syncBusy=false,syncRequested=false,authDialogOpen=false,authConsentChecked=false,authStatusLoading=true,authStatus={available:false,authenticated:false,coralAuthenticated:false,splatnetAuthenticated:false,canStart:false,reason:'not_checked'},authLoginUrl=null,authLoginBusy=false,authCompleteBusy=false,authCoralBusy=false,authSplatnetBusy=false;
 let db=null,mode=localStorage.getItem('iw3-tab')||'player',detail=null,settings=false,analysisMode='battle',analysisDimension='battleType',filter={},filterDraft={},filterPanelOpen=false,filterSearchTimer=null,currentFilteredHistoryIds=[],battleSortOrder=localStorage.getItem('iw3-battle-sort-order')==='oldest'?'oldest':'newest',salmonSortOrder=localStorage.getItem('iw3-salmon-sort-order')==='oldest'?'oldest':'newest',filterOpenGroups=new Set(),theme=localStorage.getItem('iw3-theme')||'system',fontStyle=(()=>{const v=localStorage.getItem('iw3-font');return ['normal','splatoon1','splatoon2'].includes(v)?v:'normal';})(),japaneseFontStyle=(()=>{const v=localStorage.getItem('iw3-jp-font');return ['normal','splatoon1','splatoon2'].includes(v)?v:'normal';})(),compact=localStorage.getItem('iw3-compact')==='true',animations=localStorage.getItem('iw3-animations')!=='false',battleRecordHeight=Math.max(55,Math.min(83,Number(localStorage.getItem('iw3-battle-record-height'))||55));
 
-const COMPONENT_FONT_GROUPS = [
- ['friends','フレンドの名前・一覧'],
- ['friendStatus','オンライン状態・プレイ状況'],
- ['friendCount','フレンド人数・件数'],
- ['battleResult','WIN!・LOSE...・DRAWなどの勝敗表示'],
- ['battleStats','キル・デス・スペシャルなどの戦績'],
- ['battleScore','塗り％・カウント・スコア表示'],
- ['battleMeta','Xパワー・試合時間・日時'],
- ['salmonResult','成功・失敗・GJ!・NG'],
- ['salmonWave','WAVE・潮位・各WAVE情報'],
- ['salmonStats','納品数・金イクラ・赤イクラ・救助数'],
- ['salmonMeta','危険度・評価・バイト情報'],
- ['analysis','分析の数値・割合・グラフ・項目名'],
- ['profile','プロフィール・プレイヤー詳細・プレート'],
- ['gear','ギア・ブキ・ステージなどの名称'],
- ['schedule','スケジュール・開催情報'],
- ['common','画面タイトル・見出し・タブ・ボタン・設定'],
- ['counts','共通のカウント・件数・数値']
+const COMPONENT_FONT_SECTIONS = [
+ ['フレンド', [
+  ['friends','フレンドの名前'],
+  ['friendStatus','オンライン状態・プレイ状況'],
+  ['friendCount','フレンド人数・件数']
+ ]],
+ ['バトル', [
+  ['battleResult','勝敗表示（WIN!・LOSE...・DRAW）'],
+  ['battlePlayerName','プレイヤー名・称号（バトル詳細）'],
+  ['battleStats','戦績（キル・デス・スペシャルなど）'],
+  ['battleScore','スコア（塗り％・カウントなど）'],
+  ['battleMeta','試合情報（モード・ルール・Xパワー・試合時間・日時）'],
+  ['battleStageName','ステージ名（バトル一覧）']
+ ]],
+ ['サーモンラン', [
+  ['salmonResult','結果（成功・失敗・GJ!・NG）'],
+  ['salmonPlayerName','プレイヤー名・称号（サーモンラン詳細）'],
+  ['salmonWave','WAVE・潮位・各WAVE情報'],
+  ['salmonStats','戦績（納品数・金イクラ・赤イクラ・救助数）'],
+  ['salmonMeta','バイト情報（危険度・評価・種類など）'],
+  ['salmonStageName','ステージ名・ボス名（サーモンラン一覧）']
+ ]],
+ ['プレイヤー詳細', [
+  ['profileName','プレイヤー名'],
+  ['profilePlate','プレートの二つ名・番号・バッジ'],
+  ['profileEquipment','装備（ブキ・ギア・つなぎ）'],
+  ['profileStats','プレイヤー成績・オオモノシャケ撃破数']
+ ]],
+ ['ギア・ブキ・ステージ', [
+  ['gearName','ギアの名前'],
+  ['gearInfo','ギアの詳細情報（ブランド・ギアパワー・価格・販売期間）'],
+  ['weaponName','ブキ・サブ・スペシャルの名前'],
+  ['stageName','ステージ名']
+ ]],
+ ['スケジュール', [
+  ['scheduleMode','開催モード・バイトの種類'],
+  ['scheduleRule','ルール・イベント名'],
+  ['scheduleStage','開催ステージ・支給ブキ'],
+  ['scheduleTime','開催日時・期間・開催状況']
+ ]],
+ ['分析', [
+  ['analysisNumbers','分析の数値・割合・成績'],
+  ['analysisLabels','分析の項目名・見出し・グラフのラベル']
+ ]],
+ ['アプリ共通', [
+  ['commonTitle','アプリ名・画面タイトル'],
+  ['commonHeading','セクション見出し'],
+  ['commonNavigation','下部タブ・切り替えタブ'],
+  ['commonControls','ボタン・操作メニュー・フィルター'],
+  ['settingsText','設定画面・設定項目']
+ ]],
+ ['共通数値', [
+  ['counts','件数・カウント・共通の数値']
+ ]]
 ];
+const COMPONENT_FONT_GROUPS = COMPONENT_FONT_SECTIONS.flatMap(([,items]) => items);
+const COMPONENT_FONT_MIGRATIONS = {
+ profileName:'profile', profilePlate:'profile', profileEquipment:'profile', profileStats:'profile',
+ battleStageName:'stageName', salmonStageName:'stageName',
+ gearName:'gear', gearInfo:'gear', weaponName:'gear', stageName:'gear',
+ scheduleMode:'schedule', scheduleRule:'schedule', scheduleStage:'schedule', scheduleTime:'schedule',
+ battlePlayerName:'battleStats', salmonPlayerName:'salmonStats',
+ analysisNumbers:'analysis', analysisLabels:'analysis',
+ commonTitle:'common', commonHeading:'common', commonNavigation:'common', commonControls:'common', settingsText:'common'
+};
 let componentFonts = (() => {
  try {
   const saved = JSON.parse(localStorage.getItem('iw3-component-fonts') || '{}');
-  return Object.fromEntries(COMPONENT_FONT_GROUPS.map(([key]) => [key, ['global','normal','splatoon1','splatoon2'].includes(saved[key]) ? saved[key] : 'global']));
+  return Object.fromEntries(COMPONENT_FONT_GROUPS.map(([key]) => {
+   const value = saved[key] ?? saved[COMPONENT_FONT_MIGRATIONS[key]];
+   return [key, ['global','normal','splatoon1','splatoon2'].includes(value) ? value : 'global'];
+  }));
  } catch { return Object.fromEntries(COMPONENT_FONT_GROUPS.map(([key]) => [key, 'global'])); }
+})();
+const LIST_DETAIL_FONT_GROUPS = new Set(['battleResult','battleStats','battleScore','battleMeta','salmonResult','salmonStats','salmonMeta']);
+const LIST_ONLY_FONT_GROUPS = new Set(['battleStageName','salmonStageName']);
+const ALL_LIST_FONT_GROUPS = new Set([...LIST_DETAIL_FONT_GROUPS,...LIST_ONLY_FONT_GROUPS]);
+let componentFontsList = (() => {
+ try {
+  const saved = JSON.parse(localStorage.getItem('iw3-component-font-list') || '{}');
+  return Object.fromEntries([...ALL_LIST_FONT_GROUPS].map(key => [key, ['global','normal','splatoon1','splatoon2'].includes(saved[key]) ? saved[key] : 'global']));
+ } catch { return Object.fromEntries([...ALL_LIST_FONT_GROUPS].map(key => [key, 'global'])); }
 })();
 let fontSettingsPage = false;
 function componentFontStack(style) {
@@ -48,13 +106,25 @@ function applyComponentFontStyles() {
  for (const [key] of COMPONENT_FONT_GROUPS) {
   const choice = componentFonts[key] || 'global';
   document.documentElement.style.setProperty('--iw3-component-font-' + key, choice === 'global' ? 'var(--iw3-font-family)' : componentFontStack(choice));
+  if (ALL_LIST_FONT_GROUPS.has(key)) {
+   const listChoice = componentFontsList[key] || 'global';
+   document.documentElement.style.setProperty('--iw3-component-font-list-' + key, listChoice === 'global' ? 'var(--iw3-font-family)' : componentFontStack(listChoice));
+  }
  }
 }
 function componentFontSettingsPage() {
  header('個別フォント設定');
  const choices = [['global','全体設定に従う'],['normal','標準'],['splatoon1','Splatoon 1'],['splatoon2','Splatoon 2']];
- const rows = COMPONENT_FONT_GROUPS.map(([key,label]) => '<label class="settings-row iw-component-font-row"><span><b>' + label + '</b><small>この項目の日本語・英数字・記号に適用</small></span><select class="filter-select" data-component-font="' + key + '">' + choices.map(([value,name]) => '<option value="' + value + '" ' + ((componentFonts[key] || 'global') === value ? 'selected' : '') + '>' + name + '</option>').join('') + '</select></label>').join('');
- return '<div class="settings-v14"><button class="wide-button iw-font-settings-back" data-action="close-component-fonts"><span class="material-symbols-rounded">arrow_back</span> 設定に戻る</button>' + title('個別フォント設定') + card('<p class="iw-font-settings-note">項目ごとにフォントを指定できます。「全体設定に従う」を選ぶと、設定画面の英字・数字／日本語フォントの指定が使われます。記号や句読点も、その文字を含む項目のフォントに合わせて切り替わります。アイコンは専用フォントのまま維持されます。</p>' + rows) + '</div>';
+ const choiceSelect = (key, attribute, value) => '<select class="filter-select" ' + attribute + '="' + key + '">' + choices.map(([option,name]) => '<option value="' + option + '" ' + ((value || 'global') === option ? 'selected' : '') + '>' + name + '</option>').join('') + '</select>';
+ const renderRow = ([key,label]) => {
+  const listRow = '<label class="settings-row iw-component-font-row"><span><b>' + label + '</b><small>一覧画面に実際に表示される文字・数字・記号に適用</small></span>' + choiceSelect(key,'data-component-font-list',componentFontsList[key]) + '</label>';
+  if (LIST_ONLY_FONT_GROUPS.has(key)) return listRow;
+  const detailRow = '<label class="settings-row iw-component-font-row"><span><b>' + label + (LIST_DETAIL_FONT_GROUPS.has(key) ? '（詳細画面）' : '') + '</b><small>この画面に実際に表示される文字・数字・記号に適用</small></span>' + choiceSelect(key,'data-component-font',componentFonts[key]) + '</label>';
+  if (!LIST_DETAIL_FONT_GROUPS.has(key)) return detailRow;
+  return detailRow + '<label class="settings-row iw-component-font-row"><span><b>' + label + '（一覧画面）</b><small>一覧画面に実際に表示される文字・数字・記号に適用</small></span>' + choiceSelect(key,'data-component-font-list',componentFontsList[key]) + '</label>';
+ };
+ const rows = COMPONENT_FONT_SECTIONS.map(([section,items]) => '<section class="iw-font-section"><h3 class="iw-font-section-title">' + section + '</h3>' + items.map(renderRow).join('') + '</section>').join('');
+ return '<div class="settings-v14"><button class="wide-button iw-font-settings-back" data-action="close-component-fonts"><span class="material-symbols-rounded">arrow_back</span> 設定に戻る</button>' + title('個別フォント設定') + card('<p class="iw-font-settings-note">アプリ内の文字を表示内容ごとに設定できます。個別フォント設定は全体フォント設定より優先されます。バトル・サーモンランは、実際に一覧に表示される項目だけ一覧用設定を用意し、詳細画面の設定も別に残しています。「全体設定に従う」を選ぶと、全体設定の英字・数字／日本語フォントが使われます。アイコンは専用フォントのまま維持されます。</p><button class="wide-button iw-font-reset-all" data-action="reset-component-fonts">すべて全体設定に従う</button>' + rows) + '</div>';
 }
 
 let data={profile:null,friends:[],battles:[],battleDetails:{},jobs:[],coopDetails:{}};
@@ -348,6 +418,7 @@ function recordRow(r,k){
  const weapon=k==='battle'?battleWeaponInfo(r):null;
  const weaponVisual=k==='battle'?'<span class="record-weapon">'+(weapon.image&&/^https?:\/\//i.test(weapon.image)?'<img src="'+esc(weapon.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':icon('sports_esports'))+'</span>':'';
  const battleResult=k==='battle'?'<span class="record-result-text '+(win?'win':lose?'lose':draw?'draw':'')+'">'+fmt(resultLabel)+'</span>':'';
+ const scoreClass=k==='battle'?(isTricolor||isTurf||(r.myCount!==undefined&&r.myCount!==null)?' record-score-battle-score':r.kill!==undefined&&r.kill!==null?' record-score-battle-stats':''):'';
  if(k==='salmon'){
   const clear=win,failed=lose;
   const status=clear?'Clear!!':failed?'Failure':resultLabel;
@@ -364,7 +435,7 @@ function recordRow(r,k){
   const egg=(asset,value)=>'<span class="salmon-history-egg"><img src="./assets/'+asset+'" alt="" loading="lazy"><b>×'+fmt(value)+'</b></span>';
   return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(historyTitle)+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong>'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold)+egg('salmon-run/power-egg.png',red)+'</span><span class="record-trailing iw-record-chevron" aria-hidden="true"></span></button>';
  }
-  return '<button class="record record-rich battle-record" data-open="battle" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score">'+fmt(score)+'</span></span><span class="record-trailing iw-record-chevron" aria-hidden="true"></span></button>';
+  return '<button class="record record-rich battle-record" data-open="battle" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score'+scoreClass+'">'+fmt(score)+'</span></span><span class="record-trailing iw-record-chevron" aria-hidden="true"></span></button>';
 }
 function listPage(k){
  header(k==='battle'?'バトル':'サーモンラン');
@@ -1505,12 +1576,13 @@ document.addEventListener('change',e=>{
  if(e.target.matches('[data-auth-consent]')){authConsentChecked=e.target.checked;const sb=$('[data-action="start-nintendo-auth"]'),cb=$('[data-action="complete-nintendo-auth"]');if(sb)sb.disabled=!authConsentChecked||!authStatus.canStart||authLoginBusy;if(cb)cb.disabled=!authConsentChecked||authCompleteBusy;const coralButton=$("[data-action='start-coral-auth']");if(coralButton)coralButton.disabled=!authConsentChecked||!authStatus.coralCanStart||authCoralBusy;const splatnetButton=$("[data-action='start-splatnet-auth']");if(splatnetButton)splatnetButton.disabled=!authConsentChecked||!authStatus.splatnetCanStart||authSplatnetBusy;return;}
  if(e.target.matches('[data-filter-search]'))return;
  if(e.target.matches('[data-component-font]')){const key=e.target.dataset.componentFont;if(COMPONENT_FONT_GROUPS.some(([id])=>id===key)){componentFonts[key]=e.target.value;localStorage.setItem('iw3-component-fonts',JSON.stringify(componentFonts));applyComponentFontStyles();}return;}
+ if(e.target.matches('[data-component-font-list]')){const key=e.target.dataset.componentFontList;if(ALL_LIST_FONT_GROUPS.has(key)){componentFontsList[key]=e.target.value;localStorage.setItem('iw3-component-font-list',JSON.stringify(componentFontsList));applyComponentFontStyles();}return;}
  if(e.target.matches('[data-delete-all]'))$$('[data-delete-key]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-delete-key]')){const all=$('[data-delete-all]');if(all)all.checked=$$('[data-delete-key]').every(x=>x.checked);}
  if(e.target.matches('[data-backup-accounts-all]'))$$('[data-backup-account]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-backup-account]')){const all=$('[data-backup-accounts-all]');if(all)all.checked=$$('[data-backup-account]').every(x=>x.checked);}
  if(e.target.matches('[data-backup-all]'))$$('[data-backup-key]').forEach(x=>x.checked=e.target.checked);else if(e.target.matches('[data-backup-key]')){const all=$('[data-backup-all]');if(all)all.checked=$$('[data-backup-key]').every(x=>x.checked);}
  if(e.target.id==='account-select'){switchAccount(e.target.value);return;}if(e.target.matches('[data-filter]')){filter[e.target.dataset.filter]=e.target.value;render();}if(e.target.id==='theme-select'){theme=e.target.value;localStorage.setItem('iw3-theme',theme);render();}if(e.target.id==='font-select'){fontStyle=e.target.value;localStorage.setItem('iw3-font',fontStyle);render();}if(e.target.id==='japanese-font-select'){japaneseFontStyle=e.target.value;localStorage.setItem('iw3-jp-font',japaneseFontStyle);render();}if(e.target.id==='battle-record-height-select'){battleRecordHeight=Math.max(55,Math.min(83,Number(e.target.value)||55));localStorage.setItem('iw3-battle-record-height',String(battleRecordHeight));document.documentElement.style.setProperty('--battle-record-height',battleRecordHeight+'px');}if(e.target.id==='compact-select'){compact=e.target.checked;localStorage.setItem('iw3-compact',String(compact));render();}if(e.target.id==='animation-select'){animations=e.target.checked;localStorage.setItem('iw3-animations',String(animations));render();}if(e.target.id==='restore-file'&&e.target.files?.length){const files=[...e.target.files];e.target.value='';restoreFiles(files);}
 });
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){mode=t.dataset.tab;settings=false;fontSettingsPage=false;detail=null;analysisFocus=null;filter={};filterDraft={};filterPanelOpen=false;localStorage.setItem('iw3-tab',mode);render();if(mode==='schedule'){loadScheduleData().then(()=>{if(mode==='schedule'&&!settings&&!detail)render();}).catch(()=>{});}return;}const o=e.target.closest('[data-open]');if(o){listScrollTop=window.scrollY;const k=o.dataset.open,arr=fullHistory[k]||(k==='battle'?data.battles:data.jobs);detail={kind:k,item:arr.find(x=>String(x.id)===String(o.dataset.id)),navigationIds:currentFilteredHistoryIds.slice()};if(db&&detail.item&&!Object.prototype.hasOwnProperty.call(k==='battle'?data.battleDetails:data.coopDetails,String(detail.item.id))&&!detailChecked.has(k+':'+String(detail.item.id))){detailLoads.add(k+':'+String(detail.item.id));readAccountDetailsByIds(db,ACCOUNT,k,[detail.item.id]).then(details=>{if(k==='battle')data.battleDetails={...data.battleDetails,...details};else data.coopDetails={...data.coopDetails,...details};detailChecked.add(k+':'+String(detail.item.id));if(detail?.kind===k&&String(detail.item?.id)===String(o.dataset.id))render();}).catch(()=>{}).finally(()=>detailLoads.delete(k+':'+String(detail.item.id)));}render();window.scrollTo({top:0,behavior:'auto'});return;}const a=e.target.closest('[data-action]')?.dataset.action;if(a){if(a==='open-component-fonts'){fontSettingsPage=true;render();return;}if(a==='close-component-fonts'){fontSettingsPage=false;render();return;}if(handleScheduleClick(a,e.target,{refresh:()=>render(),setGearCatalog:()=>{detail={kind:'gear-catalog',item:{}};render();window.scrollTo({top:0,behavior:'auto'});},setDetail:item=>{detail={kind:'gear',item,...(detail?.kind==='gear-catalog'?{parent:detail}:{})};render();window.scrollTo({top:0,behavior:'auto'});},setScheduleList:category=>{if(category){detail={kind:'schedule-list',item:{category}};render();window.scrollTo({top:0,behavior:'auto'});}},backSchedule:()=>{detail=null;render();window.scrollTo({top:0,behavior:'auto'});},back:()=>{detail=detail?.parent||null;render();window.scrollTo({top:0,behavior:'auto'});}}))return;if(a==='back')back();if(a==='close-analysis-detail'){analysisFocus=null;document.querySelector('#main-content .analysis-detail-overlay')?.remove();return;}if(a==='back-to-top')window.scrollTo({top:0,behavior:'smooth'});if(a==='close-player-detail'&&detail?.parent){detail=detail.parent;render();return;}if(a==='profile'){detail={kind:'player',item:{...data.profile}};render();}if(a==='clear-filter'){filter={};filterDraft={};render();}if(a==='open-filter'){filterDraft=JSON.parse(JSON.stringify(filter));filterPanelOpen=true;if(mode==='battle'&&!fullHistory.battle)ensureFullHistory('battle');render();}if(a==='close-filter'){filterPanelOpen=false;render();}if(a==='apply-filter'){const panel=e.target.closest('.filter-sheet');if(!panel)return;const next={},kind=panel.dataset.filterKind||'battle',keys=kind==='battle'?['battleType','rule','stage','weapon','result']:['type','stage','special'];for(const key of keys){const checked=[...panel.querySelectorAll('[data-filter-option="'+key+'"]:checked')].map(x=>x.value);if(checked.length)next[key]=checked;}const from=panel.querySelector('[data-filter-date="dateFrom"]')?.value||'',to=panel.querySelector('[data-filter-date="dateTo"]')?.value||'';if(from)next.dateFrom=from;if(to)next.dateTo=to;if(from&&to&&from>to){toast('日付の範囲を確認してください');return;}if(filter.search)next.search=filter.search;filter=next;filterDraft=JSON.parse(JSON.stringify(filter));filterPanelOpen=false;render();}if(a==='clear-filter-chip'){const button=e.target.closest('[data-action]'),key=button?.dataset.key,value=button?.dataset.value;if(key==='date'){delete filter.dateFrom;delete filter.dateTo;}else if(Array.isArray(filter[key]))filter[key]=filter[key].filter(x=>x!==value);render();}if(a==='toggle-battle-sort'){changeHistorySort('battle');}if(a==='toggle-salmon-sort'){changeHistorySort('salmon');}if(a==='toggle-battle-group'){battleGroupByDate=!battleGroupByDate;localStorage.setItem('iw3-battle-group-date',String(battleGroupByDate));render();}if(a==='toggle-salmon-group'){salmonGroupByDate=!salmonGroupByDate;localStorage.setItem('iw3-salmon-group-date',String(salmonGroupByDate));render();}if(a==='load-more-battles'){loadMoreHistory('battle');}if(a==='load-more-salmon'){loadMoreHistory('salmon');}if(a==='load-all-battles'){loadAllHistory('battle');}if(a==='load-all-salmon'){loadAllHistory('salmon');}if((a==='prev'||a==='next')&&detail?.kind==='battle'){const ordered=Array.isArray(detail.navigationIds)?detail.navigationIds.map(id=>data.battles.find(x=>String(x.id)===String(id))).filter(Boolean):[...data.battles].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))||String(x.id||'').localeCompare(String(y.id||''))),i=ordered.findIndex(x=>String(x.id)===String(detail.item.id)),n=i+(a==='prev'?1:-1);if(ordered[n]){detail.item=ordered[n];render();}}if((a==='salmon-prev'||a==='salmon-next')&&detail?.kind==='salmon'){let id;if(Array.isArray(detail.navigationIds)){const i=detail.navigationIds.findIndex(x=>String(x)===String(detail.item.id)),n=i+(a==='salmon-prev'?1:-1);id=i>=0?detail.navigationIds[n]:null;}else id=a==='salmon-prev'?detail.item.previousHistoryDetailId:detail.item.nextHistoryDetailId;const target=(data.jobs||[]).find(x=>String(x.id)===String(id));if(target){detail.item=target;render();window.scrollTo({top:0,behavior:'auto'});}else if(id)toast('前後のバイト記録がまだ保存されていません。データを更新してください。');}if(a==='repair-missing-data'){if(syncBusy){toast('現在同期中です。完了までお待ちください。');return;}syncGameData(false,'repair');}if(a==='clear-image-cache'){clearImageCache();}if(a==='export'){backupDialogOpen=true;render();}if(a==='cancel-backup'){backupDialogOpen=false;render();}if(a==='create-backup'){createBackup();}if(a==='restore')$('#restore-file').click();if(a==='add-account')createLocalAccount();if(a==='auth-info')authInfo();if(a==='start-nintendo-auth')startNintendoAuth();if(a==='complete-nintendo-auth')completeNintendoAuth();if(a==='start-coral-auth')startCoralAuth();if(a==='start-splatnet-auth')startSplatnetAuth();if(a==='logout-nintendo')logoutNintendo();if(a==='close-auth'){authDialogOpen=false;render();}if(a==='delete'){deleteDialogOpen=true;render();}if(a==='cancel-delete'){deleteDialogOpen=false;render();}if(a==='confirm-delete'){const all=$('[data-delete-all]')?.checked;const selected=all?BACKUP_KEYS:$$('[data-delete-key]:checked').map(x=>x.dataset.deleteKey);if(!selected.length){toast('削除するデータを選択してください');return;}if(!confirm('選択したデータを削除しますか？この操作は元に戻せません。'))return;const before=data;const next={...data};for(const k of selected)next[k]=k==='profile'?{}:OBJECT_DATA_KEYS.has(k)?{}:[];data=next;const persist=db?writeAccountsAtomically(db,[{id:ACCOUNT,data,previous:before}],accountList).then(()=>true).catch(()=>false):saveAll(before);persist.then(ok=>{if(!ok){data=before;render();toast('削除を完了できませんでした。既存データを確認してください');return;}deleteDialogOpen=false;invalidateAnalysisCache();toast('選択したデータを削除しました');render();});}return;}const p=e.target.closest('[data-player]');if(p&&detail?.kind==='battle'){detail={kind:'player',item:detail.item.players[Number(p.dataset.player)],parent:detail};render();window.scrollTo({top:0,behavior:'smooth'});return;}const wavePlayer=e.target.closest('[data-job-wave-player]');if(wavePlayer&&detail?.kind==='salmon'){const [wi,pi]=wavePlayer.dataset.jobWavePlayer.split(':').map(Number);const wavePlayers=wi>=0?detail.item.waves?.[wi]?.players: null;const p=wi>=0?(Array.isArray(wavePlayers)&&wavePlayers.length?wavePlayers[pi]:detail.item.players?.[pi]):listSalmonPlayers(detail.item)[pi];if(p){const item=typeof p==='string'?{name:p}:{...p};detail={kind:'player',item,parent:detail};render();return;}}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){mode=t.dataset.tab;settings=false;fontSettingsPage=false;detail=null;analysisFocus=null;filter={};filterDraft={};filterPanelOpen=false;localStorage.setItem('iw3-tab',mode);render();if(mode==='schedule'){loadScheduleData().then(()=>{if(mode==='schedule'&&!settings&&!detail)render();}).catch(()=>{});}return;}const o=e.target.closest('[data-open]');if(o){listScrollTop=window.scrollY;const k=o.dataset.open,arr=fullHistory[k]||(k==='battle'?data.battles:data.jobs);detail={kind:k,item:arr.find(x=>String(x.id)===String(o.dataset.id)),navigationIds:currentFilteredHistoryIds.slice()};if(db&&detail.item&&!Object.prototype.hasOwnProperty.call(k==='battle'?data.battleDetails:data.coopDetails,String(detail.item.id))&&!detailChecked.has(k+':'+String(detail.item.id))){detailLoads.add(k+':'+String(detail.item.id));readAccountDetailsByIds(db,ACCOUNT,k,[detail.item.id]).then(details=>{if(k==='battle')data.battleDetails={...data.battleDetails,...details};else data.coopDetails={...data.coopDetails,...details};detailChecked.add(k+':'+String(detail.item.id));if(detail?.kind===k&&String(detail.item?.id)===String(o.dataset.id))render();}).catch(()=>{}).finally(()=>detailLoads.delete(k+':'+String(detail.item.id)));}render();window.scrollTo({top:0,behavior:'auto'});return;}const a=e.target.closest('[data-action]')?.dataset.action;if(a){if(a==='open-component-fonts'){fontSettingsPage=true;render();return;}if(a==='close-component-fonts'){fontSettingsPage=false;render();return;}if(a==='reset-component-fonts'){for(const [key] of COMPONENT_FONT_GROUPS)componentFonts[key]='global';for(const key of ALL_LIST_FONT_GROUPS)componentFontsList[key]='global';localStorage.setItem('iw3-component-fonts',JSON.stringify(componentFonts));localStorage.setItem('iw3-component-font-list',JSON.stringify(componentFontsList));applyComponentFontStyles();render();return;}if(handleScheduleClick(a,e.target,{refresh:()=>render(),setGearCatalog:()=>{detail={kind:'gear-catalog',item:{}};render();window.scrollTo({top:0,behavior:'auto'});},setDetail:item=>{detail={kind:'gear',item,...(detail?.kind==='gear-catalog'?{parent:detail}:{})};render();window.scrollTo({top:0,behavior:'auto'});},setScheduleList:category=>{if(category){detail={kind:'schedule-list',item:{category}};render();window.scrollTo({top:0,behavior:'auto'});}},backSchedule:()=>{detail=null;render();window.scrollTo({top:0,behavior:'auto'});},back:()=>{detail=detail?.parent||null;render();window.scrollTo({top:0,behavior:'auto'});}}))return;if(a==='back')back();if(a==='close-analysis-detail'){analysisFocus=null;document.querySelector('#main-content .analysis-detail-overlay')?.remove();return;}if(a==='back-to-top')window.scrollTo({top:0,behavior:'smooth'});if(a==='close-player-detail'&&detail?.parent){detail=detail.parent;render();return;}if(a==='profile'){detail={kind:'player',item:{...data.profile}};render();}if(a==='clear-filter'){filter={};filterDraft={};render();}if(a==='open-filter'){filterDraft=JSON.parse(JSON.stringify(filter));filterPanelOpen=true;if(mode==='battle'&&!fullHistory.battle)ensureFullHistory('battle');render();}if(a==='close-filter'){filterPanelOpen=false;render();}if(a==='apply-filter'){const panel=e.target.closest('.filter-sheet');if(!panel)return;const next={},kind=panel.dataset.filterKind||'battle',keys=kind==='battle'?['battleType','rule','stage','weapon','result']:['type','stage','special'];for(const key of keys){const checked=[...panel.querySelectorAll('[data-filter-option="'+key+'"]:checked')].map(x=>x.value);if(checked.length)next[key]=checked;}const from=panel.querySelector('[data-filter-date="dateFrom"]')?.value||'',to=panel.querySelector('[data-filter-date="dateTo"]')?.value||'';if(from)next.dateFrom=from;if(to)next.dateTo=to;if(from&&to&&from>to){toast('日付の範囲を確認してください');return;}if(filter.search)next.search=filter.search;filter=next;filterDraft=JSON.parse(JSON.stringify(filter));filterPanelOpen=false;render();}if(a==='clear-filter-chip'){const button=e.target.closest('[data-action]'),key=button?.dataset.key,value=button?.dataset.value;if(key==='date'){delete filter.dateFrom;delete filter.dateTo;}else if(Array.isArray(filter[key]))filter[key]=filter[key].filter(x=>x!==value);render();}if(a==='toggle-battle-sort'){changeHistorySort('battle');}if(a==='toggle-salmon-sort'){changeHistorySort('salmon');}if(a==='toggle-battle-group'){battleGroupByDate=!battleGroupByDate;localStorage.setItem('iw3-battle-group-date',String(battleGroupByDate));render();}if(a==='toggle-salmon-group'){salmonGroupByDate=!salmonGroupByDate;localStorage.setItem('iw3-salmon-group-date',String(salmonGroupByDate));render();}if(a==='load-more-battles'){loadMoreHistory('battle');}if(a==='load-more-salmon'){loadMoreHistory('salmon');}if(a==='load-all-battles'){loadAllHistory('battle');}if(a==='load-all-salmon'){loadAllHistory('salmon');}if((a==='prev'||a==='next')&&detail?.kind==='battle'){const ordered=Array.isArray(detail.navigationIds)?detail.navigationIds.map(id=>data.battles.find(x=>String(x.id)===String(id))).filter(Boolean):[...data.battles].sort((x,y)=>String(x.date||'').localeCompare(String(y.date||''))||String(x.id||'').localeCompare(String(y.id||''))),i=ordered.findIndex(x=>String(x.id)===String(detail.item.id)),n=i+(a==='prev'?1:-1);if(ordered[n]){detail.item=ordered[n];render();}}if((a==='salmon-prev'||a==='salmon-next')&&detail?.kind==='salmon'){let id;if(Array.isArray(detail.navigationIds)){const i=detail.navigationIds.findIndex(x=>String(x)===String(detail.item.id)),n=i+(a==='salmon-prev'?1:-1);id=i>=0?detail.navigationIds[n]:null;}else id=a==='salmon-prev'?detail.item.previousHistoryDetailId:detail.item.nextHistoryDetailId;const target=(data.jobs||[]).find(x=>String(x.id)===String(id));if(target){detail.item=target;render();window.scrollTo({top:0,behavior:'auto'});}else if(id)toast('前後のバイト記録がまだ保存されていません。データを更新してください。');}if(a==='repair-missing-data'){if(syncBusy){toast('現在同期中です。完了までお待ちください。');return;}syncGameData(false,'repair');}if(a==='clear-image-cache'){clearImageCache();}if(a==='export'){backupDialogOpen=true;render();}if(a==='cancel-backup'){backupDialogOpen=false;render();}if(a==='create-backup'){createBackup();}if(a==='restore')$('#restore-file').click();if(a==='add-account')createLocalAccount();if(a==='auth-info')authInfo();if(a==='start-nintendo-auth')startNintendoAuth();if(a==='complete-nintendo-auth')completeNintendoAuth();if(a==='start-coral-auth')startCoralAuth();if(a==='start-splatnet-auth')startSplatnetAuth();if(a==='logout-nintendo')logoutNintendo();if(a==='close-auth'){authDialogOpen=false;render();}if(a==='delete'){deleteDialogOpen=true;render();}if(a==='cancel-delete'){deleteDialogOpen=false;render();}if(a==='confirm-delete'){const all=$('[data-delete-all]')?.checked;const selected=all?BACKUP_KEYS:$$('[data-delete-key]:checked').map(x=>x.dataset.deleteKey);if(!selected.length){toast('削除するデータを選択してください');return;}if(!confirm('選択したデータを削除しますか？この操作は元に戻せません。'))return;const before=data;const next={...data};for(const k of selected)next[k]=k==='profile'?{}:OBJECT_DATA_KEYS.has(k)?{}:[];data=next;const persist=db?writeAccountsAtomically(db,[{id:ACCOUNT,data,previous:before}],accountList).then(()=>true).catch(()=>false):saveAll(before);persist.then(ok=>{if(!ok){data=before;render();toast('削除を完了できませんでした。既存データを確認してください');return;}deleteDialogOpen=false;invalidateAnalysisCache();toast('選択したデータを削除しました');render();});}return;}const p=e.target.closest('[data-player]');if(p&&detail?.kind==='battle'){detail={kind:'player',item:detail.item.players[Number(p.dataset.player)],parent:detail};render();window.scrollTo({top:0,behavior:'smooth'});return;}const wavePlayer=e.target.closest('[data-job-wave-player]');if(wavePlayer&&detail?.kind==='salmon'){const [wi,pi]=wavePlayer.dataset.jobWavePlayer.split(':').map(Number);const wavePlayers=wi>=0?detail.item.waves?.[wi]?.players: null;const p=wi>=0?(Array.isArray(wavePlayers)&&wavePlayers.length?wavePlayers[pi]:detail.item.players?.[pi]):listSalmonPlayers(detail.item)[pi];if(p){const item=typeof p==='string'?{name:p}:{...p};detail={kind:'player',item,parent:detail};render();return;}}});
 document.addEventListener('change',e=>{if(e.target.matches('[data-analysis-sort]')){analysisSortOrder=e.target.value;localStorage.setItem('iw3-analysis-sort-order',analysisSortOrder);const current=document.querySelector('#main-content .iw-breakdown-list');if(current){const box=document.createElement('div');box.innerHTML=buildAnalysisPage();const next=box.querySelector('.iw-breakdown-list');if(next)current.innerHTML=next.innerHTML;}return;}});
 document.addEventListener('click',e=>{const group=e.target.closest('[data-analysis-group]');if(group){if(analysisFocus)return;const dimension=group.dataset.analysisGroupDimension,name=group.dataset.analysisGroup,labels={battleType:'モード',rule:'ルール',stage:'ステージ',weapon:'ブキ',award:'表彰',inkColor:'チーム色',period:'期間',type:'バイトの種類',special:'スペシャル'};analysisFocus={dimension,name,dimensionLabel:labels[dimension]||dimension};const root=document.querySelector('#main-content');if(!root)return;root.insertAdjacentHTML('beforeend',analysisFocusOverlay(true));const kind=analysisMode==='battle'?'battle':'salmon';ensureAnalysisHistory(kind).then(()=>{const overlay=root.querySelector('.analysis-detail-overlay');if(overlay&&analysisFocus)overlay.outerHTML=analysisFocusOverlay(false);}).catch(()=>{const panel=root.querySelector('.analysis-detail-panel');if(panel){const loading=panel.querySelector('.analysis-focus-loading');if(loading)loading.textContent='データを読み込めませんでした。もう一度お試しください。';}});return;}const d=e.target.closest('[data-analysis-dimension]');if(d){if(d.dataset.analysisDimension===analysisDimension)return;analysisDimension=d.dataset.analysisDimension;analysisDimensionLoading=true;const tabs=document.querySelector('#main-content .iw-dimension-tabs');if(tabs)tabs.querySelectorAll('[data-analysis-dimension]').forEach(button=>button.classList.toggle('active',button.dataset.analysisDimension===analysisDimension));const breakdown=document.querySelector('#main-content .iw-breakdown-list');if(breakdown)breakdown.innerHTML='<div class="analysis-loading-spinner" role="status" aria-label="分析を読み込み中"><span class="material-symbols-rounded">progress_activity</span></div>';setTimeout(refreshAnalysisBreakdown,40);return;}const b=e.target.closest('[data-analysis]');if(b){analysisMode=b.dataset.analysis;analysisDimension='all';analysisDimensionLoading=false;render();}});
 $('#friends-button')?.addEventListener('click',()=>{mode='player';settings=false;detail=null;analysisFocus=null;localStorage.setItem('iw3-tab',mode);render();});
