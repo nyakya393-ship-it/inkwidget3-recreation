@@ -3951,3 +3951,106 @@ html.iw-fonts-active body #main-content .iw-dimension-tabs,
 html.iw-fonts-active body #main-content .iw-dimension-tabs *,
 html.iw-fonts-active body #main-content .iw-analysis-sort,
 html.iw-fonts-active body #main-content .iw-analysis-sort * {font-family:var(--iw3-component-font-analysisLabels,var(--iw3-font-family))!important;}
+
+
+/* Detail font authority — use only keys that exist in COMPONENT_FONT_GROUPS.
+   The former rules referenced non-existent per-detail keys, so they always fell
+   back to the global font. These selectors map real detail markup to the
+   existing individual controls and outrank the global body-wide font rule. */
+html.iw-fonts-active body #main-content .iw3-battle-stage .iw3-battle-result,
+html.iw-fonts-active body #main-content .iw3-battle-stage .iw3-battle-result * {
+ font-family:var(--iw3-component-font-battleResult,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-battle-stage .iw3-battle-match,
+html.iw-fonts-active body #main-content .iw3-battle-stage .iw3-battle-match *,
+html.iw-fonts-active body #main-content .iw3-battle-stage .iw3-battle-mode,
+html.iw-fonts-active body #main-content .iw3-battle-stage .iw3-battle-mode *,
+html.iw-fonts-active body #main-content .iw3-battle-toolbar,
+html.iw-fonts-active body #main-content .iw3-battle-toolbar *,
+html.iw-fonts-active body #main-content .iw3-battle-extra,
+html.iw-fonts-active body #main-content .iw3-battle-extra * {
+ font-family:var(--iw3-component-font-battleMeta,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-battle-roster,
+html.iw-fonts-active body #main-content .iw3-battle-roster *,
+html.iw-fonts-active body #main-content .iw3-battle-awards,
+html.iw-fonts-active body #main-content .iw3-battle-awards * {
+ font-family:var(--iw3-component-font-battleStats,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-battle-stage-score,
+html.iw-fonts-active body #main-content .iw3-battle-stage-score *,
+html.iw-fonts-active body #main-content .iw3-battle-score-bar,
+html.iw-fonts-active body #main-content .iw3-battle-score-bar *,
+html.iw-fonts-active body #main-content .iw3-battle-knockout,
+html.iw-fonts-active body #main-content .iw3-battle-knockout * {
+ font-family:var(--iw3-component-font-battleScore,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-battle-stage-name,
+html.iw-fonts-active body #main-content .iw3-battle-stage-name * {
+ font-family:var(--iw3-component-font-gear,var(--iw3-font-family))!important;
+}
+
+html.iw-fonts-active body #main-content .iw3-salmon-hero .iw3-battle-result,
+html.iw-fonts-active body #main-content .iw3-salmon-hero .iw3-battle-result * {
+ font-family:var(--iw3-component-font-salmonResult,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-salmon-hero .iw3-battle-match,
+html.iw-fonts-active body #main-content .iw3-salmon-hero .iw3-battle-match *,
+html.iw-fonts-active body #main-content .iw3-salmon-summary .iw3-salmon-rank,
+html.iw-fonts-active body #main-content .iw3-salmon-summary .iw3-salmon-rank *,
+html.iw-fonts-active body #main-content .iw3-salmon-danger-value,
+html.iw-fonts-active body #main-content .iw3-salmon-danger-value *,
+html.iw-fonts-active body #main-content .iw3-salmon-equation,
+html.iw-fonts-active body #main-content .iw3-salmon-equation *,
+html.iw-fonts-active body #main-content .iw3-salmon-section-heading,
+html.iw-fonts-active body #main-content .iw3-salmon-section-heading *,
+html.iw-fonts-active body #main-content .iw3-salmon-boss-row,
+html.iw-fonts-active body #main-content .iw3-salmon-boss-row * {
+ font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-salmon-wave,
+html.iw-fonts-active body #main-content .iw3-salmon-wave *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-specials,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-specials * {
+ font-family:var(--iw3-component-font-salmonWave,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-salmon-wave .iw3-salmon-wave-result,
+html.iw-fonts-active body #main-content .iw3-salmon-wave .iw3-salmon-wave-result * {
+ font-family:var(--iw3-component-font-salmonResult,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-salmon-summary .iw3-salmon-stats-stack,
+html.iw-fonts-active body #main-content .iw3-salmon-summary .iw3-salmon-stats-stack *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-delivery,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-delivery *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs *,
+html.iw-fonts-active body #main-content .iw3-salmon-player-list,
+html.iw-fonts-active body #main-content .iw3-salmon-player-list * {
+ font-family:var(--iw3-component-font-salmonStats,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-salmon-stage .iw3-battle-stage-name,
+html.iw-fonts-active body #main-content .iw3-salmon-stage .iw3-battle-stage-name * {
+ font-family:var(--iw3-component-font-gear,var(--iw3-font-family))!important;
+}
+
+/* The player-detail renderer uses these actual wrapper classes. */
+html.iw-fonts-active body #main-content .player-detail-overlay-content,
+html.iw-fonts-active body #main-content .player-detail-overlay-content *,
+html.iw-fonts-active body #main-content .player-detail-profile,
+html.iw-fonts-active body #main-content .player-detail-profile * {
+ font-family:var(--iw3-component-font-profile,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .player-equipment-section,
+html.iw-fonts-active body #main-content .player-equipment-section *,
+html.iw-fonts-active body #main-content .player-equipment-heading,
+html.iw-fonts-active body #main-content .player-equipment-heading * {
+ font-family:var(--iw3-component-font-gear,var(--iw3-font-family))!important;
+}
+
+/* Re-apply icon ligatures after component selectors that include descendants. */
+html.iw-fonts-active body #main-content .material-symbols-rounded,
+html.iw-fonts-active body #main-content .material-symbols-rounded *,
+html.iw-fonts-active body #main-content .material-symbols-rounded::before,
+html.iw-fonts-active body #main-content .material-symbols-rounded::after {
+ font-family:"Material Symbols Rounded"!important;
+}
