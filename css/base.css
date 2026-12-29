@@ -4284,9 +4284,11 @@ body .tabbar .tab-button .material-symbols-rounded {
 
 
 /* Requested refinements: Salmon list result font, score labels, analysis artwork, and wave badges. */
-/* The Salmon Run list's English Clear!! / Failure labels belong to the list result font setting. */
-html.iw-fonts-active body #main-content .salmon-history-result,
-html.iw-fonts-active body #main-content .salmon-history-result * {
+/* The Salmon Run list result setting controls Japanese and English labels (Clear!! / Failure).
+   Keep this selector more specific than global-font rules so the individual list choice always wins. */
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-result,
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-result *,
+html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-result :is(span,b,strong,em,i) {
  font-family:var(--iw3-component-font-list-salmonResult,var(--iw3-font-family))!important;
 }
 
