@@ -512,7 +512,9 @@ function listPage(k){
  {
   let last=null,listOpen=false;
   for(const r of visibleRows){
-   const day=String(r.date||'').slice(0,10)||'日付不明';
+   const dateSource=k==='battle'?resolveStoredDetail('battle',r):r;
+   const validDate=hasValidRecordDate(dateSource)?dateSource.date:'';
+   const day=validDate?String(validDate).slice(0,10):'日付不明';
    if(grouping&&day!==last){if(listOpen)html+='</div>';html+=title(day)+'<div class="battle-record-list">';last=day;listOpen=true;}
    else if(!listOpen){html+='<div class="battle-record-list">';listOpen=true;}
    html+=recordRow(r,k);
