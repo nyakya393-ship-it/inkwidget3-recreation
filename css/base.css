@@ -3529,3 +3529,10 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 .iw3-filter-history-loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;min-height:116px;padding:18px;color:var(--muted);text-align:center;font-size:12px}
 .iw3-filter-history-loading .material-symbols-rounded{font-size:25px;animation:analysis-spinner-rotate .8s linear infinite}
 .iw3-filter-history-loading small{font-size:10px;font-variant-numeric:tabular-nums}
+
+
+/* Chevron navigation arrows are CSS shapes, independent of remote icon-font loading. */
+.iw-css-chevron{display:inline-block;width:8px;height:8px;flex:none;border-top:2px solid currentColor;border-right:2px solid currentColor;vertical-align:middle;font-size:0;line-height:0}
+.iw-css-chevron-right{transform:rotate(45deg)}
+.iw-css-chevron-left{transform:rotate(-135deg)}
+.iw3-filter-history-error{margin:8px 0;padding:9px 11px;border-radius:8px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.5}
