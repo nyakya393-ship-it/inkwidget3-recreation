@@ -3855,14 +3855,12 @@ html.iw-fonts-active body #main-content .iw3-salmon-wave-delivery,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-delivery *,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs * {font-family:var(--iw3-component-font-salmonStats,var(--iw3-font-family))!important;}
-html.iw-fonts-active body #main-content .iw3-salmon-wave,
-html.iw-fonts-active body #main-content .iw3-salmon-wave *,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-head,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-head *,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-specials,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-specials *,
-html.iw-fonts-active body #main-content .iw3-salmon-tide,
-html.iw-fonts-active body #main-content .iw3-salmon-tide * {font-family:var(--iw3-component-font-salmonWave,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-wave-boss,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-boss * {font-family:var(--iw3-component-font-salmonWave,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .iw3-salmon-summary .iw3-salmon-rank,
 html.iw-fonts-active body #main-content .iw3-salmon-summary .iw3-salmon-rank *,
 html.iw-fonts-active body #main-content .iw3-salmon-danger-value,
@@ -3941,3 +3939,15 @@ html.iw-fonts-active body #main-content .material-symbols-rounded::before,
 html.iw-fonts-active body #main-content .material-symbols-rounded::after {
  font-family:"Material Symbols Rounded"!important;
 }
+
+html.iw-fonts-active body #main-content .iw-analysis-overview .analysis-overview-head small,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-overview-label,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-summary-label,
+html.iw-fonts-active body #main-content .iw-analysis-overview .iw-average-title,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-breakdown-heading,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-average-title,
+html.iw-fonts-active body #main-content .iw-breakdown-list .iw-winloss-label,
+html.iw-fonts-active body #main-content .iw-dimension-tabs,
+html.iw-fonts-active body #main-content .iw-dimension-tabs *,
+html.iw-fonts-active body #main-content .iw-analysis-sort,
+html.iw-fonts-active body #main-content .iw-analysis-sort * {font-family:var(--iw3-component-font-analysisLabels,var(--iw3-font-family))!important;}
