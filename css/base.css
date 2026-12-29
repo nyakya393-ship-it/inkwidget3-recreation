@@ -3488,3 +3488,37 @@ html.iw-fonts-active body .material-symbols-rounded::after {
 .iw-font-settings-note{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.65;}
 .iw-font-settings-back{margin-bottom:14px;}
 @media(max-width:420px){.iw-component-font-row select{width:126px;flex-basis:126px;}}
+
+
+/* Match the concrete record/detail classes used by the current renderer. */
+#main-content:has(.friend-list-card) .section-heading span {font-family:var(--iw3-component-font-friendCount,var(--iw3-font-family))!important;}
+#main-content .iw3-battle-player-name,
+#main-content .iw3-battle-player-name-line,
+#main-content .iw3-battle-player-stats,
+#main-content .iw3-battle-player-special,
+#main-content .iw3-battle-special-count,
+#main-content .iw3-battle-awards {font-family:var(--iw3-component-font-battleStats,var(--iw3-font-family))!important;}
+#main-content .salmon-history-result,
+#main-content .iw3-salmon-wave-result {font-family:var(--iw3-component-font-salmonResult,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-summary,
+#main-content .iw3-salmon-rank,
+#main-content .iw3-salmon-grade-track,
+#main-content .iw3-salmon-equation,
+#main-content .iw3-salmon-danger-value {font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;}
+#main-content .iw3-salmon-stats-stack,
+#main-content .iw3-salmon-total-stats,
+#main-content .iw3-salmon-special-counts,
+#main-content .iw3-salmon-points,
+#main-content .iw3-salmon-player-stats,
+#main-content .iw3-salmon-wave-delivery,
+#main-content .salmon-history-eggs,
+#main-content .salmon-history-eggs * {font-family:var(--iw3-component-font-salmonStats,var(--iw3-font-family))!important;}
+#main-content .player-equipment-section,
+#main-content .player-equipment-section *,
+#main-content .player-nameplate,
+#main-content .player-nameplate * {font-family:var(--iw3-component-font-profile,var(--iw3-font-family))!important;}
+#main-content .battle-record,
+#main-content .battle-record *,
+#main-content .salmon-history-record,
+#main-content .salmon-history-record *,
+#main-content .record-score {font-family:var(--iw3-component-font-counts,var(--iw3-font-family))!important;}
