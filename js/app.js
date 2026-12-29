@@ -20,12 +20,14 @@ const COMPONENT_FONT_SECTIONS = [
  ]],
  ['バトル', [
   ['battleResult','勝敗表示（WIN!・LOSE...・DRAW）'],
+  ['battlePlayerName','プレイヤー名・称号（バトル詳細）'],
   ['battleStats','戦績（キル・デス・スペシャルなど）'],
   ['battleScore','スコア（塗り％・カウントなど）'],
   ['battleMeta','試合情報（モード・ルール・Xパワー・試合時間・日時）']
  ]],
  ['サーモンラン', [
   ['salmonResult','結果（成功・失敗・GJ!・NG）'],
+  ['salmonPlayerName','プレイヤー名・称号（サーモンラン詳細）'],
   ['salmonWave','WAVE・潮位・各WAVE情報'],
   ['salmonStats','戦績（納品数・金イクラ・赤イクラ・救助数）'],
   ['salmonMeta','バイト情報（危険度・評価・種類など）']
@@ -68,6 +70,7 @@ const COMPONENT_FONT_MIGRATIONS = {
  profileName:'profile', profilePlate:'profile', profileEquipment:'profile', profileStats:'profile',
  gearName:'gear', gearInfo:'gear', weaponName:'gear', stageName:'gear',
  scheduleMode:'schedule', scheduleRule:'schedule', scheduleStage:'schedule', scheduleTime:'schedule',
+ battlePlayerName:'battleStats', salmonPlayerName:'salmonStats',
  analysisNumbers:'analysis', analysisLabels:'analysis',
  commonTitle:'common', commonHeading:'common', commonNavigation:'common', commonControls:'common', settingsText:'common'
 };
