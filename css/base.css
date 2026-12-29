@@ -4155,3 +4155,26 @@ body .tabbar .tab-button .material-symbols-rounded {
  font-size:clamp(5px,14cqi,17px)!important;
  line-height:1.1;
 }
+
+
+/* Analysis artwork: reduce the visible image edge to about half. */
+#main-content .iw-analysis-category-image>img{
+ transform:scale(.5)!important;
+ transform-origin:center!important;
+}
+#main-content .analysis-loading-spinner{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:13px;
+}
+#main-content .analysis-loading-spinner>.analysis-loading-progress{
+ display:block;
+ max-width:90%;
+ color:var(--muted);
+ font-size:11px;
+ line-height:1.5;
+ text-align:center;
+ font-variant-numeric:tabular-nums;
+}
