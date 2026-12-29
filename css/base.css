@@ -4397,3 +4397,24 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
 @media(max-width:430px){
  #main-content .iw3-salmon-wave-result {top:-7px!important;right:5px!important;transform:none!important;}
 }
+
+
+/* Align ordinary count and percentage values to the true outer edges of each side. */
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type{
+ justify-content:flex-start!important;padding-left:2px!important;padding-right:2px!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type>b{
+ display:block!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;
+ text-align:left!important;margin:0!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type{
+ justify-content:flex-end!important;padding-left:2px!important;padding-right:2px!important;
+}
+#main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:last-of-type>b{
+ display:block!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;
+ text-align:right!important;margin:0!important;
+}
+#main-content .iw3-battle-score-bar-three>i{justify-content:center!important;}
+#main-content .iw3-battle-score-bar-three>i>b{
+ display:block!important;width:100%!important;text-align:center!important;
+}
