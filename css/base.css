@@ -4450,3 +4450,27 @@ html.iw-fonts-active body #main-content .salmon-history-result * {
   width:100%!important;
   text-align:right!important;
 }
+
+/* Keep overview breakdown artwork compact; large artwork belongs only to the dedicated detail header. */
+#main-content .iw-breakdown-card .iw-breakdown-heading .iw-analysis-category-image{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 28px!important;
+  width:28px!important;
+  height:28px!important;
+  max-width:28px!important;
+  max-height:28px!important;
+  overflow:hidden!important;
+}
+#main-content .iw-breakdown-card .iw-breakdown-heading .iw-analysis-category-image>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+}
+#main-content .iw-breakdown-card .iw-breakdown-heading .iw-analysis-category-image>.material-symbols-rounded{
+  font-size:22px!important;
+  line-height:1!important;
+}
