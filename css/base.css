@@ -3646,3 +3646,12 @@ html.iw-fonts-active body .material-symbols-rounded * {font-family:"Material Sym
 .iw-font-section:first-of-type{margin-top:0;}
 .iw-font-section-title{margin:0 0 6px;padding:0 2px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.04em;}
 .iw-font-section .iw-component-font-row{margin:0;}
+
+html.iw-fonts-active body #main-content .geso-info,
+html.iw-fonts-active body #main-content .geso-info *,
+html.iw-fonts-active body #main-content .geso-detail-meta,
+html.iw-fonts-active body #main-content .geso-brand-abilities,
+html.iw-fonts-active body #main-content .geso-detail-pricebar,
+html.iw-fonts-active body #main-content .geso-card-price,
+html.iw-fonts-active body #main-content .geso-card-top,
+html.iw-fonts-active body #main-content .geso-period {font-family:var(--iw3-component-font-gearInfo,var(--iw3-font-family))!important;}
