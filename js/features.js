@@ -293,7 +293,9 @@ function featureDetail(accountId,feature,item){
    return '<div class="iw-feature-stage" style="font-family:var(--iw3-component-font-heroStageName,var(--iw3-font-family))"><span>'+String(number).padStart(2,"0")+' '+featureEsc(record?.stageName||stageName)+'</span><b>'+(record?"クリア済み":"未クリア")+'</b>'+(record?'<small>'+featureEsc(time)+' ・ '+featureEsc(record.bestClearWeapon?.name||"")+'</small>':"")+'</div>';
   }).join("");
   const boss=cleared.find(stage=>stage.isBoss),bossRow=HERO_BOSS_NAMES[siteNumber]?'<div class="iw-feature-stage"><span>ボス '+featureEsc(boss?.stageName||HERO_BOSS_NAMES[siteNumber])+'</span><b>'+(boss?"クリア済み":"未クリア")+'</b>'+(boss?'<small>'+featureEsc(boss.bestClearWeapon?.name||"")+'</small>':"")+'</div>':"";
-  html+='<h3>ステージ一覧</h3>'+stageRows+bossRow;
+  const secret=siteNumber===1?cleared.find(stage=>String(stage.stageNumber)==="0"||String(stage.stageNumber)==="0000"||stage.stageName==="オルタナの、その先へ"):null;
+  const secretRow=siteNumber===1?'<div class="iw-feature-stage"><span>隠しステージ オルタナの、その先へ</span><b>'+(secret?"クリア済み":"未クリア")+'</b>'+(secret?'<small>'+featureEsc(secret.bestClearWeapon?.name||"")+'</small>':"")+'</div>':"";
+  html+='<h3>ステージ一覧</h3>'+stageRows+bossRow+secretRow;
  }
  return '<div class="iw-feature-detail">'+html+'</div>';
 }
