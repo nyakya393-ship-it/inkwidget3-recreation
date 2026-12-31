@@ -4372,16 +4372,7 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  max-width:100%!important;max-height:100%!important;transform:none!important;object-fit:contain!important;
 }
 
-/* Lift GJ!/NG above the WAVE label without clipping the badge at the card edge. */
-#main-content .iw3-salmon-wave {overflow:visible!important;}
-#main-content .iw3-salmon-wave-result {
- top:-8px!important;right:7px!important;left:auto!important;transform:none!important;z-index:4!important;
-}
-@media(max-width:430px){
- #main-content .iw3-salmon-wave-result {top:-7px!important;right:5px!important;transform:none!important;}
-}
-
-
+/* WAVE result is laid out inside the centered heading group. */
 /* Align ordinary count and percentage values to the true outer edges of each side. */
 #main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type{
  justify-content:flex-start!important;padding-left:2px!important;padding-right:2px!important;
@@ -4523,25 +4514,36 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  }
 }
 
-/* Salmon Run: center the WAVE label and its result as one inline group. */
+/* Center the WAVE label and result as a single intrinsic-width unit. */
 #main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{
  display:flex!important;
  flex-direction:row!important;
  justify-content:center!important;
  align-items:center!important;
- gap:7px!important;
- width:100%!important;
+ width:calc(100% + 10px)!important;
  height:35px!important;
  margin:0 -5px!important;
- padding:0 5px!important;
+ padding:0!important;
  box-sizing:border-box!important;
 }
-#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head>b{
+#main-content .iw3-salmon-wave-heading-group{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:7px!important;
+ width:max-content!important;
+ max-width:100%!important;
+ margin:0 auto!important;
+}
+#main-content .iw3-salmon-wave-heading-group>b{
  display:block!important;
  flex:0 0 auto!important;
  margin:0!important;
+ white-space:nowrap!important;
 }
-#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head>.iw3-salmon-wave-result{
+#main-content .iw3-salmon-wave-heading-group>.iw3-salmon-wave-result{
  position:static!important;
  inset:auto!important;
  transform:none!important;
@@ -4555,7 +4557,7 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  border-radius:5px!important;
 }
 @media(max-width:430px){
- #main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{gap:5px!important;}
+ #main-content .iw3-salmon-wave-heading-group{gap:5px!important;}
 }
 
 html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
