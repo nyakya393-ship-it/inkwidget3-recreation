@@ -121,7 +121,7 @@ async function featurePutPhoto(accountId,id,blob){
 }
 async function featureDeletePhotoBlob(accountId,id){
  const db=await featureOpenDB(),tx=db.transaction("photos","readwrite");
- tx.objectStore("photos").delete([accountId,String(id)]);
+ tx.objectStore("photos").put({accountId,id:String(id),blob:null,size:0,deleted:true,deletedAt:Date.now()});
  await featureTransaction(tx);
 }
 async function featurePhotoUsage(){
@@ -150,7 +150,7 @@ export async function initFeatureStore(){
    if(action==="save-photo"){await saveAlbumPhoto(accountId,button.dataset.id);return;}
    if(action==="delete-photo"){
     if(!confirm("この端末に保存した写真を削除しますか？SplatNet 3上の写真は削除されません。"))return;
-    await featureDeletePhotoBlob(accountId,button.dataset.id);await featureDeleteRecord(accountId,"albumPhotos",button.dataset.id);
+    await featureDeletePhotoBlob(accountId,button.dataset.id);
     await loadFeatureAccount(accountId);featureNotify("端末内の写真を削除しました");featureChanged();return;
    }
   });
@@ -184,8 +184,8 @@ export async function loadFeatureAccount(accountId){
  for(const id of FEATURE_IDS){result.data[id]=await featureReadRecords(accountId,id);result.sync[id]=await featureReadSync(accountId,id);}
  result.photoUrls=await featurePhotoObjectUrls(accountId);
  result.photoUsage=await featurePhotoUsage();
- const photos=await featureReadPhotos(accountId),savedIds=new Set(photos.map(item=>String(item.id)));
- result.data.albumPhotos=result.data.albumPhotos.map(item=>({...item,photoSaved:savedIds.has(String(item.id)),photoObjectUrl:result.photoUrls[String(item.id)]||""}));
+ const photos=await featureReadPhotos(accountId),savedIds=new Set(photos.filter(item=>item.blob instanceof Blob).map(item=>String(item.id))),deletedIds=new Set(photos.filter(item=>item.deleted===true).map(item=>String(item.id)));
+ result.data.albumPhotos=result.data.albumPhotos.map(item=>({...item,photoSaved:savedIds.has(String(item.id)),locallyDeleted:deletedIds.has(String(item.id)),photoObjectUrl:result.photoUrls[String(item.id)]||""}));
  featureCache[accountId]=result;
  return result;
 }
@@ -280,7 +280,7 @@ function featureDetail(accountId,feature,item){
   html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team" style="font-family:var(--iw3-component-font-festInfo,var(--iw3-font-family))">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featureEsc(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featureEsc(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featureEsc(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featureEsc(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
  }
  if(feature==="albumPhotos"){
-  html+=label("アップロード日時",featureDate(item.uploadedTime))+label("端末保存",item.photoSaved?"保存済み":"未保存");
+  html+=label("アップロード日時",featureDate(item.uploadedTime))+label("端末保存",item.photoSaved?"保存済み":item.locallyDeleted?"端末から削除済み":"未保存");
   html+='<div class="iw-feature-detail-actions"><button class="wide-button" data-feature-action="save-photo" data-account-id="'+featureEsc(accountId)+'" data-id="'+featureEsc(item.id)+'">端末に保存</button><button class="wide-button danger-text" data-feature-action="delete-photo" data-account-id="'+featureEsc(accountId)+'" data-id="'+featureEsc(item.id)+'">この端末から削除</button></div>';
  }
  if(feature==="heroRecord"){
@@ -338,7 +338,7 @@ async function downloadAlbumPhotos(accountId,items){
  for(const item of items){
   if(!item?.id||!item.photoUrl){failed++;continue;}
   const existing=await featureGetPhoto(accountId,item.id);
-  if(existing?.blob)continue;
+  if(existing?.blob||existing?.deleted===true)continue;
   if(used>=limit){full=true;break;}
   try{
    let response;
@@ -457,8 +457,15 @@ export async function clearFeatureImages(accountId){
  await loadFeatureAccount(accountId);
 }
 async function saveAlbumPhoto(accountId,id){
- const photo=await featureGetPhoto(accountId,id);
- if(!photo?.blob){featureNotify("写真本体が端末に保存されていません。アルバムを同期してください。");return;}
+ let photo=await featureGetPhoto(accountId,id);
+ if(!photo?.blob){
+  const item=(featureData(accountId).data.albumPhotos||[]).find(value=>String(value.id)===String(id));
+  if(!item?.photoUrl){featureNotify("写真本体を取得できませんでした。アルバムを同期してください。");return;}
+  const result=await downloadAlbumPhotos(accountId,[item]);
+  await loadFeatureAccount(accountId);
+  photo=await featureGetPhoto(accountId,id);
+  if(!photo?.blob){featureNotify(result.full?"写真の保存容量上限に達しています。":"写真を端末に保存できませんでした。");return;}
+ }
  const url=URL.createObjectURL(photo.blob),anchor=document.createElement("a");
  anchor.href=url;anchor.download="InkWidget3_album_"+id;anchor.click();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
