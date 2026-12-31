@@ -514,7 +514,7 @@ function recordRow(r,k){
   const dangerDisplay=salmonDangerPercent(danger);
   const dangerText=dangerDisplay===null?'':String(dangerDisplay);
   const detailLine=[salmonTypeLabel(r),dangerText!==''?'危険度 '+fmt(dangerText)+'%':null].filter(Boolean).join(' ・ ');
-  const bossName=String(r.bossResult||'').trim();
+  const hasExWave=r.hasExWave===true||(Array.isArray(r.waves)&&r.waves.some(w=>w?.isExWave===true));const bossName=hasExWave?String(r.bossResult||'').trim():'';
   const historyTitle=(stage||'ステージ不明')+(bossName?' / '+bossName:'');
   const egg=(asset,value)=>'<span class="salmon-history-egg"><img src="./assets/'+asset+'" alt="" loading="lazy"><b>×'+fmt(value)+'</b></span>';
   return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(historyTitle)+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong class="salmon-history-meta">'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold)+egg('salmon-run/power-egg.png',red)+'</span><span class="record-trailing iw-record-chevron" aria-hidden="true"></span></button>';
