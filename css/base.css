@@ -4557,3 +4557,10 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
 @media(max-width:430px){
  #main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{gap:5px!important;}
 }
+
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result *{font-family:var(--iw3-component-font-salmonWaveResult,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small *{font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .player-nameplate-title,
+html.iw-fonts-active body #main-content .player-nameplate-number{font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;}
