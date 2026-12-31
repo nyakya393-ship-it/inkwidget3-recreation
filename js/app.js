@@ -178,6 +178,43 @@ let battleVisibleLimit=100,salmonVisibleLimit=100;
 let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 let salmonGroupByDate=localStorage.getItem('iw3-salmon-group-date')!=='false';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HALF_WIDTH_DISPLAY_PATTERN=/[０-９！-／：-＠［-｀｛-～]/g;
+function toHalfWidthDisplayText(value){return String(value??'').replace(HALF_WIDTH_DISPLAY_PATTERN,char=>char.normalize('NFKC'));}
+function normalizeVisibleTextNode(node){
+ if(node.nodeType!==Node.TEXT_NODE||!node.parentElement)return;
+ if(node.parentElement.closest('.material-symbols-rounded,script,style,textarea,input,[contenteditable="true"]'))return;
+ const normalized=toHalfWidthDisplayText(node.nodeValue);
+ if(normalized!==node.nodeValue)node.nodeValue=normalized;
+}
+function normalizeVisibleAttributes(element){
+ if(!(element instanceof Element))return;
+ for(const name of ['title','aria-label','placeholder']){
+  if(!element.hasAttribute(name))continue;
+  const value=element.getAttribute(name),normalized=toHalfWidthDisplayText(value);
+  if(value!==normalized)element.setAttribute(name,normalized);
+ }
+}
+function normalizeVisibleSubtree(root){
+ if(root.nodeType===Node.TEXT_NODE){normalizeVisibleTextNode(root);return;}
+ if(!(root instanceof Element||root instanceof Document||root instanceof DocumentFragment))return;
+ if(root instanceof Element)normalizeVisibleAttributes(root);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let node;while((node=walker.nextNode()))normalizeVisibleTextNode(node);
+ if(root.querySelectorAll)root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(normalizeVisibleAttributes);
+}
+function installHalfWidthDisplayNormalization(){
+ if(!document.body||document.body.dataset.halfWidthNormalization==='active')return;
+ document.body.dataset.halfWidthNormalization='active';
+ normalizeVisibleSubtree(document.body);
+ new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='characterData')normalizeVisibleTextNode(record.target);
+   else if(record.type==='attributes')normalizeVisibleAttributes(record.target);
+   else for(const node of record.addedNodes)normalizeVisibleSubtree(node);
+  }
+ }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+}
+installHalfWidthDisplayNormalization();
 const icon=n=>n==='chevron_right'?'<span class="iw-css-chevron iw-css-chevron-right" aria-hidden="true"></span>':n==='chevron_left'?'<span class="iw-css-chevron iw-css-chevron-left" aria-hidden="true"></span>':'<span class="material-symbols-rounded">'+n+'</span>',fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
 function salmonDangerPercent(value){if(value===undefined||value===null||value===''||!Number.isFinite(Number(value)))return null;const n=Number(value),percent=n>0&&n<=5?n*100:n;return Math.floor(percent);}
 function formatBattleDate(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return value||'日時不明';const parts=Object.fromEntries(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return parts.year+'年'+parts.month+'月'+parts.day+'日 '+parts.hour+':'+parts.minute+':'+parts.second;}
