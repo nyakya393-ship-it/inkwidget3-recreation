@@ -111,7 +111,7 @@ function applyDetailComponentFontOverrides(root = document) {
   ['salmonWaveResult', '.iw3-salmon-wave-result'],
   ['battlePlayerName', '.iw3-battle-player-name>small'],
   ['profilePlate', '.player-nameplate-title, .player-nameplate-number'],
-  ['salmonMeta', '.iw3-salmon-danger-score, .iw3-salmon-danger-value']
+  ['salmonMeta', '.iw3-salmon-danger-score, .iw3-salmon-danger-value, .iw3-salmon-rank']
  ];
  for (const [key, selector] of groups) {
   const choice = componentFonts[key] || 'global';
