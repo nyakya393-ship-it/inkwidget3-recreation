@@ -164,7 +164,7 @@ export async function initFeatureStore(){
   document.addEventListener("change",event=>{
    const target=event.target;
    if(target.matches("[data-feature-sort]")){featureSort[activeFeature]=target.value;localStorage.setItem("iw3-feature-sort-"+activeFeature,target.value);featureChanged();}
-   if(target.matches("[data-feature-filter]")){featureFilter[activeFeature]=target.value;featureChanged();}
+   if(target.matches("[data-feature-filter]")){featureFilter[activeFeature+":"+target.dataset.featureFilter]=target.value;featureChanged();}
    if(target.matches("[data-feature-auto]")){const settings=featureSettings();settings.autoSync[target.dataset.featureAuto]=target.checked;saveFeatureSettings(settings);}
    if(target.matches("[data-feature-photo-limit]")){const settings=featureSettings();settings.photoLimit=Number(target.value);saveFeatureSettings(settings);featureNotify("アルバムの保存容量上限を変更しました");}
   });
@@ -225,7 +225,10 @@ function featureList(feature,rows){
   const q=featureSearch.trim().toLocaleLowerCase();
   const text=[item.name,item.title,item.seasonName,item.brand?.name,item.siteName].filter(Boolean).join(" ").toLocaleLowerCase();
   if(q&&!text.includes(q))return false;
-  if(feature==="ownedGear"&&featureFilter[feature]&&item.category!==featureFilter[feature])return false;
+  if(feature==="ownedGear"&&featureFilter[feature+":category"]&&item.category!==featureFilter[feature+":category"])return false;
+  if(feature==="ownedGear"&&featureFilter[feature+":brand"]&&item.brand?.name!==featureFilter[feature+":brand"])return false;
+  const ruleFilter=feature==="stageRecords"?featureFilter[feature+":rule"]:"";
+  if(ruleFilter&&(item.stats?.[ruleFilter]===null||item.stats?.[ruleFilter]===undefined))return false;
   return true;
  });
  const sort=featureSort[feature]||localStorage.getItem("iw3-feature-sort-"+feature)||"default";
@@ -310,7 +313,15 @@ export function renderFeaturePage(accountId){
  const savedSort=featureSort[feature]||localStorage.getItem("iw3-feature-sort-"+feature)||"default";
  if(feature==="weaponRecords")controls+='<select class="filter-select" data-feature-sort><option value="default" '+(savedSort==="default"?"selected":"")+'>最終使用順</option><option value="wins" '+(savedSort==="wins"?"selected":"")+'>勝利数順</option><option value="level" '+(savedSort==="level"?"selected":"")+'>熟練度順</option><option value="name" '+(savedSort==="name"?"selected":"")+'>ブキ名順</option></select>';
  if(feature==="stageRecords")controls+='<select class="filter-select" data-feature-sort><option value="default" '+(savedSort==="default"?"selected":"")+'>最終プレイ順</option><option value="rate" '+(savedSort==="rate"?"selected":"")+'>平均勝率順</option><option value="name" '+(savedSort==="name"?"selected":"")+'>ステージ名順</option></select>';
- if(feature==="ownedGear"){const selectedCategory=featureFilter[feature]||"";controls+='<select class="filter-select" data-feature-filter><option value="" '+(!selectedCategory?"selected":"")+'>すべてのギア</option><option value="head" '+(selectedCategory==="head"?"selected":"")+'>頭</option><option value="clothing" '+(selectedCategory==="clothing"?"selected":"")+'>服</option><option value="shoes" '+(selectedCategory==="shoes"?"selected":"")+'>靴</option></select>';}
+ if(feature==="ownedGear"){
+  const selectedCategory=featureFilter[feature+":category"]||"",selectedBrand=featureFilter[feature+":brand"]||"";
+  const brands=[...new Set(rows.map(item=>item.brand?.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
+  controls+='<select class="filter-select" data-feature-filter="category"><option value="" '+(!selectedCategory?"selected":"")+'>すべてのギア</option><option value="head" '+(selectedCategory==="head"?"selected":"")+'>頭</option><option value="clothing" '+(selectedCategory==="clothing"?"selected":"")+'>服</option><option value="shoes" '+(selectedCategory==="shoes"?"selected":"")+'>靴</option></select><select class="filter-select" data-feature-filter="brand"><option value="" '+(!selectedBrand?"selected":"")+'>すべてのブランド</option>'+brands.map(brand=>'<option value="'+featureEsc(brand)+'" '+(selectedBrand===brand?"selected":"")+'>'+featureEsc(brand)+'</option>').join("")+'</select>';
+ }
+ if(feature==="stageRecords"){
+  const selectedRule=featureFilter[feature+":rule"]||"";
+  controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>すべてのルール</option>'+["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].map((key,index)=>'<option value="'+key+'" '+(selectedRule===key?"selected":"")+'>ルール '+(index+1)+'</option>').join("")+'</select>';
+ }
  controls+='</div>';
  const filtered=featureList(feature,rows);
  let body="";
