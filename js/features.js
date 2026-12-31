@@ -299,7 +299,7 @@ export function renderFeaturePage(accountId){
  if(selected)return top+featureDetail(accountId,feature,selected);
  let controls='<div class="iw-feature-controls"><input class="filter-select" type="search" data-feature-search placeholder="検索" value="'+featureEsc(featureSearch)+'">';
  if(feature==="weaponRecords")controls+='<select class="filter-select" data-feature-sort><option value="default">最終使用順</option><option value="wins">勝利数順</option><option value="level">熟練度順</option><option value="name">ブキ名順</option></select>';
- if(feature==="stageRecords")controls+='<select class="filter-select" data-feature-sort><option value="default">最終プレイ順</option><option value="rate">勝率順</option><option value="name">ステージ名順</option></select>';
+ if(feature==="stageRecords")controls+='<select class="filter-select" data-feature-sort><option value="default">最終プレイ順</option><option value="rate">平均勝率順</option><option value="name">ステージ名順</option></select>';
  if(feature==="ownedGear")controls+='<select class="filter-select" data-feature-filter><option value="">すべてのギア</option><option value="head">頭</option><option value="clothing">服</option><option value="shoes">靴</option></select>';
  controls+='</div>';
  const filtered=featureList(feature,rows);
@@ -333,22 +333,24 @@ function scheduleFeatureRetry(accountId,feature,state,authStatus){
 }
 async function downloadAlbumPhotos(accountId,items){
  const settings=featureSettings(),limit=settings.photoLimit;
- let used=await featurePhotoUsage(),saved=0,full=false;
+ let used=await featurePhotoUsage(),saved=0,full=false,failed=0;
  for(const item of items){
-  if(!item?.id||!item.photoUrl)continue;
+  if(!item?.id||!item.photoUrl){failed++;continue;}
   const existing=await featureGetPhoto(accountId,item.id);
   if(existing?.blob)continue;
   if(used>=limit){full=true;break;}
   try{
-   const response=await fetch("./api/auth/sync",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/octet-stream"},body:JSON.stringify({phase:"photo",url:item.photoUrl})});
+   let response;
+   try{response=await fetch(item.photoUrl,{mode:"cors",cache:"no-store"});if(!response.ok)throw new Error("photo_cors_fetch_failed");}
+   catch{response=await fetch("./api/auth/sync",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/octet-stream"},body:JSON.stringify({phase:"photo",url:item.photoUrl})});}
    if(!response.ok)throw new Error("photo_fetch_"+response.status);
    const blob=await response.blob();
    if(!blob.type.startsWith("image/"))throw new Error("photo_not_image");
    if(used+blob.size>limit){full=true;break;}
    await featurePutPhoto(accountId,item.id,blob);used+=blob.size;saved++;
-  }catch(error){console.warn("[feature] album photo could not be saved",String(error?.message||"photo_save_failed"));}
+  }catch(error){failed++;console.warn("[feature] album photo could not be saved",String(error?.message||"photo_save_failed"));}
  }
- return {saved,used,limit,full};
+ return {saved,used,limit,full,failed};
 }
 export async function syncFeature(accountId,feature,authStatus,manual=false){
  if(!FEATURE_IDS.includes(feature))throw new Error("feature_invalid");
@@ -369,10 +371,11 @@ export async function syncFeature(accountId,feature,authStatus,manual=false){
    await featureWriteRecords(accountId,feature,items,replace);
    let photoResult=null;
    if(feature==="albumPhotos")photoResult=await downloadAlbumPhotos(accountId,items);
-   state={...state,status:photoResult?.full?"partial":"success",lastSyncedAt:result.syncedAt||new Date().toISOString(),lastAttemptAt:Date.now(),lastError:null,retryCount:0,retryAt:null,photoSaveIncomplete:!!photoResult?.full};
+   state={...state,status:photoResult?.full||photoResult?.failed?"partial":"success",lastSyncedAt:result.syncedAt||new Date().toISOString(),lastAttemptAt:Date.now(),lastError:null,retryCount:0,retryAt:null,photoSaveIncomplete:!!(photoResult?.full||photoResult?.failed),photoSaveFailed:Number(photoResult?.failed||0)};
    await featureWriteSync(accountId,feature,state);
    await loadFeatureAccount(accountId);
    if(photoResult?.full)featureNotify("写真の保存容量上限に達しました。古い写真を削除すると保存を再開できます。");
+   else if(photoResult?.failed)featureNotify("アルバム情報は同期しましたが、写真本体を保存できない項目があります。");
    else featureNotify(FEATURE_DEFS.find(item=>item.id===feature).title+"を同期しました");
    return true;
   }catch(error){
