@@ -366,7 +366,12 @@ export async function syncFeature(accountId,feature,authStatus,manual=false){
   try{
    const response=await fetch("./api/auth/sync",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({phase:"feature",feature})});
    const result=await response.json().catch(()=>null);
-   if(!response.ok||!result?.ok)throw new Error(result?.error||("feature_sync_http_"+response.status));
+   if(!response.ok||!result?.ok){
+    const error=new Error(result?.error||("feature_sync_http_"+response.status));
+    const retryAfter=response.headers.get("Retry-After");
+    if(retryAfter){const seconds=Number(retryAfter);error.retryAfterMs=Number.isFinite(seconds)?seconds*1000:Math.max(0,Date.parse(retryAfter)-Date.now());}
+    throw error;
+   }
    const items=await featureNormalizeItems(feature,result.data||{});
    const replace=items.length>0&&["weaponRecords","stageRecords","ownedGear","heroRecord"].includes(feature);
    await featureWriteRecords(accountId,feature,items,replace);
@@ -384,7 +389,7 @@ export async function syncFeature(accountId,feature,authStatus,manual=false){
    state={...state,status:"error",lastError:message,lastAttemptAt:Date.now()};
    if(!featureIsPermanentError(message)&&featureIsTransientError(message)&&Number(state.retryCount||0)<3){
     const delays=[30000,120000,300000],index=Number(state.retryCount||0);
-    state.retryCount=index+1;state.retryAt=Date.now()+delays[index];
+    state.retryCount=index+1;state.retryAt=Date.now()+Math.max(delays[index],Number(error.retryAfterMs)||0);
    }else state.retryAt=null;
    await featureWriteSync(accountId,feature,state);
    if(state.retryAt)scheduleFeatureRetry(accountId,feature,state,authStatus);
