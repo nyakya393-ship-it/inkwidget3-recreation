@@ -1,6 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mapSalmonDetail } from "../src/splatnet.js";
+import { mapSalmonDetail, mapHoragaiCoopDetail } from "../src/splatnet.js";
+
+
+test("Horagai Bay imported Salmon Run records retain the EX-WAVE boss name", () => {
+  const mapped = mapHoragaiCoopDetail({
+    coopHistoryDetail: {
+      id: "horagai-coop-ex",
+      rule: "REGULAR",
+      playedTime: "2026-12-30T10:00:00Z",
+      coopStage: { name: "難破船ドン・ブラコ" },
+      resultWave: 0,
+      bossResult: { hasDefeatBoss: true, boss: { name: "ヨコヅナ", image: { url: "https://example.com/yokozuna.png" } } },
+      waveResults: [
+        { waveNumber: 1 },
+        { waveNumber: 2 },
+        { waveNumber: 3 },
+        { waveNumber: 4 }
+      ]
+    }
+  });
+  assert.equal(mapped.bossResult, "ヨコヅナ");
+  assert.equal(mapped.bossResultImage, "https://example.com/yokozuna.png");
+  assert.equal(mapped.waves[3].isExWave, true);
+});
+
+test("Horagai Bay mapped boss names are not erased when the detail payload lacks bossResult", () => {
+  const mapped = mapSalmonDetail({ id: "horagai-summary", bossResult: "タツ" }, {
+    coopHistoryDetail: { rule: "REGULAR", resultWave: 0, waveResults: [{ waveNumber: 1 }, { waveNumber: 2 }, { waveNumber: 3 }, { waveNumber: 4 }] }
+  });
+  assert.equal(mapped.bossResult, "タツ");
+  assert.equal(mapped.waves[3].isExWave, true);
+});
 
 test("an EX-WAVE uses the boss defeat result, not the overall Salmon Run clear result", () => {
   const mapped = mapSalmonDetail({ id: "coop-ex" }, {
