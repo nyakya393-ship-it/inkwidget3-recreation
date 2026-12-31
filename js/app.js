@@ -141,7 +141,7 @@ function applyComponentFontStyles() {
 function applyListComponentFontOverrides(root = document) {
  const choice = componentFontsList.salmonResult || 'global';
  const stack = choice === 'global' ? 'var(--iw3-font-family)' : componentFontStack(choice);
- root.querySelectorAll('.salmon-history-record .salmon-history-result').forEach(element => {
+ root.querySelectorAll('.salmon-history-record .salmon-history-result, .salmon-history-record .salmon-history-copy>strong').forEach(element => {
   [element, ...element.querySelectorAll('*')].forEach(node => {
    if (node.classList?.contains('material-symbols-rounded')) {
     node.style.setProperty('font-family', '"Material Symbols Rounded"', 'important');
