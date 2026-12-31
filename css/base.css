@@ -3342,7 +3342,7 @@ body.iw-splatoon2-font-active .material-symbols-rounded{
 @font-face{
  font-family:"Splatoon1 Common Latin";
  src:url("../assets/fonts/Splatoon1-common.63115abb.otf") format("opentype");
- font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0020-00FF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2200-22FF,U+FE50-FE6F,U+FF01-FF65;
+ font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0020-007E;
 }
 @font-face{
  font-family:"Splatoon1 JP Kana";
