@@ -1,6 +1,6 @@
 import { handleAuthRequest } from "./auth.js";
 
-const WORKER_VERSION = "v1.1.0-schedule-gesotown";
+const WORKER_VERSION = "v1.2.0-seven-features";
 const DATA_CACHE_TTL = 3600;
 
 function json(data, status = 200) {
