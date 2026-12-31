@@ -3295,7 +3295,7 @@ body.dark #main-content .salmon-analysis-overview .iw-total-row>span>small.iw-sa
  font-style:normal;
  font-weight:400;
  font-display:swap;
- unicode-range:U+0020-007E;
+ unicode-range:U+0020-00FF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2200-22FF,U+FE50-FE6F,U+FF01-FF65;
 }
 body.iw-splatoon2-font-active .tab-button,
 body.iw-splatoon2-font-active #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
@@ -3322,7 +3322,7 @@ body.iw-splatoon2-font-active .material-symbols-rounded{
  font-style:normal;
  font-weight:100 900;
  font-display:swap;
- unicode-range:U+0020-007E;
+ unicode-range:U+0020-00FF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2200-22FF,U+FE50-FE6F,U+FF01-FF65;
 }
 body.iw-splatoon2-font-active .heading h1,
 body.iw-splatoon2-font-active .section-heading h2,
@@ -3342,7 +3342,7 @@ body.iw-splatoon2-font-active .material-symbols-rounded{
 @font-face{
  font-family:"Splatoon1 Common Latin";
  src:url("../assets/fonts/Splatoon1-common.63115abb.otf") format("opentype");
- font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0020-007E;
+ font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0020-00FF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2200-22FF,U+FE50-FE6F,U+FF01-FF65;
 }
 @font-face{
  font-family:"Splatoon1 JP Kana";
@@ -4581,4 +4581,26 @@ html.iw-fonts-active body #main-content .material-symbols-rounded *,
 html.iw-fonts-active body #main-content .material-symbols-rounded::before,
 html.iw-fonts-active body #main-content .material-symbols-rounded::after {
  font-family:"Material Symbols Rounded"!important;
+}
+
+
+/* Font settings must be applied after the global glyph rule.
+   Keep component-level choices higher priority, including every nested glyph in epithets. */
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result::before,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result::after {
+ font-family:var(--iw3-component-font-salmonWaveResult,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small *,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small::before,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small::after {
+ font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .player-nameplate-title,
+html.iw-fonts-active body #main-content .player-nameplate-title *,
+html.iw-fonts-active body #main-content .player-nameplate-number,
+html.iw-fonts-active body #main-content .player-nameplate-number * {
+ font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;
 }
