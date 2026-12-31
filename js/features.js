@@ -217,7 +217,7 @@ function featureRow(feature,item){
  if(feature==="albumPhotos")detail=featureDate(item.uploadedTime);
  if(feature==="heroRecord")detail="進行状況 "+featureNumber(item.progressRate)+"%";
  const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||"";
- return '<button class="iw-feature-row" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>')+'<span class="iw-feature-row-copy"><b>'+name+'</b><small>'+featureEsc(detail)+'</small></span><span class="material-symbols-rounded">chevron_right</span></button>';
+ return '<button class="iw-feature-row" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>')+'<span class="iw-feature-row-copy"><b style="font-family:var(--iw3-component-font-list-'+font[0]+',var(--iw3-font-family))">'+name+'</b><small style="font-family:var(--iw3-component-font-list-'+font[1]+',var(--iw3-font-family))">'+featureEsc(detail)+'</small></span><span class="material-symbols-rounded">chevron_right</span></button>';
 }
 function featureList(feature,rows){
  const filtered=rows.filter(item=>{
