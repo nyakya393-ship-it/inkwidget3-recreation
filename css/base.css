@@ -4355,25 +4355,6 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  object-fit:contain!important;object-position:center!important;transform:none!important;
 }
 
-/* Keep GJ! / NG in the wave header's right-side badge lane, away from WAVE 1 text. */
-#main-content .iw3-salmon-wave {position:relative!important;}
-#main-content .iw3-salmon-wave-head {
- justify-content:flex-start!important;
- padding-left:7px!important;
- padding-right:7px!important;
-}
-#main-content .iw3-salmon-wave-head>b {min-width:0!important;white-space:nowrap!important;}
-#main-content .iw3-salmon-wave-result {
- top:0!important;right:7px!important;left:auto!important;
- transform:translateY(-4px)!important;
- min-width:38px!important;z-index:3!important;
-}
-@media(max-width:430px){
- #main-content .iw3-salmon-wave-head {padding-left:5px!important;padding-right:5px!important;}
- #main-content .iw3-salmon-wave-result {right:5px!important;top:0!important;transform:translateY(-4px)!important;min-width:34px!important;}
-}
-
-
 /* Final cascade corrections: target the actual higher-specificity selectors. */
 /* The right score segment is followed by the knockout label, so use last-of-type rather than last-child. */
 #main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type {justify-content:flex-start!important;padding-left:11px!important;padding-right:3px!important;}
@@ -4542,12 +4523,37 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  }
 }
 
-/* Salmon Run: center WAVE n + GJ!/NG as a single two-column heading group. */
-#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{display:grid!important;grid-auto-flow:column!important;grid-template-columns:max-content max-content!important;justify-content:center!important;align-content:center!important;align-items:center!important;justify-items:center!important;column-gap:7px!important;width:100%!important;box-sizing:border-box!important;padding:0!important;margin:0!important;}
-#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head>.iw3-salmon-wave-result{position:relative!important;inset:auto!important;transform:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;justify-self:center!important;min-width:0!important;margin:0!important;padding:2px 7px!important;}
-html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
-html.iw-fonts-active body #main-content .iw3-salmon-wave-result *{font-family:var(--iw3-component-font-salmonWaveResult,var(--iw3-font-family))!important;}
-html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
-html.iw-fonts-active body #main-content .iw3-battle-player-name>small *{font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;}
-html.iw-fonts-active body #main-content .player-nameplate-title,
-html.iw-fonts-active body #main-content .player-nameplate-number{font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;}
+/* Salmon Run: center the WAVE label and its result as one inline group. */
+#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{
+ display:flex!important;
+ flex-direction:row!important;
+ justify-content:center!important;
+ align-items:center!important;
+ gap:7px!important;
+ width:100%!important;
+ height:35px!important;
+ margin:0 -5px!important;
+ padding:0 5px!important;
+ box-sizing:border-box!important;
+}
+#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head>b{
+ display:block!important;
+ flex:0 0 auto!important;
+ margin:0!important;
+}
+#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head>.iw3-salmon-wave-result{
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:2px 7px!important;
+ border-radius:5px!important;
+}
+@media(max-width:430px){
+ #main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{gap:5px!important;}
+}
