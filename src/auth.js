@@ -324,7 +324,8 @@ async function syncSplatnet(request,env,url){
   if(phase==="photo"){
    const target=new URL(body.url);
    const headers={"Accept":"image/avif,image/webp,image/apng,image/*,*/*;q=0.8","User-Agent":"Mozilla/5.0 (Linux; Android 14; Pixel 7a) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36","Authorization":"Bearer "+bulletToken,"Cookie":"_gtoken="+webServiceToken+"; _dnt=1","Origin":"https://api.lp1.av5ja.srv.nintendo.net","Referer":"https://api.lp1.av5ja.srv.nintendo.net/"};
-   const upstream=await fetch(target.toString(),{headers,redirect:"follow",signal:AbortSignal.timeout(20000)});
+   let upstream;
+   try{upstream=await fetch(target.toString(),{headers,redirect:"follow",signal:AbortSignal.timeout(20000)});}catch{throw Error("splatnet_photo_fetch_failed");}
    if(!upstream.ok)throw Error("splatnet_photo_fetch_failed");
    let finalUrl;try{finalUrl=new URL(upstream.url||target.toString());}catch{throw Error("splatnet_photo_fetch_failed");}
    if(!(finalUrl.hostname==="nintendo.net"||finalUrl.hostname.endsWith(".nintendo.net")||finalUrl.hostname==="nintendo.com"||finalUrl.hostname.endsWith(".nintendo.com")))throw Error("splatnet_photo_fetch_failed");
