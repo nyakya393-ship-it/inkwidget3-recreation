@@ -88,8 +88,8 @@ async function featureWriteRecords(accountId,feature,items,replace=false){
 }
 async function featureDeleteRecords(accountId,feature){
  const db=await featureOpenDB(),tx=db.transaction("records","readwrite"),store=tx.objectStore("records");
- const rows=await featureRequest(store.index("by_account_feature").getAllKeys(IDBKeyRange.only([accountId,feature])));
- for(const key of rows)store.delete(key);
+ const request=store.index("by_account_feature").openCursor(IDBKeyRange.only([accountId,feature]));
+ request.onsuccess=()=>{const cursor=request.result;if(cursor){cursor.delete();cursor.continue();}};
  await featureTransaction(tx);
 }
 async function featureReadSync(accountId,feature){
@@ -456,19 +456,23 @@ export async function importFeatureBackup(accountId,bundle,images=[]){
  await loadFeatureAccount(accountId);
 }
 export async function clearFeatureRecords(accountId){
- for(const feature of FEATURE_IDS)await featureDeleteRecords(accountId,feature);
- const db=await featureOpenDB(),tx=db.transaction("sync","readwrite"),store=tx.objectStore("sync");
- const rows=await featureRequest(store.index("by_account").getAllKeys(IDBKeyRange.only(accountId)));
- for(const key of rows)store.delete(key);
+ const db=await featureOpenDB(),tx=db.transaction(["records","sync"],"readwrite");
+ for(const name of ["records","sync"]){
+  const store=tx.objectStore(name),index=store.index("by_account"),request=index.openCursor(IDBKeyRange.only(accountId));
+  request.onsuccess=()=>{const cursor=request.result;if(cursor){cursor.delete();cursor.continue();}};
+ }
  await featureTransaction(tx);
  await loadFeatureAccount(accountId);
 }
 export async function clearFeatureImages(accountId){
  const records=await featureReadRecords(accountId,"albumPhotos");
  const db=await featureOpenDB(),tx=db.transaction("photos","readwrite"),store=tx.objectStore("photos");
- const keys=await featureRequest(store.index("by_account").getAllKeys(IDBKeyRange.only(accountId)));
- for(const key of keys)store.delete(key);
- for(const item of records)store.put({accountId,id:String(item.id),blob:null,size:0,deleted:true,deletedAt:Date.now()});
+ const request=store.index("by_account").openCursor(IDBKeyRange.only(accountId));
+ request.onsuccess=()=>{
+  const cursor=request.result;
+  if(cursor){cursor.delete();cursor.continue();return;}
+  for(const item of records)store.put({accountId,id:String(item.id),blob:null,size:0,deleted:true,deletedAt:Date.now()});
+ };
  await featureTransaction(tx);
  await loadFeatureAccount(accountId);
 }
