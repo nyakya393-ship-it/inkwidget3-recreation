@@ -751,6 +751,7 @@ function salmonDetail(r){
  const bossGaugeMarkup=bossGauge===null?'':'<div class="iw3-salmon-boss-meter" role="img" aria-label="オカシラゲージ '+bossGauge+' / 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<bossGauge?'is-filled':'')+'"></i>').join('')+'</div>';
  const score=num(r.jobScore,r.jobPoint,r.score);
  const evaluation=first(r,['evaluation','afterGrade','grade','rank']);
+ const evaluationDisplay=String(evaluation??'—').replace(/[＋０-９]/g,char=>char==='＋'?'+':String.fromCharCode(char.charCodeAt(0)-0xFEE0));
  const evaluationPoint=num(r.afterGradePoint,r.level,r.rankPoint,r.rank_point);
  const isLegend=/伝説|LEGEND/i.test(String(evaluation||''));
  const evaluationProgress=evaluationPoint===null?0:Math.max(0,Math.min(100,evaluationPoint));
@@ -765,7 +766,7 @@ function salmonDetail(r){
  const summaryStats=[['golden-egg.png',totalGold],['power-egg.png',totalPower],['bronze-scale.png',scaleBronze],['silver-scale.png',scaleSilver],['gold-scale.png',scaleGold]].filter(x=>x[1]!==null);
  const specialCounts=Array.isArray(r.specialCounts)?r.specialCounts:[];
  const summary='<section class="iw3-salmon-summary">'+
-  '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluation||'—')+'</b><div class="iw3-salmon-grade-track" role="img" aria-label="評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'"><i style="width:'+evaluationProgress+'%"></i></div><span>評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'</span></div>'+
+  '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluationDisplay)+'</b><div class="iw3-salmon-grade-track" role="img" aria-label="評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'"><i style="width:'+evaluationProgress+'%"></i></div><span>評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'</span></div>'+
   '<div class="iw3-salmon-stats-stack"><div class="iw3-salmon-total-stats">'+summaryStats.map(([asset,value])=>'<div><img class="iw3-salmon-stat-icon" src="./assets/salmon-run/'+asset+'" alt="" onerror="this.hidden=true"><b>×'+fmt(value)+'</b></div>').join('')+
   (specialCounts.length?'<div class="iw3-salmon-special-counts">'+specialCounts.map(x=>'<span>'+fmt(x)+'</span>').join('')+'</div>':'')+'</div>'+bossGaugeMarkup+'</div>'+
   '<div class="iw3-salmon-points"><small>獲得ポイント</small><b>'+fmt(earnedPointsDisplay!==null?earnedPointsDisplay:'—')+'<small>p</small></b>'+scoreEquation+'</div></section>';
