@@ -4591,3 +4591,10 @@ html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs * {
  font-family:inherit;
 }
+
+
+/* Salmon Run rank label (e.g. たつじん＋３) follows the Salmon Run meta font choice. */
+html.iw-fonts-active body #main-content .iw3-salmon-rank,
+html.iw-fonts-active body #main-content .iw3-salmon-rank * {
+ font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;
+}
