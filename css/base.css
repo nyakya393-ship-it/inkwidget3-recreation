@@ -4509,3 +4509,35 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
 #main-content .iw-analysis-category-image:not(.image-fallback)>img:not([hidden])+.material-symbols-rounded{
  display:none!important;
 }
+
+
+/* Mobile analysis heatmap: keep all seven activity rows inside the card. */
+@media(max-width:600px){
+ #main-content .iw-analysis-overview .iw-analysis-top{
+  align-items:start!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:visible!important;
+ }
+ #main-content .iw-analysis-overview .iw-heatmap-wrap{
+  height:auto!important;
+  min-height:0!important;
+  padding-bottom:8px!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+ }
+ #main-content .iw-analysis-overview .iw-heatmap-grid{
+  display:grid!important;
+  grid-template-rows:repeat(7,min-content)!important;
+  grid-auto-rows:min-content!important;
+  align-content:start!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+ }
+ #main-content .iw-analysis-overview .iw-heat-cell{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1!important;
+ }
+}
