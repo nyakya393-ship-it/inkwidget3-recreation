@@ -4566,3 +4566,19 @@ html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
 html.iw-fonts-active body #main-content .iw3-battle-player-name>small *{font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .player-nameplate-title,
 html.iw-fonts-active body #main-content .player-nameplate-number{font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;}
+
+/* Global font coverage: every visible text node inherits the selected font,
+   including digits, decimal points, percentages and punctuation. More specific
+   component-font rules below/above this baseline continue to take precedence.
+   Material Symbols and SVG artwork retain their own glyph rendering. */
+html.iw-fonts-active body #main-content *:not(.material-symbols-rounded),
+html.iw-fonts-active body #main-content *:not(.material-symbols-rounded)::before,
+html.iw-fonts-active body #main-content *:not(.material-symbols-rounded)::after {
+ font-family:var(--iw3-font-family)!important;
+}
+html.iw-fonts-active body #main-content .material-symbols-rounded,
+html.iw-fonts-active body #main-content .material-symbols-rounded *,
+html.iw-fonts-active body #main-content .material-symbols-rounded::before,
+html.iw-fonts-active body #main-content .material-symbols-rounded::after {
+ font-family:"Material Symbols Rounded"!important;
+}
