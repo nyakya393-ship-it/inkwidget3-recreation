@@ -4542,9 +4542,9 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  }
 }
 
-/* Salmon Run: center the WAVE label and its result as one heading group. */
-#main-content .iw3-salmon-wave .iw3-salmon-wave-head{display:flex!important;justify-content:center!important;align-items:center!important;gap:7px!important;padding-left:0!important;padding-right:0!important;}
-#main-content .iw3-salmon-wave .iw3-salmon-wave-head>.iw3-salmon-wave-result{position:static!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;transform:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;margin:0!important;padding:2px 7px!important;}
+/* Salmon Run: center WAVE n + GJ!/NG as a single two-column heading group. */
+#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{display:grid!important;grid-auto-flow:column!important;grid-template-columns:max-content max-content!important;justify-content:center!important;align-content:center!important;align-items:center!important;justify-items:center!important;column-gap:7px!important;width:100%!important;box-sizing:border-box!important;padding:0!important;margin:0!important;}
+#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head>.iw3-salmon-wave-result{position:relative!important;inset:auto!important;transform:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;justify-self:center!important;min-width:0!important;margin:0!important;padding:2px 7px!important;}
 html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
 html.iw-fonts-active body #main-content .iw3-salmon-wave-result *{font-family:var(--iw3-component-font-salmonWaveResult,var(--iw3-font-family))!important;}
 html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
