@@ -27,7 +27,8 @@ const COMPONENT_FONT_SECTIONS = [
   ['battleStageName','ステージ名（バトル一覧）']
  ]],
  ['サーモンラン', [
-  ['salmonResult','結果（成功・失敗・GJ!・NG）'],
+  ['salmonResult','成功・失敗表示'],
+  ['salmonWaveResult','WAVE結果（GJ!・NG）'],
   ['salmonPlayerName','プレイヤー名・称号（サーモンラン詳細）'],
   ['salmonWave','WAVE・潮位・各WAVE情報'],
   ['salmonStats','戦績（納品数・金イクラ・赤イクラ・救助数）'],
@@ -70,7 +71,7 @@ const COMPONENT_FONT_SECTIONS = [
 const COMPONENT_FONT_GROUPS = COMPONENT_FONT_SECTIONS.flatMap(([,items]) => items);
 const COMPONENT_FONT_MIGRATIONS = {
  profileName:'profile', profilePlate:'profile', profileEquipment:'profile', profileStats:'profile',
- battleStageName:'stageName', salmonStageName:'stageName',
+ battleStageName:'stageName', salmonStageName:'stageName', salmonWaveResult:'salmonResult',
  gearName:'gear', gearInfo:'gear', weaponName:'gear', stageName:'gear',
  scheduleMode:'schedule', scheduleRule:'schedule', scheduleStage:'schedule', scheduleTime:'schedule',
  battlePlayerName:'battleStats', salmonPlayerName:'salmonStats',
@@ -106,7 +107,10 @@ function applyDetailComponentFontOverrides(root = document) {
  const groups = [
   ['battleResult', '.iw3-battle-stage .iw3-battle-result'],
   ['battleScore', '.iw3-battle-stage-score, .iw3-battle-score-bar, .iw3-battle-knockout'],
-  ['salmonResult', '.iw3-salmon-hero .iw3-battle-result, .iw3-salmon-wave-result'],
+  ['salmonResult', '.iw3-salmon-hero .iw3-battle-result'],
+  ['salmonWaveResult', '.iw3-salmon-wave-result'],
+  ['battlePlayerName', '.iw3-battle-player-name>small'],
+  ['profilePlate', '.player-nameplate-title, .player-nameplate-number'],
   ['salmonMeta', '.iw3-salmon-danger-score, .iw3-salmon-danger-value']
  ];
  for (const [key, selector] of groups) {
@@ -782,8 +786,7 @@ function salmonDetail(r){
    ?'<div class="iw3-salmon-wave-specials">'+w.specialWeapons.map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<span>'+fmt(label(x))+'</span>').join('')+'</div>'
    :'';
   return '<div class="iw3-salmon-wave-item"><section class="iw3-salmon-wave '+(cleared?'is-clear':'is-fail')+(isEx?' is-ex':'')+'">'+
-   '<div class="iw3-salmon-wave-head"><b>'+(isEx?'EX-WAVE':'WAVE '+(w.waveNumber||i+1))+'</b></div>'+
-   '<span class="iw3-salmon-wave-result '+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span>'+
+   '<div class="iw3-salmon-wave-head"><b>'+(isEx?'EX-WAVE':'WAVE '+(w.waveNumber||i+1))+'</b><span class="iw3-salmon-wave-result '+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span></div>'+
    waveBody+
    '<div class="iw3-salmon-wave-meta"><b>'+fmt(tide)+'</b>'+(special||extra?'<b>'+fmt(special||extra)+'</b>':'<b>－</b>')+'</div>'+
    (waveEggs!==null?'<div class="iw3-salmon-wave-eggs"><img class="iw3-salmon-stat-icon iw3-salmon-wave-egg-icon" src="./assets/salmon-run/golden-egg.png" alt=""> <b>×'+fmt(waveEggs)+'</b><small>出現数</small></div>':'')+
