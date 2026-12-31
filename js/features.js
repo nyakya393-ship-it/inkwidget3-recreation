@@ -455,9 +455,11 @@ export async function clearFeatureRecords(accountId){
  await loadFeatureAccount(accountId);
 }
 export async function clearFeatureImages(accountId){
+ const records=await featureReadRecords(accountId,"albumPhotos");
  const db=await featureOpenDB(),tx=db.transaction("photos","readwrite"),store=tx.objectStore("photos");
  const keys=await featureRequest(store.index("by_account").getAllKeys(IDBKeyRange.only(accountId)));
  for(const key of keys)store.delete(key);
+ for(const item of records)store.put({accountId,id:String(item.id),blob:null,size:0,deleted:true,deletedAt:Date.now()});
  await featureTransaction(tx);
  await loadFeatureAccount(accountId);
 }
