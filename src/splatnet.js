@@ -14,7 +14,15 @@ export const SPLATNET_QUERY_IDS={
  battlePager:"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d",
  coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
  coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8",
- coopPager:"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446"
+ coopPager:"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446",
+ weaponRecords:"974fad8a1275b415c3386aa212b07eddc3f6582686e4fef286ec4043cdf17135",
+ stageRecords:"c8b31c491355b4d889306a22bd9003ac68f8ce31b2d5345017cdd30a2c8056f3",
+ ownedGear:"45a4c343d973864f7bb9e9efac404182be1d48cf2181619505e9b7cd3b56a6e8",
+ catalog:"40b62e4734f22a6009f1951fc1d03366b14a70833cb96a9a46c0e9b7043c67ef",
+ festRecords:"c8660a636e73dcbf55c12932bc301b1c9db2aa9a78939ff61bf77a0ea8ff0a88",
+ festDetail:"02946c9d6dec617425ed41ee9a9bf467ea2ddfb85e0a36b09e4c3ea2e0b9ac5b",
+ albumPhotos:"62383a0595fab69bf49a2a6877bc47acc081bfa065cb2eae28aa881980bb30b2",
+ heroRecord:"71019ce4389463d9e2a71632e111eb453ca528f4f794aefd861dff23d9c18147"
 };
 const Q=SPLATNET_QUERY_IDS;
 const nodes=v=>Array.isArray(v)?v:Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x?.node||x).filter(Boolean):[];
@@ -136,6 +144,48 @@ async function withRateLimitRetry(run){
   }
  }
  throw Error("splatnet_query_failed");
+}
+
+export async function fetchSplatnetFeature(ctx,feature){
+ const run=(id,variables={})=>withRateLimitRetry(()=>query(id,variables,ctx));
+ if(feature==="weaponRecords"){
+  const data=await run(Q.weaponRecords),rows=nodes(data?.weaponRecords);
+  return{items:rows.filter(item=>item?.stats).map(item=>({id:String(item.id||item.weaponId||""),weaponId:item.weaponId??null,name:item.name||"",image:{url:item.image2d?.url||item.image3d?.url||""},categoryId:item.weaponCategory?.weaponCategoryId??item.weaponCategory?.id??null,categoryName:item.weaponCategory?.name||"",subWeapon:item.subWeapon?.name||"",specialWeapon:item.specialWeapon?.name||"",stats:item.stats?{lastUsedTime:item.stats.lastUsedTime??null,paint:item.stats.paint??null,level:item.stats.level??null,expToLevelUp:item.stats.expToLevelUp??null,win:item.stats.win??null}:null}))};
+ }
+ if(feature==="stageRecords"){
+  const data=await run(Q.stageRecords),rows=nodes(data?.stageRecords);
+  return{items:rows.map(item=>({id:String(item.id||item.vsStageId||item.stageId||""),stageId:item.vsStageId??item.stageId??null,name:item.name||"",image:{url:item.image?.url||item.originalImage?.url||""},stats:item.stats?{lastPlayedTime:item.stats.lastPlayedTime??null,winRateTw:item.stats.winRateTw??null,winRateAr:item.stats.winRateAr??null,winRateCl:item.stats.winRateCl??null,winRateGl:item.stats.winRateGl??null,winRateLf:item.stats.winRateLf??null}:null}))};
+ }
+ if(feature==="ownedGear"){
+  const data=await run(Q.ownedGear),items=[];
+  for(const [category,key,idKey] of [["head","headGears","headGearId"],["clothing","clothingGears","clothingGearId"],["shoes","shoesGears","shoesGearId"]]){
+   for(const item of nodes(data?.[key]))items.push({id:String(item.id||item[idKey]||""),gearId:item[idKey]??null,category,name:item.name||"",image:{url:item.image?.url||""},brand:item.brand?{id:item.brand.id||"",name:item.brand.name||"",image:item.brand.image?.url||""}:null,rarity:item.rarity??null,primaryGearPower:item.primaryGearPower?{name:item.primaryGearPower.name||"",image:item.primaryGearPower.image?.url||""}:null,additionalGearPowers:nodes(item.additionalGearPowers).map(power=>({id:power.gearPowerId||"",name:power.name||"",image:power.image?.url||""})),exp:item.stats?.exp??null});
+  }
+  return{items};
+ }
+ if(feature==="catalog"){
+  const data=await run(Q.catalog);
+  return{catalog:data?.catalog||null};
+ }
+ if(feature==="festRecords"){
+  const data=await run(Q.festRecords),records=nodes(data?.festRecords);
+  const detailed=await mapLimit(records,2,async fest=>{
+   let detail=null;
+   try{const result=await run(Q.festDetail,{id:fest.id});detail=result?.fest||result?.node||null;}catch(error){console.warn("[splatnet] fest detail unavailable",String(error?.message||"fest_detail_failed"));}
+   const source=detail||fest;
+   return{id:String(fest.id||source.id||""),title:source.title||fest.title||"",image:{url:source.image?.url||fest.image?.url||""},startTime:source.startTime||fest.startTime||"",endTime:source.endTime||fest.endTime||"",state:source.state||fest.state||"",myTeam:source.myTeam||fest.myTeam||null,playerResult:source.playerResult||fest.playerResult||null,teams:nodes(source.teams||fest.teams).map(team=>({id:String(team.id||""),teamName:team.teamName||"",role:team.role||"",color:team.color||null,image:{url:team.image?.url||""},result:team.result||null}))};
+  });
+  return{items:detailed.filter(item=>item.id)};
+ }
+ if(feature==="albumPhotos"){
+  const data=await run(Q.albumPhotos),items=nodes(data?.photoAlbum?.items);
+  return{items:items.map(item=>({id:String(item.id||""),photoUrl:item.photo?.url||"",thumbnailUrl:item.thumbnail?.url||item.photo?.url||"",uploadedTime:item.uploadedTime||""})).filter(item=>item.id)};
+ }
+ if(feature==="heroRecord"){
+  const data=await run(Q.heroRecord);
+  return{heroRecord:data?.heroRecord||null};
+ }
+ throw Error("splatnet_feature_invalid");
 }
 
 function battleSummary(group,item,fallbackMode=""){
