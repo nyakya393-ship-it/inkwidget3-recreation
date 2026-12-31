@@ -4598,3 +4598,9 @@ html.iw-fonts-active body #main-content .iw3-salmon-rank,
 html.iw-fonts-active body #main-content .iw3-salmon-rank * {
  font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;
 }
+
+/* Apply the Salmon Run meta font directly to the displayed rank text, including + and digits. */
+html.iw-fonts-active body #main-content .iw3-salmon-rank>b,
+html.iw-fonts-active body #main-content .iw3-salmon-rank>b * {
+ font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;
+}
