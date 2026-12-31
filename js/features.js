@@ -1,3 +1,4 @@
+import {HERO_STAGE_CATALOG,HERO_BOSS_NAMES} from './hero-stage-catalog.js';
 const FEATURE_IDS = ["weaponRecords","stageRecords","ownedGear","catalog","festRecords","albumPhotos","heroRecord"];
 const FEATURE_DEFS = [
  {id:"weaponRecords",title:"ブキ別累計成績",icon:"sports_esports",description:"ブキごとの勝利数・塗りポイント・熟練度"},
@@ -285,8 +286,14 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="heroRecord"){
   html+=label("サイト番号",item.siteNumber)+label("進行状況",featureNumber(item.progressRate)+"%")+label("進行コメント",item.progressComment);
-  html+='<h3>クリア済みステージ</h3>'+(item.clearedStages||[]).map(stage=>'<div class="iw-feature-stage" style="font-family:var(--iw3-component-font-heroStageName,var(--iw3-font-family))">'+featureEsc(stage.stageName||("ステージ "+stage.stageNumber))+' ・ '+featureEsc(stage.bestClearTimeSec===null||stage.bestClearTimeSec===undefined?"—":Math.floor(stage.bestClearTimeSec/60)+":"+String(Math.floor(stage.bestClearTimeSec%60)).padStart(2,"0"))+' ・ '+featureEsc(stage.bestClearWeapon?.name||"")+'</div>').join("");
-  html+='<small>未クリアステージの名称一覧はAPIから返らないため、固定ステージ一覧の照合データが必要です。現在は取得できたクリア記録を表示しています。</small>';
+  const siteNumber=Number(item.siteNumber),stageNames=HERO_STAGE_CATALOG[siteNumber]||[],cleared=item.clearedStages||[];
+  const stageRows=stageNames.map((stageName,index)=>{
+   const number=index+1,record=cleared.find(stage=>!stage.isBoss&&(String(stage.stageNumber)===String(number)||String(stage.stageNumber).endsWith(String(number).padStart(2,"0"))||stage.stageName===stageName));
+   const time=record&&record.bestClearTimeSec!==null&&record.bestClearTimeSec!==undefined?Math.floor(record.bestClearTimeSec/60)+":"+String(Math.floor(record.bestClearTimeSec%60)).padStart(2,"0"):"";
+   return '<div class="iw-feature-stage" style="font-family:var(--iw3-component-font-heroStageName,var(--iw3-font-family))"><span>'+String(number).padStart(2,"0")+' '+featureEsc(record?.stageName||stageName)+'</span><b>'+(record?"クリア済み":"未クリア")+'</b>'+(record?'<small>'+featureEsc(time)+' ・ '+featureEsc(record.bestClearWeapon?.name||"")+'</small>':"")+'</div>';
+  }).join("");
+  const boss=cleared.find(stage=>stage.isBoss),bossRow=HERO_BOSS_NAMES[siteNumber]?'<div class="iw-feature-stage"><span>ボス '+featureEsc(boss?.stageName||HERO_BOSS_NAMES[siteNumber])+'</span><b>'+(boss?"クリア済み":"未クリア")+'</b>'+(boss?'<small>'+featureEsc(boss.bestClearWeapon?.name||"")+'</small>':"")+'</div>':"";
+  html+='<h3>ステージ一覧</h3>'+stageRows+bossRow;
  }
  return '<div class="iw-feature-detail">'+html+'</div>';
 }
