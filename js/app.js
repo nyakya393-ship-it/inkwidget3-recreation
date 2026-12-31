@@ -27,7 +27,8 @@ const COMPONENT_FONT_SECTIONS = [
   ['battleStageName','ステージ名（バトル一覧）']
  ]],
  ['サーモンラン', [
-  ['salmonResult','結果（成功・失敗・GJ!・NG）'],
+  ['salmonResult','成功・失敗表示'],
+  ['salmonWaveResult','WAVE結果（GJ!・NG）'],
   ['salmonPlayerName','プレイヤー名・称号（サーモンラン詳細）'],
   ['salmonWave','WAVE・潮位・各WAVE情報'],
   ['salmonStats','戦績（納品数・金イクラ・赤イクラ・救助数）'],
@@ -70,7 +71,7 @@ const COMPONENT_FONT_SECTIONS = [
 const COMPONENT_FONT_GROUPS = COMPONENT_FONT_SECTIONS.flatMap(([,items]) => items);
 const COMPONENT_FONT_MIGRATIONS = {
  profileName:'profile', profilePlate:'profile', profileEquipment:'profile', profileStats:'profile',
- battleStageName:'stageName', salmonStageName:'stageName',
+ battleStageName:'stageName', salmonStageName:'stageName', salmonWaveResult:'salmonResult',
  gearName:'gear', gearInfo:'gear', weaponName:'gear', stageName:'gear',
  scheduleMode:'schedule', scheduleRule:'schedule', scheduleStage:'schedule', scheduleTime:'schedule',
  battlePlayerName:'battleStats', salmonPlayerName:'salmonStats',
@@ -106,8 +107,11 @@ function applyDetailComponentFontOverrides(root = document) {
  const groups = [
   ['battleResult', '.iw3-battle-stage .iw3-battle-result'],
   ['battleScore', '.iw3-battle-stage-score, .iw3-battle-score-bar, .iw3-battle-knockout'],
-  ['salmonResult', '.iw3-salmon-hero .iw3-battle-result, .iw3-salmon-wave-result'],
-  ['salmonMeta', '.iw3-salmon-danger-score, .iw3-salmon-danger-value']
+  ['salmonResult', '.iw3-salmon-hero .iw3-battle-result'],
+  ['salmonWaveResult', '.iw3-salmon-wave-result'],
+  ['battlePlayerName', '.iw3-battle-player-name>small'],
+  ['profilePlate', '.player-nameplate-title, .player-nameplate-number'],
+  ['salmonMeta', '.iw3-salmon-danger-score, .iw3-salmon-danger-value, .iw3-salmon-rank, .iw3-salmon-rank>b, .iw3-salmon-rank>b *']
  ];
  for (const [key, selector] of groups) {
   const choice = componentFonts[key] || 'global';
@@ -135,17 +139,23 @@ function applyComponentFontStyles() {
  applyDetailComponentFontOverrides();
 }
 function applyListComponentFontOverrides(root = document) {
- const choice = componentFontsList.salmonResult || 'global';
- const stack = choice === 'global' ? 'var(--iw3-font-family)' : componentFontStack(choice);
- root.querySelectorAll('.salmon-history-record .salmon-history-result').forEach(element => {
-  [element, ...element.querySelectorAll('*')].forEach(node => {
-   if (node.classList?.contains('material-symbols-rounded')) {
-    node.style.setProperty('font-family', '"Material Symbols Rounded"', 'important');
-   } else {
-    node.style.setProperty('font-family', stack, 'important');
-   }
+ const groups = [
+  ['salmonResult', '.salmon-history-record .salmon-history-result'],
+  ['salmonMeta', '.salmon-history-record .salmon-history-copy>small, .salmon-history-record .salmon-history-meta']
+ ];
+ for (const [key, selector] of groups) {
+  const choice = componentFontsList[key] || 'global';
+  const stack = choice === 'global' ? 'var(--iw3-font-family)' : componentFontStack(choice);
+  root.querySelectorAll(selector).forEach(element => {
+   [element, ...element.querySelectorAll('*')].forEach(node => {
+    if (node.classList?.contains('material-symbols-rounded')) {
+     node.style.setProperty('font-family', '"Material Symbols Rounded"', 'important');
+    } else {
+     node.style.setProperty('font-family', stack, 'important');
+    }
+   });
   });
- });
+ }
 }
 function componentFontSettingsPage() {
  header('個別フォント設定');
@@ -174,6 +184,46 @@ let battleVisibleLimit=100,salmonVisibleLimit=100;
 let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 let salmonGroupByDate=localStorage.getItem('iw3-salmon-group-date')!=='false';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HALF_WIDTH_DISPLAY_PATTERN=/[０-９！-／：-＠［-｀｛-～]/g;
+function toHalfWidthDisplayText(value){return String(value??'').replace(HALF_WIDTH_DISPLAY_PATTERN,char=>char.normalize('NFKC'));}
+function normalizeVisibleTextNode(node){
+ if(fontSettingsPage)return;
+ if(node.nodeType!==Node.TEXT_NODE||!node.parentElement)return;
+ if(node.parentElement.closest('.material-symbols-rounded,script,style,textarea,input,[contenteditable="true"]'))return;
+ const normalized=toHalfWidthDisplayText(node.nodeValue);
+ if(normalized!==node.nodeValue)node.nodeValue=normalized;
+}
+function normalizeVisibleAttributes(element){
+ if(fontSettingsPage)return;
+ if(!(element instanceof Element))return;
+ for(const name of ['title','aria-label','placeholder']){
+  if(!element.hasAttribute(name))continue;
+  const value=element.getAttribute(name),normalized=toHalfWidthDisplayText(value);
+  if(value!==normalized)element.setAttribute(name,normalized);
+ }
+}
+function normalizeVisibleSubtree(root){
+ if(fontSettingsPage)return;
+ if(root.nodeType===Node.TEXT_NODE){normalizeVisibleTextNode(root);return;}
+ if(!(root instanceof Element||root instanceof Document||root instanceof DocumentFragment))return;
+ if(root instanceof Element)normalizeVisibleAttributes(root);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ let node;while((node=walker.nextNode()))normalizeVisibleTextNode(node);
+ if(root.querySelectorAll)root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(normalizeVisibleAttributes);
+}
+function installHalfWidthDisplayNormalization(){
+ if(!document.body||document.body.dataset.halfWidthNormalization==='active')return;
+ document.body.dataset.halfWidthNormalization='active';
+ normalizeVisibleSubtree(document.body);
+ new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='characterData')normalizeVisibleTextNode(record.target);
+   else if(record.type==='attributes')normalizeVisibleAttributes(record.target);
+   else for(const node of record.addedNodes)normalizeVisibleSubtree(node);
+  }
+ }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+}
+installHalfWidthDisplayNormalization();
 const icon=n=>n==='chevron_right'?'<span class="iw-css-chevron iw-css-chevron-right" aria-hidden="true"></span>':n==='chevron_left'?'<span class="iw-css-chevron iw-css-chevron-left" aria-hidden="true"></span>':'<span class="material-symbols-rounded">'+n+'</span>',fmt=v=>v===undefined||v===null||v===''?'—':esc(v);
 function salmonDangerPercent(value){if(value===undefined||value===null||value===''||!Number.isFinite(Number(value)))return null;const n=Number(value),percent=n>0&&n<=5?n*100:n;return Math.floor(percent);}
 function formatBattleDate(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return value||'日時不明';const parts=Object.fromEntries(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return parts.year+'年'+parts.month+'月'+parts.day+'日 '+parts.hour+':'+parts.minute+':'+parts.second;}
@@ -468,7 +518,7 @@ function recordRow(r,k){
   const bossName=String(salmonDetail?.bossResult?.name||salmonDetail?.bossResult||salmonDetail?.boss?.name||'').trim();
   const historyTitle=(stage||'ステージ不明')+(bossName?' / '+bossName:'');
   const egg=(asset,value)=>'<span class="salmon-history-egg"><img src="./assets/'+asset+'" alt="" loading="lazy"><b>×'+fmt(value)+'</b></span>';
-  return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(historyTitle)+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong>'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold)+egg('salmon-run/power-egg.png',red)+'</span><span class="record-trailing iw-record-chevron" aria-hidden="true"></span></button>';
+  return '<button class="record salmon-history-record '+(clear?'is-clear':failed?'is-failure':'is-unknown')+'" data-open="salmon" data-id="'+esc(r.id)+'"><span class="salmon-history-result">'+fmt(status)+'</span><span class="salmon-history-copy"><b>'+fmt(historyTitle)+'</b><small>'+fmt(detailLine||'バイト')+'</small><strong class="salmon-history-meta">'+fmt(rankLine||'評価情報なし')+'</strong></span><span class="salmon-history-eggs">'+egg('salmon-run/golden-egg.png',gold)+egg('salmon-run/power-egg.png',red)+'</span><span class="record-trailing iw-record-chevron" aria-hidden="true"></span></button>';
  }
   return '<button class="record record-rich battle-record" data-open="battle" data-id="'+esc(r.id)+'">'+battleResult+weaponVisual+'<span class="record-copy"><b>'+fmt(stage)+'</b><small class="battle-mode-label"><span>'+fmt(label)+'</span></small><span class="record-score'+scoreClass+'">'+fmt(score)+'</span></span><span class="record-trailing iw-record-chevron" aria-hidden="true"></span></button>';
 }
@@ -747,6 +797,7 @@ function salmonDetail(r){
  const bossGaugeMarkup=bossGauge===null?'':'<div class="iw3-salmon-boss-meter" role="img" aria-label="オカシラゲージ '+bossGauge+' / 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<bossGauge?'is-filled':'')+'"></i>').join('')+'</div>';
  const score=num(r.jobScore,r.jobPoint,r.score);
  const evaluation=first(r,['evaluation','afterGrade','grade','rank']);
+ const evaluationDisplay=String(evaluation??'—').replace(/[＋０-９]/g,char=>char==='＋'?'+':String.fromCharCode(char.charCodeAt(0)-0xFEE0));
  const evaluationPoint=num(r.afterGradePoint,r.level,r.rankPoint,r.rank_point);
  const isLegend=/伝説|LEGEND/i.test(String(evaluation||''));
  const evaluationProgress=evaluationPoint===null?0:Math.max(0,Math.min(100,evaluationPoint));
@@ -761,7 +812,7 @@ function salmonDetail(r){
  const summaryStats=[['golden-egg.png',totalGold],['power-egg.png',totalPower],['bronze-scale.png',scaleBronze],['silver-scale.png',scaleSilver],['gold-scale.png',scaleGold]].filter(x=>x[1]!==null);
  const specialCounts=Array.isArray(r.specialCounts)?r.specialCounts:[];
  const summary='<section class="iw3-salmon-summary">'+
-  '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluation||'—')+'</b><div class="iw3-salmon-grade-track" role="img" aria-label="評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'"><i style="width:'+evaluationProgress+'%"></i></div><span>評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'</span></div>'+
+  '<div class="iw3-salmon-rank"><small>バイト評価</small><b>'+fmt(evaluationDisplay)+'</b><div class="iw3-salmon-grade-track" role="img" aria-label="評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'"><i style="width:'+evaluationProgress+'%"></i></div><span>評価ポイント '+evaluationPointDisplay+evaluationPointSuffix+'</span></div>'+
   '<div class="iw3-salmon-stats-stack"><div class="iw3-salmon-total-stats">'+summaryStats.map(([asset,value])=>'<div><img class="iw3-salmon-stat-icon" src="./assets/salmon-run/'+asset+'" alt="" onerror="this.hidden=true"><b>×'+fmt(value)+'</b></div>').join('')+
   (specialCounts.length?'<div class="iw3-salmon-special-counts">'+specialCounts.map(x=>'<span>'+fmt(x)+'</span>').join('')+'</div>':'')+'</div>'+bossGaugeMarkup+'</div>'+
   '<div class="iw3-salmon-points"><small>獲得ポイント</small><b>'+fmt(earnedPointsDisplay!==null?earnedPointsDisplay:'—')+'<small>p</small></b>'+scoreEquation+'</div></section>';
@@ -782,8 +833,7 @@ function salmonDetail(r){
    ?'<div class="iw3-salmon-wave-specials">'+w.specialWeapons.map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<span>'+fmt(label(x))+'</span>').join('')+'</div>'
    :'';
   return '<div class="iw3-salmon-wave-item"><section class="iw3-salmon-wave '+(cleared?'is-clear':'is-fail')+(isEx?' is-ex':'')+'">'+
-   '<div class="iw3-salmon-wave-head"><b>'+(isEx?'EX-WAVE':'WAVE '+(w.waveNumber||i+1))+'</b></div>'+
-   '<span class="iw3-salmon-wave-result '+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span>'+
+   '<div class="iw3-salmon-wave-head"><span class="iw3-salmon-wave-heading-group"><b>'+(isEx?'EX-WAVE':'WAVE '+(w.waveNumber||i+1))+'</b><span class="iw3-salmon-wave-result '+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span></span></div>'+
    waveBody+
    '<div class="iw3-salmon-wave-meta"><b>'+fmt(tide)+'</b>'+(special||extra?'<b>'+fmt(special||extra)+'</b>':'<b>－</b>')+'</div>'+
    (waveEggs!==null?'<div class="iw3-salmon-wave-eggs"><img class="iw3-salmon-stat-icon iw3-salmon-wave-egg-icon" src="./assets/salmon-run/golden-egg.png" alt=""> <b>×'+fmt(waveEggs)+'</b><small>出現数</small></div>':'')+

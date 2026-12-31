@@ -3288,55 +3288,20 @@ body.dark #main-content .salmon-analysis-overview .iw-total-row>span>small.iw-sa
 }
 
 
-/* Splatoon 2 Latin font: printable ASCII only; Japanese and icon glyphs keep their existing fonts. */
+/* Splatoon 2 common font. Keep one static face declaration so browser font matching
+   is deterministic; the face contains the Latin glyphs used by scores and epithets. */
 @font-face{
  font-family:"Splatoon2 Common Latin";
  src:url("../assets/fonts/Splatoon2-common.9b5b67c4%20(1).otf") format("opentype");
  font-style:normal;
  font-weight:400;
  font-display:swap;
- unicode-range:U+0020-007E;
+ unicode-range:U+0020-00FF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2200-22FF,U+FE50-FE6F,U+FF01-FF65;
 }
-body.iw-splatoon2-font-active .tab-button,
-body.iw-splatoon2-font-active #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
-body.iw-splatoon2-font-active .heading h1,
-body.iw-splatoon2-font-active .section-heading h2,
-body.iw-splatoon2-font-active #main-content .analysis-detail-overlay,
-body.iw-splatoon2-font-active #main-content .schedule-page,
-body.iw-splatoon2-font-active #sync-progress,
-body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded),
-body.iw-splatoon2-font-active #sync-progress,
-body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded){
- font-family:"Splatoon2 Common Latin",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-body.iw-splatoon2-font-active .material-symbols-rounded{
+body.iw-splatoon2-font-active .material-symbols-rounded,
+body.iw-splatoon2-font-active .material-symbols-rounded *{
  font-family:"Material Symbols Rounded"!important;
 }
-
-
-/* Splatoon 2 font override: force the Latin-only face on selected UI text.
-   The font's unicode-range keeps Japanese glyphs on the existing Japanese fonts. */
-@font-face{
- font-family:"Splatoon2 Common Latin";
- src:url("../assets/fonts/Splatoon2-common.9b5b67c4%20(1).otf") format("opentype");
- font-style:normal;
- font-weight:100 900;
- font-display:swap;
- unicode-range:U+0020-007E;
-}
-body.iw-splatoon2-font-active .heading h1,
-body.iw-splatoon2-font-active .section-heading h2,
-body.iw-splatoon2-font-active .tab-button,
-body.iw-splatoon2-font-active #main-content :not(.player-detail-overlay):not(.player-detail-overlay *):not(.material-symbols-rounded),
-body.iw-splatoon2-font-active #main-content .player-detail-overlay :not(.material-symbols-rounded),
-body.iw-splatoon2-font-active #sync-progress,
-body.iw-splatoon2-font-active #sync-progress :not(.material-symbols-rounded){
- font-family:var(--iw3-font-family)!important;
-}
-body.iw-splatoon2-font-active .material-symbols-rounded{
- font-family:"Material Symbols Rounded"!important;
-}
-
 
 /* Splatoon font choices: Latin and Japanese glyphs are selected independently. */
 @font-face{
@@ -4355,25 +4320,6 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  object-fit:contain!important;object-position:center!important;transform:none!important;
 }
 
-/* Keep GJ! / NG in the wave header's right-side badge lane, away from WAVE 1 text. */
-#main-content .iw3-salmon-wave {position:relative!important;}
-#main-content .iw3-salmon-wave-head {
- justify-content:flex-start!important;
- padding-left:7px!important;
- padding-right:7px!important;
-}
-#main-content .iw3-salmon-wave-head>b {min-width:0!important;white-space:nowrap!important;}
-#main-content .iw3-salmon-wave-result {
- top:0!important;right:7px!important;left:auto!important;
- transform:translateY(-4px)!important;
- min-width:38px!important;z-index:3!important;
-}
-@media(max-width:430px){
- #main-content .iw3-salmon-wave-head {padding-left:5px!important;padding-right:5px!important;}
- #main-content .iw3-salmon-wave-result {right:5px!important;top:0!important;transform:translateY(-4px)!important;min-width:34px!important;}
-}
-
-
 /* Final cascade corrections: target the actual higher-specificity selectors. */
 /* The right score segment is followed by the knockout label, so use last-of-type rather than last-child. */
 #main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type {justify-content:flex-start!important;padding-left:11px!important;padding-right:3px!important;}
@@ -4391,16 +4337,7 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
  max-width:100%!important;max-height:100%!important;transform:none!important;object-fit:contain!important;
 }
 
-/* Lift GJ!/NG above the WAVE label without clipping the badge at the card edge. */
-#main-content .iw3-salmon-wave {overflow:visible!important;}
-#main-content .iw3-salmon-wave-result {
- top:-8px!important;right:7px!important;left:auto!important;transform:none!important;z-index:4!important;
-}
-@media(max-width:430px){
- #main-content .iw3-salmon-wave-result {top:-7px!important;right:5px!important;transform:none!important;}
-}
-
-
+/* WAVE result is laid out inside the centered heading group. */
 /* Align ordinary count and percentage values to the true outer edges of each side. */
 #main-content .iw3-battle-score-bar:not(.iw3-battle-score-bar-three)>i:first-of-type{
  justify-content:flex-start!important;padding-left:2px!important;padding-right:2px!important;
@@ -4540,4 +4477,130 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
   height:auto!important;
   aspect-ratio:1!important;
  }
+}
+
+/* Center the WAVE label and result as a single intrinsic-width unit. */
+#main-content .iw3-salmon-wave-item .iw3-salmon-wave .iw3-salmon-wave-head{
+ display:flex!important;
+ flex-direction:row!important;
+ justify-content:center!important;
+ align-items:center!important;
+ width:calc(100% + 10px)!important;
+ height:35px!important;
+ margin:0 -5px!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+}
+#main-content .iw3-salmon-wave-heading-group{
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:7px!important;
+ width:max-content!important;
+ max-width:100%!important;
+ margin:0 auto!important;
+}
+#main-content .iw3-salmon-wave-heading-group>b{
+ display:block!important;
+ flex:0 0 auto!important;
+ margin:0!important;
+ white-space:nowrap!important;
+}
+#main-content .iw3-salmon-wave-heading-group>.iw3-salmon-wave-result{
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:2px 7px!important;
+ border-radius:5px!important;
+}
+@media(max-width:430px){
+ #main-content .iw3-salmon-wave-heading-group{gap:5px!important;}
+}
+
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result *{font-family:var(--iw3-component-font-salmonWaveResult,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small *{font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .player-nameplate-title,
+html.iw-fonts-active body #main-content .player-nameplate-number{font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;}
+
+/* Global font coverage: every visible text node inherits the selected font,
+   including digits, decimal points, percentages and punctuation. More specific
+   component-font rules below/above this baseline continue to take precedence.
+   Material Symbols and SVG artwork retain their own glyph rendering. */
+html.iw-fonts-active body #main-content *:not(.material-symbols-rounded),
+html.iw-fonts-active body #main-content *:not(.material-symbols-rounded)::before,
+html.iw-fonts-active body #main-content *:not(.material-symbols-rounded)::after {
+ font-family:var(--iw3-font-family)!important;
+}
+html.iw-fonts-active body #main-content .material-symbols-rounded,
+html.iw-fonts-active body #main-content .material-symbols-rounded *,
+html.iw-fonts-active body #main-content .material-symbols-rounded::before,
+html.iw-fonts-active body #main-content .material-symbols-rounded::after {
+ font-family:"Material Symbols Rounded"!important;
+}
+
+
+/* Font settings must be applied after the global glyph rule.
+   Keep component-level choices higher priority, including every nested glyph in epithets. */
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result::before,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result::after {
+ font-family:var(--iw3-component-font-salmonWaveResult,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small *,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small::before,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small::after {
+ font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;
+}
+html.iw-fonts-active body #main-content .player-nameplate-title,
+html.iw-fonts-active body #main-content .player-nameplate-title *,
+html.iw-fonts-active body #main-content .player-nameplate-number,
+html.iw-fonts-active body #main-content .player-nameplate-number * {
+ font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;
+}
+
+
+/* Ensure small glyphs inside profile epithets and Salmon Run wave headers
+   inherit the selected component stack, including nested spans and generated marks. */
+html.iw-fonts-active body #main-content .player-nameplate-title,
+html.iw-fonts-active body #main-content .player-nameplate-title *,
+html.iw-fonts-active body #main-content .player-nameplate-title::before,
+html.iw-fonts-active body #main-content .player-nameplate-title::after,
+html.iw-fonts-active body #main-content .player-nameplate-number,
+html.iw-fonts-active body #main-content .player-nameplate-number *,
+html.iw-fonts-active body #main-content .player-nameplate-number::before,
+html.iw-fonts-active body #main-content .player-nameplate-number::after,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-heading-group,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-heading-group *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-meta,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-meta *,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-eggs * {
+ font-family:inherit;
+}
+
+
+/* Salmon Run rank label (e.g. たつじん＋３) follows the Salmon Run meta font choice. */
+html.iw-fonts-active body #main-content .iw3-salmon-rank,
+html.iw-fonts-active body #main-content .iw3-salmon-rank * {
+ font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;
+}
+
+/* Apply the Salmon Run meta font directly to the displayed rank text, including + and digits. */
+html.iw-fonts-active body #main-content .iw3-salmon-rank>b,
+html.iw-fonts-active body #main-content .iw3-salmon-rank>b * {
+ font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;
 }
