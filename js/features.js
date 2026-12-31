@@ -1,4 +1,4 @@
-import {HERO_STAGE_CATALOG,HERO_BOSS_NAMES} from './hero-stage-catalog.js';
+import {HERO_STAGE_CATALOG,HERO_BOSS_NAMES} from './hero-stage-catalog.js?v=hero-catalog-v1';
 const FEATURE_IDS = ["weaponRecords","stageRecords","ownedGear","catalog","festRecords","albumPhotos","heroRecord"];
 const FEATURE_DEFS = [
  {id:"weaponRecords",title:"ブキ別累計成績",icon:"sports_esports",description:"ブキごとの勝利数・塗りポイント・熟練度"},
