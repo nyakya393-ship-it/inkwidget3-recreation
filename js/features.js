@@ -273,11 +273,11 @@ function featureDetail(accountId,feature,item){
   const progress=item.progress||{};
   html+=label("シーズン",item.seasonName)+label("レベル",progress.level)+label("現在のポイント",progress.currentPoint)+label("累計ポイント",progress.totalPoint)+label("次のレベルまで",progress.levelUpPoint)+label("終了日時",featureDate(item.seasonEndTime));
   if(progress.extraReward?.item)html+=label("追加報酬",progress.extraReward.item.name);
-  html+='<h3>報酬一覧</h3>'+(progress.rewards||[]).map(reward=>'<div class="iw-feature-reward">'+featureEsc("Lv. "+reward.level+" ・ "+(reward.item?.name||"報酬"))+' <small>'+featureEsc(reward.state||"")+'</small></div>').join("");
+  html+='<h3>報酬一覧</h3>'+(progress.rewards||[]).map(reward=>'<div class="iw-feature-reward" style="font-family:var(--iw3-component-font-catalogReward,var(--iw3-font-family))">'+featureEsc("Lv. "+reward.level+" ・ "+(reward.item?.name||"報酬"))+' <small>'+featureEsc(reward.state||"")+'</small></div>').join("");
  }
  if(feature==="festRecords"){
   html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("参加陣営",item.myTeam?.teamName)+label("称号",item.playerResult?.grade)+label("ホラガイ",item.playerResult?.horagai)+label("オープン貢献度",item.playerResult?.regularContributionTotal)+label("チャレンジ貢献度",item.playerResult?.challengeContributionTotal)+label("トリカラ貢献度",item.playerResult?.tricolorContributionTotal)+label("最高フェスパワー",item.playerResult?.maxFestPower);
-  html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featureEsc(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featureEsc(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featureEsc(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featureEsc(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
+  html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team" style="font-family:var(--iw3-component-font-festInfo,var(--iw3-font-family))">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featureEsc(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featureEsc(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featureEsc(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featureEsc(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
  }
  if(feature==="albumPhotos"){
   html+=label("アップロード日時",featureDate(item.uploadedTime))+label("端末保存",item.photoSaved?"保存済み":"未保存");
@@ -285,7 +285,7 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="heroRecord"){
   html+=label("サイト番号",item.siteNumber)+label("進行状況",featureNumber(item.progressRate)+"%")+label("進行コメント",item.progressComment);
-  html+='<h3>クリア済みステージ</h3>'+(item.clearedStages||[]).map(stage=>'<div class="iw-feature-stage">'+featureEsc(stage.stageName||("ステージ "+stage.stageNumber))+' ・ '+featureEsc(stage.bestClearTimeSec===null||stage.bestClearTimeSec===undefined?"—":Math.floor(stage.bestClearTimeSec/60)+":"+String(Math.floor(stage.bestClearTimeSec%60)).padStart(2,"0"))+' ・ '+featureEsc(stage.bestClearWeapon?.name||"")+'</div>').join("");
+  html+='<h3>クリア済みステージ</h3>'+(item.clearedStages||[]).map(stage=>'<div class="iw-feature-stage" style="font-family:var(--iw3-component-font-heroStageName,var(--iw3-font-family))">'+featureEsc(stage.stageName||("ステージ "+stage.stageNumber))+' ・ '+featureEsc(stage.bestClearTimeSec===null||stage.bestClearTimeSec===undefined?"—":Math.floor(stage.bestClearTimeSec/60)+":"+String(Math.floor(stage.bestClearTimeSec%60)).padStart(2,"0"))+' ・ '+featureEsc(stage.bestClearWeapon?.name||"")+'</div>').join("");
   html+='<small>未クリアステージの名称一覧はAPIから返らないため、固定ステージ一覧の照合データが必要です。現在は取得できたクリア記録を表示しています。</small>';
  }
  return '<div class="iw-feature-detail">'+html+'</div>';
@@ -298,9 +298,10 @@ export function renderFeaturePage(accountId){
  const top='<div class="iw-feature-toolbar"><button class="secondary-button" data-feature-action="back"><span class="material-symbols-rounded">arrow_back</span> 戻る</button><button class="wide-button" data-feature-action="sync" data-feature="'+feature+'" data-account-id="'+featureEsc(accountId)+'"><span class="material-symbols-rounded">sync</span> 今すぐ同期</button></div>';
  if(selected)return top+featureDetail(accountId,feature,selected);
  let controls='<div class="iw-feature-controls"><input class="filter-select" type="search" data-feature-search placeholder="検索" value="'+featureEsc(featureSearch)+'">';
- if(feature==="weaponRecords")controls+='<select class="filter-select" data-feature-sort><option value="default">最終使用順</option><option value="wins">勝利数順</option><option value="level">熟練度順</option><option value="name">ブキ名順</option></select>';
- if(feature==="stageRecords")controls+='<select class="filter-select" data-feature-sort><option value="default">最終プレイ順</option><option value="rate">平均勝率順</option><option value="name">ステージ名順</option></select>';
- if(feature==="ownedGear")controls+='<select class="filter-select" data-feature-filter><option value="">すべてのギア</option><option value="head">頭</option><option value="clothing">服</option><option value="shoes">靴</option></select>';
+ const savedSort=featureSort[feature]||localStorage.getItem("iw3-feature-sort-"+feature)||"default";
+ if(feature==="weaponRecords")controls+='<select class="filter-select" data-feature-sort><option value="default" '+(savedSort==="default"?"selected":"")+'>最終使用順</option><option value="wins" '+(savedSort==="wins"?"selected":"")+'>勝利数順</option><option value="level" '+(savedSort==="level"?"selected":"")+'>熟練度順</option><option value="name" '+(savedSort==="name"?"selected":"")+'>ブキ名順</option></select>';
+ if(feature==="stageRecords")controls+='<select class="filter-select" data-feature-sort><option value="default" '+(savedSort==="default"?"selected":"")+'>最終プレイ順</option><option value="rate" '+(savedSort==="rate"?"selected":"")+'>平均勝率順</option><option value="name" '+(savedSort==="name"?"selected":"")+'>ステージ名順</option></select>';
+ if(feature==="ownedGear"){const selectedCategory=featureFilter[feature]||"";controls+='<select class="filter-select" data-feature-filter><option value="" '+(!selectedCategory?"selected":"")+'>すべてのギア</option><option value="head" '+(selectedCategory==="head"?"selected":"")+'>頭</option><option value="clothing" '+(selectedCategory==="clothing"?"selected":"")+'>服</option><option value="shoes" '+(selectedCategory==="shoes"?"selected":"")+'>靴</option></select>';}
  controls+='</div>';
  const filtered=featureList(feature,rows);
  let body="";
