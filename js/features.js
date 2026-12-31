@@ -225,6 +225,7 @@ function featureList(feature,rows){
   const q=featureSearch.trim().toLocaleLowerCase();
   const text=[item.name,item.title,item.seasonName,item.brand?.name,item.siteName].filter(Boolean).join(" ").toLocaleLowerCase();
   if(q&&!text.includes(q))return false;
+  if(feature==="weaponRecords"&&featureFilter[feature+":category"]&&String(item.categoryId)!==String(featureFilter[feature+":category"]))return false;
   if(feature==="ownedGear"&&featureFilter[feature+":category"]&&item.category!==featureFilter[feature+":category"])return false;
   if(feature==="ownedGear"&&featureFilter[feature+":brand"]&&item.brand?.name!==featureFilter[feature+":brand"])return false;
   const ruleFilter=feature==="stageRecords"?featureFilter[feature+":rule"]:"";
@@ -243,7 +244,12 @@ function featureList(feature,rows){
   if(sort==="rate")return averageStageRate(b.stats)-averageStageRate(a.stats);
   return (Date.parse(b.stats?.lastPlayedTime||"")||0)-(Date.parse(a.stats?.lastPlayedTime||"")||0);
  });
- if(feature==="ownedGear")filtered.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
+ if(feature==="ownedGear"){
+  if(sort==="brand")filtered.sort((a,b)=>String(a.brand?.name||"").localeCompare(String(b.brand?.name||""),"ja"));
+  else if(sort==="rarity")filtered.sort((a,b)=>Number(b.rarity||0)-Number(a.rarity||0));
+  else if(sort==="ability")filtered.sort((a,b)=>String(a.primaryGearPower?.name||"").localeCompare(String(b.primaryGearPower?.name||""),"ja"));
+  else filtered.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
+ }
  if(feature==="catalog")filtered.sort((a,b)=>(Date.parse(b.seasonEndTime||"")||0)-(Date.parse(a.seasonEndTime||"")||0));
  if(feature==="festRecords")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
  if(feature==="albumPhotos")filtered.sort((a,b)=>(Date.parse(b.uploadedTime||"")||0)-(Date.parse(a.uploadedTime||"")||0));
@@ -313,10 +319,14 @@ export function renderFeaturePage(accountId){
  const savedSort=featureSort[feature]||localStorage.getItem("iw3-feature-sort-"+feature)||"default";
  if(feature==="weaponRecords")controls+='<select class="filter-select" data-feature-sort><option value="default" '+(savedSort==="default"?"selected":"")+'>最終使用順</option><option value="wins" '+(savedSort==="wins"?"selected":"")+'>勝利数順</option><option value="level" '+(savedSort==="level"?"selected":"")+'>熟練度順</option><option value="name" '+(savedSort==="name"?"selected":"")+'>ブキ名順</option></select>';
  if(feature==="stageRecords")controls+='<select class="filter-select" data-feature-sort><option value="default" '+(savedSort==="default"?"selected":"")+'>最終プレイ順</option><option value="rate" '+(savedSort==="rate"?"selected":"")+'>平均勝率順</option><option value="name" '+(savedSort==="name"?"selected":"")+'>ステージ名順</option></select>';
+ if(feature==="weaponRecords"){
+  const selectedCategory=featureFilter[feature+":category"]||"",categories=[...new Set(rows.map(item=>item.categoryId).filter(value=>value!==null&&value!==undefined))].sort((a,b)=>Number(a)-Number(b));
+  controls+='<select class="filter-select" data-feature-filter="category"><option value="" '+(!selectedCategory?"selected":"")+'>すべてのブキ種</option>'+categories.map(value=>'<option value="'+featureEsc(value)+'" '+(String(selectedCategory)===String(value)?"selected":"")+'>ブキ種ID '+featureEsc(value)+'</option>').join("")+'</select>';
+ }
  if(feature==="ownedGear"){
-  const selectedCategory=featureFilter[feature+":category"]||"",selectedBrand=featureFilter[feature+":brand"]||"";
+  const selectedCategory=featureFilter[feature+":category"]||"",selectedBrand=featureFilter[feature+":brand"]||"",savedGearSort=featureSort[feature]||localStorage.getItem("iw3-feature-sort-"+feature)||"default";
   const brands=[...new Set(rows.map(item=>item.brand?.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
-  controls+='<select class="filter-select" data-feature-filter="category"><option value="" '+(!selectedCategory?"selected":"")+'>すべてのギア</option><option value="head" '+(selectedCategory==="head"?"selected":"")+'>頭</option><option value="clothing" '+(selectedCategory==="clothing"?"selected":"")+'>服</option><option value="shoes" '+(selectedCategory==="shoes"?"selected":"")+'>靴</option></select><select class="filter-select" data-feature-filter="brand"><option value="" '+(!selectedBrand?"selected":"")+'>すべてのブランド</option>'+brands.map(brand=>'<option value="'+featureEsc(brand)+'" '+(selectedBrand===brand?"selected":"")+'>'+featureEsc(brand)+'</option>').join("")+'</select>';
+  controls+='<select class="filter-select" data-feature-sort><option value="default" '+(savedGearSort==="default"?"selected":"")+'>名前順</option><option value="brand" '+(savedGearSort==="brand"?"selected":"")+'>ブランド順</option><option value="rarity" '+(savedGearSort==="rarity"?"selected":"")+'>レア度順</option><option value="ability" '+(savedGearSort==="ability"?"selected":"")+'>メインギアパワー順</option></select><select class="filter-select" data-feature-filter="category"><option value="" '+(!selectedCategory?"selected":"")+'>すべてのギア</option><option value="head" '+(selectedCategory==="head"?"selected":"")+'>頭</option><option value="clothing" '+(selectedCategory==="clothing"?"selected":"")+'>服</option><option value="shoes" '+(selectedCategory==="shoes"?"selected":"")+'>靴</option></select><select class="filter-select" data-feature-filter="brand"><option value="" '+(!selectedBrand?"selected":"")+'>すべてのブランド</option>'+brands.map(brand=>'<option value="'+featureEsc(brand)+'" '+(selectedBrand===brand?"selected":"")+'>'+featureEsc(brand)+'</option>').join("")+'</select>';
  }
  if(feature==="stageRecords"){
   const selectedRule=featureFilter[feature+":rule"]||"";
