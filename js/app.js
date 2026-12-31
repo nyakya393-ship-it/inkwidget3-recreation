@@ -177,16 +177,18 @@ let battleVisibleLimit=100,salmonVisibleLimit=100;
 
 let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 let salmonGroupByDate=localStorage.getItem('iw3-salmon-group-date')!=='false';
-const esc=v=>toHalfWidthDisplayText(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HALF_WIDTH_DISPLAY_PATTERN=/[０-９！-／：-＠［-｀｛-～]/g;
 function toHalfWidthDisplayText(value){return String(value??'').replace(HALF_WIDTH_DISPLAY_PATTERN,char=>char.normalize('NFKC'));}
 function normalizeVisibleTextNode(node){
+ if(fontSettingsPage)return;
  if(node.nodeType!==Node.TEXT_NODE||!node.parentElement)return;
  if(node.parentElement.closest('.material-symbols-rounded,script,style,textarea,input,[contenteditable="true"]'))return;
  const normalized=toHalfWidthDisplayText(node.nodeValue);
  if(normalized!==node.nodeValue)node.nodeValue=normalized;
 }
 function normalizeVisibleAttributes(element){
+ if(fontSettingsPage)return;
  if(!(element instanceof Element))return;
  for(const name of ['title','aria-label','placeholder']){
   if(!element.hasAttribute(name))continue;
@@ -195,6 +197,7 @@ function normalizeVisibleAttributes(element){
  }
 }
 function normalizeVisibleSubtree(root){
+ if(fontSettingsPage)return;
  if(root.nodeType===Node.TEXT_NODE){normalizeVisibleTextNode(root);return;}
  if(!(root instanceof Element||root instanceof Document||root instanceof DocumentFragment))return;
  if(root instanceof Element)normalizeVisibleAttributes(root);
