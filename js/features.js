@@ -1,0 +1,458 @@
+const FEATURE_IDS = ["weaponRecords","stageRecords","ownedGear","catalog","festRecords","albumPhotos","heroRecord"];
+const FEATURE_DEFS = [
+ {id:"weaponRecords",title:"ブキ別累計成績",icon:"sports_esports",description:"ブキごとの勝利数・塗りポイント・熟練度"},
+ {id:"stageRecords",title:"ステージ別累計成績",icon:"map",description:"ステージごとのルール別勝率"},
+ {id:"ownedGear",title:"所持ギア一覧",icon:"checkroom",description:"所持している頭・服・靴のギア"},
+ {id:"catalog",title:"カタログ進行状況",icon:"library_books",description:"現在と保存済み過去シーズン"},
+ {id:"festRecords",title:"フェス過去記録",icon:"celebration",description:"自分の参加記録とフェス全体の結果"},
+ {id:"albumPhotos",title:"アルバム写真",icon:"photo_library",description:"写真の保存・閲覧・容量管理"},
+ {id:"heroRecord",title:"ヒーローモード記録",icon:"explore",description:"サイト・ステージ別の進行状況"}
+];
+const FEATURE_DB_NAME = "inkwidget3-feature-data";
+const FEATURE_DB_VERSION = 1;
+const PHOTO_LIMITS = [536870912,1073741824,2147483648,4294967296];
+let featureDbPromise = null;
+let featureCache = Object.create(null);
+let featureSyncs = new Map();
+let activeFeature = null;
+let selectedFeatureItem = null;
+let featureSearch = "";
+let featureSort = Object.create(null);
+let featureFilter = Object.create(null);
+let featureAuthStatus = null;
+const featureEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const featureDate = value => { if(!value)return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ja-JP"); };
+const featureNumber = value => value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("ja-JP");
+function featureSettings(){
+ let saved = {};
+ try { saved = JSON.parse(localStorage.getItem("iw3-feature-settings") || "{}"); } catch {}
+ const autoSync = {};
+ for (const id of FEATURE_IDS) autoSync[id] = saved.autoSync?.[id] !== false;
+ const limit = PHOTO_LIMITS.includes(Number(saved.photoLimit)) ? Number(saved.photoLimit) : 1073741824;
+ return {autoSync,photoLimit:limit};
+}
+function saveFeatureSettings(settings){ localStorage.setItem("iw3-feature-settings",JSON.stringify(settings)); }
+function featureNotify(message){ window.dispatchEvent(new CustomEvent("iw3-feature-toast",{detail:String(message)})); }
+function featureChanged(){ window.dispatchEvent(new Event("iw3-feature-change")); }
+function featureOpenDB(){
+ if(featureDbPromise)return featureDbPromise;
+ featureDbPromise = new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(new Error("indexeddb_unavailable"));return;}
+  const request = indexedDB.open(FEATURE_DB_NAME,FEATURE_DB_VERSION);
+  request.onupgradeneeded = ()=>{
+   const db = request.result;
+   if(!db.objectStoreNames.contains("records")){
+    const store = db.createObjectStore("records",{keyPath:["accountId","feature","id"]});
+    store.createIndex("by_account_feature",["accountId","feature"],{unique:false});
+    store.createIndex("by_account","accountId",{unique:false});
+   }
+   if(!db.objectStoreNames.contains("sync")){
+    const store = db.createObjectStore("sync",{keyPath:["accountId","feature"]});
+    store.createIndex("by_account","accountId",{unique:false});
+   }
+   if(!db.objectStoreNames.contains("photos")){
+    const store = db.createObjectStore("photos",{keyPath:["accountId","id"]});
+    store.createIndex("by_account","accountId",{unique:false});
+   }
+  };
+  request.onsuccess = ()=>{request.result.onversionchange=()=>request.result.close();resolve(request.result);};
+  request.onerror = ()=>reject(request.error || new Error("feature_db_open_failed"));
+  request.onblocked = ()=>reject(new Error("feature_db_blocked"));
+ });
+ return featureDbPromise;
+}
+function featureRequest(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("feature_db_request_failed"));});}
+function featureTransaction(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("feature_db_transaction_failed"));tx.onabort=()=>reject(tx.error||new Error("feature_db_transaction_aborted"));});}
+async function featureReadRecords(accountId,feature){
+ const db=await featureOpenDB(),tx=db.transaction("records","readonly");
+ const rows=await featureRequest(tx.objectStore("records").index("by_account_feature").getAll(IDBKeyRange.only([accountId,feature])));
+ await featureTransaction(tx);
+ return rows.map(row=>row.value).filter(Boolean);
+}
+async function featureWriteRecords(accountId,feature,items,replace=false){
+ const existing=replace?[]:await featureReadRecords(accountId,feature),byId=new Map(existing.map(item=>[String(item.id),item]));
+ const merged=(Array.isArray(items)?items:[]).filter(item=>item&&item.id!==undefined&&item.id!==null).map(item=>({...byId.get(String(item.id)),...item}));
+ const db=await featureOpenDB(),tx=db.transaction("records","readwrite"),store=tx.objectStore("records");
+ if(replace){
+  const request=store.index("by_account_feature").openCursor(IDBKeyRange.only([accountId,feature]));
+  request.onsuccess=()=>{
+   const cursor=request.result;
+   if(cursor){cursor.delete();cursor.continue();return;}
+   for(const item of merged)store.put({accountId,feature,id:String(item.id),value:item});
+  };
+ }else{
+  for(const item of merged)store.put({accountId,feature,id:String(item.id),value:item});
+ }
+ await featureTransaction(tx);
+}
+async function featureDeleteRecords(accountId,feature){
+ const db=await featureOpenDB(),tx=db.transaction("records","readwrite"),store=tx.objectStore("records");
+ const rows=await featureRequest(store.index("by_account_feature").getAllKeys(IDBKeyRange.only([accountId,feature])));
+ for(const key of rows)store.delete(key);
+ await featureTransaction(tx);
+}
+async function featureReadSync(accountId,feature){
+ const db=await featureOpenDB(),tx=db.transaction("sync","readonly");
+ const value=await featureRequest(tx.objectStore("sync").get([accountId,feature]));
+ await featureTransaction(tx);
+ return value||{accountId,feature,status:"未同期",lastSyncedAt:null,retryCount:0,retryAt:null};
+}
+async function featureWriteSync(accountId,feature,state){
+ const db=await featureOpenDB(),tx=db.transaction("sync","readwrite");
+ tx.objectStore("sync").put({...state,accountId,feature});
+ await featureTransaction(tx);
+}
+async function featureReadPhotos(accountId){
+ const db=await featureOpenDB(),tx=db.transaction("photos","readonly");
+ const rows=await featureRequest(tx.objectStore("photos").index("by_account").getAll(IDBKeyRange.only(accountId)));
+ await featureTransaction(tx);
+ return rows||[];
+}
+async function featureGetPhoto(accountId,id){
+ const db=await featureOpenDB(),tx=db.transaction("photos","readonly");
+ const row=await featureRequest(tx.objectStore("photos").get([accountId,String(id)]));
+ await featureTransaction(tx);
+ return row||null;
+}
+async function featurePutPhoto(accountId,id,blob){
+ const db=await featureOpenDB(),tx=db.transaction("photos","readwrite");
+ tx.objectStore("photos").put({accountId,id:String(id),blob,size:blob.size||0,mime:blob.type||"image/jpeg",savedAt:Date.now()});
+ await featureTransaction(tx);
+}
+async function featureDeletePhotoBlob(accountId,id){
+ const db=await featureOpenDB(),tx=db.transaction("photos","readwrite");
+ tx.objectStore("photos").delete([accountId,String(id)]);
+ await featureTransaction(tx);
+}
+async function featurePhotoUsage(){
+ const db=await featureOpenDB(),tx=db.transaction("photos","readonly");
+ const rows=await featureRequest(tx.objectStore("photos").getAll());
+ await featureTransaction(tx);
+ return rows.reduce((sum,row)=>sum+(Number(row.size)||Number(row.blob?.size)||0),0);
+}
+async function featurePhotoObjectUrls(accountId){
+ const photos=await featureReadPhotos(accountId),urls={};
+ for(const photo of photos)if(photo.blob instanceof Blob)urls[String(photo.id)]=URL.createObjectURL(photo.blob);
+ return urls;
+}
+export async function initFeatureStore(){
+ await featureOpenDB();
+ if(!window.__iw3FeatureHandlers){
+  window.__iw3FeatureHandlers=true;
+  document.addEventListener("click",async event=>{
+   const button=event.target.closest("[data-feature-action]");
+   if(!button)return;
+   const action=button.dataset.featureAction,accountId=button.dataset.accountId||localStorage.getItem("iw3-active-account")||"demo-local";
+   if(action==="open"){activeFeature=button.dataset.feature;selectedFeatureItem=null;featureSearch="";featureFilter={};featureChanged();return;}
+   if(action==="back"){if(selectedFeatureItem!==null)selectedFeatureItem=null;else activeFeature=null;featureChanged();return;}
+   if(action==="select"){selectedFeatureItem=button.dataset.id||null;featureChanged();return;}
+   if(action==="sync"){const feature=button.dataset.feature;await syncFeature(accountId,feature,featureAuthStatus,true);await loadFeatureAccount(accountId);featureChanged();return;}
+   if(action==="save-photo"){await saveAlbumPhoto(accountId,button.dataset.id);return;}
+   if(action==="delete-photo"){
+    if(!confirm("この端末に保存した写真を削除しますか？SplatNet 3上の写真は削除されません。"))return;
+    await featureDeletePhotoBlob(accountId,button.dataset.id);await featureDeleteRecord(accountId,"albumPhotos",button.dataset.id);
+    await loadFeatureAccount(accountId);featureNotify("端末内の写真を削除しました");featureChanged();return;
+   }
+  });
+  document.addEventListener("input",event=>{
+   if(!event.target.matches("[data-feature-search]"))return;
+   featureSearch=event.target.value;featureChanged();
+   const input=document.querySelector("[data-feature-search]");
+   if(input){input.focus();input.setSelectionRange(featureSearch.length,featureSearch.length);}
+  });
+  document.addEventListener("change",event=>{
+   const target=event.target;
+   if(target.matches("[data-feature-sort]")){featureSort[activeFeature]=target.value;localStorage.setItem("iw3-feature-sort-"+activeFeature,target.value);featureChanged();}
+   if(target.matches("[data-feature-filter]")){featureFilter[activeFeature]=target.value;featureChanged();}
+   if(target.matches("[data-feature-auto]")){const settings=featureSettings();settings.autoSync[target.dataset.featureAuto]=target.checked;saveFeatureSettings(settings);}
+   if(target.matches("[data-feature-photo-limit]")){const settings=featureSettings();settings.photoLimit=Number(target.value);saveFeatureSettings(settings);featureNotify("アルバムの保存容量上限を変更しました");}
+  });
+ }
+ return true;
+}
+async function featureDeleteRecord(accountId,feature,id){
+ const db=await featureOpenDB(),tx=db.transaction("records","readwrite");
+ tx.objectStore("records").delete([accountId,feature,String(id)]);
+ await featureTransaction(tx);
+}
+export function getActiveFeature(){return activeFeature;}
+export function getFeatureTitle(id){return FEATURE_DEFS.find(item=>item.id===id)?.title||"その他";}
+export async function loadFeatureAccount(accountId){
+ const previous=featureCache[accountId];
+ if(previous?.photoUrls)for(const url of Object.values(previous.photoUrls))URL.revokeObjectURL(url);
+ const result={data:{},sync:{},photoUrls:{}};
+ for(const id of FEATURE_IDS){result.data[id]=await featureReadRecords(accountId,id);result.sync[id]=await featureReadSync(accountId,id);}
+ result.photoUrls=await featurePhotoObjectUrls(accountId);
+ const photos=await featureReadPhotos(accountId),savedIds=new Set(photos.map(item=>String(item.id)));
+ result.data.albumPhotos=result.data.albumPhotos.map(item=>({...item,photoSaved:savedIds.has(String(item.id)),photoObjectUrl:result.photoUrls[String(item.id)]||""}));
+ featureCache[accountId]=result;
+ return result;
+}
+function featureData(accountId){return featureCache[accountId]||{data:{},sync:{},photoUrls:{}};}
+function featureStatusText(state){
+ if(state?.status==="syncing")return "同期中";
+ if(state?.status==="error")return "エラー";
+ if(state?.status==="partial")return "一部未保存";
+ if(state?.lastSyncedAt)return "同期済み";
+ return "未同期";
+}
+export function renderOtherPage(accountId){
+ const cache=featureData(accountId);
+ return '<div class="iw-feature-home"><div class="section-heading"><h2>その他の機能</h2><span>7つの機能</span></div><div class="iw-feature-grid">'+FEATURE_DEFS.map(item=>{
+  const state=cache.sync[item.id]||{};
+  return '<button class="iw-feature-tile" data-feature-action="open" data-feature="'+item.id+'"><span class="material-symbols-rounded">'+item.icon+'</span><b>'+item.title+'</b><small>'+item.description+'</small><span class="iw-feature-status">'+featureStatusText(state)+' ・ '+(state.lastSyncedAt?featureDate(state.lastSyncedAt):"—")+'</span></button>';
+ }).join("")+'</div><p class="iw-feature-note">同期設定は設定画面で機能ごとに変更できます。</p></div>';
+}
+function featureRow(feature,item){
+ const id=featureEsc(item.id),name=featureEsc(item.name||item.title||item.seasonName||"名称不明");
+ let detail="";
+ if(feature==="weaponRecords")detail="勝利 "+featureNumber(item.stats?.win)+" ・ 塗り "+featureNumber(item.stats?.paint)+"p ・ 熟練度 "+featureNumber(item.stats?.level);
+ if(feature==="stageRecords")detail="最終プレイ "+featureDate(item.stats?.lastPlayedTime);
+ if(feature==="ownedGear")detail=(item.brand?.name||"ブランド不明")+" ・ "+(item.primaryGearPower?.name||"メインギアパワー不明");
+ if(feature==="catalog")detail="レベル "+featureNumber(item.progress?.level)+" ・ "+featureNumber(item.progress?.totalPoint)+"p";
+ if(feature==="festRecords")detail=featureDate(item.startTime)+" ・ "+(item.myTeam?.teamName||"参加陣営情報なし");
+ if(feature==="albumPhotos")detail=featureDate(item.uploadedTime);
+ if(feature==="heroRecord")detail="進行状況 "+featureNumber(item.progressRate)+"%";
+ const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||"";
+ return '<button class="iw-feature-row" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>')+'<span class="iw-feature-row-copy"><b>'+name+'</b><small>'+featureEsc(detail)+'</small></span><span class="material-symbols-rounded">chevron_right</span></button>';
+}
+function featureList(feature,rows){
+ const filtered=rows.filter(item=>{
+  const q=featureSearch.trim().toLocaleLowerCase();
+  const text=[item.name,item.title,item.seasonName,item.brand?.name,item.siteName].filter(Boolean).join(" ").toLocaleLowerCase();
+  if(q&&!text.includes(q))return false;
+  if(feature==="ownedGear"&&featureFilter[feature]&&item.category!==featureFilter[feature])return false;
+  return true;
+ });
+ const sort=featureSort[feature]||localStorage.getItem("iw3-feature-sort-"+feature)||"default";
+ if(feature==="weaponRecords")filtered.sort((a,b)=>{
+  if(sort==="wins")return Number(b.stats?.win||0)-Number(a.stats?.win||0);
+  if(sort==="level")return Number(b.stats?.level||0)-Number(a.stats?.level||0);
+  if(sort==="name")return String(a.name||"").localeCompare(String(b.name||""),"ja");
+  return (Date.parse(b.stats?.lastUsedTime||"")||0)-(Date.parse(a.stats?.lastUsedTime||"")||0);
+ });
+ if(feature==="stageRecords")filtered.sort((a,b)=>{
+  if(sort==="name")return String(a.name||"").localeCompare(String(b.name||""),"ja");
+  if(sort==="rate")return averageStageRate(b.stats)-averageStageRate(a.stats);
+  return (Date.parse(b.stats?.lastPlayedTime||"")||0)-(Date.parse(a.stats?.lastPlayedTime||"")||0);
+ });
+ if(feature==="ownedGear")filtered.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
+ if(feature==="catalog")filtered.sort((a,b)=>(Date.parse(b.seasonEndTime||"")||0)-(Date.parse(a.seasonEndTime||"")||0));
+ if(feature==="festRecords")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
+ if(feature==="albumPhotos")filtered.sort((a,b)=>(Date.parse(b.uploadedTime||"")||0)-(Date.parse(a.uploadedTime||"")||0));
+ if(feature==="heroRecord")filtered.sort((a,b)=>Number(a.siteNumber||0)-Number(b.siteNumber||0));
+ return filtered;
+}
+function averageStageRate(stats){
+ const values=["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].map(key=>stats?.[key]).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(Number);
+ return values.length?values.reduce((a,b)=>a+b,0)/values.length:-1;
+}
+function featureDetail(accountId,feature,item){
+ if(!item)return "";
+ const label=(name,value)=>'<div class="iw-feature-detail-row"><span>'+name+'</span><b>'+featureEsc(value===null||value===undefined||value===""?"—":value)+'</b></div>';
+ const image=item.photoObjectUrl||item.image?.url||item.imageUrl||item.photoUrl||item.thumbnailUrl||"";
+ let html=image?'<img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">':"";
+ html+='<h2>'+featureEsc(item.name||item.title||item.seasonName||item.siteName||"詳細")+'</h2>';
+ if(feature==="weaponRecords")html+=label("勝利数",featureNumber(item.stats?.win))+label("塗りポイント",featureNumber(item.stats?.paint))+label("熟練度",featureNumber(item.stats?.level))+label("次の熟練度まで",featureNumber(item.stats?.expToLevelUp))+label("最終使用日時",featureDate(item.stats?.lastUsedTime));
+ if(feature==="stageRecords"){
+  html+=label("最終プレイ日時",featureDate(item.stats?.lastPlayedTime));
+  html+='<div class="iw-feature-rates"><b>ルール別勝率（APIの取得順）</b>';
+  ["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].forEach((key,index)=>{const value=item.stats?.[key];if(value!==null&&value!==undefined)html+=label("ルール "+(index+1),featureNumber(value)+"%");});
+  html+='</div><small>ルール名との対応はAPI定義だけでは確定できないため、取得順で表示しています。</small>';
+ }
+ if(feature==="ownedGear"){
+  html+=label("ブランド",item.brand?.name)+label("レア度",item.rarity)+label("メインギアパワー",item.primaryGearPower?.name);
+  for(const power of item.additionalGearPowers||[])html+=label("追加ギアパワー",power.name);
+ }
+ if(feature==="catalog"){
+  const progress=item.progress||{};
+  html+=label("シーズン",item.seasonName)+label("レベル",progress.level)+label("現在のポイント",progress.currentPoint)+label("累計ポイント",progress.totalPoint)+label("次のレベルまで",progress.levelUpPoint)+label("終了日時",featureDate(item.seasonEndTime));
+  if(progress.extraReward?.item)html+=label("追加報酬",progress.extraReward.item.name);
+  html+='<h3>報酬一覧</h3>'+(progress.rewards||[]).map(reward=>'<div class="iw-feature-reward">'+featureEsc("Lv. "+reward.level+" ・ "+(reward.item?.name||"報酬"))+' <small>'+featureEsc(reward.state||"")+'</small></div>').join("");
+ }
+ if(feature==="festRecords"){
+  html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("参加陣営",item.myTeam?.teamName)+label("称号",item.playerResult?.grade)+label("ホラガイ",item.playerResult?.horagai)+label("オープン貢献度",item.playerResult?.regularContributionTotal)+label("チャレンジ貢献度",item.playerResult?.challengeContributionTotal)+label("トリカラ貢献度",item.playerResult?.tricolorContributionTotal)+label("最高フェスパワー",item.playerResult?.maxFestPower);
+  html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featureEsc(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featureEsc(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featureEsc(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featureEsc(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
+ }
+ if(feature==="albumPhotos"){
+  html+=label("アップロード日時",featureDate(item.uploadedTime))+label("端末保存",item.photoSaved?"保存済み":"未保存");
+  html+='<div class="iw-feature-detail-actions"><button class="wide-button" data-feature-action="save-photo" data-account-id="'+featureEsc(accountId)+'" data-id="'+featureEsc(item.id)+'">端末に保存</button><button class="wide-button danger-text" data-feature-action="delete-photo" data-account-id="'+featureEsc(accountId)+'" data-id="'+featureEsc(item.id)+'">この端末から削除</button></div>';
+ }
+ if(feature==="heroRecord"){
+  html+=label("サイト番号",item.siteNumber)+label("進行状況",featureNumber(item.progressRate)+"%")+label("進行コメント",item.progressComment);
+  html+='<h3>クリア済みステージ</h3>'+(item.clearedStages||[]).map(stage=>'<div class="iw-feature-stage">'+featureEsc(stage.stageName||("ステージ "+stage.stageNumber))+' ・ '+featureEsc(stage.bestClearTimeSec===null||stage.bestClearTimeSec===undefined?"—":Math.floor(stage.bestClearTimeSec/60)+":"+String(Math.floor(stage.bestClearTimeSec%60)).padStart(2,"0"))+' ・ '+featureEsc(stage.bestClearWeapon?.name||"")+'</div>').join("");
+  html+='<small>未クリアステージの名称一覧はAPIから返らないため、固定ステージ一覧の照合データが必要です。現在は取得できたクリア記録を表示しています。</small>';
+ }
+ return '<div class="iw-feature-detail">'+html+'</div>';
+}
+export function renderFeaturePage(accountId){
+ const feature=activeFeature,definition=FEATURE_DEFS.find(item=>item.id===feature);
+ if(!definition)return renderOtherPage(accountId);
+ const cache=featureData(accountId),rows=cache.data[feature]||[],state=cache.sync[feature]||{};
+ const selected=selectedFeatureItem===null?null:(feature==="heroRecord"?(rows[0]?.sites||[]).find(item=>String(item.id)===String(selectedFeatureItem)):rows.find(item=>String(item.id)===String(selectedFeatureItem)));
+ const top='<div class="iw-feature-toolbar"><button class="secondary-button" data-feature-action="back"><span class="material-symbols-rounded">arrow_back</span> 戻る</button><button class="wide-button" data-feature-action="sync" data-feature="'+feature+'" data-account-id="'+featureEsc(accountId)+'"><span class="material-symbols-rounded">sync</span> 今すぐ同期</button></div>';
+ if(selected)return top+featureDetail(accountId,feature,selected);
+ let controls='<div class="iw-feature-controls"><input class="filter-select" type="search" data-feature-search placeholder="検索" value="'+featureEsc(featureSearch)+'">';
+ if(feature==="weaponRecords")controls+='<select class="filter-select" data-feature-sort><option value="default">最終使用順</option><option value="wins">勝利数順</option><option value="level">熟練度順</option><option value="name">ブキ名順</option></select>';
+ if(feature==="stageRecords")controls+='<select class="filter-select" data-feature-sort><option value="default">最終プレイ順</option><option value="rate">勝率順</option><option value="name">ステージ名順</option></select>';
+ if(feature==="ownedGear")controls+='<select class="filter-select" data-feature-filter><option value="">すべてのギア</option><option value="head">頭</option><option value="clothing">服</option><option value="shoes">靴</option></select>';
+ controls+='</div>';
+ const filtered=featureList(feature,rows);
+ let body="";
+ if(feature==="albumPhotos")body='<div class="iw-feature-photo-grid">'+filtered.map(item=>'<button data-feature-action="select" data-id="'+featureEsc(item.id)+'"><img src="'+featureEsc(item.photoObjectUrl||item.thumbnailUrl||item.photoUrl||"")+'" alt="" loading="lazy"><small>'+featureEsc(featureDate(item.uploadedTime))+'</small></button>').join("")+'</div>';
+ else if(feature==="catalog"){
+  const current=filtered[0];
+  body=current?'<section class="iw-feature-current-catalog"><b>現在のカタログ</b><h2>'+featureEsc(current.seasonName)+'</h2><strong>Lv. '+featureNumber(current.progress?.level)+'</strong><p>'+featureNumber(current.progress?.currentPoint)+' / '+featureNumber(current.progress?.levelUpPoint)+'p</p><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,Number(current.progress?.levelUpPoint)?Number(current.progress.currentPoint)/Number(current.progress.levelUpPoint)*100:0))+'%"></i></div><small>累計 '+featureNumber(current.progress?.totalPoint)+'p ・ 終了 '+featureDate(current.seasonEndTime)+'</small><button class="wide-button" data-feature-action="select" data-id="'+featureEsc(current.id)+'">報酬一覧・詳細</button></section><h3>過去のカタログ</h3>'+filtered.slice(1).map(item=>featureRow(feature,item)).join(""):'<div class="empty">カタログデータがありません。同期してください。</div>';
+ }else if(feature==="heroRecord"){
+  const record=filtered[0];
+  body=record?'<section class="iw-feature-current-catalog"><b>全体の進行状況</b><strong>'+featureNumber(record.progressRate)+'%</strong><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,Number(record.progressRate)||0))+'%"></i></div></section>'+((record.sites||[]).map(site=>featureRow(feature,{...site,id:site.id,name:site.siteName})).join("")):'<div class="empty">ヒーローモードの記録がありません。同期してください。</div>';
+ }else body=filtered.length?filtered.map(item=>featureRow(feature,item)).join(""):'<div class="empty">データがありません。同期してください。</div>';
+ return top+'<div class="iw-feature-page"><div class="iw-feature-page-heading"><h2>'+definition.title+'</h2><span>'+featureStatusText(state)+' ・ '+(state.lastSyncedAt?featureDate(state.lastSyncedAt):"未同期")+'</span></div>'+controls+'<div class="iw-feature-list">'+body+'</div></div>';
+}
+export function renderFeatureSettings(){
+ const settings=featureSettings();
+ return '<section class="iw-feature-settings"><h3>その他の機能の同期設定</h3><p>設定は端末全体で共通です。取得データは保存領域ごとに分かれます。</p>'+FEATURE_DEFS.map(item=>'<label class="settings-row settings-toggle"><span><b>'+item.title+'</b><small>自動同期</small></span><input type="checkbox" data-feature-auto="'+item.id+'" '+(settings.autoSync[item.id]?"checked":"")+'></label>').join("")+'<label class="settings-row"><span><b>アルバム写真の保存容量</b><small>端末全体で共通。上限に達したら新しい写真の保存を停止します。</small></span><select class="filter-select" data-feature-photo-limit><option value="536870912" '+(settings.photoLimit===PHOTO_LIMITS[0]?"selected":"")+'>500MB</option><option value="1073741824" '+(settings.photoLimit===PHOTO_LIMITS[1]?"selected":"")+'>1GB</option><option value="2147483648" '+(settings.photoLimit===PHOTO_LIMITS[2]?"selected":"")+'>2GB</option><option value="4294967296" '+(settings.photoLimit===PHOTO_LIMITS[3]?"selected":"")+'>4GB</option></select></label></section>';
+}
+async function featureNormalizeItems(feature,data){
+ if(feature==="catalog"){const catalog=data.catalog||data;return catalog?.seasonName?[{...catalog,id:String(catalog.seasonName)}]:[];}
+ if(feature==="heroRecord"){const hero=data.heroRecord||data;return hero&&typeof hero==="object"?[{...hero,id:"hero"}]:[];}
+ return (Array.isArray(data.items)?data.items:[]).map((item,index)=>({...item,id:String(item.id??item.weaponId??item.stageId??item.seasonName??index)}));
+}
+function featureIsPermanentError(message){return /token_invalid|nintendo_session|auth_required|unauthorized|401|consent|nxapi_client_credentials_not_configured/i.test(String(message||""));}
+function featureIsTransientError(message){return /rate_limit|429|408|425|500|502|503|504|timeout|network|fetch_failed|unavailable/i.test(String(message||""));}
+function scheduleFeatureRetry(accountId,feature,state,authStatus){
+ if(!state.retryAt)return;
+ const delay=Math.max(1000,state.retryAt-Date.now());
+ setTimeout(()=>syncFeature(accountId,feature,authStatus,false).catch(()=>{}),delay);
+}
+async function downloadAlbumPhotos(accountId,items){
+ const settings=featureSettings(),limit=settings.photoLimit;
+ let used=await featurePhotoUsage(),saved=0,full=false;
+ for(const item of items){
+  if(!item?.id||!item.photoUrl)continue;
+  const existing=await featureGetPhoto(accountId,item.id);
+  if(existing?.blob)continue;
+  if(used>=limit){full=true;break;}
+  try{
+   const response=await fetch("./api/auth/sync",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/octet-stream"},body:JSON.stringify({phase:"photo",url:item.photoUrl})});
+   if(!response.ok)throw new Error("photo_fetch_"+response.status);
+   const blob=await response.blob();
+   if(!blob.type.startsWith("image/"))throw new Error("photo_not_image");
+   if(used+blob.size>limit){full=true;break;}
+   await featurePutPhoto(accountId,item.id,blob);used+=blob.size;saved++;
+  }catch(error){console.warn("[feature] album photo could not be saved",String(error?.message||"photo_save_failed"));}
+ }
+ return {saved,used,limit,full};
+}
+export async function syncFeature(accountId,feature,authStatus,manual=false){
+ if(!FEATURE_IDS.includes(feature))throw new Error("feature_invalid");
+ if(featureSyncs.has(accountId+":"+feature))return featureSyncs.get(accountId+":"+feature);
+ if(!authStatus?.splatnetAuthenticated)throw new Error("splatnet_auth_required");
+ featureAuthStatus=authStatus;
+ const promise=(async()=>{
+  let state=await featureReadSync(accountId,feature);
+  state={...state,status:"syncing",lastAttemptAt:Date.now(),lastError:null};
+  if(manual){state.retryCount=0;state.retryAt=null;}
+  await featureWriteSync(accountId,feature,state);featureChanged();
+  try{
+   const response=await fetch("./api/auth/sync",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({phase:"feature",feature})});
+   const result=await response.json().catch(()=>null);
+   if(!response.ok||!result?.ok)throw new Error(result?.error||("feature_sync_http_"+response.status));
+   const items=await featureNormalizeItems(feature,result.data||{});
+   if(!items.length)throw new Error("feature_data_empty");
+   const replace=["weaponRecords","stageRecords","ownedGear","heroRecord"].includes(feature);
+   await featureWriteRecords(accountId,feature,items,replace);
+   let photoResult=null;
+   if(feature==="albumPhotos")photoResult=await downloadAlbumPhotos(accountId,items);
+   state={...state,status:photoResult?.full?"partial":"success",lastSyncedAt:result.syncedAt||new Date().toISOString(),lastAttemptAt:Date.now(),lastError:null,retryCount:0,retryAt:null,photoSaveIncomplete:!!photoResult?.full};
+   await featureWriteSync(accountId,feature,state);
+   await loadFeatureAccount(accountId);
+   if(photoResult?.full)featureNotify("写真の保存容量上限に達しました。古い写真を削除すると保存を再開できます。");
+   else featureNotify(FEATURE_DEFS.find(item=>item.id===feature).title+"を同期しました");
+   return true;
+  }catch(error){
+   const message=String(error?.message||"feature_sync_failed");
+   state={...state,status:"error",lastError:message,lastAttemptAt:Date.now()};
+   if(!featureIsPermanentError(message)&&featureIsTransientError(message)&&Number(state.retryCount||0)<3){
+    const delays=[30000,120000,300000],index=Number(state.retryCount||0);
+    state.retryCount=index+1;state.retryAt=Date.now()+delays[index];
+   }else state.retryAt=null;
+   await featureWriteSync(accountId,feature,state);
+   if(state.retryAt)scheduleFeatureRetry(accountId,feature,state,authStatus);
+   featureNotify(FEATURE_DEFS.find(item=>item.id===feature).title+"の同期に失敗しました。設定画面で状態を確認できます。");
+   console.warn("[feature] sync failed",feature,message);
+   return false;
+  }finally{featureSyncs.delete(accountId+":"+feature);featureChanged();}
+ })();
+ featureSyncs.set(accountId+":"+feature,promise);
+ return promise;
+}
+export async function syncEnabledFeatures(accountId,authStatus,reason="startup"){
+ if(!authStatus?.splatnetAuthenticated)return;
+ featureAuthStatus=authStatus;
+ for(const feature of FEATURE_IDS){
+  const state=await featureReadSync(accountId,feature),settings=featureSettings();
+  if(state.retryAt){if(state.retryAt<=Date.now())await syncFeature(accountId,feature,authStatus,false);else scheduleFeatureRetry(accountId,feature,state,authStatus);continue;}
+  if(!settings.autoSync[feature])continue;
+  if(reason==="resume"&&state.lastSyncedAt&&Date.now()-Date.parse(state.lastSyncedAt)<300000)continue;
+  if(reason==="resume"&&!state.lastSyncedAt)continue;
+  await syncFeature(accountId,feature,authStatus,false);
+ }
+}
+export async function exportFeatureRecords(accountId){
+ const records={};
+ for(const feature of FEATURE_IDS)records[feature]=await featureReadRecords(accountId,feature);
+ return {version:1,records};
+}
+function toBase64(bytes){
+ let binary="";const chunk=0x8000;
+ for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+chunk,bytes.length)));
+ return btoa(binary);
+}
+export async function exportFeatureImages(accountId){
+ const photos=await featureReadPhotos(accountId),out=[];
+ for(const photo of photos){if(!(photo.blob instanceof Blob))continue;const bytes=new Uint8Array(await photo.blob.arrayBuffer());out.push({id:String(photo.id),mime:photo.blob.type||"image/jpeg",base64:toBase64(bytes)});}
+ return out;
+}
+function fromBase64(value){
+ const binary=atob(value),bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ return bytes;
+}
+export async function importFeatureBackup(accountId,bundle,images=[]){
+ if(bundle?.version===1&&bundle.records&&typeof bundle.records==="object"){
+  for(const feature of FEATURE_IDS)if(Array.isArray(bundle.records[feature]))await featureWriteRecords(accountId,feature,bundle.records[feature]);
+ }
+ for(const item of Array.isArray(images)?images:[]){
+  if(!item?.id||typeof item.base64!=="string")continue;
+  const bytes=fromBase64(item.base64),blob=new Blob([bytes],{type:item.mime||"image/jpeg"});
+  const settings=featureSettings(),used=await featurePhotoUsage();
+  if(used+blob.size>settings.photoLimit)continue;
+  await featurePutPhoto(accountId,item.id,blob);
+ }
+ await loadFeatureAccount(accountId);
+}
+export async function clearFeatureRecords(accountId){
+ for(const feature of FEATURE_IDS)await featureDeleteRecords(accountId,feature);
+ const db=await featureOpenDB(),tx=db.transaction("sync","readwrite"),store=tx.objectStore("sync");
+ const rows=await featureRequest(store.index("by_account").getAllKeys(IDBKeyRange.only(accountId)));
+ for(const key of rows)store.delete(key);
+ await featureTransaction(tx);
+ await loadFeatureAccount(accountId);
+}
+export async function clearFeatureImages(accountId){
+ const db=await featureOpenDB(),tx=db.transaction("photos","readwrite"),store=tx.objectStore("photos");
+ const keys=await featureRequest(store.index("by_account").getAllKeys(IDBKeyRange.only(accountId)));
+ for(const key of keys)store.delete(key);
+ await featureTransaction(tx);
+ await loadFeatureAccount(accountId);
+}
+async function saveAlbumPhoto(accountId,id){
+ const photo=await featureGetPhoto(accountId,id);
+ if(!photo?.blob){featureNotify("写真本体が端末に保存されていません。アルバムを同期してください。");return;}
+ const url=URL.createObjectURL(photo.blob),anchor=document.createElement("a");
+ anchor.href=url;anchor.download="InkWidget3_album_"+id;anchor.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+export function setFeatureAuthStatus(status){featureAuthStatus=status;}
+export function resetFeatureSelection(){activeFeature=null;selectedFeatureItem=null;featureSearch="";featureFilter={};}
