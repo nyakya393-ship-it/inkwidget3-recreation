@@ -786,7 +786,7 @@ function salmonDetail(r){
    ?'<div class="iw3-salmon-wave-specials">'+w.specialWeapons.map(x=>img(x)?image(img(x),'iw3-salmon-weapon-icon'):'<span>'+fmt(label(x))+'</span>').join('')+'</div>'
    :'';
   return '<div class="iw3-salmon-wave-item"><section class="iw3-salmon-wave '+(cleared?'is-clear':'is-fail')+(isEx?' is-ex':'')+'">'+
-   '<div class="iw3-salmon-wave-head"><b>'+(isEx?'EX-WAVE':'WAVE '+(w.waveNumber||i+1))+'</b><span class="iw3-salmon-wave-result '+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span></div>'+
+   '<div class="iw3-salmon-wave-head"><span class="iw3-salmon-wave-heading-group"><b>'+(isEx?'EX-WAVE':'WAVE '+(w.waveNumber||i+1))+'</b><span class="iw3-salmon-wave-result '+(cleared?'is-clear':'is-fail')+'">'+(cleared?'GJ!':'NG')+'</span></span></div>'+
    waveBody+
    '<div class="iw3-salmon-wave-meta"><b>'+fmt(tide)+'</b>'+(special||extra?'<b>'+fmt(special||extra)+'</b>':'<b>－</b>')+'</div>'+
    (waveEggs!==null?'<div class="iw3-salmon-wave-eggs"><img class="iw3-salmon-stat-icon iw3-salmon-wave-egg-icon" src="./assets/salmon-run/golden-egg.png" alt=""> <b>×'+fmt(waveEggs)+'</b><small>出現数</small></div>':'')+
