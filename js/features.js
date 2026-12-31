@@ -332,13 +332,13 @@ function scheduleFeatureRetry(accountId,feature,state,authStatus){
  const delay=Math.max(1000,state.retryAt-Date.now());
  setTimeout(()=>syncFeature(accountId,feature,authStatus,false).catch(()=>{}),delay);
 }
-async function downloadAlbumPhotos(accountId,items){
+async function downloadAlbumPhotos(accountId,items,force=false){
  const settings=featureSettings(),limit=settings.photoLimit;
  let used=await featurePhotoUsage(),saved=0,full=false,failed=0;
  for(const item of items){
   if(!item?.id||!item.photoUrl){failed++;continue;}
   const existing=await featureGetPhoto(accountId,item.id);
-  if(existing?.blob||existing?.deleted===true)continue;
+  if(existing?.blob||(existing?.deleted===true&&!force))continue;
   if(used>=limit){full=true;break;}
   try{
    let response;
@@ -461,7 +461,7 @@ async function saveAlbumPhoto(accountId,id){
  if(!photo?.blob){
   const item=(featureData(accountId).data.albumPhotos||[]).find(value=>String(value.id)===String(id));
   if(!item?.photoUrl){featureNotify("写真本体を取得できませんでした。アルバムを同期してください。");return;}
-  const result=await downloadAlbumPhotos(accountId,[item]);
+  const result=await downloadAlbumPhotos(accountId,[item],true);
   await loadFeatureAccount(accountId);
   photo=await featureGetPhoto(accountId,id);
   if(!photo?.blob){featureNotify(result.full?"写真の保存容量上限に達しています。":"写真を端末に保存できませんでした。");return;}
