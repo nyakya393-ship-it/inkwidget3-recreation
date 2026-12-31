@@ -4541,3 +4541,13 @@ html.iw-fonts-active body #main-content .salmon-history-record .salmon-history-r
   aspect-ratio:1!important;
  }
 }
+
+/* Salmon Run: center the WAVE label and its result as one heading group. */
+.iw3-salmon-wave-head{justify-content:center!important;gap:7px!important;}
+.iw3-salmon-wave-head>.iw3-salmon-wave-result{position:static!important;top:auto!important;left:auto!important;transform:none!important;display:inline-flex;align-items:center;justify-content:center;min-width:0;margin:0;padding:2px 7px;border-radius:12px!important;}
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result,
+html.iw-fonts-active body #main-content .iw3-salmon-wave-result *{font-family:var(--iw3-component-font-salmonWaveResult,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small,
+html.iw-fonts-active body #main-content .iw3-battle-player-name>small *{font-family:var(--iw3-component-font-battlePlayerName,var(--iw3-font-family))!important;}
+html.iw-fonts-active body #main-content .player-nameplate-title,
+html.iw-fonts-active body #main-content .player-nameplate-number{font-family:var(--iw3-component-font-profilePlate,var(--iw3-font-family))!important;}
