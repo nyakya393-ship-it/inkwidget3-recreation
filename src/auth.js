@@ -1,5 +1,5 @@
 import { clearZncaClientToken, clearSplatNetSession, loginCoralWithSessionToken, loginSplatNet3WithSession } from "./znca.js";
-import { fetchSplatnetDetails, fetchSplatnetSummaries } from "./splatnet.js";
+import { fetchSplatnetDetails, fetchSplatnetSummaries, fetchSplatnetFeature } from "./splatnet.js";
 const NA_CLIENT_ID = "71b963c1b7b6d119";
 const NA_REDIRECT_URI = "npf71b963c1b7b6d119://auth";
 const NA_SCOPE = "openid user user.birthday user.mii user.screenName";
@@ -267,7 +267,16 @@ async function syncSplatnet(request,env,url){
   body=raw?JSON.parse(raw):{};
  }catch{return response({ok:false,error:"invalid_request"},400);}
  const phase=body.phase||"start";
- if(phase!=="start"&&phase!=="details")return response({ok:false,error:"splatnet_sync_phase_invalid"},400);
+ const supportedFeatures=new Set(["weaponRecords","stageRecords","ownedGear","catalog","festRecords","albumPhotos","heroRecord"]);
+ if(!["start","details","feature","photo"].includes(phase))return response({ok:false,error:"splatnet_sync_phase_invalid"},400);
+ if(phase==="feature"&&(!supportedFeatures.has(body.feature)))return response({ok:false,error:"splatnet_feature_invalid"},400);
+ if(phase==="photo"){
+  if(typeof body.url!=="string"||body.url.length>2048)return response({ok:false,error:"splatnet_photo_url_invalid"},400);
+  try{
+   const photoUrl=new URL(body.url);
+   if(photoUrl.protocol!=="https:"||photoUrl.username||photoUrl.password||!(photoUrl.hostname==="nintendo.net"||photoUrl.hostname.endsWith(".nintendo.net")||photoUrl.hostname==="nintendo.com"||photoUrl.hostname.endsWith(".nintendo.com")))return response({ok:false,error:"splatnet_photo_url_invalid"},400);
+  }catch{return response({ok:false,error:"splatnet_photo_url_invalid"},400);}
+ }
  if(phase==="details"){
   if(!["battle","coop"].includes(body.kind)||!Array.isArray(body.items)||body.items.length<1||body.items.length>10)
    return response({ok:false,error:"splatnet_sync_batch_invalid"},400);
@@ -308,11 +317,29 @@ async function syncSplatnet(request,env,url){
    const data=await fetchSplatnetSummaries(ctx);
    return response({ok:true,data,partial:data.partial||null,syncedAt:new Date().toISOString()});
   }
+  if(phase==="feature"){
+   const data=await fetchSplatnetFeature(ctx,body.feature);
+   return response({ok:true,data,syncedAt:new Date().toISOString()});
+  }
+  if(phase==="photo"){
+   const target=new URL(body.url);
+   const headers={"Accept":"image/avif,image/webp,image/apng,image/*,*/*;q=0.8","User-Agent":"Mozilla/5.0 (Linux; Android 14; Pixel 7a) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36","Authorization":"Bearer "+bulletToken,"Cookie":"_gtoken="+webServiceToken+"; _dnt=1","Origin":"https://api.lp1.av5ja.srv.nintendo.net","Referer":"https://api.lp1.av5ja.srv.nintendo.net/"};
+   const upstream=await fetch(target.toString(),{headers,redirect:"follow",signal:AbortSignal.timeout(20000)});
+   if(!upstream.ok)throw Error("splatnet_photo_fetch_failed");
+   let finalUrl;try{finalUrl=new URL(upstream.url||target.toString());}catch{throw Error("splatnet_photo_fetch_failed");}
+   if(!(finalUrl.hostname==="nintendo.net"||finalUrl.hostname.endsWith(".nintendo.net")||finalUrl.hostname==="nintendo.com"||finalUrl.hostname.endsWith(".nintendo.com")))throw Error("splatnet_photo_fetch_failed");
+   const contentType=upstream.headers.get("Content-Type")||"";
+   const contentLength=Number(upstream.headers.get("Content-Length")||0);
+   if(!contentType.toLowerCase().startsWith("image/")||(contentLength>20*1024*1024))throw Error("splatnet_photo_fetch_failed");
+   const bytes=await upstream.arrayBuffer();
+   if(bytes.byteLength>20*1024*1024)throw Error("splatnet_photo_fetch_failed");
+   return new Response(bytes,{status:200,headers:{"Content-Type":contentType,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+  }
   const details=await fetchSplatnetDetails(ctx,body.kind,body.items);
   return response({ok:true,details,syncedAt:new Date().toISOString()});
  }catch(error){
   if(error?.message==="splatnet_token_invalid")clearSplatNetSession(hash);
-  const allowed=new Set(["splatnet_tokens_missing","splatnet_sync_phase_invalid","splatnet_sync_batch_invalid","splatnet_sync_kind_invalid","splatnet_token_invalid","splatnet_rate_limited","splatnet_data_unavailable","splatnet_battle_history_unavailable","splatnet_query_failed","splatnet_query_rejected","splatnet_auth_refresh_failed","nintendo_session_expired","coral_auth_required","nxapi_client_credentials_not_configured","nxapi_client_credentials_rejected","nxapi_service_unavailable","nxapi_rate_limited","nxapi_version_unsupported","nxapi_scope_missing","nxapi_api_request_failed","nxapi_auth_unavailable","nxapi_refresh_invalid_grant","nxapi_version_unavailable","nxapi_webservice_f_failed","nxapi_webservice_encrypt_failed","coral_webservice_token_failed","coral_webservice_response_decryption_failed","coral_webservice_token_rejected","splatnet_config_unavailable","splatnet_webservice_page_failed","splatnet_webservice_token_invalid","splatnet_bullet_token_failed","nintendo_account_token_exchange_failed","nintendo_account_profile_failed"]);
+  const allowed=new Set(["splatnet_tokens_missing","splatnet_sync_phase_invalid","splatnet_sync_batch_invalid","splatnet_sync_kind_invalid","splatnet_feature_invalid","splatnet_photo_fetch_failed","splatnet_token_invalid","splatnet_rate_limited","splatnet_data_unavailable","splatnet_battle_history_unavailable","splatnet_query_failed","splatnet_query_rejected","splatnet_auth_refresh_failed","nintendo_session_expired","coral_auth_required","nxapi_client_credentials_not_configured","nxapi_client_credentials_rejected","nxapi_service_unavailable","nxapi_rate_limited","nxapi_version_unsupported","nxapi_scope_missing","nxapi_api_request_failed","nxapi_auth_unavailable","nxapi_refresh_invalid_grant","nxapi_version_unavailable","nxapi_webservice_f_failed","nxapi_webservice_encrypt_failed","coral_webservice_token_failed","coral_webservice_response_decryption_failed","coral_webservice_token_rejected","splatnet_config_unavailable","splatnet_webservice_page_failed","splatnet_webservice_token_invalid","splatnet_bullet_token_failed","nintendo_account_token_exchange_failed","nintendo_account_profile_failed"]);
   const code=typeof error?.message==="string"&&/^splatnet_query_http_\d{3}_[A-Z0-9_]{1,60}$/.test(error.message)?error.message:(allowed.has(error?.message)?error.message:"splatnet_sync_failed");
   return response({ok:false,error:code},502);
  }finally{
