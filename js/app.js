@@ -177,7 +177,7 @@ let battleVisibleLimit=100,salmonVisibleLimit=100;
 
 let battleGroupByDate=localStorage.getItem('iw3-battle-group-date')!=='false';
 let salmonGroupByDate=localStorage.getItem('iw3-salmon-group-date')!=='false';
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>toHalfWidthDisplayText(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HALF_WIDTH_DISPLAY_PATTERN=/[０-９！-／：-＠［-｀｛-～]/g;
 function toHalfWidthDisplayText(value){return String(value??'').replace(HALF_WIDTH_DISPLAY_PATTERN,char=>char.normalize('NFKC'));}
 function normalizeVisibleTextNode(node){
