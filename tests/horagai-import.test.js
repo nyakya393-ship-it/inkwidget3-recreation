@@ -52,7 +52,7 @@ test("Horagai Bay ZIP decompression is capped by the declared uncompressed size"
  new DataView(bytes.buffer).setUint32(centralOffset+24,1,true);
  const corrupt=new Blob([bytes],{type:"application/zip"});
  Object.defineProperty(corrupt,"name",{value:"oversized-output.zip"});
- await assert.rejects(()=>readHoragaiBayBackup(corrupt),/JSON検証/);
+ await assert.rejects(()=>readHoragaiBayBackup(corrupt),/ファイル検証/);
 });
 test("Horagai Bay ZIP entries are CRC-checked before JSON import",async()=>{
  const file=zipFile([{name:"battles/1.json",value:battle}]);
@@ -61,7 +61,7 @@ test("Horagai Bay ZIP entries are CRC-checked before JSON import",async()=>{
  bytes[30+encoder.encode("battles/1.json").length]^=1;
  const corrupt=new Blob([bytes],{type:"application/zip"});
  Object.defineProperty(corrupt,"name",{value:"corrupt.zip"});
- await assert.rejects(()=>readHoragaiBayBackup(corrupt),/JSON検証/);
+ await assert.rejects(()=>readHoragaiBayBackup(corrupt),/ファイル検証/);
 });
 
 test("Horagai import can stage each unique record while keeping raw details out of the result",async()=>{
