@@ -25,7 +25,7 @@ export const SPLATNET_QUERY_IDS={
  heroRecord:"71019ce4389463d9e2a71632e111eb453ca528f4f794aefd861dff23d9c18147",
  historyRecord:"0a62c0152f27c4218cf6c87523377521c2cff76a4ef0373f2da3300079bf0388",
  challengeJourney:"65252c7bbca148daf34de9a884e651bf9a5c1880a23f3d1e175a33f146b9f6dc",
- journeyDetail:"c0cd04d2f0b00444853bae0d7e7f1ac534dfd7ff593c738ab9ba4456b1e85f8a",
+ journeyDetail:"ed634e52cd478ebc9d77d84831665aabfac14ac74bb343aa73c310539894169a",
  savedOutfits:"5b32bb88c47222522d2bc3643b92759644f890a70189a0884ea2d456a8989342",
  salmonEvents:"940418e7b67b69420b7af50bdd292639e46fa8240ae57520a9cf7eed05a10760",
  xRanking:"a5331ed228dbf2e904168efe166964e2be2b00460c578eee49fc0bc58b4b899c",
@@ -167,7 +167,7 @@ export async function fetchSplatnetFeature(ctx,feature){
   const data=await run(Q.challengeJourney),journeys=nodes(data?.challenge?.challengeJourneys);
   const items=await mapLimit(journeys,2,async journey=>{
    let detail=null;
-   try{const result=await run(Q.journeyDetail,{id:journey.id});detail=result?.node||null;}catch(error){console.warn("[splatnet] challenge journey detail unavailable",String(error?.message||"journey_detail_failed"));}
+   try{const result=await run(Q.journeyDetail,{journeyId:journey.id});detail=result?.node||null;}catch(error){console.warn("[splatnet] challenge journey detail unavailable",String(error?.message||"journey_detail_failed"));}
    const source=detail||journey;
    return{id:String(source.id||journey.id||""),name:source.name||journey.name||"",subName:source.subName||journey.subName||"",image:{url:source.image?.url||journey.image?.url||""},state:source.state||journey.state||"",desc:source.desc||"",gratitude:source.gratitude??null,challengeCount:source.challengeCount??journey.challengeCount??null,supportedCount:source.supportedCount??journey.supportedCount??null,currentPaintPoint:data?.challenge?.currentPaintPoint??null,reward:source.reward?.gear?{name:source.reward.gear.name||"",image:{url:source.reward.gear.image?.url||""}}:null,challenges:nodes(source.challenges).map(challenge=>({id:String(challenge.id||""),name:challenge.name||"",challengeNumber:challenge.challengeNumber??null,goalPoint:challenge.goalPoint??null,isSupported:challenge.isSupported===true,image:{url:challenge.image?.url||""}}))};
   });
@@ -202,7 +202,7 @@ export async function fetchSplatnetFeature(ctx,feature){
   }
   const detailed=await mapLimit(periods,2,async period=>{
    try{
-    const result=await run(Q.eventRankingPeriod,{id:period.id}),node=result?.node||{};
+    const result=await run(Q.eventRankingPeriod,{eventMatchRankingPeriodId:period.id}),node=result?.node||{};
     return{...period,eventDescription:node.leagueMatchSetting?.leagueMatchEvent?.desc||"",stages:nodes(node.leagueMatchSetting?.vsStages).map(stage=>({name:stage.name||"",image:{url:stage.image?.url||""}})),teams:nodes(node.teams).map(team=>({id:String(team.id||""),composition:team.teamComposition??null,rankings:nodes(team.details).map(entry=>({rank:entry.rank??null,power:entry.power??null,players:nodes(entry.players).map(player=>({name:player.name||"",byname:player.byname||"",weapon:player.weapon?.name||"",weaponImage:player.weapon?.image?.url||""}))}))}))};
    }catch(error){console.warn("[splatnet] event ranking period unavailable",String(error?.message||"event_period_failed"));return period;}
   });
