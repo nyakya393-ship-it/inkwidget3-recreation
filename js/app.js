@@ -383,7 +383,7 @@ function battleWeaponInfo(r){
  const own=Array.isArray(record.players)?record.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(ownName&&String(p.name||p.playerName||'').trim()===ownName))):null;
  const fallback=Array.isArray(record.players)&&record.players.length?null:(record.weapon||record.mainWeapon||record.weaponName||null);
  const weapon=own?.weapon||own?.mainWeapon||own?.weaponName||fallback;
- return{name:weaponLabel(weapon),image:weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||''):(own?.weaponImage||(!own?record.weaponImage:'')||''),weaponId:weaponWikiOrderId(weapon)||weaponWikiOrderId(own)};
+ return{name:weaponLabel(weapon),image:weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||''):(own?.weaponImage||(!own?record.weaponImage:'')||''),weaponId:weaponWikiOrderId(weapon)??weaponWikiOrderId(own)};
 }
 function battleWeaponNames(r){
  const name=battleWeaponInfo(r).name;
