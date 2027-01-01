@@ -242,7 +242,12 @@ function featureList(feature,rows){
  if(feature==="weaponRecords")filtered.sort((a,b)=>{
   if(sort==="wins")return Number(b.stats?.win||0)-Number(a.stats?.win||0);
   if(sort==="level")return Number(b.stats?.level||0)-Number(a.stats?.level||0);
-  if(sort==="name")return String(a.name||"").localeCompare(String(b.name||""),"ja");
+  if(sort==="name"){
+   const wikiId=item=>{const raw=item.weaponId??item.weapon_id??item.weaponID;const id=typeof raw==="number"?raw:(typeof raw==="string"&&/^\d+$/.test(raw)?Number(raw):NaN);return Number.isInteger(id)&&id>=0&&id<10000?id:null;};
+   const ai=wikiId(a),bi=wikiId(b);
+   if(ai!==null&&bi!==null&&ai!==bi)return ai-bi;
+   return String(a.name||"").localeCompare(String(b.name||""),"ja",{numeric:true,sensitivity:"base"});
+  }
   return (Date.parse(b.stats?.lastUsedTime||"")||0)-(Date.parse(a.stats?.lastUsedTime||"")||0);
  });
  if(feature==="stageRecords")filtered.sort((a,b)=>{

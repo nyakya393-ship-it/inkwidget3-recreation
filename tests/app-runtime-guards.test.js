@@ -108,3 +108,15 @@ test("feature presentation uses the requested hero, fest, stage and toolbar form
   assert.match(css, /\.iw-feature-row--hero>img\{width:112px;height:88px;object-fit:cover/);
   assert.match(css, /\.iw-feature-toolbar>\.secondary-button,\.iw-feature-toolbar>\.wide-button\{box-sizing:border-box;min-height:44px;height:44px/);
 });
+
+
+test("Splatoon Wiki main-weapon ID order is used in analysis, battle filters, and weapon-record name sorting", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  const features = await readFile(new URL("../js/features.js", import.meta.url), "utf8");
+  const splatnet = await readFile(new URL("../src/splatnet.js", import.meta.url), "utf8");
+  assert.match(app, /function weaponWikiOrderId\(value\)/);
+  assert.match(app, /ids\.set\(info\.name,info\.weaponId\)/);
+  assert.match(app, /if\(dimension==='weapon'\)[\s\S]*const weaponId=group=>/);
+  assert.match(features, /const wikiId=item=>[\s\S]*item\.weaponId\?\?item\.weapon_id/);
+  assert.match(splatnet, /weaponId:p\.weapon\.weaponId\?\?null/);
+});

@@ -369,13 +369,21 @@ function weaponLabel(value){
  if(typeof value==='object')return String(value.name||value.weaponName||value.label||value.id||'');
  return '';
 }
+function weaponWikiOrderId(value){
+ if(!value||typeof value!=='object')return null;
+ for(const key of ['weaponId','weapon_id','weaponID','id']){
+  const raw=value[key],number=typeof raw==='number'?raw:(typeof raw==='string'&&/^\d+$/.test(raw)?Number(raw):NaN);
+  if(Number.isInteger(number)&&number>=0&&number<10000)return number;
+ }
+ return null;
+}
 function battleWeaponInfo(r){
  const record=resolveStoredDetail('battle',r)||r||{};
  const ownName=String(data.profile?.name||data.profile?.nickname||'').trim();
  const own=Array.isArray(record.players)?record.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(ownName&&String(p.name||p.playerName||'').trim()===ownName))):null;
  const fallback=Array.isArray(record.players)&&record.players.length?null:(record.weapon||record.mainWeapon||record.weaponName||null);
  const weapon=own?.weapon||own?.mainWeapon||own?.weaponName||fallback;
- return{name:weaponLabel(weapon),image:weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||''):(own?.weaponImage||(!own?record.weaponImage:'')||'')};
+ return{name:weaponLabel(weapon),image:weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||''):(own?.weaponImage||(!own?record.weaponImage:'')||''),weaponId:weaponWikiOrderId(weapon)||weaponWikiOrderId(own)};
 }
 function battleWeaponNames(r){
  const name=battleWeaponInfo(r).name;
@@ -407,6 +415,11 @@ function filterValues(kind,key,rows){
  for(const r of rows){
   const found=kind==='battle'?(key==='weapon'?battleWeaponNames(r):key==='battleType'||key==='rule'?battleFilterValuesForRow(r,key):[r[key]]):(key==='special'?salmonSpecials(r):key==='type'?[salmonTypeLabel(r)]:key==='stage'?[r.stage,r.stageName]:[r[key]]);
   for(const raw of found){const value=weaponLabel(raw)||battleFilterValueLabel(raw);if(value&&!values.includes(value))values.push(value);}
+ }
+ if(kind==='battle'&&key==='weapon'){
+  const ids=new Map();
+  for(const row of rows){const info=battleWeaponInfo(row);if(info.name&&info.weaponId!==null&&!ids.has(info.name))ids.set(info.name,info.weaponId);}
+  return values.sort((a,b)=>{const ai=ids.get(a),bi=ids.get(b);if(ai!==undefined&&bi!==undefined&&ai!==bi)return ai-bi;return a.localeCompare(b,'ja',{numeric:true,sensitivity:'base'});});
  }
  return values.sort((a,b)=>a.localeCompare(b,'ja'));
 }
@@ -956,6 +969,11 @@ function analysisGameOrderGroups(groups,dimension,battle){
  const aliases=value=>{const v=String(value||'').trim();if(dimension==='battleType'){if(/ナワバリ/.test(v))return 'ナワバリバトル';if(/トリカラ/.test(v))return 'トリカラバトル';if(/レギュラー/.test(v))return 'レギュラーマッチ';if(/バンカラ/.test(v))return 'バンカラマッチ';if(/^X/.test(v))return 'Xマッチ';if(/イベント/.test(v))return 'イベントマッチ';if(/プライベート/.test(v))return 'プライベートマッチ';}if(dimension==='rule'&&/ホコ/.test(v))return 'ガチホコバトル';if(dimension==='type'){if(/ビッグラン/.test(v))return 'ビッグラン';if(/チームコンテスト/.test(v))return 'バイトチームコンテスト';if(/プライベート/.test(v))return 'プライベートバイト';if(/通常|レギュラー|バイト/.test(v))return 'バイト';}return v;};
  return groups.sort((a,b)=>{
   if(dimension==='period')return a.name.localeCompare(b.name,'ja',{numeric:true});
+  if(dimension==='weapon'){
+   const weaponId=group=>{for(const row of group.rows||[]){const id=battleWeaponInfo(row).weaponId;if(id!==null)return id;}return null;};
+   const ai=weaponId(a),bi=weaponId(b);
+   if(ai!==null&&bi!==null&&ai!==bi)return ai-bi;
+  }
   const av=aliases(a.name),bv=aliases(b.name),ar=rank.has(av)?rank.get(av):Number.MAX_SAFE_INTEGER,br=rank.has(bv)?rank.get(bv):Number.MAX_SAFE_INTEGER;
   return ar-br||a.name.localeCompare(b.name,'ja',{numeric:true,sensitivity:'base'});
  });
