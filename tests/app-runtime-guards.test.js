@@ -97,3 +97,14 @@ test("feature views archive catalog snapshots and render ability icons", async (
   assert.match(css, /\.iw-feature-row--hero>img\{width:104px;height:78px/);
   assert.match(css, /\.iw-feature-ability--main\{width:32px;height:32px/);
 });
+
+
+test("feature presentation uses the requested hero, fest, stage and toolbar formatting", async () => {
+  const features = await readFile(new URL("../js/features.js", import.meta.url), "utf8");
+  assert.match(features, /featureTruncateOneDecimal\(item\.playerResult\?\.maxFestPower\)/);
+  assert.match(features, /\["winRateTw","ナワバリバトル"\],\["winRateAr","ガチエリア"\],\["winRateGl","ガチホコバトル"\],\["winRateLf","ガチヤグラ"\],\["winRateCl","ガチアサリ"\]/);
+  assert.doesNotMatch(features, /ルール別勝率（APIの取得順）/);
+  const css = await readFile(new URL("../css/features.css", import.meta.url), "utf8");
+  assert.match(css, /\.iw-feature-row--hero>img\{width:112px;height:88px;object-fit:cover/);
+  assert.match(css, /\.iw-feature-toolbar>\.secondary-button,\.iw-feature-toolbar>\.wide-button\{box-sizing:border-box;min-height:44px;height:44px/);
+});
