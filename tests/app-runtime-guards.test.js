@@ -83,3 +83,17 @@ test("feature percentage ratios are displayed as 0–100 percentages", async () 
   assert.match(features, /featurePercentText\(item\.progressRate\)/);
   assert.match(features, /featurePercent\(record\.progressRate\)/);
 });
+
+
+test("feature views archive catalog snapshots and render ability icons", async () => {
+  const features = await readFile(new URL("../js/features.js", import.meta.url), "utf8");
+  assert.match(features, /isArchived:String\(item\.id\)!==currentId/);
+  assert.match(features, /featurePercentText\(record\.progressRate\)/);
+  assert.match(features, /featurePercentText\(item\.progressRate\)/);
+  assert.match(features, /gearPowerMarkup\(item\)/);
+  assert.match(features, /wikiWeaponImage\(subName,"sub"\)/);
+  assert.match(features, /rewardImage/);
+  const css = await readFile(new URL("../css/features.css", import.meta.url), "utf8");
+  assert.match(css, /\.iw-feature-row--hero>img\{width:104px;height:78px/);
+  assert.match(css, /\.iw-feature-ability--main\{width:32px;height:32px/);
+});
