@@ -80,5 +80,6 @@ test("feature percentage ratios are displayed as 0–100 percentages", async () 
   assert.match(features, /const featurePercentText = value =>[\s\S]*percent\.toFixed\(1\)/);
   assert.match(features, /map\(value=>featurePercent\(value\)\)/);
   assert.match(features, /featurePercentText\(team\.result\.voteRatio\)/);
-  assert.match(features, /featurePercentText\(record\.progressRate\)/);
+  assert.match(features, /featurePercentText\(item\.progressRate\)/);
+  assert.match(features, /featurePercent\(record\.progressRate\)/);
 });
