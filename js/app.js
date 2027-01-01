@@ -2,7 +2,7 @@ import {isBattleDetailIncomplete,isCoopDetailIncomplete} from './sync-utils.js';
 import {initFeatureStore,loadFeatureAccount,renderOtherPage,renderFeaturePage,getActiveFeature,getFeatureTitle,renderFeatureSettings,syncEnabledFeatures,setFeatureAuthStatus,exportFeatureRecords,exportFeatureImages,importFeatureBackup,clearFeatureRecords,clearFeatureImages,resetFeatureSelection} from './features.js?v=features-v4';
 import {renderSchedulePage,renderScheduleList,renderGearCatalog,renderGearDetail,loadScheduleData,handleScheduleClick} from './schedule.js?v=chevron-css-v1';
 import {readHoragaiBayBackup} from '../src/horagai-import.js';
-import {mapBattleDetail,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType} from '../src/splatnet.js?v=feature-query-v2';
+import {mapBattleDetail,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType} from '../src/splatnet.js';
 import {upgradeLocalDatabase,readAccountData as readStoredAccountData,readAccountDataPage as readStoredAccountDataPage,writeAccountData as writeStoredAccountData,writeAccountsAtomically,writeImportedBatch,cleanupStaleImportStages,readAllAccountRecords,readAccountDetailsByIds} from '../src/local-db.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const DB='inkwidget3-local',STORE='records';
