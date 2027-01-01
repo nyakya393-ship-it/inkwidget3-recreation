@@ -51,5 +51,10 @@
 
 .iw-feature-stage{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.iw-feature-stage>span{flex:1;min-width:180px;font-family:var(--iw3-component-font-heroStageName,var(--iw3-font-family))}.iw-feature-stage>b{font-size:11px;white-space:nowrap}.iw-feature-stage>small{width:100%;text-align:right}
 
-/* Feature screens inherit the app's actual light/dark theme tokens. */
-.iw-feature-home,.iw-feature-page,.iw-feature-settings{--card-bg:var(--paper,#fff);--surface:var(--paper,#fff);--text-color:var(--ink,inherit);--muted-color:var(--muted,#777);--border-color:var(--line,rgba(128,128,128,.18));--secondary-bg:var(--soft,rgba(128,128,128,.08));--accent-color:#e64b32;color:var(--ink,inherit)}
+/* Feature screens and their standalone detail view inherit the app's light/dark theme tokens. */
+.iw-feature-home,.iw-feature-page,.iw-feature-detail,.iw-feature-settings{--card-bg:var(--paper,#fff);--surface:var(--paper,#fff);--text-color:var(--ink,inherit);--muted-color:var(--muted,#777);--border-color:var(--line,rgba(128,128,128,.18));--secondary-bg:var(--soft,rgba(128,128,128,.08));--accent-color:#e64b32;color:var(--ink,inherit)}
+.iw-feature-detail .wide-button{background:var(--soft,#f4f4f5);color:var(--ink,inherit);border:1px solid var(--line,rgba(128,128,128,.18))}
+.iw-feature-detail .wide-button.danger-text{color:#e34d68}
+.iw-feature-detail-row{color:var(--ink,inherit)}
+.iw-feature-detail-row>span,.iw-feature-detail small{color:var(--muted,#777)}
+.iw-feature-detail>h3{color:var(--ink,inherit)}
