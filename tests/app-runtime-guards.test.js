@@ -72,3 +72,13 @@ test("standalone other-feature detail screens use the app theme tokens", async (
   const base = await readFile(new URL("../css/base.css", import.meta.url), "utf8");
   assert.match(base, /body\.dark #main-content \.iw-feature-detail/);
 });
+
+
+test("feature percentage ratios are displayed as 0–100 percentages", async () => {
+  const features = await readFile(new URL("../js/features.js", import.meta.url), "utf8");
+  assert.match(features, /const featurePercent = value =>[\s\S]*number >= 0 && number <= 1 \? number \* 100 : number/);
+  assert.match(features, /const featurePercentText = value =>[\s\S]*percent\.toFixed\(1\)/);
+  assert.match(features, /map\(value=>featurePercent\(value\)\)/);
+  assert.match(features, /featurePercentText\(team\.result\.voteRatio\)/);
+  assert.match(features, /featurePercentText\(record\.progressRate\)/);
+});
