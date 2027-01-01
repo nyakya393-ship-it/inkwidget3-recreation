@@ -220,7 +220,10 @@ function featureRow(feature,item){
  if(feature==="albumPhotos")detail=featureDate(item.uploadedTime);
  if(feature==="heroRecord")detail="進行状況 "+featurePercentText(item.progressRate)+"%";
  const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||"";
- return '<button class="iw-feature-row" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>')+'<span class="iw-feature-row-copy"><b style="font-family:var(--iw3-component-font-list-'+font[0]+',var(--iw3-font-family))">'+name+'</b><small style="font-family:var(--iw3-component-font-list-'+font[1]+',var(--iw3-font-family))">'+featureEsc(detail)+'</small></span><span class="material-symbols-rounded">chevron_right</span></button>';
+ const powers=feature==="ownedGear"?gearPowerMarkup(item):"";
+ const imageMarkup=image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>';
+ const copy='<span class="iw-feature-row-copy"><b style="font-family:var(--iw3-component-font-list-'+font[0]+',var(--iw3-font-family))">'+name+'</b><small style="font-family:var(--iw3-component-font-list-'+font[1]+',var(--iw3-font-family))">'+featureEsc(detail)+'</small></span>';
+ return '<button class="iw-feature-row '+(feature==="heroRecord"?"iw-feature-row--hero":"")+'" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(feature==="heroRecord"?copy+(image?imageMarkup:""):imageMarkup+copy)+powers+'<span class="material-symbols-rounded">chevron_right</span></button>';
 }
 function featureList(feature,rows){
  const filtered=rows.filter(item=>{
@@ -262,13 +265,31 @@ function averageStageRate(stats){
  const values=["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].map(key=>stats?.[key]).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(value=>featurePercent(value));
  return values.length?values.reduce((a,b)=>a+b,0)/values.length:-1;
 }
+function gearPowerMarkup(item){
+ const main=item.primaryGearPower,subs=Array.isArray(item.additionalGearPowers)?item.additionalGearPowers:[];
+ const icon=(power,kind)=>power?.image?'<img class="iw-feature-ability iw-feature-ability--'+kind+'" src="'+featureEsc(power.image)+'" alt="'+featureEsc(power.name||"ギアパワー")+'" title="'+featureEsc(power.name||"")+'" loading="lazy">':power?.name?'<span class="iw-feature-ability-fallback iw-feature-ability--'+kind+'" title="'+featureEsc(power.name)+'">'+featureEsc(power.name.slice(0,1))+'</span>':"";
+ return '<span class="iw-feature-gear-powers" aria-label="ギアパワー">'+icon(main,"main")+'<span class="iw-feature-sub-powers">'+subs.map(power=>icon(power,"sub")).join("")+'</span></span>';
+}
+const WIKI_WEAPON_FILES={
+ sub:{"カーリングボム":"Curling Bomb","スプラッシュボム":"Splat Bomb","キューバンボム":"Suction Bomb","クイックボム":"Burst Bomb","ロボットボム":"Autobomb","タンサンボム":"Fizzy Bomb","トーピード":"Torpedo","ポイズンミスト":"Toxic Mist","ポイントセンサー":"Point Sensor","トラップ":"Ink Mine","スプリンクラー":"Sprinkler","ジャンプビーコン":"Squid Beakon","ラインマーカー":"Angle Shooter","スプラッシュシールド":"Splash Wall"},
+ special:{"ウルトラショット":"Trizooka","グレートバリア":"Big Bubbler","ショクワンダー":"Zipcaster","マルチミサイル":"Tenta Missiles","アメフラシ":"Ink Storm","ナイスダマ":"Booyah Bomb","ホップソナー":"Wave Breaker","キューインキ":"Ink Vac","ジェットパック":"Inkjet","カニタンク":"Crab Tank","サメライド":"Reefslider","エナジースタンド":"Tacticooler","メガホンレーザー5.1ch":"Killer Wail 5.1","メガホンレーザー5.1":"Killer Wail 5.1","トリプルトルネード":"Triple Inkstrike","デコイチラシ":"Super Chump","テイオウイカ":"Kraken Royale","スミナガシート":"Splattercolor Screen","ウルトラハンコ":"Ultra Stamp","ウルトラチャクチ":"Triple Splashdown"}
+};
+function wikiWeaponImage(name,kind){
+ const english=WIKI_WEAPON_FILES[kind]?.[String(name||"").trim()];
+ return english?"https://splatoonwiki.org/wiki/Special:FilePath/"+encodeURIComponent("S3 Weapon "+(kind==="sub"?"Sub ":"Special ")+english+".png"):"";
+}
 function featureDetail(accountId,feature,item){
  if(!item)return "";
  const fontKeys={weaponRecords:["weaponRecordName","weaponRecordStats"],stageRecords:["stageRecordName","stageRecordStats"],ownedGear:["ownedGearName","ownedGearInfo"],catalog:["catalogName","catalogProgress"],festRecords:["festName","festInfo"],albumPhotos:["albumInfo","albumInfo"],heroRecord:["heroSiteName","heroStageInfo"]};
  const font=fontKeys[feature]||["commonHeading","commonControls"];
  const label=(name,value)=>'<div class="iw-feature-detail-row"><span>'+name+'</span><b style="font-family:var(--iw3-component-font-'+font[1]+',var(--iw3-font-family))">'+featureEsc(value===null||value===undefined||value===""?"—":value)+'</b></div>';
  const image=item.photoObjectUrl||item.image?.url||item.imageUrl||item.photoUrl||item.thumbnailUrl||"";
- let html=image?'<img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">':"";
+ let html="";
+ if(feature==="weaponRecords"){
+  const sub=item.subWeapon||{},special=item.specialWeapon||{},subName=typeof sub==="string"?sub:sub.name||"",specialName=typeof special==="string"?special:special.name||"";
+  const subImage=(typeof sub==="object"&&sub.image)||wikiWeaponImage(subName,"sub"),specialImage=(typeof special==="object"&&special.image)||wikiWeaponImage(specialName,"special");
+  html+='<div class="iw-feature-weapon-art"><img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">'+((subImage||specialImage)?'<span class="iw-feature-weapon-extras">'+(subImage?'<img src="'+featureEsc(subImage)+'" alt="'+featureEsc(subName)+'" title="'+featureEsc(subName)+'">':"")+(specialImage?'<img src="'+featureEsc(specialImage)+'" alt="'+featureEsc(specialName)+'" title="'+featureEsc(specialName)+'">':"")+'</span>':"")+'</div>';
+ }else if(image)html='<img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">';
  html+='<h2 style="font-family:var(--iw3-component-font-'+font[0]+',var(--iw3-font-family))">'+featureEsc(item.name||item.title||item.seasonName||item.siteName||"詳細")+'</h2>';
  if(feature==="weaponRecords")html+=label("勝利数",featureNumber(item.stats?.win))+label("塗りポイント",featureNumber(item.stats?.paint))+label("熟練度",featureNumber(item.stats?.level))+label("次の熟練度まで",featureNumber(item.stats?.expToLevelUp))+label("最終使用日時",featureDate(item.stats?.lastUsedTime));
  if(feature==="stageRecords"){
@@ -278,14 +299,15 @@ function featureDetail(accountId,feature,item){
   html+='</div><small>ルール名との対応はAPI定義だけでは確定できないため、取得順で表示しています。</small>';
  }
  if(feature==="ownedGear"){
-  html+=label("ブランド",item.brand?.name)+label("レア度",item.rarity)+label("メインギアパワー",item.primaryGearPower?.name);
+  html+=label("ブランド",item.brand?.name)+label("レア度",item.rarity)+'<h3>ギアパワー</h3>'+gearPowerMarkup(item);
+  html+=label("メインギアパワー",item.primaryGearPower?.name);
   for(const power of item.additionalGearPowers||[])html+=label("追加ギアパワー",power.name);
  }
  if(feature==="catalog"){
   const progress=item.progress||{};
   html+=label("シーズン",item.seasonName)+label("レベル",progress.level)+label("現在のポイント",progress.currentPoint)+label("累計ポイント",progress.totalPoint)+label("次のレベルまで",progress.levelUpPoint)+label("終了日時",featureDate(item.seasonEndTime));
   if(progress.extraReward?.item)html+=label("追加報酬",progress.extraReward.item.name);
-  html+='<h3>報酬一覧</h3>'+(progress.rewards||[]).map(reward=>'<div class="iw-feature-reward" style="font-family:var(--iw3-component-font-catalogReward,var(--iw3-font-family))">'+featureEsc("Lv. "+reward.level+" ・ "+(reward.item?.name||"報酬"))+' <small>'+featureEsc(reward.state||"")+'</small></div>').join("");
+  html+='<h3>報酬一覧</h3>'+(progress.rewards||[]).map(reward=>{const rewardItem=reward.item||{},rewardImage=rewardItem.image?.url||rewardItem.thumbnailImage?.url||rewardItem.imageUrl||rewardItem.thumbnailUrl||rewardItem.backgroundImage?.url||"";return '<div class="iw-feature-reward" style="font-family:var(--iw3-component-font-catalogReward,var(--iw3-font-family))">'+(rewardImage?'<img src="'+featureEsc(rewardImage)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc("Lv. "+reward.level+" ・ "+(rewardItem.name||"報酬"))+' <small>'+featureEsc(reward.state||"")+'</small></span></div>';}).join("");
  }
  if(feature==="festRecords"){
   html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("参加陣営",item.myTeam?.teamName)+label("称号",item.playerResult?.grade)+label("ホラガイ",item.playerResult?.horagai)+label("オープン貢献度",item.playerResult?.regularContributionTotal)+label("チャレンジ貢献度",item.playerResult?.challengeContributionTotal)+label("トリカラ貢献度",item.playerResult?.tricolorContributionTotal)+label("最高フェスパワー",item.playerResult?.maxFestPower);
