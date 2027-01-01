@@ -15,13 +15,13 @@ export const SPLATNET_QUERY_IDS={
  coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
  coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8",
  coopPager:"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446",
- weaponRecords:"974fad8a1275b415c3386aa212b07eddc3f6582686e4fef286ec4043cdf17135",
+ weaponRecords:"a329d22727dbec795dcfa1fa93804756a62542dc0a96dfb94c0f710068a2eb38",
  stageRecords:"c8b31c491355b4d889306a22bd9003ac68f8ce31b2d5345017cdd30a2c8056f3",
  ownedGear:"45a4c343d973864f7bb9e9efac404182be1d48cf2181619505e9b7cd3b56a6e8",
  catalog:"40b62e4734f22a6009f1951fc1d03366b14a70833cb96a9a46c0e9b7043c67ef",
- festRecords:"c8660a636e73dcbf55c12932bc301b1c9db2aa9a78939ff61bf77a0ea8ff0a88",
- festDetail:"02946c9d6dec617425ed41ee9a9bf467ea2ddfb85e0a36b09e4c3ea2e0b9ac5b",
- albumPhotos:"62383a0595fab69bf49a2a6877bc47acc081bfa065cb2eae28aa881980bb30b2",
+ festRecords:"2e2faf16315ace9e4bc83cf11d5a2598292d36c9192a7ab1bf758d2f8fee2870",
+ festDetail:"a9ed80479a684972bf491ae328ea7f2f50c7064bdbe2f5b8255f3ae116f476d2",
+ albumPhotos:"903bd1344473a7221867315d0d897ac36604f52064b62a9510a394f2e62fa9c8",
  heroRecord:"71019ce4389463d9e2a71632e111eb453ca528f4f794aefd861dff23d9c18147"
 };
 const Q=SPLATNET_QUERY_IDS;
@@ -149,8 +149,8 @@ async function withRateLimitRetry(run){
 export async function fetchSplatnetFeature(ctx,feature){
  const run=(id,variables={})=>withRateLimitRetry(()=>query(id,variables,ctx));
  if(feature==="weaponRecords"){
-  const data=await run(Q.weaponRecords),rows=nodes(data?.weaponRecords);
-  return{items:rows.filter(item=>item?.stats).map(item=>({id:String(item.id||item.weaponId||""),weaponId:item.weaponId??null,name:item.name||"",image:{url:item.image2d?.url||item.image3d?.url||""},categoryId:item.weaponCategory?.weaponCategoryId??item.weaponCategory?.id??null,categoryName:item.weaponCategory?.name||"",subWeapon:item.subWeapon?.name||"",specialWeapon:item.specialWeapon?.name||"",stats:item.stats?{lastUsedTime:item.stats.lastUsedTime??null,paint:item.stats.paint??null,level:item.stats.level??null,expToLevelUp:item.stats.expToLevelUp??null,win:item.stats.win??null}:null}))};
+  const data=await run(Q.weaponRecords),rows=nodes(data?.weaponRecords),categories=new Map(nodes(data?.weaponCategories).flatMap(category=>[[String(category.id),category.name],[String(category.weaponCategoryId),category.name]]));
+  return{items:rows.filter(item=>item?.stats).map(item=>({id:String(item.id||item.weaponId||""),weaponId:item.weaponId??null,name:item.name||"",image:{url:item.image2d?.url||item.image3d?.url||""},categoryId:item.weaponCategory?.weaponCategoryId??item.weaponCategory?.id??null,categoryName:categories.get(String(item.weaponCategory?.id||""))||categories.get(String(item.weaponCategory?.weaponCategoryId||""))||"",subWeapon:item.subWeapon?.name||"",specialWeapon:item.specialWeapon?.name||"",stats:item.stats?{lastUsedTime:item.stats.lastUsedTime??null,paint:item.stats.paint??null,level:item.stats.level??null,expToLevelUp:item.stats.expToLevelUp??null,win:item.stats.win??null}:null}))};
  }
  if(feature==="stageRecords"){
   const data=await run(Q.stageRecords),rows=nodes(data?.stageRecords);
@@ -171,7 +171,7 @@ export async function fetchSplatnetFeature(ctx,feature){
   const data=await run(Q.festRecords),records=nodes(data?.festRecords);
   const detailed=await mapLimit(records,2,async fest=>{
    let detail=null;
-   try{const result=await run(Q.festDetail,{id:fest.id});detail=result?.fest||result?.node||null;}catch(error){console.warn("[splatnet] fest detail unavailable",String(error?.message||"fest_detail_failed"));}
+   try{const result=await run(Q.festDetail,{festId:fest.id});detail=result?.fest||result?.node||null;}catch(error){console.warn("[splatnet] fest detail unavailable",String(error?.message||"fest_detail_failed"));}
    const source=detail||fest;
    return{id:String(fest.id||source.id||""),title:source.title||fest.title||"",image:{url:source.image?.url||fest.image?.url||""},startTime:source.startTime||fest.startTime||"",endTime:source.endTime||fest.endTime||"",state:source.state||fest.state||"",myTeam:source.myTeam||fest.myTeam||null,playerResult:source.playerResult||fest.playerResult||null,teams:nodes(source.teams||fest.teams).map(team=>({id:String(team.id||""),teamName:team.teamName||"",role:team.role||"",color:team.color||null,image:{url:team.image?.url||""},result:team.result||null}))};
   });
