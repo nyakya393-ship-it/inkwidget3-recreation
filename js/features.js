@@ -24,6 +24,8 @@ let featureAuthStatus = null;
 const featureEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const featureDate = value => { if(!value)return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ja-JP"); };
 const featureNumber = value => value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("ja-JP");
+const featurePercent = value => { if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) return null; const number = Number(value); return number >= 0 && number <= 1 ? number * 100 : number; };
+const featurePercentText = value => { const percent = featurePercent(value); return percent === null ? "—" : percent.toFixed(1); };
 function featureSettings(){
  let saved = {};
  try { saved = JSON.parse(localStorage.getItem("iw3-feature-settings") || "{}"); } catch {}
@@ -216,7 +218,7 @@ function featureRow(feature,item){
  if(feature==="catalog")detail="レベル "+featureNumber(item.progress?.level)+" ・ "+featureNumber(item.progress?.totalPoint)+"p";
  if(feature==="festRecords")detail=featureDate(item.startTime)+" ・ "+(item.myTeam?.teamName||"参加陣営情報なし");
  if(feature==="albumPhotos")detail=featureDate(item.uploadedTime);
- if(feature==="heroRecord")detail="進行状況 "+featureNumber(item.progressRate)+"%";
+ if(feature==="heroRecord")detail="進行状況 "+featurePercentText(item.progressRate)+"%";
  const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||"";
  return '<button class="iw-feature-row" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>')+'<span class="iw-feature-row-copy"><b style="font-family:var(--iw3-component-font-list-'+font[0]+',var(--iw3-font-family))">'+name+'</b><small style="font-family:var(--iw3-component-font-list-'+font[1]+',var(--iw3-font-family))">'+featureEsc(detail)+'</small></span><span class="material-symbols-rounded">chevron_right</span></button>';
 }
@@ -257,7 +259,7 @@ function featureList(feature,rows){
  return filtered;
 }
 function averageStageRate(stats){
- const values=["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].map(key=>stats?.[key]).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(Number);
+ const values=["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].map(key=>stats?.[key]).filter(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))).map(value=>featurePercent(value));
  return values.length?values.reduce((a,b)=>a+b,0)/values.length:-1;
 }
 function featureDetail(accountId,feature,item){
@@ -272,7 +274,7 @@ function featureDetail(accountId,feature,item){
  if(feature==="stageRecords"){
   html+=label("最終プレイ日時",featureDate(item.stats?.lastPlayedTime));
   html+='<div class="iw-feature-rates"><b>ルール別勝率（APIの取得順）</b>';
-  ["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].forEach((key,index)=>{const value=item.stats?.[key];if(value!==null&&value!==undefined)html+=label("ルール "+(index+1),featureNumber(value)+"%");});
+  ["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].forEach((key,index)=>{const value=item.stats?.[key];if(value!==null&&value!==undefined)html+=label("ルール "+(index+1),featurePercentText(value)+"%");});
   html+='</div><small>ルール名との対応はAPI定義だけでは確定できないため、取得順で表示しています。</small>';
  }
  if(feature==="ownedGear"){
@@ -287,7 +289,7 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="festRecords"){
   html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("参加陣営",item.myTeam?.teamName)+label("称号",item.playerResult?.grade)+label("ホラガイ",item.playerResult?.horagai)+label("オープン貢献度",item.playerResult?.regularContributionTotal)+label("チャレンジ貢献度",item.playerResult?.challengeContributionTotal)+label("トリカラ貢献度",item.playerResult?.tricolorContributionTotal)+label("最高フェスパワー",item.playerResult?.maxFestPower);
-  html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team" style="font-family:var(--iw3-component-font-festInfo,var(--iw3-font-family))">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featureEsc(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featureEsc(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featureEsc(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featureEsc(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
+  html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team" style="font-family:var(--iw3-component-font-festInfo,var(--iw3-font-family))">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featurePercentText(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featurePercentText(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featurePercentText(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featurePercentText(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
  }
  if(feature==="albumPhotos"){
   html+=label("アップロード日時",featureDate(item.uploadedTime))+label("端末保存",item.photoSaved?"保存済み":item.locallyDeleted?"端末から削除済み":"未保存");
@@ -341,7 +343,7 @@ export function renderFeaturePage(accountId){
   body=current?'<section class="iw-feature-current-catalog"><b>現在のカタログ</b><h2>'+featureEsc(current.seasonName)+'</h2><strong>Lv. '+featureNumber(current.progress?.level)+'</strong><p>'+featureNumber(current.progress?.currentPoint)+' / '+featureNumber(current.progress?.levelUpPoint)+'p</p><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,Number(current.progress?.levelUpPoint)?Number(current.progress.currentPoint)/Number(current.progress.levelUpPoint)*100:0))+'%"></i></div><small>累計 '+featureNumber(current.progress?.totalPoint)+'p ・ 終了 '+featureDate(current.seasonEndTime)+'</small><button class="wide-button" data-feature-action="select" data-id="'+featureEsc(current.id)+'">報酬一覧・詳細</button></section><h3>過去のカタログ</h3>'+filtered.slice(1).map(item=>featureRow(feature,item)).join(""):'<div class="empty">カタログデータがありません。同期してください。</div>';
  }else if(feature==="heroRecord"){
   const record=filtered[0];
-  body=record?'<section class="iw-feature-current-catalog"><b>全体の進行状況</b><strong>'+featureNumber(record.progressRate)+'%</strong><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,Number(record.progressRate)||0))+'%"></i></div></section>'+((record.sites||[]).map(site=>featureRow(feature,{...site,id:site.id,name:site.siteName})).join("")):'<div class="empty">ヒーローモードの記録がありません。同期してください。</div>';
+  body=record?'<section class="iw-feature-current-catalog"><b>全体の進行状況</b><strong>'+featureNumber(record.progressRate)+'%</strong><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,featurePercent(record.progressRate)||0))+'%"></i></div></section>'+((record.sites||[]).map(site=>featureRow(feature,{...site,id:site.id,name:site.siteName})).join("")):'<div class="empty">ヒーローモードの記録がありません。同期してください。</div>';
  }else body=filtered.length?filtered.map(item=>featureRow(feature,item)).join(""):'<div class="empty">データがありません。同期してください。</div>';
  return top+'<div class="iw-feature-page"><div class="iw-feature-page-heading"><h2>'+definition.title+'</h2><span>'+featureStatusText(state)+' ・ '+(state.lastSyncedAt?featureDate(state.lastSyncedAt):"未同期")+'</span></div>'+controls+'<div class="iw-feature-list">'+body+'</div></div>';
 }
