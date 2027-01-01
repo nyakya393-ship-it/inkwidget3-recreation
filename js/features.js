@@ -26,6 +26,7 @@ const featureDate = value => { if(!value)return "—"; const date = new Date(val
 const featureNumber = value => value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("ja-JP");
 const featurePercent = value => { if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) return null; const number = Number(value); return number >= 0 && number <= 1 ? number * 100 : number; };
 const featurePercentText = value => { const percent = featurePercent(value); return percent === null ? "—" : percent.toFixed(1); };
+const featureTruncateOneDecimal = value => { if(value===null||value===undefined||value===""||!Number.isFinite(Number(value)))return "—";return (Math.trunc(Number(value)*10)/10).toFixed(1); };
 function featureSettings(){
  let saved = {};
  try { saved = JSON.parse(localStorage.getItem("iw3-feature-settings") || "{}"); } catch {}
@@ -294,9 +295,9 @@ function featureDetail(accountId,feature,item){
  if(feature==="weaponRecords")html+=label("勝利数",featureNumber(item.stats?.win))+label("塗りポイント",featureNumber(item.stats?.paint))+label("熟練度",featureNumber(item.stats?.level))+label("次の熟練度まで",featureNumber(item.stats?.expToLevelUp))+label("最終使用日時",featureDate(item.stats?.lastUsedTime));
  if(feature==="stageRecords"){
   html+=label("最終プレイ日時",featureDate(item.stats?.lastPlayedTime));
-  html+='<div class="iw-feature-rates"><b>ルール別勝率（APIの取得順）</b>';
-  ["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].forEach((key,index)=>{const value=item.stats?.[key];if(value!==null&&value!==undefined)html+=label("ルール "+(index+1),featurePercentText(value)+"%");});
-  html+='</div><small>ルール名との対応はAPI定義だけでは確定できないため、取得順で表示しています。</small>';
+  html+='<div class="iw-feature-rates"><b>ルール別勝率</b>';
+  [["winRateTw","ナワバリバトル"],["winRateAr","ガチエリア"],["winRateGl","ガチホコバトル"],["winRateLf","ガチヤグラ"],["winRateCl","ガチアサリ"]].forEach(([key,name])=>{const value=item.stats?.[key];if(value!==null&&value!==undefined)html+=label(name,featurePercentText(value)+"%");});
+  html+='</div>';
  }
  if(feature==="ownedGear"){
   html+=label("ブランド",item.brand?.name)+label("レア度",item.rarity)+'<h3>ギアパワー</h3>'+gearPowerMarkup(item);
@@ -310,7 +311,7 @@ function featureDetail(accountId,feature,item){
   html+='<h3>報酬一覧</h3>'+(progress.rewards||[]).map(reward=>{const rewardItem=reward.item||{},rewardImage=rewardItem.image?.url||rewardItem.thumbnailImage?.url||rewardItem.imageUrl||rewardItem.thumbnailUrl||rewardItem.backgroundImage?.url||"";return '<div class="iw-feature-reward" style="font-family:var(--iw3-component-font-catalogReward,var(--iw3-font-family))">'+(rewardImage?'<img src="'+featureEsc(rewardImage)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc("Lv. "+reward.level+" ・ "+(rewardItem.name||"報酬"))+' <small>'+featureEsc(reward.state||"")+'</small></span></div>';}).join("");
  }
  if(feature==="festRecords"){
-  html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("参加陣営",item.myTeam?.teamName)+label("称号",item.playerResult?.grade)+label("ホラガイ",item.playerResult?.horagai)+label("オープン貢献度",item.playerResult?.regularContributionTotal)+label("チャレンジ貢献度",item.playerResult?.challengeContributionTotal)+label("トリカラ貢献度",item.playerResult?.tricolorContributionTotal)+label("最高フェスパワー",item.playerResult?.maxFestPower);
+  html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("参加陣営",item.myTeam?.teamName)+label("称号",item.playerResult?.grade)+label("ホラガイ",item.playerResult?.horagai)+label("オープン貢献度",item.playerResult?.regularContributionTotal)+label("チャレンジ貢献度",item.playerResult?.challengeContributionTotal)+label("トリカラ貢献度",item.playerResult?.tricolorContributionTotal)+label("最高フェスパワー",featureTruncateOneDecimal(item.playerResult?.maxFestPower));
   html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team" style="font-family:var(--iw3-component-font-festInfo,var(--iw3-font-family))">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featurePercentText(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featurePercentText(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featurePercentText(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featurePercentText(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
  }
  if(feature==="albumPhotos"){
@@ -358,7 +359,7 @@ export function renderFeaturePage(accountId){
  }
  if(feature==="stageRecords"){
   const selectedRule=featureFilter[feature+":rule"]||"";
-  controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>すべてのルール</option>'+["winRateTw","winRateAr","winRateCl","winRateGl","winRateLf"].map((key,index)=>'<option value="'+key+'" '+(selectedRule===key?"selected":"")+'>ルール '+(index+1)+'</option>').join("")+'</select>';
+  controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>すべてのルール</option>'+[["winRateTw","ナワバリバトル"],["winRateAr","ガチエリア"],["winRateGl","ガチホコバトル"],["winRateLf","ガチヤグラ"],["winRateCl","ガチアサリ"]].map(([key,name])=>'<option value="'+key+'" '+(selectedRule===key?"selected":"")+'>'+name+'</option>').join("")+'</select>';
  }
  controls+='</div>';
  const filtered=featureList(feature,rows);
