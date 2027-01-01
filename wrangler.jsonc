@@ -3,6 +3,7 @@
   "name": "inkwidget3-recreation",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-18",
+  "keep_vars": true,
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
