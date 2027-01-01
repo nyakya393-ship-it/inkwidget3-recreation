@@ -94,7 +94,7 @@ test("feature views archive catalog snapshots and render ability icons", async (
   assert.match(features, /wikiWeaponImage\(subName,"sub"\)/);
   assert.match(features, /rewardImage/);
   const css = await readFile(new URL("../css/features.css", import.meta.url), "utf8");
-  assert.match(css, /\.iw-feature-row--hero>img\{width:104px;height:78px/);
+  assert.match(css, /\.iw-feature-row--hero>img\{width:112px;height:88px;object-fit:cover/);
   assert.match(css, /\.iw-feature-ability--main\{width:32px;height:32px/);
 });
 
