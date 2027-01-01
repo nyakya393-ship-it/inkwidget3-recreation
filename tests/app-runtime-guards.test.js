@@ -50,3 +50,21 @@ test("initial and normal sync follow older battle and Salmon Run links until kno
   assert.match(app, /new Set\(\[\.\.\.knownBattleIdsBeforeSync,\.\.\.data\.battles\.map/);
   assert.match(app, /new Set\(\[\.\.\.knownJobIdsBeforeSync,\.\.\.data\.jobs\.map/);
 });
+
+test("history weapon and special filters only include the current user's equipment", async () => {
+  const app = await readFile(new URL("../js/app.js", import.meta.url), "utf8");
+  assert.match(app, /function battleWeaponNames\(r\)\{\s*const name=battleWeaponInfo\(r\)\.name;\s*return name\?\[name\]:\[\];\s*\}/);
+  assert.match(app, /const own=players\.find\(player=>player\?\.isMyself===true/);
+  assert.match(app, /const special=own\?\.special\?\?own\?\.specialWeapon\?\?own\?\.assignedSpecial/);
+  assert.match(app, /if\(key==='weapon'\)values=battleWeaponNames\(r\)/);
+  assert.match(app, /if\(dimension==='weapon'\)return battleWeaponNames\(row\)\.map\(String\)/);
+  assert.match(app, /if\(dimension==='special'\)return salmonSpecials\(row\)\.map\(String\)/);
+});
+
+test("standalone other-feature detail screens use the app theme tokens", async () => {
+  const css = await readFile(new URL("../css/features.css", import.meta.url), "utf8");
+  assert.match(css, /\.iw-feature-home,\.iw-feature-page,\.iw-feature-detail,\.iw-feature-settings\{/);
+  assert.match(css, /\.iw-feature-detail-row>span/);
+  const base = await readFile(new URL("../css/base.css", import.meta.url), "utf8");
+  assert.match(base, /body\.dark #main-content \.iw-feature-detail/);
+});
