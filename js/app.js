@@ -331,7 +331,16 @@ function salmonPersonalValue(r,keys){
  return null;
 }
 function salmonSpecials(r){
- return salmonSpecialNames(r,data.coopDetails?.[String(r?.id)]||r?.detailPayload||null);
+ const payload=data.coopDetails?.[String(r?.id)]||r?.detailPayload||null;
+ let record=r||{};
+ if(payload?.coopHistoryDetail){try{record=mapSalmonDetail(r,payload);}catch{}}
+ else if(Array.isArray(payload?.players))record=payload;
+ const ownName=String(data.profile?.name||data.profile?.nickname||'').trim();
+ const players=Array.isArray(record.players)?record.players:[];
+ const own=players.find(player=>player?.isMyself===true||player?.isSelf===true||player?.isMe===true||(ownName&&String(player?.name||player?.playerName||'').trim()===ownName));
+ const special=own?.special??own?.specialWeapon??own?.assignedSpecial??record.mySpecial??record.mySpecialWeapon??null;
+ const name=weaponLabel(special);
+ return name?[name]:[];
 }
 function salmonSpecialImageForGroup(rows,name){
  for(const row of rows||[]){
@@ -363,13 +372,13 @@ function weaponLabel(value){
 function battleWeaponInfo(r){
  const ownName=String(data.profile?.name||data.profile?.nickname||'').trim();
  const own=Array.isArray(r.players)?r.players.find(p=>p&&(p.isSelf===true||p.isMe===true||p.isMyself===true||(ownName&&String(p.name||p.playerName||'').trim()===ownName))):null;
- const weapon=own?.weapon||own?.mainWeapon||own?.weaponName||r.weapon||r.mainWeapon||r.weaponName||null;
- return{name:weaponLabel(weapon),image:weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||''):(own?.weaponImage||r.weaponImage||'')};
+ const fallback=Array.isArray(r.players)&&r.players.length?null:(r.weapon||r.mainWeapon||r.weaponName||null);
+ const weapon=own?.weapon||own?.mainWeapon||own?.weaponName||fallback;
+ return{name:weaponLabel(weapon),image:weapon&&typeof weapon==='object'?(weapon.image||weapon.imageUrl||weapon.image_url||''):(own?.weaponImage||(!own? r.weaponImage:'')||'')};
 }
 function battleWeaponNames(r){
- const info=battleWeaponInfo(r),values=info.name?[info.name]:[];
- if(Array.isArray(r.players))for(const p of r.players){const name=weaponLabel(p?.weapon||p?.mainWeapon||p?.weaponName);if(name&&!values.includes(name))values.push(name);}
- return values;
+ const name=battleWeaponInfo(r).name;
+ return name?[name]:[];
 }
 function battleFilterValueLabel(value){
  if(value&&typeof value==='object')value=value.name??value.label??value.title??value.rule??value.mode??value.value??value.id??'';
