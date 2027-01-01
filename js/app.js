@@ -1,5 +1,5 @@
 import {isBattleDetailIncomplete,isCoopDetailIncomplete} from './sync-utils.js';
-import {initFeatureStore,loadFeatureAccount,renderOtherPage,renderFeaturePage,getActiveFeature,getFeatureTitle,renderFeatureSettings,syncEnabledFeatures,setFeatureAuthStatus,exportFeatureRecords,exportFeatureImages,importFeatureBackup,clearFeatureRecords,clearFeatureImages,resetFeatureSelection} from './features.js?v=features-v7';
+import {initFeatureStore,loadFeatureAccount,renderOtherPage,renderFeaturePage,getActiveFeature,getFeatureTitle,renderFeatureSettings,syncEnabledFeatures,setFeatureAuthStatus,exportFeatureRecords,exportFeatureImages,importFeatureBackup,clearFeatureRecords,clearFeatureImages,resetFeatureSelection} from './features.js?v=features-v13';
 import {renderSchedulePage,renderScheduleList,renderGearCatalog,renderGearDetail,loadScheduleData,handleScheduleClick} from './schedule.js?v=chevron-css-v1';
 import {readHoragaiBayBackup} from '../src/horagai-import.js';
 import {mapBattleDetail,mapSalmonDetail,normalizeSalmonJobType} from '../src/splatnet.js';
@@ -73,7 +73,19 @@ const COMPONENT_FONT_SECTIONS = [
   ['albumInfo','アルバム：写真情報・日時・容量'],
   ['heroSiteName','ヒーローモード：サイト名'],
   ['heroStageName','ヒーローモード：ステージ名'],
-  ['heroStageInfo','ヒーローモード：進行状況・クリア記録']
+  ['heroStageInfo','ヒーローモード：進行状況・クリア記録'],
+  ['playerRecordName','プレイヤー総合記録：プレイヤー名'],
+  ['playerRecordStats','プレイヤー総合記録：累計成績・Xパワー'],
+  ['challengeName','チャレンジ・ジャーニー：名称'],
+  ['challengeInfo','チャレンジ・ジャーニー：進行状況・報酬'],
+  ['outfitName','保存済みコーディネート：名称'],
+  ['outfitInfo','保存済みコーディネート：ブキ・ギア情報'],
+  ['salmonEventName','サーモンランイベント：イベント名'],
+  ['salmonEventInfo','サーモンランイベント：開催記録・成績'],
+  ['xRankingName','Xランキング：プレイヤー名'],
+  ['xRankingInfo','Xランキング：順位・Xパワー'],
+  ['eventRankingName','イベントマッチランキング：イベント名'],
+  ['eventRankingInfo','イベントマッチランキング：順位・チーム情報']
  ]],
  ['アプリ共通', [
   ['commonTitle','アプリ名・画面タイトル'],

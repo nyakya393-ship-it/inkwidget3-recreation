@@ -267,7 +267,7 @@ async function syncSplatnet(request,env,url){
   body=raw?JSON.parse(raw):{};
  }catch{return response({ok:false,error:"invalid_request"},400);}
  const phase=body.phase||"start";
- const supportedFeatures=new Set(["weaponRecords","stageRecords","ownedGear","catalog","festRecords","albumPhotos","heroRecord"]);
+ const supportedFeatures=new Set(["weaponRecords","stageRecords","ownedGear","catalog","festRecords","albumPhotos","heroRecord","playerRecords","challengeJourney","savedOutfits","salmonEvents","xRanking","eventRanking"]);
  if(!["start","details","feature","photo"].includes(phase))return response({ok:false,error:"splatnet_sync_phase_invalid"},400);
  if(phase==="feature"&&(!supportedFeatures.has(body.feature)))return response({ok:false,error:"splatnet_feature_invalid"},400);
  if(phase==="photo"){

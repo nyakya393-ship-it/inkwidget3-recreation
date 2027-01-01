@@ -22,7 +22,15 @@ export const SPLATNET_QUERY_IDS={
  festRecords:"2e2faf16315ace9e4bc83cf11d5a2598292d36c9192a7ab1bf758d2f8fee2870",
  festDetail:"a9ed80479a684972bf491ae328ea7f2f50c7064bdbe2f5b8255f3ae116f476d2",
  albumPhotos:"903bd1344473a7221867315d0d897ac36604f52064b62a9510a394f2e62fa9c8",
- heroRecord:"71019ce4389463d9e2a71632e111eb453ca528f4f794aefd861dff23d9c18147"
+ heroRecord:"71019ce4389463d9e2a71632e111eb453ca528f4f794aefd861dff23d9c18147",
+ historyRecord:"0a62c0152f27c4218cf6c87523377521c2cff76a4ef0373f2da3300079bf0388",
+ challengeJourney:"65252c7bbca148daf34de9a884e651bf9a5c1880a23f3d1e175a33f146b9f6dc",
+ journeyDetail:"c0cd04d2f0b00444853bae0d7e7f1ac534dfd7ff593c738ab9ba4456b1e85f8a",
+ savedOutfits:"5b32bb88c47222522d2bc3643b92759644f890a70189a0884ea2d456a8989342",
+ salmonEvents:"940418e7b67b69420b7af50bdd292639e46fa8240ae57520a9cf7eed05a10760",
+ xRanking:"a5331ed228dbf2e904168efe166964e2be2b00460c578eee49fc0bc58b4b899c",
+ eventRanking:"875a827a6e460c3cd6b1921e6a0872d8b95a1fce6d52af79df67734c5cc8b527",
+ eventRankingPeriod:"ad4097d5fb900b01f12dffcb02228ef6c20ddbfba41f0158bb91e845335c708e"
 };
 const Q=SPLATNET_QUERY_IDS;
 const nodes=v=>Array.isArray(v)?v:Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x?.node||x).filter(Boolean):[];
@@ -148,6 +156,58 @@ async function withRateLimitRetry(run){
 
 export async function fetchSplatnetFeature(ctx,feature){
  const run=(id,variables={})=>withRateLimitRetry(()=>query(id,variables,ctx));
+
+ if(feature==="playerRecords"){
+  const data=await run(Q.historyRecord),p=data?.playHistory||{},player=data?.currentPlayer||{};
+  const max={ar:p.xMatchMaxAr||null,cl:p.xMatchMaxCl||null,gl:p.xMatchMaxGl||null,lf:p.xMatchMaxLf||null};
+  const weaponHistory=nodes(p.weaponHistory).flatMap(history=>nodes(history.weapons).map(entry=>({id:String(entry.weapon?.id||""),name:entry.weapon?.name||"",image:{url:entry.weapon?.image?.url||""},utilRatio:entry.utilRatio??null,seasonName:history.seasonName||"",startTime:history.startTime||"",endTime:history.endTime||""})));
+  return{items:[{id:"player-overall",name:player.name||"プレイヤー総合記録",image:{url:player.userIcon?.url||""},currentPlayer:{name:player.name||"",byname:player.byname||"",nameId:player.nameId??null,weapon:player.weapon?.name||""},playHistory:{winCountTotal:p.winCountTotal??null,paintPointTotal:p.paintPointTotal??null,gameStartTime:p.gameStartTime||"",currentTime:p.currentTime||"",rank:p.rank??null,udemae:p.udemae??null,udemaeMax:p.udemaeMax??null,bankaraMatchOpenPlayHistory:p.bankaraMatchOpenPlayHistory||null,leagueMatchPlayHistory:p.leagueMatchPlayHistory||null},xMatchMax:max,xMatchRanks:{ar:p.xMatchRankAr??null,cl:p.xMatchRankCl??null,gl:p.xMatchRankGl??null,lf:p.xMatchRankLf??null},xMatchSeasonHistory:nodes(p.xMatchSeasonHistory).map(x=>({season:x.xRankingSeason?.name||"",powerAr:x.powerAr??null,powerCl:x.powerCl??null,powerGl:x.powerGl??null,powerLf:x.powerLf??null,rankAr:x.rankAr??null,rankCl:x.rankCl??null,rankGl:x.rankGl??null,rankLf:x.rankLf??null})),weaponHistory,frequentlyUsedWeapons:nodes(p.frequentlyUsedWeapons).map(x=>({id:String(x.id||""),name:x.name||"",image:{url:x.image?.url||""}})),badges:nodes(p.allBadges).map(x=>({id:String(x.id||""),name:x.description||"",image:{url:x.image?.url||""}}))}]};
+ }
+ if(feature==="challengeJourney"){
+  const data=await run(Q.challengeJourney),journeys=nodes(data?.challenge?.challengeJourneys);
+  const items=await mapLimit(journeys,2,async journey=>{
+   let detail=null;
+   try{const result=await run(Q.journeyDetail,{id:journey.id});detail=result?.node||null;}catch(error){console.warn("[splatnet] challenge journey detail unavailable",String(error?.message||"journey_detail_failed"));}
+   const source=detail||journey;
+   return{id:String(source.id||journey.id||""),name:source.name||journey.name||"",subName:source.subName||journey.subName||"",image:{url:source.image?.url||journey.image?.url||""},state:source.state||journey.state||"",desc:source.desc||"",gratitude:source.gratitude??null,challengeCount:source.challengeCount??journey.challengeCount??null,supportedCount:source.supportedCount??journey.supportedCount??null,currentPaintPoint:data?.challenge?.currentPaintPoint??null,reward:source.reward?.gear?{name:source.reward.gear.name||"",image:{url:source.reward.gear.image?.url||""}}:null,challenges:nodes(source.challenges).map(challenge=>({id:String(challenge.id||""),name:challenge.name||"",challengeNumber:challenge.challengeNumber??null,goalPoint:challenge.goalPoint??null,isSupported:challenge.isSupported===true,image:{url:challenge.image?.url||""}}))};
+  });
+  return{items:items.filter(item=>item.id)};
+ }
+ if(feature==="savedOutfits"){
+  const data=await run(Q.savedOutfits),items=nodes(data?.myOutfits);
+  return{items:items.map((outfit,index)=>({id:String(outfit.id||outfit.index||index),name:"コーディネート "+String(outfit.index??index+1),index:outfit.index??index+1,controlOptionConsole:outfit.controlOptionConsole||null,controlOptionHandheld:outfit.controlOptionHandheld||null,headGear:outfit.currentHeadGear||null,clothingGear:outfit.currentClothingGear||null,shoesGear:outfit.currentShoesGear||null,weapon:outfit.currentWeapon||null}))};
+ }
+ if(feature==="salmonEvents"){
+  const data=await run(Q.salmonEvents),record=data?.coopRecord||{};
+  const bigRuns=nodes(record.bigRunRecord?.records).map(item=>({id:"bigrun:"+String(item.id||item.startTime||item.endTime||""),type:"ビッグラン",name:item.coopStage?.name||"ビッグラン",image:{url:item.coopStage?.image?.url||""},startTime:item.startTime||"",endTime:item.endTime||"",highestGrade:item.highestGrade?.name||"",highestGradePoint:item.highestGradePoint??null,highestJobScore:item.highestJobScore??null,trophy:item.trophy??null}));
+  const contest=record.teamContestRecord||{};
+  const hasContest=["attend","bronze","silver","gold"].some(key=>contest[key]!==null&&contest[key]!==undefined);
+  if(hasContest)bigRuns.push({id:"team-contest:summary",type:"バイトチームコンテスト",name:"バイトチームコンテスト",attend:contest.attend??null,bronze:contest.bronze??null,silver:contest.silver??null,gold:contest.gold??null});
+  return{items:bigRuns,pageInfo:record.bigRunRecord?.records?.pageInfo||null};
+ }
+ if(feature==="xRanking"){
+  const data=await run(Q.xRanking),ranking=data?.xRanking||{},season=ranking.currentSeason||{};
+  const rules=[["ar","ガチエリア","xRankingAr"],["gl","ガチホコバトル","xRankingGl"],["lf","ガチヤグラ","xRankingLf"],["cl","ガチアサリ","xRankingCl"]];
+  const items=[];
+  for(const [code,label,key] of rules)for(const holder of nodes(season[key]))items.push({id:code+":"+String(holder.id||holder.rank||items.length),rule:label,ruleCode:code,rank:holder.rank??null,name:holder.name||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},xPower:holder.xPower??null,weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
+  const own=ranking.player||{};
+  items.unshift({id:"self:summary",name:own.name||"自分のX記録",isSummary:true,image:{url:own.userIcon?.url||""},stats:{ar:own.statsAr||null,cl:own.statsCl||null,gl:own.statsGl||null,lf:own.statsLf||null},seasonName:season.name||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",lastUpdateTime:season.lastUpdateTime||"",region:ranking.region||""});
+  return{items};
+ }
+ if(feature==="eventRanking"){
+  const data=await run(Q.eventRanking),seasons=nodes(data?.leagueMatchRankingSeasons),periods=[];
+  for(const season of seasons)for(const edge of nodes(season.leagueMatchRankingTimePeriodGroups)){
+   const group=edge?.node||edge,setting=group?.leagueMatchSetting||{};
+   for(const period of nodes(group?.timePeriods))periods.push({id:String(period.id||""),seasonName:season.seasonName||"",eventName:setting.leagueMatchEvent?.name||"",ruleName:setting.vsRule?.name||"",startTime:period.startTime||"",endTime:period.endTime||""});
+  }
+  const detailed=await mapLimit(periods,2,async period=>{
+   try{
+    const result=await run(Q.eventRankingPeriod,{id:period.id}),node=result?.node||{};
+    return{...period,eventDescription:node.leagueMatchSetting?.leagueMatchEvent?.desc||"",stages:nodes(node.leagueMatchSetting?.vsStages).map(stage=>({name:stage.name||"",image:{url:stage.image?.url||""}})),teams:nodes(node.teams).map(team=>({id:String(team.id||""),composition:team.teamComposition??null,rankings:nodes(team.details).map(entry=>({rank:entry.rank??null,power:entry.power??null,players:nodes(entry.players).map(player=>({name:player.name||"",byname:player.byname||"",weapon:player.weapon?.name||"",weaponImage:player.weapon?.image?.url||""}))}))}))};
+   }catch(error){console.warn("[splatnet] event ranking period unavailable",String(error?.message||"event_period_failed"));return period;}
+  });
+  return{items:detailed};
+ }
  if(feature==="weaponRecords"){
   const data=await run(Q.weaponRecords),rows=nodes(data?.weaponRecords),categories=new Map(nodes(data?.weaponCategories).flatMap(category=>[[String(category.id),category.name],[String(category.weaponCategoryId),category.name]]));
   return{items:rows.filter(item=>item?.stats).map(item=>({id:String(item.id||item.weaponId||""),weaponId:item.weaponId??null,name:item.name||"",image:{url:item.image2d?.url||item.image3d?.url||""},categoryId:item.weaponCategory?.weaponCategoryId??item.weaponCategory?.id??null,categoryName:categories.get(String(item.weaponCategory?.id||""))||categories.get(String(item.weaponCategory?.weaponCategoryId||""))||"",subWeapon:item.subWeapon?{name:item.subWeapon.name||"",image:item.subWeapon.image?.url||item.subWeapon.imageUrl||""}:null,specialWeapon:item.specialWeapon?{name:item.specialWeapon.name||"",image:item.specialWeapon.image?.url||item.specialWeapon.imageUrl||""}:null,stats:item.stats?{lastUsedTime:item.stats.lastUsedTime??null,paint:item.stats.paint??null,level:item.stats.level??null,expToLevelUp:item.stats.expToLevelUp??null,win:item.stats.win??null}:null}))};
