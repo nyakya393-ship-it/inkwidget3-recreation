@@ -406,7 +406,11 @@ export function renderFeaturePage(accountId){
   const selectedRule=featureFilter[feature+":rule"]||"";
   controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>すべてのルール</option>'+[["winRateTw","ナワバリバトル"],["winRateAr","ガチエリア"],["winRateGl","ガチホコバトル"],["winRateLf","ガチヤグラ"],["winRateCl","ガチアサリ"]].map(([key,name])=>'<option value="'+key+'" '+(selectedRule===key?"selected":"")+'>'+name+'</option>').join("")+'</select>';
  }
- if(feature==="xRanking"){const selectedRule=featureFilter[feature+":rule"]||"";controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+">すべてのルール</option>'+[["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]].map(([value,label])=>'<option value="'+value+'" '+(selectedRule===value?"selected":"")+">'+label+'</option>').join("")+'</select>';}\n controls+='</div>';
+ if(feature==="xRanking"){
+  const selectedRule=featureFilter[feature+":rule"]||"";
+  controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>'+"すべてのルール"+'</option>'+[["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]].map(([value,label])=>'<option value="'+value+'" '+(selectedRule===value?"selected":"")+'>'+label+'</option>').join("")+'</select>';
+ }
+ controls+='</div>';
  const filtered=featureList(feature,rows);
  let body="";
  if(feature==="albumPhotos")body='<div class="iw-feature-photo-grid">'+filtered.map(item=>'<button data-feature-action="select" data-id="'+featureEsc(item.id)+'"><img src="'+featureEsc(item.photoObjectUrl||item.thumbnailUrl||item.photoUrl||"")+'" alt="" loading="lazy"><small>'+featureEsc(featureDate(item.uploadedTime))+'</small></button>').join("")+'</div>';
