@@ -318,7 +318,7 @@ function featureDetail(accountId,feature,item){
   html+='<div class="iw-feature-detail-actions"><button class="wide-button" data-feature-action="save-photo" data-account-id="'+featureEsc(accountId)+'" data-id="'+featureEsc(item.id)+'">端末に保存</button><button class="wide-button danger-text" data-feature-action="delete-photo" data-account-id="'+featureEsc(accountId)+'" data-id="'+featureEsc(item.id)+'">この端末から削除</button></div>';
  }
  if(feature==="heroRecord"){
-  html+=label("サイト番号",item.siteNumber)+label("進行状況",featureNumber(item.progressRate)+"%")+label("進行コメント",item.progressComment);
+  html+=label("サイト番号",item.siteNumber)+label("進行状況",featurePercentText(item.progressRate)+"%")+label("進行コメント",item.progressComment);
   const siteNumber=Number(item.siteNumber),stageNames=HERO_STAGE_CATALOG[siteNumber]||[],cleared=item.clearedStages||[];
   const stageRows=stageNames.map((stageName,index)=>{
    const number=index+1,record=cleared.find(stage=>!stage.isBoss&&(String(stage.stageNumber)===String(number)||String(stage.stageNumber).endsWith(String(number).padStart(2,"0"))||stage.stageName===stageName));
