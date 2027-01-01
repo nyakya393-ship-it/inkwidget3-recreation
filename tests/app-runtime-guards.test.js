@@ -59,6 +59,8 @@ test("history weapon and special filters only include the current user's equipme
   assert.match(app, /if\(key==='weapon'\)values=battleWeaponNames\(r\)/);
   assert.match(app, /if\(dimension==='weapon'\)return battleWeaponNames\(row\)\.map\(String\)/);
   assert.match(app, /if\(dimension==='special'\)return salmonSpecials\(row\)\.map\(String\)/);
+  assert.match(app, /if\(\(mode==='battle'\|\|mode==='salmon'\)&&!fullHistory\[mode\]\)ensureFullHistory\(mode\)/);
+  assert.match(app, /if\(kind==='battle'\)data\.battleDetails=\{\.\.\.data\.battleDetails,\.\.\.details\};else data\.coopDetails=\{\.\.\.data\.coopDetails,\.\.\.details\};/);
 });
 
 test("standalone other-feature detail screens use the app theme tokens", async () => {
