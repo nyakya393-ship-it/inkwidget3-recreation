@@ -71,7 +71,7 @@
 .iw-feature-reward>img{width:56px;height:56px;object-fit:contain;flex:none;border-radius:8px;background:var(--soft,rgba(128,128,128,.08))}
 .iw-feature-reward>span{display:flex;flex-direction:column;gap:4px;min-width:0}
 .iw-feature-row--hero{min-height:100px}
-.iw-feature-row--hero>img{width:104px;height:78px;object-fit:contain;flex:none;margin-left:auto;border-radius:9px;background:var(--soft,rgba(128,128,128,.08))}
+.iw-feature-row--hero>img{width:112px;height:88px;object-fit:cover;flex:none;margin-left:auto;border-radius:9px;background:var(--soft,rgba(128,128,128,.08))}
 .iw-feature-row--hero .iw-feature-row-copy{flex:1}
 .iw-feature-weapon-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:210px}
 .iw-feature-weapon-art>.iw-feature-detail-image{max-height:230px}
@@ -79,4 +79,6 @@
 .iw-feature-weapon-extras img{width:42px;height:42px;object-fit:contain}
 .iw-feature-hero-weapons{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:100%}
 .iw-feature-hero-weapons img{width:34px;height:34px;object-fit:contain}
-@media(max-width:380px){.iw-feature-row--hero>img{width:84px;height:68px}.iw-feature-ability--main{width:28px;height:28px}.iw-feature-ability--sub{width:16px;height:16px}}
+@media(max-width:380px){.iw-feature-row--hero>img{width:96px;height:84px}.iw-feature-ability--main{width:28px;height:28px}.iw-feature-ability--sub{width:16px;height:16px}}
+
+.iw-feature-toolbar>.secondary-button,.iw-feature-toolbar>.wide-button{box-sizing:border-box;min-height:44px;height:44px;margin:0;padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;line-height:1.2}
