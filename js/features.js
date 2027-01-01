@@ -301,11 +301,15 @@ function featureDetail(accountId,feature,item){
   const stageRows=stageNames.map((stageName,index)=>{
    const number=index+1,record=cleared.find(stage=>!stage.isBoss&&(String(stage.stageNumber)===String(number)||String(stage.stageNumber).endsWith(String(number).padStart(2,"0"))||stage.stageName===stageName));
    const time=record&&record.bestClearTimeSec!==null&&record.bestClearTimeSec!==undefined?Math.floor(record.bestClearTimeSec/60)+":"+String(Math.floor(record.bestClearTimeSec%60)).padStart(2,"0"):"";
-   return '<div class="iw-feature-stage" style="font-family:var(--iw3-component-font-heroStageName,var(--iw3-font-family))"><span>'+String(number).padStart(2,"0")+' '+featureEsc(record?.stageName||stageName)+'</span><b>'+(record?"クリア済み":"未クリア")+'</b>'+(record?'<small>'+featureEsc(time)+' ・ '+featureEsc(record.bestClearWeapon?.name||"")+'</small>':"")+'</div>';
+   const weapon=record?.bestClearWeapon||{},special=record?.bestClearSpecial||record?.bestClearSpecialWeapon||weapon.specialWeapon||{};
+   const weaponImage=weapon.image?.url||weapon.image2d?.url||weapon.imageUrl||"",specialImage=special.image?.url||special.imageUrl||"";
+   return '<div class="iw-feature-stage" style="font-family:var(--iw3-component-font-heroStageName,var(--iw3-font-family))"><span>'+String(number).padStart(2,"0")+' '+featureEsc(record?.stageName||stageName)+'</span><b>'+(record?"クリア済み":"未クリア")+'</b>'+(record?'<small>'+featureEsc(time)+' ・ '+featureEsc(weapon.name||"")+'</small>'+((weaponImage||specialImage)?'<span class="iw-feature-hero-weapons">'+(weaponImage?'<img src="'+featureEsc(weaponImage)+'" alt="'+featureEsc(weapon.name||"ブキ")+'" title="'+featureEsc(weapon.name||"")+'">':"")+(specialImage?'<img src="'+featureEsc(specialImage)+'" alt="'+featureEsc(special.name||"スペシャル")+'" title="'+featureEsc(special.name||"")+'">':"")+'</span>':""):"")+'</div>';
   }).join("");
-  const boss=cleared.find(stage=>stage.isBoss),bossRow=HERO_BOSS_NAMES[siteNumber]?'<div class="iw-feature-stage"><span>ボス '+featureEsc(boss?.stageName||HERO_BOSS_NAMES[siteNumber])+'</span><b>'+(boss?"クリア済み":"未クリア")+'</b>'+(boss?'<small>'+featureEsc(boss.bestClearWeapon?.name||"")+'</small>':"")+'</div>':"";
+  const boss=cleared.find(stage=>stage.isBoss),bossWeapon=boss?.bestClearWeapon||{},bossWeaponImage=bossWeapon.image?.url||bossWeapon.image2d?.url||"";
+  const bossRow=HERO_BOSS_NAMES[siteNumber]?'<div class="iw-feature-stage"><span>ボス '+featureEsc(boss?.stageName||HERO_BOSS_NAMES[siteNumber])+'</span><b>'+(boss?"クリア済み":"未クリア")+'</b>'+(boss?'<small>'+featureEsc(bossWeapon.name||"")+'</small>'+(bossWeaponImage?'<span class="iw-feature-hero-weapons"><img src="'+featureEsc(bossWeaponImage)+'" alt="'+featureEsc(bossWeapon.name||"ブキ")+'"></span>':""):"")+'</div>':"";
   const secret=siteNumber===1?cleared.find(stage=>String(stage.stageNumber)==="0"||String(stage.stageNumber)==="0000"||stage.stageName==="オルタナの、その先へ"):null;
-  const secretRow=siteNumber===1?'<div class="iw-feature-stage"><span>隠しステージ オルタナの、その先へ</span><b>'+(secret?"クリア済み":"未クリア")+'</b>'+(secret?'<small>'+featureEsc(secret.bestClearWeapon?.name||"")+'</small>':"")+'</div>':"";
+  const secretWeapon=secret?.bestClearWeapon||{},secretWeaponImage=secretWeapon.image?.url||secretWeapon.image2d?.url||"";
+  const secretRow=siteNumber===1?'<div class="iw-feature-stage"><span>隠しステージ オルタナの、その先へ</span><b>'+(secret?"クリア済み":"未クリア")+'</b>'+(secret?'<small>'+featureEsc(secretWeapon.name||"")+'</small>'+(secretWeaponImage?'<span class="iw-feature-hero-weapons"><img src="'+featureEsc(secretWeaponImage)+'" alt="'+featureEsc(secretWeapon.name||"ブキ")+'"></span>':""):"")+'</div>':"";
   html+='<h3>ステージ一覧</h3>'+stageRows+bossRow+secretRow;
  }
  return '<div class="iw-feature-detail">'+html+'</div>';
@@ -339,8 +343,8 @@ export function renderFeaturePage(accountId){
  let body="";
  if(feature==="albumPhotos")body='<div class="iw-feature-photo-grid">'+filtered.map(item=>'<button data-feature-action="select" data-id="'+featureEsc(item.id)+'"><img src="'+featureEsc(item.photoObjectUrl||item.thumbnailUrl||item.photoUrl||"")+'" alt="" loading="lazy"><small>'+featureEsc(featureDate(item.uploadedTime))+'</small></button>').join("")+'</div>';
  else if(feature==="catalog"){
-  const current=filtered[0];
-  body=current?'<section class="iw-feature-current-catalog"><b>現在のカタログ</b><h2>'+featureEsc(current.seasonName)+'</h2><strong>Lv. '+featureNumber(current.progress?.level)+'</strong><p>'+featureNumber(current.progress?.currentPoint)+' / '+featureNumber(current.progress?.levelUpPoint)+'p</p><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,Number(current.progress?.levelUpPoint)?Number(current.progress.currentPoint)/Number(current.progress.levelUpPoint)*100:0))+'%"></i></div><small>累計 '+featureNumber(current.progress?.totalPoint)+'p ・ 終了 '+featureDate(current.seasonEndTime)+'</small><button class="wide-button" data-feature-action="select" data-id="'+featureEsc(current.id)+'">報酬一覧・詳細</button></section><h3>過去のカタログ</h3>'+filtered.slice(1).map(item=>featureRow(feature,item)).join(""):'<div class="empty">カタログデータがありません。同期してください。</div>';
+  const current=filtered.find(item=>item.isArchived!==true)||filtered[0],past=filtered.filter(item=>item!==current);
+  body=current?'<section class="iw-feature-current-catalog"><b>現在のカタログ</b><h2>'+featureEsc(current.seasonName)+'</h2><strong>Lv. '+featureNumber(current.progress?.level)+'</strong><p>'+featureNumber(current.progress?.currentPoint)+' / '+featureNumber(current.progress?.levelUpPoint)+'p</p><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,Number(current.progress?.levelUpPoint)?Number(current.progress.currentPoint)/Number(current.progress.levelUpPoint)*100:0))+'%"></i></div><small>累計 '+featureNumber(current.progress?.totalPoint)+'p ・ 終了 '+featureDate(current.seasonEndTime)+'</small><button class="wide-button" data-feature-action="select" data-id="'+featureEsc(current.id)+'">報酬一覧・詳細</button></section>'+(past.length?'<h3>過去のカタログ</h3>'+past.map(item=>featureRow(feature,item)).join(""):""):'<div class="empty">取得済みのカタログデータがありません。同期すると現在のカタログを保存します。</div>';
  }else if(feature==="heroRecord"){
   const record=filtered[0];
   body=record?'<section class="iw-feature-current-catalog"><b>全体の進行状況</b><strong>'+featureNumber(record.progressRate)+'%</strong><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,featurePercent(record.progressRate)||0))+'%"></i></div></section>'+((record.sites||[]).map(site=>featureRow(feature,{...site,id:site.id,name:site.siteName})).join("")):'<div class="empty">ヒーローモードの記録がありません。同期してください。</div>';
@@ -404,7 +408,13 @@ export async function syncFeature(accountId,feature,authStatus,manual=false){
     if(retryAfter){const seconds=Number(retryAfter);error.retryAfterMs=Number.isFinite(seconds)?seconds*1000:Math.max(0,Date.parse(retryAfter)-Date.now());}
     throw error;
    }
-   const items=await featureNormalizeItems(feature,result.data||{});
+   let items=await featureNormalizeItems(feature,result.data||{});
+   if(feature==="catalog"&&items.length){
+    const existing=await featureReadRecords(accountId,"catalog"),currentId=String(items[0].id);
+    const previous=existing.map(item=>({...item,isArchived:String(item.id)!==currentId,savedAt:item.savedAt||Date.now()}));
+    items=items.map(item=>({...item,isArchived:false,savedAt:Date.now()}));
+    await featureWriteRecords(accountId,"catalog",previous,false);
+   }
    const replace=items.length>0&&["weaponRecords","stageRecords","ownedGear","heroRecord"].includes(feature);
    await featureWriteRecords(accountId,feature,items,replace);
    let photoResult=null;
