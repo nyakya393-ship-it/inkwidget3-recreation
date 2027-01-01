@@ -4604,3 +4604,19 @@ html.iw-fonts-active body #main-content .iw3-salmon-rank>b,
 html.iw-fonts-active body #main-content .iw3-salmon-rank>b * {
  font-family:var(--iw3-component-font-salmonMeta,var(--iw3-font-family))!important;
 }
+
+/* Standalone feature details and all detail surfaces remain legible in dark theme. */
+body.dark #main-content .iw-feature-detail{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
+body.dark #main-content .iw-feature-detail .iw-feature-detail-row{border-bottom-color:var(--line)!important;color:var(--ink)!important}
+body.dark #main-content .iw-feature-detail .iw-feature-detail-row>span,
+body.dark #main-content .iw-feature-detail small{color:var(--muted)!important}
+body.dark #main-content .iw-feature-detail .wide-button{background:var(--soft)!important;color:var(--ink)!important;border-color:var(--line)!important}
+body.dark #main-content .iw-feature-detail .wide-button.danger-text{color:#ff7b86!important}
+body.dark #main-content .iw-analysis-overview{background:var(--paper)!important;color:var(--ink)!important}
+body.dark #main-content .iw-analysis-overview .iw-average,
+body.dark #main-content .iw-analysis-overview .iw-total-row{background:var(--soft)!important;color:var(--ink)!important}
+body.dark #main-content .iw-analysis-overview .analysis-overview-head small,
+body.dark #main-content .iw-analysis-overview .analysis-overview-head strong,
+body.dark #main-content .iw-analysis-overview .iw-overview-rate>div:first-child strong,
+body.dark #main-content .iw-analysis-overview .iw-average-main>span,
+body.dark #main-content .iw-analysis-overview .iw-total-row>span{color:var(--ink)!important}
