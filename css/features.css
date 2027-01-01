@@ -58,3 +58,25 @@
 .iw-feature-detail-row{color:var(--ink,inherit)}
 .iw-feature-detail-row>span,.iw-feature-detail small{color:var(--muted,#777)}
 .iw-feature-detail>h3{color:var(--ink,inherit)}
+
+.iw-feature-gear-powers{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:none;margin-left:auto;min-width:0}
+.iw-feature-ability{display:block;object-fit:contain;flex:none}
+.iw-feature-ability--main{width:32px;height:32px}
+.iw-feature-sub-powers{display:flex;align-items:center;gap:2px}
+.iw-feature-ability--sub{width:18px;height:18px}
+.iw-feature-ability-fallback{display:grid;place-items:center;border-radius:50%;background:var(--soft,#eee);color:var(--ink,#333);font-size:10px;flex:none}
+.iw-feature-ability-fallback.iw-feature-ability--main{width:32px;height:32px}
+.iw-feature-ability-fallback.iw-feature-ability--sub{width:18px;height:18px;font-size:8px}
+.iw-feature-reward{display:flex;align-items:center;gap:12px}
+.iw-feature-reward>img{width:56px;height:56px;object-fit:contain;flex:none;border-radius:8px;background:var(--soft,rgba(128,128,128,.08))}
+.iw-feature-reward>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.iw-feature-row--hero{min-height:100px}
+.iw-feature-row--hero>img{width:104px;height:78px;object-fit:contain;flex:none;margin-left:auto;border-radius:9px;background:var(--soft,rgba(128,128,128,.08))}
+.iw-feature-row--hero .iw-feature-row-copy{flex:1}
+.iw-feature-weapon-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:210px}
+.iw-feature-weapon-art>.iw-feature-detail-image{max-height:230px}
+.iw-feature-weapon-extras{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;padding:5px;border-radius:12px;background:var(--paper,#fff);border:1px solid var(--line,rgba(128,128,128,.2))}
+.iw-feature-weapon-extras img{width:42px;height:42px;object-fit:contain}
+.iw-feature-hero-weapons{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:100%}
+.iw-feature-hero-weapons img{width:34px;height:34px;object-fit:contain}
+@media(max-width:380px){.iw-feature-row--hero>img{width:84px;height:68px}.iw-feature-ability--main{width:28px;height:28px}.iw-feature-ability--sub{width:16px;height:16px}}
