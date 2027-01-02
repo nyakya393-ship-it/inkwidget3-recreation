@@ -57,3 +57,21 @@ test("player summary uses IkaRing3-like banner, equipment strip, rank band and t
  assert.match(css,/grid-template-columns:1fr 1fr/);
  assert.match(css,/#20242b/);
 });
+
+test("event ranking detail uses Solo, Pair and Team tabs and removes summary metrics and power bar chart", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ const start=ui.indexOf('if(feature==="eventRanking"){',ui.indexOf("function featureDetail"));
+ const end=ui.indexOf('if(feature==="heroRecord")',start);
+ const detail=ui.slice(start,end);
+ assert.match(detail,/data-feature-action="event-ranking-tab"/);
+ assert.match(detail,/\["SOLO","ソロ"\]/);
+ assert.match(detail,/\["PAIR","ペア"\]/);
+ assert.match(detail,/\["TEAM","チーム"\]/);
+ assert.doesNotMatch(detail,/チーム数|順位データ|プレイヤー|イベントパワー（チーム順位）|featureBarMarkup/);
+ assert.match(detail,/activeTeams/);
+});
+test("event ranking tabs update the selected ranking category", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(ui,/if\(action==="event-ranking-tab"\)/);
+ assert.match(ui,/selectedEventRankingTab=button\.dataset\.eventRankingTab/);
+});

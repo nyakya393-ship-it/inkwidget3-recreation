@@ -609,3 +609,8 @@
 .iw-player-summary-frequent b{font-size:10px;overflow-wrap:anywhere}
 .iw-feature-detail:has(.iw-player-summary)>.iw-feature-badge-grid .iw-feature-badge>small{color:#c5cbd3}
 @media(max-width:360px){.iw-player-summary-banner{min-height:100px}.iw-player-summary-equipment>img{height:56px}.iw-player-summary-stats b{font-size:19px}.iw-player-summary-rank b{font-size:22px}.iw-player-summary-frequent img{width:48px;height:48px}}
+
+/* Event Match detail: switch between Solo, Pair and Team rankings */
+.iw-feature-event-ranking-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border-radius:11px;background:var(--secondary-bg,rgba(128,128,128,.08))}
+.iw-feature-event-ranking-tabs>button{min-width:0;min-height:40px;padding:8px 5px;border:0;border-radius:8px;background:transparent;color:var(--muted-color,#777);font:inherit;font-size:12px;font-weight:850}
+.iw-feature-event-ranking-tabs>button.is-active{background:var(--card-bg,var(--surface,#fff));color:var(--text-color,inherit);box-shadow:0 1px 4px rgba(0,0,0,.12)}
