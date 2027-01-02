@@ -240,3 +240,18 @@
 .iw-feature-player-tab small{display:block;margin-top:2px;font-size:9px;opacity:.8;}
 .iw-feature-empty-note{margin:10px 0;padding:13px;border:1px dashed var(--line,rgba(128,128,128,.25));border-radius:10px;color:var(--muted,#777);font-size:12px;line-height:1.6;}
 @media(max-width:360px){.iw-feature-player-tab{font-size:10px;padding-inline:2px;}}
+
+/* X ranking page: separate personal season record from leaderboard entries */
+.iw-feature-xrank-summary{margin:10px 0 16px;padding:13px;border:1px solid var(--line,rgba(128,128,128,.16));border-radius:15px;background:var(--soft,rgba(128,128,128,.045))}
+.iw-feature-xrank-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.iw-feature-xrank-summary-heading>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.iw-feature-xrank-summary-heading>div>small{font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--muted,#777)}
+.iw-feature-xrank-summary-heading>div>b{font-size:14px}
+.iw-feature-xrank-summary-heading>button{display:flex;align-items:center;gap:2px;flex:none;padding:6px 8px;border:1px solid var(--line,rgba(128,128,128,.18));border-radius:9px;background:var(--card,transparent);font-size:11px;font-weight:700;color:inherit}
+.iw-feature-xrank-summary-heading>button .material-symbols-rounded{font-size:17px}
+.iw-feature-xrank-summary .iw-feature-rule-grid{margin:0}
+.iw-feature-xrank-summary-meta{display:block;margin-top:9px;font-size:10px;color:var(--muted,#777)}
+.iw-feature-xrank-list-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:17px 0 7px}
+.iw-feature-xrank-list-heading h3{margin:0}
+.iw-feature-xrank-list-heading>span{font-size:11px;color:var(--muted,#777);font-variant-numeric:tabular-nums}
+@media(max-width:420px){.iw-feature-xrank-summary{padding:10px}.iw-feature-xrank-summary-heading{align-items:flex-start}.iw-feature-xrank-summary-heading>button{font-size:10px}}
