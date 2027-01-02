@@ -398,6 +398,15 @@ function featureDetail(accountId,feature,item){
  const label=(name,value)=>'<div class="iw-feature-detail-row"><span>'+name+'</span><b style="font-family:var(--iw3-component-font-'+font[1]+',var(--iw3-font-family))">'+featureEsc(value===null||value===undefined||value===""?"—":value)+'</b></div>';
  const image=item.photoObjectUrl||item.image?.url||item.imageUrl||item.photoUrl||item.thumbnailUrl||"";
  let html="";
+ if(feature==="playerRecords"){
+  const playerName=item.currentPlayer?.name||item.name||"プレイヤー";
+  const plate=item.currentPlayer?.nameplate?.background?.image?.url||"";
+  html+='<section class="iw-feature-player-detail-hero">'+(plate?'<img class="iw-feature-player-detail-plate" src="'+featureEsc(plate)+'" alt="" loading="lazy">':"")+(image?'<img class="iw-feature-player-detail-avatar" src="'+featureEsc(image)+'" alt="" loading="lazy">':"")+'<div><small>PLAYER SUMMARY</small><b>'+featureEsc(playerName)+'</b><span>'+featureEsc(item.currentPlayer?.byname||"")+'</span></div></section>';
+  if(item.currentPlayer?.weaponImage?.url)html+='<div class="iw-feature-player-current-weapon"><img src="'+featureEsc(item.currentPlayer.weaponImage.url)+'" alt="" loading="lazy"><span><small>LAST USED WEAPON</small><b>'+featureEsc(item.currentPlayer.weapon||"")+'</b></span></div>';
+  if(item.currentPlayer?.equippedGear?.length)html+='<h3>現在のギア</h3><div class="iw-feature-player-gear">'+item.currentPlayer.equippedGear.map(gear=>'<div>'+(gear.image?.url?'<img src="'+featureEsc(gear.image.url)+'" alt="" loading="lazy">':"")+'<span><small>'+featureEsc(gear.part)+'</small><b>'+featureEsc(gear.name)+'</b>'+(gear.primaryGearPower?.image?.url?'<img class="iw-feature-player-gear-power" src="'+featureEsc(gear.primaryGearPower.image.url)+'" alt="" loading="lazy">':"")+'</span></div>').join("")+'</div>';
+ }
+ if(feature==="savedOutfits")html+='<div class="iw-feature-outfit-detail-heading"><small>MY COORDINATIONS</small><b>コーディネート '+featureEsc(item.index??"")+'</b></div>';
+ if(feature==="eventRanking")html+='<section class="iw-feature-event-detail-hero"><small>EVENT MATCH RANKING</small><h3>'+featureEsc(item.eventName||"イベントマッチ")+'</h3><b>'+featureEsc(item.seasonName||"")+'</b><span>'+featureEsc(item.ruleName||"")+' ・ '+featureEsc(featureDate(item.startTime))+' ～ '+featureEsc(featureDate(item.endTime))+'</span></section>';
  if(feature==="weaponRecords"){
   const sub=item.subWeapon||{},special=item.specialWeapon||{},subName=typeof sub==="string"?sub:sub.name||"",specialName=typeof special==="string"?special:special.name||"";
   const subImage=(typeof sub==="object"&&sub.image)||wikiWeaponImage(subName,"sub"),specialImage=(typeof special==="object"&&special.image)||wikiWeaponImage(specialName,"special");
