@@ -434,7 +434,9 @@ function featureDetail(accountId,feature,item){
   html+=label("コーディネート番号",item.index);
   if(item.weapon)html+='<div class="iw-feature-outfit-weapon">'+(item.weapon.image?.url?'<img src="'+featureEsc(item.weapon.image.url)+'" alt="" loading="lazy">':"") + '<span>ブキ：'+featureEsc(item.weapon.name||"—")+"</span></div>";
   for(const [name,g] of gear){html+=label(name,g?.name);if(g){html+=label(name+" ブランド",g.brand?.name)+label(name+" レア度",g.rarity);const powers=[g.primaryGearPower,...(Array.isArray(g.additionalGearPowers)?g.additionalGearPowers:[])].filter(Boolean);html+='<div class="iw-feature-outfit-powers">'+powers.map((power,index)=>'<span>'+(power.image?.url?'<img src="'+featureEsc(power.image.url)+'" alt="" loading="lazy">':"") + '<small>'+(index===0?"メイン：":"追加：")+featureEsc(power.name||"")+"</small></span>").join("")+"</div>";}}
-  html+='<h3>操作設定</h3><div class="iw-feature-control-grid">'+featureOutfitControlCard("TVモード",item.controlOptionConsole)+featureOutfitControlCard("携帯モード",item.controlOptionHandheld)+'</div>';
+  html+='<h3>操作設定</h3><div class="iw-feature-control-grid">';
+  for(const [mode,option] of [["TVモード",item.controlOptionConsole],["携帯モード",item.controlOptionHandheld]]){html+=featureOutfitControlCard(mode,option);}
+  html+='</div>';
  }
  if(feature==="salmonEvents"){
   if(item.type==="ビッグラン")html+=featureMetricCards([{label:"最高納品数",value:item.highestJobScore===null||item.highestJobScore===undefined?null:featureNumber(item.highestJobScore)+"個"},{label:"最高評価",value:item.highestGrade},{label:"評価ポイント",value:item.highestGradePoint===null||item.highestGradePoint===undefined?null:featureNumber(item.highestGradePoint)+"p"}]);
