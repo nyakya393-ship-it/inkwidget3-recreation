@@ -606,7 +606,8 @@ export function renderFeaturePage(accountId){
   const record=filtered[0];
   body=record?'<section class="iw-feature-current-catalog"><b>全体の進行状況</b><strong>'+featurePercentText(record.progressRate)+'%</strong><div class="iw-feature-progress"><i style="width:'+Math.max(0,Math.min(100,featurePercent(record.progressRate)||0))+'%"></i></div></section>'+((record.sites||[]).map(site=>featureRow(feature,{...site,id:site.id,name:site.siteName})).join("")):'<div class="empty">ヒーローモードの記録がありません。同期してください。</div>';
  }else body=filtered.length?filtered.map(item=>featureRow(feature,item)).join(""):'<div class="empty">データがありません。同期してください。</div>';
- return top+'<div class="iw-feature-page"><div class="iw-feature-page-heading"><h2>'+definition.title+'</h2><span>'+featureStatusText(state)+' ・ '+(state.lastSyncedAt?featureDate(state.lastSyncedAt):"未同期")+'</span></div>'+controls+'<div class="iw-feature-list">'+body+'</div></div>';
+ const visibleCount=feature==="xRanking"?filtered.filter(item=>!item.isSummary).length:filtered.length;
+ return top+'<div class="iw-feature-page"><div class="iw-feature-page-heading"><h2>'+definition.title+'</h2><span>'+featureStatusText(state)+' ・ '+(state.lastSyncedAt?featureDate(state.lastSyncedAt):"未同期")+'</span></div>'+controls+'<div class="iw-feature-list-meta"><span>表示中のデータ</span><b>'+featureNumber(visibleCount)+'件</b></div><div class="iw-feature-list">'+body+'</div></div>';
 }
 export function renderFeatureSettings(accountId){
  const settings=featureSettings(),cache=featureData(accountId),usage=Number(cache.photoUsage||0);
