@@ -327,7 +327,7 @@ function featureList(feature,rows){
   else filtered.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
  }
  if(feature==="xRanking")filtered.sort((a,b)=>{
-  const seasonA=String(a.seasonId??a.seasonName??""),seasonB=String(b.seasonId??b.seasonName??"");
+  const seasonA=String(a.seasonName??a.seasonId??""),seasonB=String(b.seasonName??b.seasonId??"");
   const season=seasonB.localeCompare(seasonA,"ja",{numeric:true,sensitivity:"base"});if(season)return season;
   const rules=["ar","gl","lf","cl"],ruleA=rules.indexOf(a.ruleCode),ruleB=rules.indexOf(b.ruleCode);
   const rule=(ruleA<0?99:ruleA)-(ruleB<0?99:ruleB);if(rule)return rule;
