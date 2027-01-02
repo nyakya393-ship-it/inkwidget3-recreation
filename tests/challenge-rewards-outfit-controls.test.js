@@ -6,8 +6,8 @@ test("challenge rewards and both saved outfit control modes are displayed", asyn
   const source = await readFile(new URL("../src/splatnet.js", import.meta.url), "utf8");
   const ui = await readFile(new URL("../js/features.js", import.meta.url), "utf8");
   assert.match(source, /reward:reward\?\{type:reward\.__typename/);
-  assert.match(source, /reward\.downloadImages/);
-  assert.match(source, /reward\.downloadIcons/);
+    assert.match(source, /reward\?\.downloadImages/);
+    assert.match(source, /reward\?\.downloadIcons/);
   assert.match(ui, /c\.reward\.byname\|\|c\.reward\.name/);
   assert.match(ui, /\["携帯モード",item\.controlOptionHandheld\]/);
   assert.match(ui, /mode\+" ジャイロ感度"/);
