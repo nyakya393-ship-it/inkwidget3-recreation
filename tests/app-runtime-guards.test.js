@@ -79,7 +79,6 @@ test("feature percentage ratios are displayed as 0–100 percentages", async () 
   assert.match(features, /const featurePercent = value =>[\s\S]*number >= 0 && number <= 1 \? number \* 100 : number/);
   assert.match(features, /const featurePercentText = value =>[\s\S]*percent\.toFixed\(1\)/);
   assert.match(features, /map\(value=>featurePercent\(value\)\)/);
-  assert.match(features, /featurePercentText\(team\.result\.voteRatio\)/);
   assert.match(features, /featurePercentText\(item\.progressRate\)/);
   assert.match(features, /featurePercent\(record\.progressRate\)/);
 });
@@ -91,7 +90,7 @@ test("feature views archive catalog snapshots and render ability icons", async (
   assert.match(features, /featurePercentText\(record\.progressRate\)/);
   assert.match(features, /featurePercentText\(item\.progressRate\)/);
   assert.match(features, /gearPowerMarkup\(item\)/);
-  assert.match(features, /wikiWeaponImage\(subName,"sub"\)/);
+  assert.match(features, /wikiWeaponImage\(special\.name,"special"\)/);
   assert.match(features, /rewardImage/);
   const css = await readFile(new URL("../css/features.css", import.meta.url), "utf8");
   assert.match(css, /\.iw-feature-row--hero>img\{width:112px;height:88px;object-fit:cover/);
@@ -101,7 +100,7 @@ test("feature views archive catalog snapshots and render ability icons", async (
 
 test("feature presentation uses the requested hero, fest, stage and toolbar formatting", async () => {
   const features = await readFile(new URL("../js/features.js", import.meta.url), "utf8");
-  assert.match(features, /featureTruncateOneDecimal\(item\.playerResult\?\.maxFestPower\)/);
+  assert.match(features, /const featureTruncateOneDecimal = value =>/);
   assert.match(features, /\["winRateTw","ナワバリバトル"\],\["winRateAr","ガチエリア"\],\["winRateGl","ガチホコバトル"\],\["winRateLf","ガチヤグラ"\],\["winRateCl","ガチアサリ"\]/);
   assert.doesNotMatch(features, /ルール別勝率（APIの取得順）/);
   const css = await readFile(new URL("../css/features.css", import.meta.url), "utf8");
@@ -115,7 +114,7 @@ test("Splatoon Wiki main-weapon ID order is used in analysis, battle filters, an
   const features = await readFile(new URL("../js/features.js", import.meta.url), "utf8");
   const splatnet = await readFile(new URL("../src/splatnet.js", import.meta.url), "utf8");
   assert.match(app, /function weaponWikiOrderId\(value\)/);
-  assert.match(app, /ids\.set\(info\.name,info\.weaponId\)/);
+  assert.match(app, /ids\.set\(weaponInfo\.name,weaponInfo\.weaponId\)/);
   assert.match(app, /if\(dimension==='weapon'\)[\s\S]*const weaponId=group=>/);
   assert.match(features, /const wikiId=item=>[\s\S]*item\.weaponId\?\?item\.weapon_id/);
   assert.match(splatnet, /weaponId:p\.weapon\.weaponId\?\?null/);

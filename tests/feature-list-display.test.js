@@ -24,7 +24,7 @@ test("event ranking list groups records into collapsible season and event-type s
  assert.match(ui,/toggle-event-group/);
  assert.match(ui,/iw-feature-event-season-toggle/);
  assert.match(ui,/iw-feature-event-group-toggle/);
- assert.match(ui,/eventRankingGroupOpen\[eventKey\]!==false/);
+ assert.match(ui,/eventRankingGroupOpen\[eventKey\]===true/);
  assert.doesNotMatch(ui,/toggle-event-filters|data-feature-filter="eventType"/);
  assert.match(css,/\.iw-feature-event-season-toggle/);
  assert.match(css,/\.iw-feature-event-group-toggle/);
