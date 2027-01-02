@@ -26,6 +26,7 @@ let selectedFeatureItem = null;
 let featureSearch = "";
 let featureSort = Object.create(null);
 let featureFilter = Object.create(null);
+let featureListScrollTop = 0;
 let featureAuthStatus = null;
 const featureEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const featureDate = value => { if(!value)return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ja-JP"); };
@@ -153,9 +154,10 @@ export async function initFeatureStore(){
    const button=event.target.closest("[data-feature-action]");
    if(!button)return;
    const action=button.dataset.featureAction,accountId=button.dataset.accountId||localStorage.getItem("iw3-active-account")||"demo-local";
-   if(action==="open"){activeFeature=button.dataset.feature;selectedFeatureItem=null;featureSearch="";featureFilter={};featureChanged();return;}
-   if(action==="back"){if(selectedFeatureItem!==null)selectedFeatureItem=null;else activeFeature=null;featureChanged();return;}
-   if(action==="select"){selectedFeatureItem=button.dataset.id||null;featureChanged();return;}
+   if(action==="open"){activeFeature=button.dataset.feature;selectedFeatureItem=null;featureSearch="";featureFilter={};featureListScrollTop=0;featureChanged();window.scrollTo({top:0,behavior:"auto"});return;}
+   if(action==="back"){if(selectedFeatureItem!==null){selectedFeatureItem=null;featureChanged();requestAnimationFrame(()=>window.scrollTo({top:featureListScrollTop,behavior:"auto"}));}else{activeFeature=null;featureChanged();window.scrollTo({top:0,behavior:"auto"});}return;}
+   if(action==="select"){featureListScrollTop=window.scrollY;selectedFeatureItem=button.dataset.id||null;featureChanged();window.scrollTo({top:0,behavior:"auto"});return;}
+   if(action==="clear-filters"){for(const key of Object.keys(featureFilter))if(key.startsWith(activeFeature+":"))delete featureFilter[key];featureChanged();return;}
    if(action==="sync"){const feature=button.dataset.feature;await syncFeature(accountId,feature,featureAuthStatus,true);await loadFeatureAccount(accountId);featureChanged();return;}
    if(action==="save-photo"){await saveAlbumPhoto(accountId,button.dataset.id);return;}
    if(action==="delete-photo"){
@@ -236,7 +238,7 @@ function featureRow(feature,item){
 function featureList(feature,rows){
  const filtered=rows.filter(item=>{
   const q=featureSearch.trim().toLocaleLowerCase();
-  const text=[item.name,item.title,item.seasonName,item.eventName,item.rule,item.type,item.byname,item.brand?.name,item.siteName].filter(Boolean).join(" ").toLocaleLowerCase();
+  const text=[item.name,item.title,item.seasonName,item.eventName,item.rule,item.ruleName,item.type,item.state,item.byname,item.brand?.name,item.siteName,item.weapon?.name].filter(Boolean).join(" ").toLocaleLowerCase();
   if(q&&!text.includes(q))return false;
   if(feature==="weaponRecords"&&featureFilter[feature+":category"]&&String(item.categoryId)!==String(featureFilter[feature+":category"]))return false;
   if(feature==="xRanking"&&featureFilter[feature+":rule"]&&item.ruleCode!==featureFilter[feature+":rule"])return false;
@@ -416,6 +418,8 @@ export function renderFeaturePage(accountId){
    controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>すべてのルール</option>'+[["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]].map(([value,label])=>'<option value="'+value+'" '+(selectedRule===value?"selected":"")+'>'+label+'</option>').join("")+'</select>';
    controls+='<select class="filter-select" data-feature-filter="season"><option value="" '+(!selectedSeason?"selected":"")+'>すべてのシーズン</option>'+seasons.map(item=>'<option value="'+featureEsc(item.seasonId)+'" '+(String(selectedSeason)===String(item.seasonId)?"selected":"")+'>'+featureEsc(item.seasonName||"シーズン不明")+'</option>').join("")+'</select>';
   }
+ const hasActiveFilters=Object.keys(featureFilter).some(key=>key.startsWith(feature+":")&&featureFilter[key]);
+ if(hasActiveFilters)controls+='<button type="button" class="filter-clear" data-feature-action="clear-filters">絞り込みを解除</button>';
  controls+='</div>';
  const filtered=featureList(feature,rows);
  let body="";
