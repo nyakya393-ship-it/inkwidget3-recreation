@@ -224,7 +224,7 @@ if(feature==="xRanking"){
       const holders=nodes(connection);
       for(const holder of holders){
        const holderId=String(holder.id||holder.rank||items.length);
-       items.push({id:snapshotAt+":"+String(season.id)+":"+code+":"+holderId,snapshotAt,seasonId:String(season.id),seasonName:season.name||season.seasonName||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",rule:label,ruleCode:code,rank:holder.rank??null,rankDiff:holder.rankDiff??null,name:holder.name||"",nameId:holder.nameId||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||holder.weapon?.image2d?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
+       items.push({id:snapshotAt+":"+String(season.id)+":"+code+":"+holderId,snapshotAt,seasonId:String(season.id),seasonName:season.name||season.seasonName||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",rule:label,ruleCode:code,rank:holder.rank??null,rankDiff:holder.rankDiff??null,name:holder.name||"",nameId:holder.nameId||"",byname:holder.byname||"",xPower:holder.xPower??holder.power??null,image:{url:holder.nameplate?.background?.image?.url||""},weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||holder.weapon?.image2d?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
       }
       fetched+=holders.length;
       const info=connection.pageInfo||{};pages++;
@@ -237,7 +237,7 @@ if(feature==="xRanking"){
     if(fetched===0&&String(season.id)===String(currentSeason.id)){
      for(const holder of nodes(season[key])){
       const holderId=String(holder.id||holder.rank||items.length);
-      items.push({id:snapshotAt+":"+String(season.id)+":"+code+":"+holderId,snapshotAt,seasonId:String(season.id),seasonName:season.name||season.seasonName||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",rule:label,ruleCode:code,rank:holder.rank??null,rankDiff:holder.rankDiff??null,name:holder.name||"",nameId:holder.nameId||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||holder.weapon?.image2d?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
+      items.push({id:snapshotAt+":"+String(season.id)+":"+code+":"+holderId,snapshotAt,seasonId:String(season.id),seasonName:season.name||season.seasonName||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",rule:label,ruleCode:code,rank:holder.rank??null,rankDiff:holder.rankDiff??null,name:holder.name||"",nameId:holder.nameId||"",byname:holder.byname||"",xPower:holder.xPower??holder.power??null,image:{url:holder.nameplate?.background?.image?.url||""},weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||holder.weapon?.image2d?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
      }
     }
    }
