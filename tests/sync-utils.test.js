@@ -588,15 +588,13 @@ test("X ranking partial retrieval preserves available records and marks the feat
  assert.match(features,/data-feature-filter="season"/);
 });
 
-test("Salmon Run Big Run history uses the documented cursor pagination query",async()=>{
+test("Salmon Run Big Run history does not guess undocumented pagination variables",async()=>{
  const fs=await import("node:fs/promises");
  const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
- assert.ok(source.includes('salmonEventsPagination:"4e357d607d98fa3b0f919f3aa0061af717c55c16017e31040647159bdb14601b"'));
- assert.ok(source.includes('Q.salmonEventsPagination,{cursor:nextCursor,first:10}'));
- assert.ok(source.includes('page?.coopRecord?.bigRunRecord?.records'));
- assert.ok(source.includes('while(hasMore&&pageInfo?.endCursor&&pages<20)'));
- assert.ok(source.includes('if(!seen.has(item.id)){bigRuns.push(item);seen.add(item.id);}'));
+ assert.ok(source.includes('pageInfo?.hasNextPage===true'));
+ assert.ok(source.includes('The persisted query\'s generated variable type is unknown'));
  assert.ok(source.includes('return{items:bigRuns,partial,pageInfo}'));
+ assert.ok(!source.includes('Q.salmonEventsPagination,{cursor:nextCursor,first:10}'));
 });
 test("Big Run history mapper preserves API-provided record values and stable period identity",async()=>{
  const {mapSalmonBigRunRecord}=await import("../src/splatnet.js");

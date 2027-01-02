@@ -195,26 +195,10 @@ export async function fetchSplatnetFeature(ctx,feature){
  }
  if(feature==="salmonEvents"){
   const data=await run(Q.salmonEvents),record=data?.coopRecord||{},connection=record.bigRunRecord?.records;
-  const bigRuns=nodes(connection).map(mapSalmonBigRunRecord),seen=new Set(bigRuns.map(item=>item.id));
-  let pageInfo=connection?.pageInfo||null,cursor=null,pages=0,partial=false,hasMore=!!pageInfo?.hasNextPage;
-  while(hasMore&&pageInfo?.endCursor&&pages<20){
-   const nextCursor=pageInfo.endCursor;
-   if(nextCursor===cursor){partial=true;break;}
-   try{
-    const page=await run(Q.salmonEventsPagination,{cursor:nextCursor,first:10}),nextConnection=page?.coopRecord?.bigRunRecord?.records;
-    if(!nextConnection){partial=true;break;}
-    for(const raw of nodes(nextConnection)){
-     const item=mapSalmonBigRunRecord(raw);
-     if(!seen.has(item.id)){bigRuns.push(item);seen.add(item.id);}
-    }
-    cursor=nextCursor;pageInfo=nextConnection.pageInfo||null;hasMore=!!pageInfo?.hasNextPage;pages++;
-   }catch(error){
-    partial=true;
-    console.warn("[splatnet] Big Run record pagination stopped",String(error?.message||"salmon_event_pagination_failed"));
-    break;
-   }
-  }
-  if(hasMore)partial=true;
+  const bigRuns=nodes(connection).map(mapSalmonBigRunRecord);
+  const pageInfo=connection?.pageInfo||null;
+  // The persisted query's generated variable type is unknown. Do not guess cursor/first arguments.
+  const partial=pageInfo?.hasNextPage===true;
   const contest=record.teamContestRecord||{};
   const hasContest=["attend","bronze","silver","gold"].some(key=>contest[key]!==null&&contest[key]!==undefined);
   if(hasContest)bigRuns.push({id:"team-contest:summary",type:"バイトチームコンテスト",name:"バイトチームコンテスト",attend:contest.attend??null,bronze:contest.bronze??null,silver:contest.silver??null,gold:contest.gold??null});
