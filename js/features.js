@@ -318,6 +318,22 @@ function wikiWeaponImage(name,kind){
  const english=WIKI_WEAPON_FILES[kind]?.[String(name||"").trim()];
  return english?"https://splatoonwiki.org/wiki/Special:FilePath/"+encodeURIComponent("S3 Weapon "+(kind==="sub"?"Sub ":"Special ")+english+".png"):"";
 }
+
+function featureMetricCards(items){
+ const cards=items.filter(item=>item&&item.value!==null&&item.value!==undefined&&item.value!=="");
+ if(!cards.length)return "";
+ return '<div class="iw-feature-metrics">'+cards.map(item=>'<div class="iw-feature-metric"><small>'+featureEsc(item.label)+'</small><b>'+featureEsc(item.value)+'</b>'+(item.note?'<span>'+featureEsc(item.note)+'</span>':"")+'</div>').join("")+'</div>';
+}
+function featureDonutMarkup(title,segments){
+ const valid=(segments||[]).filter(item=>Number.isFinite(Number(item.value))&&Number(item.value)>0);
+ const total=valid.reduce((sum,item)=>sum+Number(item.value),0);
+ if(valid.length<2||!total)return "";
+ const palette=["#e8b83e","#4aa9a1","#e56d58","#8b78c8","#65a66f"];
+ let angle=0;
+ const stops=valid.map((item,index)=>{const start=angle;angle+=Number(item.value)/total*360;return palette[index%palette.length]+" "+start.toFixed(2)+"deg "+angle.toFixed(2)+"deg";}).join(",");
+ return '<section class="iw-feature-chart-card"><b>'+featureEsc(title)+'</b><div class="iw-feature-donut-layout"><div class="iw-feature-donut" style="background:conic-gradient('+stops+')"><span><strong>'+featureNumber(total)+'</strong><small>合計</small></span></div><div class="iw-feature-donut-legend">'+valid.map((item,index)=>'<div><i style="background:'+palette[index%palette.length]+'"></i><span>'+featureEsc(item.label)+'</span><b>'+((Number(item.value)/total)*100).toFixed(1)+'%</b></div>').join("")+'</div></div></section>';
+}
+
 function featureDetail(accountId,feature,item){
  if(!item)return "";
  const fontKeys={weaponRecords:["weaponRecordName","weaponRecordStats"],stageRecords:["stageRecordName","stageRecordStats"],ownedGear:["ownedGearName","ownedGearInfo"],catalog:["catalogName","catalogProgress"],festRecords:["festName","festInfo"],albumPhotos:["albumInfo","albumInfo"],heroRecord:["heroSiteName","heroStageInfo"],playerRecords:["playerRecordName","playerRecordStats"],challengeJourney:["challengeName","challengeInfo"],savedOutfits:["outfitName","outfitInfo"],salmonEvents:["salmonEventName","salmonEventInfo"],xRanking:["xRankingName","xRankingInfo"],eventRanking:["eventRankingName","eventRankingInfo"]};
@@ -360,6 +376,7 @@ function featureDetail(accountId,feature,item){
 
  if(feature==="playerRecords"){
   const p=item.playHistory||{},max=item.xMatchMax||{};
+  html+=featureMetricCards([{label:"累計バトル",value:p.battleNumTotal===null||p.battleNumTotal===undefined?null:featureNumber(p.battleNumTotal)+"回"},{label:"累計勝利",value:p.winCountTotal===null||p.winCountTotal===undefined?null:featureNumber(p.winCountTotal)+"回"},{label:"累計塗りポイント",value:p.paintPointTotal===null||p.paintPointTotal===undefined?null:featureNumber(p.paintPointTotal)+"p"}]);
   if(item.currentPlayer?.nameplate?.background?.image?.url)html+='<div class="iw-feature-player-nameplate"><img src="'+featureEsc(item.currentPlayer.nameplate.background.image.url)+'" alt="" loading="lazy"><span><b>'+featureEsc(item.currentPlayer.name||item.name||"")+"</b><small>"+featureEsc(item.currentPlayer.byname||"")+"</small></span></div>";
   if(item.currentPlayer?.nameplate?.badges?.length)html+='<h3>装備中のバッジ</h3><div class="iw-feature-player-equipped-badges">'+item.currentPlayer.nameplate.badges.map(b=>'<span>'+(b.image?.url?'<img src="'+featureEsc(b.image.url)+'" alt="" loading="lazy">':"")+'<small>'+featureEsc(b.id)+'</small></span>').join("")+"</div>";
   html+=label("プレイヤー名",item.currentPlayer?.name||item.name)+label("プレイヤー番号",item.currentPlayer?.nameId)+label("称号",item.currentPlayer?.byname)+label("使用中のブキ",item.currentPlayer?.weapon)+label("累計バトル数",featureNumber(p.battleNumTotal))+label("累計勝利数",featureNumber(p.winCountTotal))+label("累計塗りポイント",featureNumber(p.paintPointTotal))+label("ランク",p.rank)+label("ウデマエ",p.udemae)+label("最高ウデマエ",p.udemaeMax)+label("プレイ開始",featureDate(p.gameStartTime))+label("最終プレイ",featureDate(p.currentTime));
@@ -377,6 +394,9 @@ function featureDetail(accountId,feature,item){
   html+='<h3>Xマッチ シーズン履歴</h3><div class="iw-feature-season-history">'+(item.xMatchSeasonHistory||[]).map(s=>'<section><b>'+featureEsc(s.season||"シーズン不明")+'</b>'+[["ガチエリア",s.powerAr,s.rankAr],["ガチホコ",s.powerGl,s.rankGl],["ガチヤグラ",s.powerLf,s.rankLf],["ガチアサリ",s.powerCl,s.rankCl]].map(([name,power,rank])=>'<div><span>'+name+'</span><b>'+featureNumber(power)+'</b><small>'+(rank===null||rank===undefined?"順位 —":"順位 "+featureNumber(rank))+'</small></div>').join("")+'</section>').join("")+'</div>';
  }
  if(feature==="challengeJourney"){
+  const challengeTotal=Number(item.challengeCount),supported=Number(item.supportedCount);
+  html+=featureMetricCards([{label:"ペイントポイント",value:item.currentPaintPoint===null||item.currentPaintPoint===undefined?null:featureNumber(item.currentPaintPoint)+"p"},{label:"対応チャレンジ",value:item.supportedCount===null||item.supportedCount===undefined?null:featureNumber(item.supportedCount)+" / "+featureNumber(item.challengeCount)}]);
+  if(Number.isFinite(challengeTotal)&&challengeTotal>0&&Number.isFinite(supported)&&supported>=0&&supported<=challengeTotal)html+=featureDonutMarkup("チャレンジ対応状況",[{label:"対応済み",value:supported},{label:"未対応",value:challengeTotal-supported}]);
   html+=label("サブタイトル",item.subName)+label("状態",item.state)+label("説明",item.desc)+label("感謝ポイント",item.gratitude)+label("現在のペイントポイント",item.currentPaintPoint)+label("対応チャレンジ数",item.supportedCount)+label("チャレンジ総数",item.challengeCount);
   if(item.reward?.image?.url)html+='<div class="iw-feature-journey-reward"><img src="'+featureEsc(item.reward.image.url)+'" alt="" loading="lazy"><div><small>報酬</small><b>'+featureEsc(item.reward.name||"")+'</b></div></div>';
   else if(item.reward?.name)html+=label("報酬",item.reward.name);
@@ -391,11 +411,14 @@ function featureDetail(accountId,feature,item){
   for(const [mode,option] of [["TVモード",item.controlOptionConsole],["携帯モード",item.controlOptionHandheld]]){html+=label(mode+" ジャイロ操作",option?.isEnableGyro===true?"ON":option?.isEnableGyro===false?"OFF":"—")+label(mode+" ジャイロ感度",option?.cameraSpeedGyro)+label(mode+" スティック感度",option?.cameraSpeedStick)+label(mode+" 左右反転",option?.isReverseLr===true?"ON":option?.isReverseLr===false?"OFF":"—")+label(mode+" 上下反転",option?.isReverseUd===true?"ON":option?.isReverseUd===false?"OFF":"—");}
  }
  if(feature==="salmonEvents"){
+  if(item.type==="ビッグラン")html+=featureMetricCards([{label:"最高納品数",value:item.highestJobScore===null||item.highestJobScore===undefined?null:featureNumber(item.highestJobScore)+"個"},{label:"最高評価",value:item.highestGrade},{label:"評価ポイント",value:item.highestGradePoint===null||item.highestGradePoint===undefined?null:featureNumber(item.highestGradePoint)+"p"}]);
+  else {const medals=[{label:"金",value:item.gold},{label:"銀",value:item.silver},{label:"銅",value:item.bronze}];html+=featureMetricCards([{label:"参加回数",value:item.attend===null||item.attend===undefined?null:featureNumber(item.attend)+"回"}])+featureDonutMarkup("獲得トロフィー",medals);}
   html+=label("イベント種別",item.type||"サーモンランイベント");
   if(item.type==="ビッグラン")html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("ステージ",item.name)+label("最高評価",item.highestGrade)+label("最高評価ポイント",item.highestGradePoint)+label("最高納品数",item.highestJobScore)+label("トロフィー",item.trophy);
   else html+=label("参加回数",item.attend)+label("銅トロフィー",item.bronze)+label("銀トロフィー",item.silver)+label("金トロフィー",item.gold);
  }
  if(feature==="xRanking"){
+  if(!item.isSummary)html+=featureMetricCards([{label:"ランキング順位",value:item.rank===null||item.rank===undefined?null:featureNumber(item.rank)+"位"},{label:"Xパワー",value:item.xPower===null||item.xPower===undefined?null:featureNumber(item.xPower)}]);
   if(item.isSummary){html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("地域",item.region)+label("最終更新",featureDate(item.lastUpdateTime))+label("取得日時",featureDate(item.snapshotAt));const ownStats=[["ガチエリア",item.stats?.ar],["ガチホコバトル",item.stats?.gl],["ガチヤグラ",item.stats?.lf],["ガチアサリ",item.stats?.cl]].map(([name,stat])=>[name,featureXStatText(stat)]).filter(([,value])=>value);if(ownStats.length)html+='<h3>自分のシーズン成績</h3>'+ownStats.map(([name,value])=>label(name,value)).join("");}
   else html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("取得日時",featureDate(item.snapshotAt))+label("地域",item.region)+label("ルール",item.rule)+label("順位",item.rank)+label("順位変動",item.rankDiff)+label("プレイヤー",item.name)+label("プレイヤー番号",item.nameId)+label("称号",item.byname)+label("Xパワー",item.xPower)+label("ブキ",item.weapon)+(item.weaponTop!==null&&item.weaponTop!==undefined?label("ブキ使用順位",item.weaponTop):"")+(item.weaponImage?'<div class="iw-feature-ranking-weapon"><img src="'+featureEsc(item.weaponImage)+'" alt="'+featureEsc(item.weapon||"ブキ")+'"><span>'+featureEsc(item.weapon||"")+'</span></div>':"") + ((item.nameplate?.badges||[]).length?'<h3>ネームプレートのバッジ</h3><div class="iw-feature-ranking-badges">'+item.nameplate.badges.map(badge=>badge.image?.url?'<img src="'+featureEsc(badge.image.url)+'" alt="" loading="lazy">':"").join("")+"</div>":"") + ((item.subWeapon?.image?.url||item.specialWeapon?.image?.url)?'<h3>サブ・スペシャル</h3><div class="iw-feature-ranking-sub-special">'+(item.subWeapon?.image?.url?'<img src="'+featureEsc(item.subWeapon.image.url)+'" alt="'+featureEsc(item.subWeapon.name||"サブウェポン")+'" title="'+featureEsc(item.subWeapon.name||"サブウェポン")+'">':"")+(item.specialWeapon?.image?.url?'<img src="'+featureEsc(item.specialWeapon.image.url)+'" alt="'+featureEsc(item.specialWeapon.name||"スペシャル")+'" title="'+featureEsc(item.specialWeapon.name||"スペシャル")+'">':"")+"</div>":"");
  }
