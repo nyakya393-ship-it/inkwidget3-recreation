@@ -557,3 +557,55 @@
 .iw-feature-event-season-content{display:grid;gap:9px;padding:9px}
 .iw-feature-event-group{display:grid;gap:6px}
 .iw-feature-event-group-rows{display:grid;gap:7px;padding:0 2px 4px}
+
+/* Player Summary: rebuild the hierarchy to follow the IkaRing3 History summary screen */
+.iw-feature-detail:has(.iw-player-summary){gap:0;padding:0;overflow:hidden;background:#20242b;border-color:#20242b;color:#f5f6f8}
+.iw-feature-detail:has(.iw-player-summary)>h2{display:none}
+.iw-player-summary{display:flex;flex-direction:column;gap:0;margin:-1px;padding:0 0 12px;background:#20242b;color:#f5f6f8}
+.iw-player-summary-banner{position:relative;display:flex;align-items:flex-end;min-height:118px;margin:0 0 12px;overflow:hidden;background:#343a43}
+.iw-player-summary-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.03))}
+.iw-player-summary-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.iw-player-summary-banner>div{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;padding:12px 16px;text-shadow:0 1px 4px #000}
+.iw-player-summary-banner>div>b{font-size:12px}
+.iw-player-summary-banner>div>strong{font-size:23px;line-height:1.1}
+.iw-player-summary-banner>div>small{font-size:10px}
+.iw-player-summary-equipment-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 12px}
+.iw-player-summary-equipment{display:flex;min-width:0;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.iw-player-summary-equipment>img{width:100%;height:66px;object-fit:contain}
+.iw-player-summary-equipment>small{font-size:9px;color:#aeb5c0}
+.iw-player-summary-equipment>b{font-size:10px;line-height:1.25;overflow-wrap:anywhere}
+.iw-player-summary-equipment-empty{height:66px}
+.iw-player-summary-powers{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;min-height:18px}
+.iw-player-summary-powers>img{width:17px;height:17px;object-fit:contain}
+.iw-player-summary-period{margin:11px 12px 12px;text-align:center;color:#9da5b1;font-size:10px}
+.iw-player-summary-rank{display:grid;grid-template-columns:1fr 1fr;margin:0 10px 9px;padding:10px 12px;border-radius:11px;background:#39414c}
+.iw-player-summary-rank>div{display:flex;flex-direction:column;gap:3px}
+.iw-player-summary-rank small,.iw-player-summary-stats small{font-size:10px;color:#b4bdc8}
+.iw-player-summary-rank b{font-size:25px;font-weight:950;line-height:1.1}
+.iw-player-summary-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 10px;background:#20242b}
+.iw-player-summary-stats>div{display:flex;min-width:0;flex-direction:column;gap:4px;padding:11px 12px;background:#39414c}
+.iw-player-summary-stats>div:nth-child(odd){border-radius:8px 0 0 8px}
+.iw-player-summary-stats>div:nth-child(even){border-radius:0 8px 8px 0}
+.iw-player-summary-stats b{font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.iw-player-summary-section-title{margin:18px 12px 9px!important;color:inherit}
+.iw-feature-detail:has(.iw-player-summary)>.iw-feature-metrics{margin:10px 12px}
+.iw-feature-detail:has(.iw-player-summary)>.iw-feature-detail-row{margin:0 12px;border-radius:0;background:transparent;border-width:0 0 1px;border-color:#414852;color:#f5f6f8}
+.iw-feature-detail:has(.iw-player-summary)>.iw-feature-detail-row>span{color:#aeb5c0}
+.iw-feature-detail:has(.iw-player-summary)>.iw-feature-detail-row>b{color:#fff}
+.iw-feature-detail:has(.iw-player-summary)>.iw-feature-badge-grid{padding:0 12px}
+.iw-player-summary-xrecords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 12px}
+.iw-player-summary-xrecords>div{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:9px;background:#39414c}
+.iw-player-summary-xrecords small,.iw-player-summary-xrecords span{font-size:10px;color:#b4bdc8}
+.iw-player-summary-xrecords b{font-size:22px}
+.iw-player-summary-trophies{display:grid;grid-template-columns:1fr;gap:8px;padding:0 12px}
+.iw-player-summary-trophies>section{padding:10px;border-radius:9px;background:#39414c}
+.iw-player-summary-trophies>section>b{display:block;margin-bottom:6px;font-size:12px}
+.iw-player-summary-trophies .iw-feature-detail-row{padding:6px 0;border:0;background:transparent}
+.iw-player-summary-trophies .iw-feature-detail-row>span{color:#b4bdc8}
+.iw-player-summary-trophies .iw-feature-detail-row>b{color:#fff}
+.iw-player-summary-frequent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px}
+.iw-player-summary-frequent>div{display:flex;min-width:0;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.iw-player-summary-frequent img{width:60px;height:60px;object-fit:contain}
+.iw-player-summary-frequent b{font-size:10px;overflow-wrap:anywhere}
+.iw-feature-detail:has(.iw-player-summary)>.iw-feature-badge-grid .iw-feature-badge>small{color:#c5cbd3}
+@media(max-width:360px){.iw-player-summary-banner{min-height:100px}.iw-player-summary-equipment>img{height:56px}.iw-player-summary-stats b{font-size:19px}.iw-player-summary-rank b{font-size:22px}.iw-player-summary-frequent img{width:48px;height:48px}}

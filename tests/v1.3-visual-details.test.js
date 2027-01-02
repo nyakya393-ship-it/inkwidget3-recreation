@@ -43,3 +43,17 @@ test("player summary moves X season best records before its total metrics", asyn
  const detail=ui.slice(start,end);
  assert.ok(detail.indexOf('ルール別の最高記録')<detail.indexOf('累計バトル'));
 });
+
+test("player summary uses IkaRing3-like banner, equipment strip, rank band and two-column stat panels", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../css/features.css",import.meta.url),"utf8");
+ assert.match(ui,/iw-player-summary-banner/);
+ assert.match(ui,/iw-player-summary-equipment-row/);
+ assert.match(ui,/iw-player-summary-rank/);
+ assert.match(ui,/iw-player-summary-stats/);
+ assert.match(ui,/iw-player-summary-xrecords/);
+ assert.match(css,/\.iw-player-summary-banner/);
+ assert.match(css,/\.iw-player-summary-equipment-row/);
+ assert.match(css,/grid-template-columns:1fr 1fr/);
+ assert.match(css,/#20242b/);
+});
