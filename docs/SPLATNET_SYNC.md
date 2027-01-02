@@ -41,6 +41,8 @@ Salmon Run event history retrieves all Big Run records exposed by the initial Co
 
 X Ranking retrieval records the current season and all past seasons exposed by the SplatNet query. Each of the four rule rankings is retrieved through its own cursor query, in pages of up to 100 entries, with a bounded maximum of ten pages per rule and season. Records are stored as retrieval snapshots keyed by retrieval time, season, rule, and holder identity; later snapshots do not overwrite earlier ones. If a season or page request fails, available ranking records are retained and the feature is marked partial. The ranking source's rank value is preserved rather than recalculated after local filtering.
 
+Challenge/Journey sync fetches each journey detail with at most two concurrent requests and falls back to the list item when an individual detail is unavailable. A missing detail response, detail request failure, or list connection reporting `hasNextPage` marks the sync partial; the available journey records are still retained. Event Match ranking sync similarly marks partial when a season's time-period group pagination fails, repeats a cursor, reaches its page cap while more pages remain, or an individual period detail cannot be retrieved. The partial result includes failure counters so the client can distinguish incomplete group history from missing period details. These flags report retrieval completeness; they do not imply that undocumented pagination contracts have been implemented.
+
 ## Worker deployment
 
 The repository includes a GitHub Actions deployment workflow for the Cloudflare Worker. It deploys automatically when Worker source files change only when both repository Actions secrets are configured:
