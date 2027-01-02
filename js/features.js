@@ -222,6 +222,10 @@ function featureRow(feature,item){
  const font=fontKeys[feature]||["commonHeading","commonControls"];
  let detail="";
  if(feature==="weaponRecords")detail="勝利 "+featureNumber(item.stats?.win)+" ・ 塗り "+featureNumber(item.stats?.paint)+"p ・ 熟練度 "+featureNumber(item.stats?.level);
+ if(feature==="playerRecords"){const p=item.playHistory||{};detail="バトル "+featureNumber(p.battleNumTotal)+"回 ・ 勝利 "+featureNumber(p.winCountTotal)+"回 ・ 塗り "+featureNumber(p.paintPointTotal)+"p";}
+ if(feature==="challengeJourney")detail=(item.state||"状態情報なし")+" ・ "+featureNumber(item.supportedCount)+"/"+featureNumber(item.challengeCount)+" チャレンジ対応 ・ "+featureNumber(item.currentPaintPoint)+"p";
+ if(feature==="savedOutfits")detail=[item.headGear?.name,item.clothingGear?.name,item.shoesGear?.name].filter(Boolean).join(" / ")+" ・ "+(item.weapon?.name||"ブキ未設定");
+ if(feature==="salmonEvents")detail=item.type==="ビッグラン"?featureDate(item.startTime)+" ～ "+featureDate(item.endTime)+" ・ 最高 "+featureNumber(item.highestJobScore)+"個 ・ "+(item.name||""):"参加 "+featureNumber(item.attend)+"回 ・ 銅 "+featureNumber(item.bronze)+" / 銀 "+featureNumber(item.silver)+" / 金 "+featureNumber(item.gold);
  if(feature==="stageRecords")detail="最終プレイ "+featureDate(item.stats?.lastPlayedTime);
  if(feature==="ownedGear")detail=(item.brand?.name||"ブランド不明")+" ・ "+(item.primaryGearPower?.name||"メインギアパワー不明");
  if(feature==="catalog")detail="レベル "+featureNumber(item.progress?.level)+" ・ "+featureNumber(item.progress?.totalPoint)+"p";
@@ -230,17 +234,17 @@ function featureRow(feature,item){
  if(feature==="heroRecord")detail="進行状況 "+featurePercentText(item.progressRate)+"%";
  if(feature==="xRanking")detail=(item.isSummary?"シーズン "+(item.seasonName||"—"):"シーズン "+(item.seasonName||"—")+" ・ "+item.rule+" ・ 順位 "+featureNumber(item.rank)+"位 ・ Xパワー "+featureNumber(item.xPower))+" ・ 取得 "+featureDate(item.snapshotAt);
  if(feature==="eventRanking")detail=featureDate(item.startTime)+" ～ "+featureDate(item.endTime)+" ・ "+(item.ruleName||"ルール情報なし")+" ・ "+(item.teams?.length||0)+"チーム";
- const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||"";
+ const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||item.headGear?.image?.url||item.clothingGear?.image?.url||item.shoesGear?.image?.url||"";
  const powers=feature==="ownedGear"?gearPowerMarkup(item):"";
  const imageMarkup=image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>';
- const rankingWeapon=feature==="xRanking"&&item.weaponImage?'<img class="iw-feature-row-weapon" src="'+featureEsc(item.weaponImage)+'" alt="'+featureEsc(item.weapon||"ブキ")+'" loading="lazy" title="'+featureEsc(item.weapon||"ブキ")+'">':"";
+ const rankingWeapon=(feature==="xRanking"&&item.weaponImage)?'<img class="iw-feature-row-weapon" src="'+featureEsc(item.weaponImage)+'" alt="'+featureEsc(item.weapon||"ブキ")+'" loading="lazy" title="'+featureEsc(item.weapon||"ブキ")+'">':(feature==="savedOutfits"&&item.weapon?.image?.url?'<img class="iw-feature-row-weapon" src="'+featureEsc(item.weapon.image.url)+'" alt="'+featureEsc(item.weapon.name||"ブキ")+'" loading="lazy" title="'+featureEsc(item.weapon.name||"ブキ")+'">':"");
  const copy='<span class="iw-feature-row-copy"><b style="font-family:var(--iw3-component-font-list-'+font[0]+',var(--iw3-font-family))">'+name+'</b><small style="font-family:var(--iw3-component-font-list-'+font[1]+',var(--iw3-font-family))">'+featureEsc(detail)+'</small></span>';
  return '<button class="iw-feature-row '+(feature==="heroRecord"?"iw-feature-row--hero":"")+'" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(feature==="heroRecord"?copy+(image?imageMarkup:""):imageMarkup+copy)+rankingWeapon+powers+'<span class="material-symbols-rounded">chevron_right</span></button>';
 }
 function featureList(feature,rows){
  const filtered=rows.filter(item=>{
   const q=featureSearch.trim().toLocaleLowerCase();
-  const text=[item.name,item.title,item.seasonName,item.eventName,item.rule,item.ruleName,item.type,item.state,item.byname,item.brand?.name,item.siteName,item.weapon?.name,item.headGear?.name,item.clothingGear?.name,item.shoesGear?.name,item.eventDescription,...(item.teams||[]).flatMap(team=>[team.composition,...(team.rankings||[]).flatMap(entry=>(entry.players||[]).flatMap(player=>[player.name,player.byname,player.weapon]))])].filter(Boolean).join(" ").toLocaleLowerCase();
+  const text=[item.name,item.title,item.seasonName,item.eventName,item.rule,item.ruleName,item.type,item.state,item.byname,item.currentPlayer?.name,item.currentPlayer?.byname,item.brand?.name,item.siteName,item.weapon?.name,item.headGear?.name,item.clothingGear?.name,item.shoesGear?.name,item.eventDescription,item.reward?.name,...(item.badges||[]).map(badge=>badge.name),...(item.frequentlyUsedWeapons||[]).map(weapon=>weapon.name),...(item.weaponHistory||[]).flatMap(weapon=>[weapon.name,weapon.seasonName]),...(item.challenges||[]).flatMap(challenge=>[challenge.name,challenge.challengeNumber]),...["headGear","clothingGear","shoesGear"].flatMap(key=>{const gear=item[key];return [gear?.brand?.name,gear?.primaryGearPower?.name,...(gear?.additionalGearPowers||[]).map(power=>power.name)]}),...(item.teams||[]).flatMap(team=>[team.composition,...(team.rankings||[]).flatMap(entry=>(entry.players||[]).flatMap(player=>[player.name,player.byname,player.weapon]))])].filter(Boolean).join(" ").toLocaleLowerCase();
   if(q&&!text.includes(q))return false;
   if(feature==="weaponRecords"&&featureFilter[feature+":category"]&&String(item.categoryId)!==String(featureFilter[feature+":category"]))return false;
   if(feature==="xRanking"&&featureFilter[feature+":rule"]&&item.ruleCode!==featureFilter[feature+":rule"])return false;
@@ -281,6 +285,8 @@ function featureList(feature,rows){
  }
  if(feature==="xRanking")filtered.sort((a,b)=>(Date.parse(b.snapshotAt||"")||0)-(Date.parse(a.snapshotAt||"")||0));
  if(feature==="eventRanking")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
+ if(feature==="salmonEvents")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
+ if(feature==="savedOutfits")filtered.sort((a,b)=>Number(a.index||0)-Number(b.index||0));
  if(feature==="catalog")filtered.sort((a,b)=>(Date.parse(b.seasonEndTime||"")||0)-(Date.parse(a.seasonEndTime||"")||0));
  if(feature==="festRecords")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
  if(feature==="albumPhotos")filtered.sort((a,b)=>(Date.parse(b.uploadedTime||"")||0)-(Date.parse(a.uploadedTime||"")||0));

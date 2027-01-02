@@ -108,3 +108,5 @@
 @media(max-width:340px){.iw-feature-detail{padding:10px;gap:9px}.iw-feature-detail-row{gap:8px;font-size:12px}.iw-feature-season-history>section>div{font-size:10px}.iw-feature-challenge>img{width:40px;height:40px}}
 
 .iw-feature-row-weapon{width:38px;height:38px;object-fit:contain;flex:none;padding:3px;border-radius:8px;background:var(--soft,rgba(128,128,128,.08))}.iw-feature-ranking-weapon{display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:10px;border-radius:10px;background:var(--soft,rgba(128,128,128,.06))}.iw-feature-ranking-weapon img{width:52px;height:52px;object-fit:contain}.iw-feature-team-count{display:block;margin:-3px 0 4px;color:var(--muted,#777);font-size:11px}
+
+.iw-feature-row-weapon{width:38px;height:38px;object-fit:contain;flex:none;padding:3px;border-radius:8px;background:var(--soft,rgba(128,128,128,.08))}
