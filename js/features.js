@@ -31,8 +31,8 @@ let featureListScrollTop = 0;
 let featureAuthStatus = null;
 const featureEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function featureJourneyTitle(value){
- const source=String(value??"").replace(/^\\s*#{1,6}\\s*/,"").trim();
- return source.split(/<br\\s*\\/?\\s*>/i).map(part=>featureEsc(part.trim())).join("<br>");
+ const source=String(value??"").replace(/^\s*#{1,6}\s*/,"").trim();
+ return source.split(/<br\s*\\/?\s*>/i).map(part=>featureEsc(part.trim())).join("<br>");
 }
 const featureDate = value => { if(!value)return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ja-JP"); };
 const featureNumber = value => value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("ja-JP");
