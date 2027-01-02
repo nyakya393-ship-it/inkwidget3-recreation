@@ -729,7 +729,12 @@ function battleDetail(r){
  const powerSource=r.powerStats||{};const powerEntries=[['ブキチャレパワー',powerSource.weaponChallenge??r.weaponChallengePower],['Xパワー',powerSource.xMatch??r.xMatch?.lastXPower??r.xMatch?.entireXPower],['バンカラパワー',powerSource.bankara??r.bankaraPower],['イベントパワー',powerSource.event??r.eventPower],['フェスパワー',powerSource.fest??r.festMatch?.myFestPower]].filter(([,v])=>v!==null&&v!==undefined&&v!=='');
  const powerHtml=powerEntries.map(([label,value])=>'<div class="iw3-battle-meta-line">'+label+'：'+fmt(formatBattlePower(value))+'</div>').join('');
  const durationHtml='<div class="iw3-battle-meta-line">試合時間：'+fmt(formatBattleDuration(r.duration))+'</div>';
- const extraHtml='<section class="iw3-battle-extra">'+powerHtml+durationHtml+'</section>';
+ const signedPoint=value=>{if(value===null||value===undefined||value===''||!Number.isFinite(Number(value)))return null;const number=Number(value);return(number>0?'＋':number<0?'－':'')+fmt(Math.abs(number));};
+ const bankaraPoint=signedPoint(r.bankaraMatch?.earnedUdemaePoint);
+ const contributionRaw=r.festMatch?.contribution;
+ const contributionValue=(()=>{if(contributionRaw===null||contributionRaw===undefined||contributionRaw==='')return null;if(typeof contributionRaw==='number'||typeof contributionRaw==='string')return Number.isFinite(Number(contributionRaw))?fmt(Number(contributionRaw))+(typeof contributionRaw==='number'?'p':''):String(contributionRaw);if(typeof contributionRaw==='object'){for(const key of ['point','points','totalPoint','total','value','score','contributionPoint']){const value=contributionRaw[key];if(value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value)))return fmt(Number(value))+'p';}}return null;})();
+ const specialMetaHtml=(bankaraPoint!==null?'<div class="iw3-battle-meta-line iw3-battle-meta-highlight"><b>バンカラパワー</b><strong>'+bankaraPoint+'</strong></div>':'')+(contributionValue!==null?'<div class="iw3-battle-meta-line iw3-battle-meta-highlight"><b>フェス貢献度</b><strong>'+contributionValue+'</strong></div>':'');
+ const extraHtml='<section class="iw3-battle-extra">'+powerHtml+durationHtml+specialMetaHtml+'</section>';
  return '<div class="detail-toolbar iw3-battle-toolbar"><button class="back-button" data-action="back" aria-label="戻る" title="戻る">'+icon('arrow_back')+'</button><b>'+fmt(formatBattleDate(r.date))+'</b><div><button class="mini-icon" data-action="prev" '+(idx===ordered.length-1?'disabled':'')+' aria-label="古いバトル">'+icon('chevron_left')+'</button><button class="mini-icon" data-action="next" '+(idx===0?'disabled':'')+' aria-label="新しいバトル">'+icon('chevron_right')+'</button></div></div>'+stageCard+'<div class="iw3-battle-roster">'+roster+'</div>'+awardHtml+extraHtml;
 }
 function playerDetail(p){
