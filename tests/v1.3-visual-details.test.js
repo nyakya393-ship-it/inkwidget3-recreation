@@ -13,9 +13,33 @@ test("v1.3 detail pages use visual cards and data-backed charts", async () => {
   assert.match(ui, /if\(!\["playerRecords","savedOutfits","eventRanking"\]\.includes\(feature\)\)/);
   assert.match(ui, /function featureJourneyTitle/);
   assert.match(ui, /replace\(\/\^\\s\*#\{1,6\}\\s\*\//);
-  assert.match(ui, /チームランキングのパワー/);
+  assert.match(ui, /イベントパワー（チーム順位）/);
   assert.match(ui, /featureOutfitControlCard\(mode,option\)/);
   assert.match(css, /\.iw-feature-rule-grid/);
   assert.match(css, /\.iw-feature-control-card/);
   assert.match(css, /\.iw-feature-bar-row/);
+});
+
+test("event ranking detail shows event power, never X power", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ const start=ui.indexOf('if(feature==="eventRanking"){',ui.indexOf("function featureDetail"));
+ const end=ui.indexOf('if(feature==="heroRecord")',start);
+ const detail=ui.slice(start,end);
+ assert.match(detail,/イベントパワー（チーム順位）/);
+ assert.doesNotMatch(detail,/X POWER|Xパワー/);
+});
+test("X ranking retrieves all five 100-player pages and merges first-page records", async () => {
+ const source=await readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(source,/while\(pages<5\)/);
+ assert.match(source,/count:100,first:100,id:String\(season\.id\)/);
+ assert.match(source,/if\(String\(season\.id\)===String\(currentSeason\.id\)\)/);
+ assert.match(ui,/Number\(a\.rank\|\|Infinity\)-Number\(b\.rank\|\|Infinity\)/);
+});
+test("player summary moves X season best records before its total metrics", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ const start=ui.indexOf('if(feature==="playerRecords"){',ui.indexOf("function featureDetail"));
+ const end=ui.indexOf('if(feature==="challengeJourney")',start);
+ const detail=ui.slice(start,end);
+ assert.ok(detail.indexOf('ルール別の最高記録')<detail.indexOf('累計バトル'));
 });
