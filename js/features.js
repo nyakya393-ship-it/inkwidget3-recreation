@@ -226,7 +226,7 @@ function featureRow(feature,item){
  if(feature==="festRecords")detail=featureDate(item.startTime)+" ・ "+(item.myTeam?.teamName||"参加陣営情報なし");
  if(feature==="albumPhotos")detail=featureDate(item.uploadedTime);
  if(feature==="heroRecord")detail="進行状況 "+featurePercentText(item.progressRate)+"%";
- if(feature==="xRanking")detail=(item.isSummary?"シーズン "+(item.seasonName||"—"):"順位 "+featureNumber(item.rank)+"位 ・ Xパワー "+featureNumber(item.xPower))+" ・ 取得 "+featureDate(item.snapshotAt);
+ if(feature==="xRanking")detail=(item.isSummary?"シーズン "+(item.seasonName||"—"):"シーズン "+(item.seasonName||"—")+" ・ "+item.rule+" ・ 順位 "+featureNumber(item.rank)+"位 ・ Xパワー "+featureNumber(item.xPower))+" ・ 取得 "+featureDate(item.snapshotAt);
  const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||"";
  const powers=feature==="ownedGear"?gearPowerMarkup(item):"";
  const imageMarkup=image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>';
@@ -240,6 +240,7 @@ function featureList(feature,rows){
   if(q&&!text.includes(q))return false;
   if(feature==="weaponRecords"&&featureFilter[feature+":category"]&&String(item.categoryId)!==String(featureFilter[feature+":category"]))return false;
   if(feature==="xRanking"&&featureFilter[feature+":rule"]&&item.ruleCode!==featureFilter[feature+":rule"])return false;
+  if(feature==="xRanking"&&featureFilter[feature+":season"]&&String(item.seasonId||"")!==String(featureFilter[feature+":season"]))return false;
   if(feature==="ownedGear"&&featureFilter[feature+":category"]&&item.category!==featureFilter[feature+":category"])return false;
   if(feature==="ownedGear"&&featureFilter[feature+":brand"]&&item.brand?.name!==featureFilter[feature+":brand"])return false;
   const ruleFilter=feature==="stageRecords"?featureFilter[feature+":rule"]:"";
@@ -359,7 +360,7 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="xRanking"){
   if(item.isSummary){html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("地域",item.region)+label("取得日時",featureDate(item.snapshotAt));}
-  else html+=label("取得日時",featureDate(item.snapshotAt))+label("ルール",item.rule)+label("順位",item.rank)+label("プレイヤー",item.name)+label("称号",item.byname)+label("Xパワー",item.xPower)+label("ブキ",item.weapon);
+  else html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("取得日時",featureDate(item.snapshotAt))+label("ルール",item.rule)+label("順位",item.rank)+label("順位変動",item.rankDiff)+label("プレイヤー",item.name)+label("称号",item.byname)+label("Xパワー",item.xPower)+label("ブキ",item.weapon);
  }
  if(feature==="eventRanking"){
   html+=label("シーズン",item.seasonName)+label("イベント",item.eventName)+label("ルール",item.ruleName)+label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("イベント説明",item.eventDescription);
@@ -410,9 +411,11 @@ export function renderFeaturePage(accountId){
   controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>すべてのルール</option>'+[["winRateTw","ナワバリバトル"],["winRateAr","ガチエリア"],["winRateGl","ガチホコバトル"],["winRateLf","ガチヤグラ"],["winRateCl","ガチアサリ"]].map(([key,name])=>'<option value="'+key+'" '+(selectedRule===key?"selected":"")+'>'+name+'</option>').join("")+'</select>';
  }
  if(feature==="xRanking"){
-  const selectedRule=featureFilter[feature+":rule"]||"";
-  controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>'+"すべてのルール"+'</option>'+[["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]].map(([value,label])=>'<option value="'+value+'" '+(selectedRule===value?"selected":"")+'>'+label+'</option>').join("")+'</select>';
- }
+   const selectedRule=featureFilter[feature+":rule"]||"",selectedSeason=featureFilter[feature+":season"]||"";
+   const seasons=[...new Map(rows.filter(item=>item.seasonId).map(item=>[String(item.seasonId),item])).values()].sort((a,b)=>(Date.parse(b.seasonStart||"")||0)-(Date.parse(a.seasonStart||"")||0));
+   controls+='<select class="filter-select" data-feature-filter="rule"><option value="" '+(!selectedRule?"selected":"")+'>すべてのルール</option>'+[["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]].map(([value,label])=>'<option value="'+value+'" '+(selectedRule===value?"selected":"")+'>'+label+'</option>').join("")+'</select>';
+   controls+='<select class="filter-select" data-feature-filter="season"><option value="" '+(!selectedSeason?"selected":"")+'>すべてのシーズン</option>'+seasons.map(item=>'<option value="'+featureEsc(item.seasonId)+'" '+(String(selectedSeason)===String(item.seasonId)?"selected":"")+'>'+featureEsc(item.seasonName||"シーズン不明")+'</option>').join("")+'</select>';
+  }
  controls+='</div>';
  const filtered=featureList(feature,rows);
  let body="";
@@ -495,11 +498,12 @@ export async function syncFeature(accountId,feature,authStatus,manual=false){
    await featureWriteRecords(accountId,feature,items,replace);
    let photoResult=null;
    if(feature==="albumPhotos")photoResult=await downloadAlbumPhotos(accountId,items);
-   state={...state,status:photoResult?.full||photoResult?.failed?"partial":"success",lastSyncedAt:result.syncedAt||new Date().toISOString(),lastAttemptAt:Date.now(),lastError:null,retryCount:0,retryAt:null,photoSaveIncomplete:!!(photoResult?.full||photoResult?.failed),photoSaveFailed:Number(photoResult?.failed||0)};
+   state={...state,status:result.data?.partial===true||photoResult?.full||photoResult?.failed?"partial":"success",lastSyncedAt:result.syncedAt||new Date().toISOString(),lastAttemptAt:Date.now(),lastError:null,retryCount:0,retryAt:null,photoSaveIncomplete:!!(photoResult?.full||photoResult?.failed),photoSaveFailed:Number(photoResult?.failed||0)};
    await featureWriteSync(accountId,feature,state);
    await loadFeatureAccount(accountId);
    if(photoResult?.full)featureNotify("写真の保存容量上限に達しました。古い写真を削除すると保存を再開できます。");
    else if(photoResult?.failed)featureNotify("アルバム情報は同期しましたが、写真本体を保存できない項目があります。");
+   else if(result.data?.partial===true)featureNotify(FEATURE_DEFS.find(item=>item.id===feature).title+"を一部取得しました。取得できた記録は保存しています。");
    else featureNotify(FEATURE_DEFS.find(item=>item.id===feature).title+"を同期しました");
    return true;
   }catch(error){

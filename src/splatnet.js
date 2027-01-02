@@ -29,6 +29,11 @@ export const SPLATNET_QUERY_IDS={
  savedOutfits:"5b32bb88c47222522d2bc3643b92759644f890a70189a0884ea2d456a8989342",
  salmonEvents:"56f989a59643642e0799c90d3f6d0457f5f5f72d4444dfae87043c4a23d13043",
  xRanking:"b5b2b330269dc29181fc55e297cd759a36fc02270c879fab6362c3084fff78b2",
+ xRankingRefetch:"5a469004feb402a1d44a10820b647def2d4eb320436f6add4431194a34d0b497",
+ xRankingArRefetch:"0dc7b908c6d7ad925157a7fa60915523dab4613e6902f8b3359ae96be1ba175f",
+ xRankingClRefetch:"485e5decc718feeccf6dffddfe572455198fdd373c639d68744ee81507df1a48",
+ xRankingGlRefetch:"6ab0299d827378d2cae1e608d349168cd4db21dd11164c542d405ed689c9f622",
+ xRankingLfRefetch:"ca55206629f2c9fab38d74e49dda3c5452a83dd02a5a7612a2520a1fc77ae228",
  eventRanking:"bf5cefda9fb6a7511fe4620a0be0c7492ca56ae10f41790cf490bbe8904fefea",
  eventRankingSeasonRefetch:"5b563e5fb86ff7e537cc1ed86485049a41a710ca79af9c38113d41dda1d54643",
  eventRankingPeriod:"ad4097d5fb900b01f12dffcb02228ef6c20ddbfba41f0158bb91e845335c708e"
@@ -189,13 +194,46 @@ export async function fetchSplatnetFeature(ctx,feature){
   return{items:bigRuns,pageInfo:record.bigRunRecord?.records?.pageInfo||null};
  }
  if(feature==="xRanking"){
-  const data=await run(Q.xRanking),ranking=data?.xRanking||{},season=ranking.currentSeason||{},snapshotAt=new Date().toISOString();
-  const rules=[["ar","ガチエリア","xRankingAr"],["gl","ガチホコバトル","xRankingGl"],["lf","ガチヤグラ","xRankingLf"],["cl","ガチアサリ","xRankingCl"]];
-  const items=[];
-  for(const [code,label,key] of rules)for(const holder of nodes(season[key]))items.push({id:snapshotAt+":"+code+":"+String(holder.id||holder.rank||items.length),snapshotAt,rule:label,ruleCode:code,rank:holder.rank??null,name:holder.name||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},xPower:holder.xPower??null,weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
-  const own=ranking.player||{};
-  items.unshift({id:"self:summary:"+snapshotAt,snapshotAt,name:own.name||"自分のX記録",isSummary:true,image:{url:own.userIcon?.url||""},stats:{ar:own.statsAr||null,cl:own.statsCl||null,gl:own.statsGl||null,lf:own.statsLf||null},seasonName:season.name||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",lastUpdateTime:season.lastUpdateTime||"",region:ranking.region||""});
-  return{items};
+  const data=await run(Q.xRanking),ranking=data?.xRanking||{};
+  let seasonData=ranking,partial=false;
+  try{const refetched=await run(Q.xRankingRefetch);if(refetched?.xRanking)seasonData=refetched.xRanking;}
+  catch(error){partial=true;console.warn("[splatnet] X ranking season history unavailable",String(error?.message||"x_ranking_seasons_failed"));}
+  const currentSeason=ranking.currentSeason||seasonData.currentSeason||{};
+  const seasons=[currentSeason,...nodes(seasonData.pastSeasons)].filter(season=>season?.id);
+  const uniqueSeasons=[...new Map(seasons.map(season=>[String(season.id),season])).values()];
+  const snapshotAt=new Date().toISOString(),items=[];
+  const rules=[["ar","ガチエリア","xRankingAr","xRankingArRefetch"],["gl","ガチホコバトル","xRankingGl","xRankingGlRefetch"],["lf","ガチヤグラ","xRankingLf","xRankingLfRefetch"],["cl","ガチアサリ","xRankingCl","xRankingClRefetch"]];
+  for(const season of uniqueSeasons){
+   for(const [code,label,key,queryKey] of rules){
+    let cursor=null,pages=0,fetched=0,hasMore=false;
+    try{
+     while(pages<10){
+      const page=await run(Q[queryKey],{cursor,first:100,id:String(season.id)}),connection=page?.node?.[key];
+      if(!connection){partial=true;break;}
+      const holders=nodes(connection);
+      for(const holder of holders){
+       const holderId=String(holder.id||holder.rank||items.length);
+       items.push({id:snapshotAt+":"+String(season.id)+":"+code+":"+holderId,snapshotAt,seasonId:String(season.id),seasonName:season.name||season.seasonName||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",rule:label,ruleCode:code,rank:holder.rank??null,rankDiff:holder.rankDiff??null,name:holder.name||"",nameId:holder.nameId||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||holder.weapon?.image2d?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
+      }
+      fetched+=holders.length;
+      const info=connection.pageInfo||{};pages++;
+      hasMore=!!(info.hasNextPage&&info.endCursor&&info.endCursor!==cursor);
+      if(!hasMore)break;
+      cursor=info.endCursor;
+     }
+     if(hasMore)partial=true;
+    }catch(error){partial=true;console.warn("[splatnet] X ranking rule page unavailable",code,season.name||season.id,String(error?.message||"x_ranking_page_failed"));}
+    if(fetched===0&&String(season.id)===String(currentSeason.id)){
+     for(const holder of nodes(season[key])){
+      const holderId=String(holder.id||holder.rank||items.length);
+      items.push({id:snapshotAt+":"+String(season.id)+":"+code+":"+holderId,snapshotAt,seasonId:String(season.id),seasonName:season.name||season.seasonName||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",rule:label,ruleCode:code,rank:holder.rank??null,rankDiff:holder.rankDiff??null,name:holder.name||"",nameId:holder.nameId||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||holder.weapon?.image2d?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
+     }
+    }
+   }
+  }
+  const own=ranking.player||seasonData.player||{};
+  items.unshift({id:"self:summary:"+String(currentSeason.id||"current")+":"+snapshotAt,snapshotAt,seasonId:String(currentSeason.id||""),seasonName:currentSeason.name||"",seasonStart:currentSeason.startTime||"",seasonEnd:currentSeason.endTime||"",name:own.name||"自分のX記録",isSummary:true,image:{url:own.userIcon?.url||""},stats:{ar:own.statsAr||null,cl:own.statsCl||null,gl:own.statsGl||null,lf:own.statsLf||null},lastUpdateTime:currentSeason.lastUpdateTime||"",region:ranking.region||seasonData.region||""});
+  return{items,partial};
  }
  if(feature==="eventRanking"){
   const data=await run(Q.eventRanking),seasons=nodes(data?.leagueMatchRankingSeasons),periods=[];

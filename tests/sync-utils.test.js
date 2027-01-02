@@ -529,8 +529,8 @@ test("X ranking records use a distinct retrieval snapshot identity",async()=>{
  const fs=await import("node:fs/promises");
  const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
  assert.match(source,/snapshotAt=new Date\(\)\.toISOString\(\)/);
- assert.match(source,/id:snapshotAt\+":"\+code\+":"\+String\(holder\.id\|\|holder\.rank\|\|items\.length\)/);
- assert.match(source,/id:"self:summary:"\+snapshotAt/);
+ assert.match(source,/id:snapshotAt\+":"\+String\(season\.id\)\+":"\+code\+":"\+holderId/);
+ assert.match(source,/id:"self:summary:"\+String\(currentSeason\.id\|\|"current"\)\+":"\+snapshotAt/);
 });
 
 test("X ranking snapshots are sorted newest first",async()=>{
@@ -561,4 +561,29 @@ test("event ranking pagination stops safely after a bounded number of pages",asy
  const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
  assert.ok(source.includes('pageInfo?.hasNextPage&&pageInfo.endCursor&&season.id&&pages<20'));
  assert.ok(source.includes('event ranking group pagination stopped'));
+});
+
+test("X ranking uses known season and per-rule cursor queries",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ for(const [key,id] of [
+  ["xRankingRefetch","5a469004feb402a1d44a10820b647def2d4eb320436f6add4431194a34d0b497"],
+  ["xRankingArRefetch","0dc7b908c6d7ad925157a7fa60915523dab4613e6902f8b3359ae96be1ba175f"],
+  ["xRankingClRefetch","485e5decc718feeccf6dffddfe572455198fdd373c639d68744ee81507df1a48"],
+  ["xRankingGlRefetch","6ab0299d827378d2cae1e608d349168cd4db21dd11164c542d405ed689c9f622"],
+  ["xRankingLfRefetch","ca55206629f2c9fab38d74e49dda3c5452a83dd02a5a7612a2520a1fc77ae228"]
+ ])assert.ok(source.includes(key+':"'+id+'"'));
+ assert.match(source,/nodes\(seasonData\.pastSeasons\)/);
+ assert.match(source,/Q\[queryKey\],\{cursor,first:100,id:String\(season\.id\)\}/);
+ assert.match(source,/while\(pages<10\)/);
+ assert.match(source,/seasonId:String\(season\.id\)/);
+});
+test("X ranking partial retrieval preserves available records and marks the feature partial",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ const features=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(source,/X ranking rule page unavailable/);
+ assert.match(source,/return\{items,partial\}/);
+ assert.match(features,/result\.data\?\.partial===true\|\|photoResult/);
+ assert.match(features,/data-feature-filter="season"/);
 });

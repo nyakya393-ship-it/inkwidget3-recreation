@@ -35,6 +35,10 @@ The Worker reuses the Web Service Token and Bullet Token from its isolate-local 
 
 Unit tests do not send Nintendo credentials. A real account sync is still required to validate current Nintendo endpoints, outbound Cookie behavior in Workers, nxapi availability, and actual response schemas. No real Nintendo credentials have been sent as part of automated tests.
 
+## Additional feature history
+
+X Ranking retrieval records the current season and all past seasons exposed by the SplatNet query. Each of the four rule rankings is retrieved through its own cursor query, in pages of up to 100 entries, with a bounded maximum of ten pages per rule and season. Records are stored as retrieval snapshots keyed by retrieval time, season, rule, and holder identity; later snapshots do not overwrite earlier ones. If a season or page request fails, available ranking records are retained and the feature is marked partial. The ranking source's rank value is preserved rather than recalculated after local filtering.
+
 ## Worker deployment
 
 The repository includes a GitHub Actions deployment workflow for the Cloudflare Worker. It deploys automatically when Worker source files change only when both repository Actions secrets are configured:
