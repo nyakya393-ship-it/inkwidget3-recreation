@@ -345,14 +345,18 @@ function featureDetail(accountId,feature,item){
   const p=item.playHistory||{},max=item.xMatchMax||{};
   html+=label("プレイヤー名",item.currentPlayer?.name||item.name)+label("称号",item.currentPlayer?.byname)+label("累計勝利数",featureNumber(p.winCountTotal))+label("累計塗りポイント",featureNumber(p.paintPointTotal))+label("ランク",p.rank)+label("ウデマエ",p.udemae)+label("最高ウデマエ",p.udemaeMax)+label("プレイ開始",featureDate(p.gameStartTime))+label("最終プレイ",featureDate(p.currentTime));
   for(const [code,name] of [["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]]){const v=max[code];if(v)html+=label(name+" 最高Xパワー",v.power)+label(name+" 最高順位",v.rank);}
-  html+='<h3>よく使うブキ</h3>'+(item.frequentlyUsedWeapons||[]).map(w=>'<div class="iw-feature-stage">'+featureEsc(w.name)+'</div>').join("");
-  html+='<h3>ブキ使用履歴</h3>'+(item.weaponHistory||[]).map(w=>'<div class="iw-feature-stage">'+featureEsc(w.name)+' ・ '+featureEsc(w.seasonName)+' ・ 使用率 '+featurePercentText(w.utilRatio)+'%</div>').join("");
+  html+='<h3>よく使うブキ</h3>'+(item.frequentlyUsedWeapons||[]).map(w=>'<div class="iw-feature-stage iw-feature-weapon-history">'+(w.image?.url?'<img src="'+featureEsc(w.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(w.name)+'</span></div>').join("");
+  html+='<h3>バッジ</h3><div class="iw-feature-badge-grid">'+(item.badges||[]).map(b=>'<div class="iw-feature-badge">'+(b.image?.url?'<img src="'+featureEsc(b.image.url)+'" alt="" loading="lazy">':"")+'<small>'+featureEsc(b.name||"バッジ")+'</small></div>').join("")+'</div>';
+  html+='<h3>ブキ使用履歴</h3>'+(item.weaponHistory||[]).map(w=>'<div class="iw-feature-stage iw-feature-weapon-history">'+(w.image?.url?'<img src="'+featureEsc(w.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(w.name)+' ・ '+featureEsc(w.seasonName)+' ・ 使用率 '+featurePercentText(w.utilRatio)+'%</span></div>').join("");
+  html+='<h3>Xマッチ シーズン履歴</h3><div class="iw-feature-season-history">'+(item.xMatchSeasonHistory||[]).map(s=>'<section><b>'+featureEsc(s.season||"シーズン不明")+'</b>'+[["ガチエリア",s.powerAr,s.rankAr],["ガチホコ",s.powerGl,s.rankGl],["ガチヤグラ",s.powerLf,s.rankLf],["ガチアサリ",s.powerCl,s.rankCl]].map(([name,power,rank])=>'<div><span>'+name+'</span><b>'+featureNumber(power)+'</b><small>'+(rank===null||rank===undefined?"順位 —":"順位 "+featureNumber(rank))+'</small></div>').join("")+'</section>').join("")+'</div>';
   html+='<h3>Xマッチ シーズン履歴</h3>'+(item.xMatchSeasonHistory||[]).map(s=>'<div class="iw-feature-stage">'+featureEsc(s.season)+' ・ エリア '+featureNumber(s.powerAr)+' ・ ヤグラ '+featureNumber(s.powerLf)+' ・ ホコ '+featureNumber(s.powerGl)+' ・ アサリ '+featureNumber(s.powerCl)+'</div>').join("");
  }
  if(feature==="challengeJourney"){
   html+=label("サブタイトル",item.subName)+label("状態",item.state)+label("説明",item.desc)+label("感謝ポイント",item.gratitude)+label("現在のペイントポイント",item.currentPaintPoint)+label("対応チャレンジ数",item.supportedCount)+label("チャレンジ総数",item.challengeCount);
   if(item.reward?.name)html+=label("報酬",item.reward.name);
-  html+='<h3>チャレンジ一覧</h3>'+(item.challenges||[]).map(c=>'<div class="iw-feature-stage">'+featureEsc(c.challengeNumber??"")+" "+featureEsc(c.name)+' ・ '+featureNumber(c.goalPoint)+'p'+(c.isSupported?" ・ 対応済み":"")+'</div>').join("");
+  if(item.reward?.image?.url)html+='<div class="iw-feature-journey-reward"><img src="'+featureEsc(item.reward.image.url)+'" alt="" loading="lazy"><div><small>報酬</small><b>'+featureEsc(item.reward.name||"")+'</b></div></div>';
+  html+=label("現在のペイントポイント（共通）",item.currentPaintPoint);
+  html+='<h3>チャレンジ一覧</h3><div class="iw-feature-challenge-list">'+(item.challenges||[]).map(c=>'<div class="iw-feature-challenge">'+(c.image?.url?'<img src="'+featureEsc(c.image.url)+'" alt="" loading="lazy">':"")+'<div><b>'+featureEsc(c.challengeNumber??"")+" "+featureEsc(c.name)+'</b><small>'+(c.isSupported?"対応済み":"未対応")+(c.goalPoint!==null&&c.goalPoint!==undefined?" ・ 目標 "+featureNumber(c.goalPoint)+"p":"")+'</small></div></div>').join("")+'</div>';
  }
  if(feature==="savedOutfits"){
   const gear=[["頭",item.headGear],["服",item.clothingGear],["靴",item.shoesGear]];
@@ -371,8 +375,8 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="eventRanking"){
   html+=label("シーズン",item.seasonName)+label("イベント",item.eventName)+label("ルール",item.ruleName)+label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("イベント説明",item.eventDescription);
-  if(item.stages?.length)html+='<h3>ステージ</h3>'+item.stages.map(stage=>'<div class="iw-feature-stage">'+featureEsc(stage.name)+'</div>').join("");
-  html+='<h3>チームランキング</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-stage"><b>'+featureEsc(team.composition??"チーム")+'</b>'+(team.rankings||[]).map(entry=>'<div>'+featureEsc(entry.rank??"順位不明")+'位 ・ '+featureNumber(entry.power)+'p'+(entry.players||[]).map(p=>'<small>'+featureEsc(p.name)+" ・ "+featureEsc(p.weapon)+'</small>').join("")+'</div>').join("")+'</div>').join("");
+  if(item.stages?.length)html+='<h3>ステージ</h3><div class="iw-feature-event-stages">'+item.stages.map(stage=>'<div>'+(stage.image?.url?'<img src="'+featureEsc(stage.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(stage.name)+'</span></div>').join("")+'</div>';
+  html+='<h3>チームランキング</h3><div class="iw-feature-team-rankings">'+(item.teams||[]).map(team=>'<section><b>'+featureEsc(team.composition??"チーム")+'</b>'+(team.rankings||[]).map(entry=>'<div class="iw-feature-team-rank"><strong>'+featureEsc(entry.rank??"順位不明")+'位</strong><b>'+featureNumber(entry.power)+'p</b></div>'+(entry.players||[]).map(p=>'<div class="iw-feature-ranking-player">'+(p.weaponImage?'<img src="'+featureEsc(p.weaponImage)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(p.name)+'<small>'+featureEsc(p.byname)+'</small></span><small>'+featureEsc(p.weapon)+'</small></div>').join("")).join("")+'</section>').join("")+'</div>';
  }
  if(feature==="heroRecord"){
   html+=label("サイト番号",item.siteNumber)+label("進行状況",featurePercentText(item.progressRate)+"%")+label("進行コメント",item.progressComment);
