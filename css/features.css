@@ -228,3 +228,7 @@
 .iw-feature-outfit-weapon img{width:54px;height:54px;object-fit:contain}
 .iw-feature-outfit-weapon span{font-size:13px;font-weight:800}
 @media(max-width:380px){.iw-feature-outfit-piece{min-height:105px;padding:7px 5px}.iw-feature-outfit-piece img{height:82px}.iw-feature-challenge>img{width:48px;height:48px;flex-basis:48px}}
+
+/* Keep feature lists steady while controls rerender; make unavailable remote art explicit. */
+.iw-feature-page img.is-unavailable,.iw-feature-detail img.is-unavailable{object-fit:contain!important;opacity:.5;background:var(--soft,rgba(128,128,128,.09));border:1px dashed var(--line,rgba(128,128,128,.25));}
+.iw-feature-page img.is-unavailable::after,.iw-feature-detail img.is-unavailable::after{content:"画像なし";display:grid;place-items:center;width:100%;height:100%;font-size:10px;color:var(--muted,#777);}

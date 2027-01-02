@@ -165,8 +165,8 @@ export async function initFeatureStore(){
    if(action==="open"){activeFeature=button.dataset.feature;selectedFeatureItem=null;featureSearch="";featureFilter={};featureListScrollTop=0;featureChanged();window.scrollTo({top:0,behavior:"auto"});return;}
    if(action==="back"){if(selectedFeatureItem!==null){selectedFeatureItem=null;featureChanged();requestAnimationFrame(()=>window.scrollTo({top:featureListScrollTop,behavior:"auto"}));}else{activeFeature=null;featureChanged();window.scrollTo({top:0,behavior:"auto"});}return;}
    if(action==="select"){featureListScrollTop=window.scrollY;selectedFeatureItem=button.dataset.id||null;featureChanged();window.scrollTo({top:0,behavior:"auto"});return;}
-   if(action==="clear-filters"){for(const key of Object.keys(featureFilter))if(key.startsWith(activeFeature+":"))delete featureFilter[key];featureChanged();return;}
-   if(action==="sync"){const feature=button.dataset.feature;await syncFeature(accountId,feature,featureAuthStatus,true);await loadFeatureAccount(accountId);featureChanged();return;}
+   if(action==="clear-filters"){const scrollTop=window.scrollY;for(const key of Object.keys(featureFilter))if(key.startsWith(activeFeature+":"))delete featureFilter[key];featureChanged();requestAnimationFrame(()=>window.scrollTo({top:scrollTop,behavior:"auto"}));return;}
+   if(action==="sync"){const feature=button.dataset.feature,scrollTop=selectedFeatureItem===null?window.scrollY:0;await syncFeature(accountId,feature,featureAuthStatus,true);await loadFeatureAccount(accountId);featureChanged();if(selectedFeatureItem===null)requestAnimationFrame(()=>window.scrollTo({top:scrollTop,behavior:"auto"}));return;}
    if(action==="save-photo"){await saveAlbumPhoto(accountId,button.dataset.id);return;}
    if(action==="delete-photo"){
     if(!confirm("この端末に保存した写真を削除しますか？SplatNet 3上の写真は削除されません。"))return;
@@ -176,14 +176,20 @@ export async function initFeatureStore(){
   });
   document.addEventListener("input",event=>{
    if(!event.target.matches("[data-feature-search]"))return;
-   featureSearch=event.target.value;featureChanged();
+   const scrollTop=window.scrollY;featureSearch=event.target.value;featureChanged();
    const input=document.querySelector("[data-feature-search]");
    if(input){input.focus();input.setSelectionRange(featureSearch.length,featureSearch.length);}
+   requestAnimationFrame(()=>window.scrollTo({top:scrollTop,behavior:"auto"}));
   });
+  document.addEventListener("error",event=>{
+   const image=event.target;
+   if(!(image instanceof HTMLImageElement)||!image.closest(".iw-feature-page,.iw-feature-detail"))return;
+   image.classList.add("is-unavailable");image.removeAttribute("src");image.alt="画像を表示できません";
+  },true);
   document.addEventListener("change",event=>{
    const target=event.target;
-   if(target.matches("[data-feature-sort]")){featureSort[activeFeature]=target.value;localStorage.setItem("iw3-feature-sort-"+activeFeature,target.value);featureChanged();}
-   if(target.matches("[data-feature-filter]")){featureFilter[activeFeature+":"+target.dataset.featureFilter]=target.value;featureChanged();}
+   if(target.matches("[data-feature-sort]")){const scrollTop=window.scrollY;featureSort[activeFeature]=target.value;localStorage.setItem("iw3-feature-sort-"+activeFeature,target.value);featureChanged();requestAnimationFrame(()=>window.scrollTo({top:scrollTop,behavior:"auto"}));}
+   if(target.matches("[data-feature-filter]")){const scrollTop=window.scrollY;featureFilter[activeFeature+":"+target.dataset.featureFilter]=target.value;featureChanged();requestAnimationFrame(()=>window.scrollTo({top:scrollTop,behavior:"auto"}));}
    if(target.matches("[data-feature-auto]")){const settings=featureSettings();settings.autoSync[target.dataset.featureAuto]=target.checked;saveFeatureSettings(settings);}
    if(target.matches("[data-feature-photo-limit]")){const settings=featureSettings();settings.photoLimit=Number(target.value);saveFeatureSettings(settings);featureNotify("アルバムの保存容量上限を変更しました");}
   });
