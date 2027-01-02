@@ -532,3 +532,9 @@ test("X ranking records use a distinct retrieval snapshot identity",async()=>{
  assert.match(source,/id:snapshotAt\+":"\+code\+":"\+String\(holder\.id\|\|holder\.rank\|\|items\.length\)/);
  assert.match(source,/id:"self:summary:"\+snapshotAt/);
 });
+
+test("X ranking snapshots are sorted newest first",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(source,/if\(feature==="xRanking"\)filtered\.sort\(\(a,b\)=>\(Date\.parse\(b\.snapshotAt\|\|" "\)\|\|0\)-\(Date\.parse\(a\.snapshotAt\|\|" "\)\|\|0\)\)/);
+});

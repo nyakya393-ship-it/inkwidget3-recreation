@@ -269,6 +269,7 @@ function featureList(feature,rows){
   else if(sort==="ability")filtered.sort((a,b)=>String(a.primaryGearPower?.name||"").localeCompare(String(b.primaryGearPower?.name||""),"ja"));
   else filtered.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
  }
+ if(feature==="xRanking")filtered.sort((a,b)=>(Date.parse(b.snapshotAt||"")||0)-(Date.parse(a.snapshotAt||"")||0));
  if(feature==="catalog")filtered.sort((a,b)=>(Date.parse(b.seasonEndTime||"")||0)-(Date.parse(a.seasonEndTime||"")||0));
  if(feature==="festRecords")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
  if(feature==="albumPhotos")filtered.sort((a,b)=>(Date.parse(b.uploadedTime||"")||0)-(Date.parse(a.uploadedTime||"")||0));
