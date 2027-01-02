@@ -533,16 +533,10 @@ test("X ranking records use a distinct retrieval snapshot identity",async()=>{
  assert.match(source,/id:"self:summary:"\+String\(currentSeason\.id\|\|"current"\)\+":"\+snapshotAt/);
 });
 
-test("X ranking entries are sorted deterministically by season, rule, rank and power",async()=>{
+test("X ranking snapshots are sorted newest first",async()=>{
  const fs=await import("node:fs/promises");
  const source=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
- const start=source.indexOf('if(feature==="xRanking")filtered.sort((a,b)=>{');
- const end=source.indexOf('if(feature==="eventRanking")filtered.sort',start);
- const sort=source.slice(start,end);
- assert.match(sort,/seasonB\.localeCompare\(seasonA/);
- assert.match(sort,/const rules=\["ar","gl","lf","cl"\]/);
- assert.match(sort,/const rankA=Number\(a\.rank\),rankB=Number\(b\.rank\)/);
- assert.match(sort,/const power=\(Number\(b\.xPower\)\|\|0\)-\(Number\(a\.xPower\)\|\|0\)/);
+ assert.ok(source.includes('if(feature==="xRanking")filtered.sort((a,b)=>(Date.parse(b.snapshotAt||"")||0)-(Date.parse(a.snapshotAt||"")||0));'));
 });
 
 test("saved outfit detail renders head, clothing, and shoes gear images",async()=>{

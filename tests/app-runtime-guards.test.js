@@ -91,7 +91,7 @@ test("feature views archive catalog snapshots and render ability icons", async (
   assert.match(features, /featurePercentText\(item\.progressRate\)/);
   assert.match(features, /gearPowerMarkup\(item\)/);
   assert.match(features, /wikiWeaponImage\(special\.name,"special"\)/);
-  assert.match(features, /rewardImage/);
+  assert.match(features, /item\.reward\?\.image\?\.url/);
   const css = await readFile(new URL("../css/features.css", import.meta.url), "utf8");
   assert.match(css, /\.iw-feature-row--hero>img\{width:112px;height:88px;object-fit:cover/);
   assert.match(css, /\.iw-feature-ability--main\{width:32px;height:32px/);
