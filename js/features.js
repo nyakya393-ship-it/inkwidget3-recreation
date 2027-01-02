@@ -304,7 +304,7 @@ function featureDetail(accountId,feature,item){
   html+='<div class="iw-feature-weapon-art"><img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">'+((subImage||specialImage)?'<span class="iw-feature-weapon-extras">'+(subImage?'<img src="'+featureEsc(subImage)+'" alt="'+featureEsc(subName)+'" title="'+featureEsc(subName)+'">':"")+(specialImage?'<img src="'+featureEsc(specialImage)+'" alt="'+featureEsc(specialName)+'" title="'+featureEsc(specialName)+'">':"")+'</span>':"")+'</div>';
  }else if(image)html='<img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">';
  html+='<h2 style="font-family:var(--iw3-component-font-'+font[0]+',var(--iw3-font-family))">'+featureEsc(item.name||item.title||item.seasonName||item.siteName||"詳細")+'</h2>';
- if(feature==="weaponRecords")html+=label("勝利数",featureNumber(item.stats?.win))+label("塗りポイント",featureNumber(item.stats?.paint))+label("熟練度",featureNumber(item.stats?.level))+label("次の熟練度まで",featureNumber(item.stats?.expToLevelUp))+label("最終使用日時",featureDate(item.stats?.lastUsedTime));
+ if(feature==="weaponRecords")html+=label("勝利数",featureNumber(item.stats?.win))+label("塗りポイント",featureNumber(item.stats?.paint))+label("熟練度",featureNumber(item.stats?.level))+label("次の熟練度まで",featureNumber(item.stats?.expToLevelUp))+label("vibes（API値）",item.stats?.vibes)+label("最終使用日時",featureDate(item.stats?.lastUsedTime));
  if(feature==="stageRecords"){
   html+=label("最終プレイ日時",featureDate(item.stats?.lastPlayedTime));
   html+='<div class="iw-feature-rates"><b>ルール別勝率</b>';

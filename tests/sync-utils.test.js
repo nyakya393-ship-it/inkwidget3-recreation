@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {convertBattleDetailId,isSalmonWaveCleared,isBattleDetailIncomplete,isCoopDetailIncomplete,normalizePaintPercent} from "../src/sync-utils.js";
-import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapCoopPager,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS} from "../src/splatnet.js";
+import {mapSplatnetFriend,mapBattleDetail,mapBattlePager,mapCoopPager,mapSalmonDetail,salmonSpecialNames,normalizeSalmonJobType,fetchSplatnetDetails,fetchSplatnetSummaries,SPLATNET_QUERY_IDS,mapJourneyDetailResponse,mapEventRankingPeriodResponse} from "../src/splatnet.js";
 const b64=value=>Buffer.from(value,"utf8").toString("base64");
 test("battle detail IDs are passed through unchanged as opaque Relay IDs",()=>{
  const ids=[b64("VsHistoryDetail-RECENT:example"),b64("VsHistoryDetail-REGULAR:example"),b64("VsHistoryDetail-BANKARA:example"),"opaque-relay-id-from-history"];
@@ -504,4 +504,17 @@ test("Salmon Run history uses neutral list rows and shares battle row height",()
  assert.match(app,/html\+=recordRow\(r,k\)/);
  assert.match(css,/\.battle-record-list \.salmon-history-record\{[^}]*height:var\(--battle-record-height,55px\)/);
  assert.match(css,/\.battle-record-list \.salmon-history-record\.is-clear,[^}]*background:var\(--paper\)/);
+});
+
+test("challenge journey detail supports the aliased journey response field",()=>{
+ const journey={id:"journey-1",challenges:[]};
+ assert.equal(mapJourneyDetailResponse({journey}),journey);
+ assert.equal(mapJourneyDetailResponse({node:{id:"fallback"}}).id,"fallback");
+ assert.equal(mapJourneyDetailResponse({}),null);
+});
+test("event ranking period detail supports the aliased rankingPeriod response field",()=>{
+ const period={id:"period-1",teams:[]};
+ assert.equal(mapEventRankingPeriodResponse({rankingPeriod:period}),period);
+ assert.equal(mapEventRankingPeriodResponse({node:{id:"fallback"}}).id,"fallback");
+ assert.equal(mapEventRankingPeriodResponse({}),null);
 });

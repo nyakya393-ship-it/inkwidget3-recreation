@@ -34,6 +34,8 @@ export const SPLATNET_QUERY_IDS={
 };
 const Q=SPLATNET_QUERY_IDS;
 const nodes=v=>Array.isArray(v)?v:Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x?.node||x).filter(Boolean):[];
+export function mapJourneyDetailResponse(data){return data?.journey||data?.node||null;}
+export function mapEventRankingPeriodResponse(data){return data?.rankingPeriod||data?.node||null;}
 const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
 const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1))),alpha=v.a===undefined||v.a===null?1:Math.max(0,Math.min(1,Number(v.a)));return alpha<1?"rgba("+channels.join(",")+","+alpha+")":"rgb("+channels.join(",")+")";};
 const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
@@ -167,7 +169,7 @@ export async function fetchSplatnetFeature(ctx,feature){
   const data=await run(Q.challengeJourney),journeys=nodes(data?.challenge?.challengeJourneys);
   const items=await mapLimit(journeys,2,async journey=>{
    let detail=null;
-   try{const result=await run(Q.journeyDetail,{journeyId:journey.id});detail=result?.node||null;}catch(error){console.warn("[splatnet] challenge journey detail unavailable",String(error?.message||"journey_detail_failed"));}
+   try{const result=await run(Q.journeyDetail,{journeyId:journey.id});detail=mapJourneyDetailResponse(result);}catch(error){console.warn("[splatnet] challenge journey detail unavailable",String(error?.message||"journey_detail_failed"));}
    const source=detail||journey;
    return{id:String(source.id||journey.id||""),name:source.name||journey.name||"",subName:source.subName||journey.subName||"",image:{url:source.image?.url||journey.image?.url||""},state:source.state||journey.state||"",desc:source.desc||"",gratitude:source.gratitude??null,challengeCount:source.challengeCount??journey.challengeCount??null,supportedCount:source.supportedCount??journey.supportedCount??null,currentPaintPoint:data?.challenge?.currentPaintPoint??null,reward:source.reward?.gear?{name:source.reward.gear.name||"",image:{url:source.reward.gear.image?.url||""}}:null,challenges:nodes(source.challenges).map(challenge=>({id:String(challenge.id||""),name:challenge.name||"",challengeNumber:challenge.challengeNumber??null,goalPoint:challenge.goalPoint??null,isSupported:challenge.isSupported===true,image:{url:challenge.image?.url||""}}))};
   });
@@ -202,7 +204,7 @@ export async function fetchSplatnetFeature(ctx,feature){
   }
   const detailed=await mapLimit(periods,2,async period=>{
    try{
-    const result=await run(Q.eventRankingPeriod,{eventMatchRankingPeriodId:period.id}),node=result?.node||{};
+    const result=await run(Q.eventRankingPeriod,{eventMatchRankingPeriodId:period.id}),node=mapEventRankingPeriodResponse(result)||{};
     return{...period,eventDescription:node.leagueMatchSetting?.leagueMatchEvent?.desc||"",stages:nodes(node.leagueMatchSetting?.vsStages).map(stage=>({name:stage.name||"",image:{url:stage.image?.url||""}})),teams:nodes(node.teams).map(team=>({id:String(team.id||""),composition:team.teamComposition??null,rankings:nodes(team.details).map(entry=>({rank:entry.rank??null,power:entry.power??null,players:nodes(entry.players).map(player=>({name:player.name||"",byname:player.byname||"",weapon:player.weapon?.name||"",weaponImage:player.weapon?.image?.url||""}))}))}))};
    }catch(error){console.warn("[splatnet] event ranking period unavailable",String(error?.message||"event_period_failed"));return period;}
   });
@@ -210,7 +212,7 @@ export async function fetchSplatnetFeature(ctx,feature){
  }
  if(feature==="weaponRecords"){
   const data=await run(Q.weaponRecords),rows=nodes(data?.weaponRecords),categories=new Map(nodes(data?.weaponCategories).flatMap(category=>[[String(category.id),category.name],[String(category.weaponCategoryId),category.name]]));
-  return{items:rows.filter(item=>item?.stats).map(item=>({id:String(item.id||item.weaponId||""),weaponId:item.weaponId??null,name:item.name||"",image:{url:item.image2d?.url||item.image3d?.url||""},categoryId:item.weaponCategory?.weaponCategoryId??item.weaponCategory?.id??null,categoryName:categories.get(String(item.weaponCategory?.id||""))||categories.get(String(item.weaponCategory?.weaponCategoryId||""))||"",subWeapon:item.subWeapon?{name:item.subWeapon.name||"",image:item.subWeapon.image?.url||item.subWeapon.imageUrl||""}:null,specialWeapon:item.specialWeapon?{name:item.specialWeapon.name||"",image:item.specialWeapon.image?.url||item.specialWeapon.imageUrl||""}:null,stats:item.stats?{lastUsedTime:item.stats.lastUsedTime??null,paint:item.stats.paint??null,level:item.stats.level??null,expToLevelUp:item.stats.expToLevelUp??null,win:item.stats.win??null}:null}))};
+  return{items:rows.filter(item=>item?.stats).map(item=>({id:String(item.id||item.weaponId||""),weaponId:item.weaponId??null,name:item.name||"",image:{url:item.image2d?.url||item.image3d?.url||""},categoryId:item.weaponCategory?.weaponCategoryId??item.weaponCategory?.id??null,categoryName:categories.get(String(item.weaponCategory?.id||""))||categories.get(String(item.weaponCategory?.weaponCategoryId||""))||"",subWeapon:item.subWeapon?{name:item.subWeapon.name||"",image:item.subWeapon.image?.url||item.subWeapon.imageUrl||""}:null,specialWeapon:item.specialWeapon?{name:item.specialWeapon.name||"",image:item.specialWeapon.image?.url||item.specialWeapon.imageUrl||""}:null,stats:item.stats?{lastUsedTime:item.stats.lastUsedTime??null,paint:item.stats.paint??null,level:item.stats.level??null,expToLevelUp:item.stats.expToLevelUp??null,win:item.stats.win??null,vibes:item.stats.vibes??null}:null}))};
  }
  if(feature==="stageRecords"){
   const data=await run(Q.stageRecords),rows=nodes(data?.stageRecords);
