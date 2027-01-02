@@ -186,3 +186,19 @@
 .iw-feature-btc-heading strong{font-size:26px;font-weight:900}
 .iw-feature-btc-heading strong span{font-size:11px;margin-left:5px}
 @media(max-width:380px){.iw-feature-fest-team-grid{gap:5px}.iw-feature-fest-team{padding:8px 6px}.iw-feature-fest-team>b{font-size:11px}.iw-feature-fest-team>div b{font-size:10px}.iw-feature-bigrun-hero{min-height:125px}}
+
+/* X ranking podium and team rank emphasis */
+.iw-feature-xrank-hero{display:flex;flex-direction:column;gap:4px;padding:17px 19px;margin:10px 0 13px;border-radius:16px;background:linear-gradient(125deg,#273d48,#426c73);color:#fff}
+.iw-feature-xrank-hero>small{font-size:10px;font-weight:900;letter-spacing:.15em;opacity:.8}
+.iw-feature-xrank-hero>div{display:flex;align-items:baseline;gap:5px}
+.iw-feature-xrank-hero>div>strong{font-size:clamp(48px,14vw,68px);font-weight:1000;line-height:1}
+.iw-feature-xrank-hero>div>span{font-size:15px;font-weight:900}
+.iw-feature-xrank-hero>b{font-size:18px;font-weight:900}
+.iw-feature-xrank-hero>b>small{font-size:10px;opacity:.8;letter-spacing:.1em}
+.iw-feature-xrank-hero.gold{background:linear-gradient(125deg,#72531d,#c09235)}
+.iw-feature-xrank-hero.silver{background:linear-gradient(125deg,#48535c,#89969f)}
+.iw-feature-xrank-hero.bronze{background:linear-gradient(125deg,#70452e,#b77a4d)}
+.iw-feature-team-rank--podium{border-radius:9px;padding:7px 9px;margin:5px 0;background:var(--soft,rgba(128,128,128,.06))}
+.iw-feature-team-rank--podium.rank-1{background:color-mix(in srgb,#e8b83e 20%,var(--soft,transparent));border:1px solid #d7a52f}
+.iw-feature-team-rank--podium.rank-2{background:color-mix(in srgb,#9baab4 19%,var(--soft,transparent));border:1px solid #9baab4}
+.iw-feature-team-rank--podium.rank-3{background:color-mix(in srgb,#b77a4d 17%,var(--soft,transparent));border:1px solid #b77a4d}
