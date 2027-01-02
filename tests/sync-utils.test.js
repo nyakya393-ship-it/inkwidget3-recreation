@@ -623,3 +623,21 @@ test("Saved outfit sync reports a partial result when its query exposes more pag
  assert.match(source,/partial:connection\?\.pageInfo\?\.hasNextPage===true/);
  assert.match(source,/pageInfo:connection\?\.pageInfo\|\|null/);
 });
+
+test("challenge journey detail failures and unpaged list results are marked partial",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ assert.match(source,/let partial=connection\?\.pageInfo\?\.hasNextPage===true,detailFailures=0/);
+ assert.match(source,/if\(!detail\)detailFailures\+\+/);
+ assert.match(source,/partial=partial\|\|detailFailures>0/);
+ assert.match(source,/return\{items:items\.filter\(item=>item\.id\),partial,detailFailures,pageInfo:connection\?\.pageInfo\|\|null\}/);
+});
+test("event ranking pagination and period detail failures are marked partial",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ assert.match(source,/let partial=false,groupPageFailures=0,periodDetailFailures=0/);
+ assert.match(source,/if\(nextCursor===lastCursor\)\{partial=true;groupPageFailures\+\+;break;\}/);
+ assert.match(source,/if\(pageInfo\?\.hasNextPage\)partial=true/);
+ assert.match(source,/periodDetailFailures\+\+/);
+ assert.match(source,/return\{items:detailed,partial,groupPageFailures,periodDetailFailures\}/);
+});
