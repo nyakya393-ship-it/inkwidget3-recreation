@@ -327,6 +327,9 @@ function featureList(feature,rows){
  if(feature==="eventRanking")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
  if(feature==="salmonEvents")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
  if(feature==="savedOutfits")filtered.sort((a,b)=>Number(a.index||0)-Number(b.index||0));
+ if(feature==="eventRanking")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
+ if(feature==="salmonEvents")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
+ if(feature==="savedOutfits")filtered.sort((a,b)=>Number(a.index||0)-Number(b.index||0));
  if(feature==="catalog")filtered.sort((a,b)=>(Date.parse(b.seasonEndTime||"")||0)-(Date.parse(a.seasonEndTime||"")||0));
  if(feature==="festRecords")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
  if(feature==="albumPhotos")filtered.sort((a,b)=>(Date.parse(b.uploadedTime||"")||0)-(Date.parse(a.uploadedTime||"")||0));
@@ -593,8 +596,8 @@ export function renderFeaturePage(accountId){
   const summary=rows.filter(item=>item.isSummary&&(!selectedSeason||String(item.seasonId||"")===String(selectedSeason))).sort((a,b)=>(Date.parse(b.snapshotAt||"")||0)-(Date.parse(a.snapshotAt||"")||0))[0];
   const rankingRows=filtered.filter(item=>!item.isSummary);
   body=(summary?'<section class="iw-feature-xrank-summary"><div class="iw-feature-xrank-summary-heading"><div><small>MY X RANKING</small><b>'+featureEsc(summary.seasonName||"現在のシーズン")+'</b></div><button type="button" data-feature-action="select" data-feature="'+feature+'" data-id="'+featureEsc(summary.id)+'">自分の記録 <span class="material-symbols-rounded">chevron_right</span></button></div>'+featureXRuleMarkup(summary.stats)+'<small class="iw-feature-xrank-summary-meta">'+featureEsc(summary.region||"地域情報なし")+' ・ 取得 '+featureEsc(featureDate(summary.snapshotAt))+'</small></section>':"");
-  body+='<div class="iw-feature-xrank-list-heading"><h3>ランキング</h3><span>'+featureNumber(rankingRows.length)+'件</span></div>';
-  body+=rankingRows.length?rankingRows.map(featureXRankingRow).join(""):'<div class="empty">条件に一致するランキングデータがありません。ルールやシーズンの絞り込みを変更してください。</div>';
+  const ruleGroups=[["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]];
+  body+=rankingRows.length?ruleGroups.map(([code,label])=>{const groupRows=rankingRows.filter(item=>item.ruleCode===code);return groupRows.length?'<section class="iw-feature-xrank-group"><div class="iw-feature-xrank-list-heading"><h3>'+label+'</h3><span>'+featureNumber(groupRows.length)+'件</span></div>'+groupRows.map(featureXRankingRow).join("")+'</section>':"";}).join(""):'<div class="empty">条件に一致するランキングデータがありません。ルールやシーズンの絞り込みを変更してください。</div>';
  }else if(feature==="eventRanking")body=filtered.length?filtered.map(featureEventRankingRow).join(""):'<div class="empty">イベントマッチランキングがありません。同期してください。</div>';else if(feature==="salmonEvents")body=filtered.length?filtered.map(featureSalmonEventRow).join(""):'<div class="empty">サーモンランイベントの記録がありません。同期してください。</div>';else if(feature==="playerRecords")body=filtered.length?filtered.map(featurePlayerRecordsRow).join(""):'<div class="empty">プレイヤー記録がありません。同期してください。</div>';else if(feature==="savedOutfits")body=filtered.length?filtered.map(featureSavedOutfitRow).join(""):'<div class="empty">保存済みコーディネートがありません。</div>';else if(feature==="albumPhotos")body='<div class="iw-feature-photo-grid">'+filtered.map(item=>'<button data-feature-action="select" data-id="'+featureEsc(item.id)+'"><img src="'+featureEsc(item.photoObjectUrl||item.thumbnailUrl||item.photoUrl||"")+'" alt="" loading="lazy"><small>'+featureEsc(featureDate(item.uploadedTime))+'</small></button>').join("")+'</div>';
  else if(feature==="catalog"){
   const current=filtered.find(item=>item.isArchived!==true)||filtered[0],past=filtered.filter(item=>item!==current);
