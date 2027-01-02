@@ -100,8 +100,7 @@ async function featureWriteRecords(accountId,feature,items,replace=false){
    if(cursor){cursor.delete();cursor.continue();return;}
    for(const item of merged)store.put({accountId,feature,id:String(item.id),value:item});
   };
- }
-  {
+ }else{
   for(const item of merged)store.put({accountId,feature,id:String(item.id),value:item});
  }
  await featureTransaction(tx);
@@ -433,7 +432,8 @@ function featureDetail(accountId,feature,item){
   }
   {
    html+='<h3>ブキ使用履歴</h3>'+weaponMarkup;
-  }else{
+  }
+  {
    const currentRanks=item.xMatchRanks||{};
    if(["ar","gl","lf","cl"].some(code=>currentRanks[code]!==null&&currentRanks[code]!==undefined&&currentRanks[code]!==""))html+='<h3>現在のXマッチ</h3>'+featureXRuleMarkup(currentRanks);
    for(const [code,name] of [["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]]){const v=max[code];if(v)html+=label(name+" 最高Xパワー",v.power)+label(name+" 最高順位",v.rank)+label(name+" 最高記録シーズン",v.rankUpdateSeasonName)+label(name+" 更新日時",featureDate(v.powerUpdateTime));}
