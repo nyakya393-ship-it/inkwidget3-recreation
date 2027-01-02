@@ -218,7 +218,7 @@ if(feature==="xRanking"){
    for(const [code,label,key,queryKey] of rules){
     let cursor=null,pages=0,fetched=0,hasMore=false;const seenHolders=new Set();
     try{
-     while(pages<10){
+     while(pages<5){
       const page=await run(Q[queryKey],{cursor,count:100,first:100,id:String(season.id)}),connection=page?.node?.[key]||page?.[key];
       if(!connection){partial=true;break;}
       const holders=nodes(connection);
