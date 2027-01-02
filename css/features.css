@@ -114,3 +114,5 @@
 .iw-feature-ranking-nameplate{width:42px;height:24px;object-fit:cover;flex:none;border-radius:5px}.iw-feature-ranking-player-weapon{width:34px;height:34px;object-fit:contain;flex:none}.iw-feature-ranking-badges,.iw-feature-ranking-sub-special{display:flex;align-items:center;gap:3px;margin-top:3px}.iw-feature-ranking-badges img,.iw-feature-ranking-sub-special img{width:17px;height:17px;object-fit:contain;flex:none}
 
 .iw-feature-ranking-player>.iw-feature-ranking-nameplate{width:42px;height:24px;object-fit:cover}.iw-feature-ranking-player>.iw-feature-ranking-player-weapon{width:34px;height:34px;object-fit:contain}
+
+.iw-feature-challenge-reward-image{width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-left:6px}
