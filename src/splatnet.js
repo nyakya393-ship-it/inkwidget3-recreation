@@ -188,12 +188,12 @@ export async function fetchSplatnetFeature(ctx,feature){
   return{items:bigRuns,pageInfo:record.bigRunRecord?.records?.pageInfo||null};
  }
  if(feature==="xRanking"){
-  const data=await run(Q.xRanking),ranking=data?.xRanking||{},season=ranking.currentSeason||{};
+  const data=await run(Q.xRanking),ranking=data?.xRanking||{},season=ranking.currentSeason||{},snapshotAt=new Date().toISOString();
   const rules=[["ar","ガチエリア","xRankingAr"],["gl","ガチホコバトル","xRankingGl"],["lf","ガチヤグラ","xRankingLf"],["cl","ガチアサリ","xRankingCl"]];
   const items=[];
-  for(const [code,label,key] of rules)for(const holder of nodes(season[key]))items.push({id:code+":"+String(holder.id||holder.rank||items.length),rule:label,ruleCode:code,rank:holder.rank??null,name:holder.name||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},xPower:holder.xPower??null,weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
+  for(const [code,label,key] of rules)for(const holder of nodes(season[key]))items.push({id:snapshotAt+":"+code+":"+String(holder.id||holder.rank||items.length),snapshotAt,rule:label,ruleCode:code,rank:holder.rank??null,name:holder.name||"",byname:holder.byname||"",image:{url:holder.nameplate?.background?.image?.url||""},xPower:holder.xPower??null,weapon:holder.weapon?.name||"",weaponImage:holder.weapon?.image?.url||"",weaponTop:holder.weaponTop??null,isMyself:false});
   const own=ranking.player||{};
-  items.unshift({id:"self:summary",name:own.name||"自分のX記録",isSummary:true,image:{url:own.userIcon?.url||""},stats:{ar:own.statsAr||null,cl:own.statsCl||null,gl:own.statsGl||null,lf:own.statsLf||null},seasonName:season.name||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",lastUpdateTime:season.lastUpdateTime||"",region:ranking.region||""});
+  items.unshift({id:"self:summary:"+snapshotAt,snapshotAt,name:own.name||"自分のX記録",isSummary:true,image:{url:own.userIcon?.url||""},stats:{ar:own.statsAr||null,cl:own.statsCl||null,gl:own.statsGl||null,lf:own.statsLf||null},seasonName:season.name||"",seasonStart:season.startTime||"",seasonEnd:season.endTime||"",lastUpdateTime:season.lastUpdateTime||"",region:ranking.region||""});
   return{items};
  }
  if(feature==="eventRanking"){

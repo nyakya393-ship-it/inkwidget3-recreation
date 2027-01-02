@@ -518,3 +518,17 @@ test("event ranking period detail supports the aliased rankingPeriod response fi
  assert.equal(mapEventRankingPeriodResponse({node:{id:"fallback"}}).id,"fallback");
  assert.equal(mapEventRankingPeriodResponse({}),null);
 });
+
+test("feature sync keeps historical journey, Salmon Run event, and ranking records",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(source,/const replace=items\.length>0&&\["weaponRecords","stageRecords","ownedGear","heroRecord","playerRecords","savedOutfits"\]\.includes\(feature\)/);
+ assert.doesNotMatch(source,/const replace=items\.length>0&&\[[^\]]*"challengeJourney"[^\]]*"salmonEvents"[^\]]*"xRanking"[^\]]*"eventRanking"/);
+});
+test("X ranking records use a distinct retrieval snapshot identity",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ assert.match(source,/snapshotAt=new Date\(\)\.toISOString\(\)/);
+ assert.match(source,/id:snapshotAt\+":"\+code\+":"\+String\(holder\.id\|\|holder\.rank\|\|items\.length\)/);
+ assert.match(source,/id:"self:summary:"\+snapshotAt/);
+});

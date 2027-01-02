@@ -226,6 +226,7 @@ function featureRow(feature,item){
  if(feature==="festRecords")detail=featureDate(item.startTime)+" ・ "+(item.myTeam?.teamName||"参加陣営情報なし");
  if(feature==="albumPhotos")detail=featureDate(item.uploadedTime);
  if(feature==="heroRecord")detail="進行状況 "+featurePercentText(item.progressRate)+"%";
+ if(feature==="xRanking")detail=(item.isSummary?"シーズン "+(item.seasonName||"—"):"順位 "+featureNumber(item.rank)+"位 ・ Xパワー "+featureNumber(item.xPower))+" ・ 取得 "+featureDate(item.snapshotAt);
  const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||"";
  const powers=feature==="ownedGear"?gearPowerMarkup(item):"";
  const imageMarkup=image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':'<span class="material-symbols-rounded iw-feature-row-icon">'+(feature==="albumPhotos"?"image":"image_not_supported")+'</span>';
@@ -355,8 +356,8 @@ function featureDetail(accountId,feature,item){
   else html+=label("参加回数",item.attend)+label("銅トロフィー",item.bronze)+label("銀トロフィー",item.silver)+label("金トロフィー",item.gold);
  }
  if(feature==="xRanking"){
-  if(item.isSummary){html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("地域",item.region);}
-  else html+=label("ルール",item.rule)+label("順位",item.rank)+label("プレイヤー",item.name)+label("称号",item.byname)+label("Xパワー",item.xPower)+label("ブキ",item.weapon);
+  if(item.isSummary){html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("地域",item.region)+label("取得日時",featureDate(item.snapshotAt));}
+  else html+=label("取得日時",featureDate(item.snapshotAt))+label("ルール",item.rule)+label("順位",item.rank)+label("プレイヤー",item.name)+label("称号",item.byname)+label("Xパワー",item.xPower)+label("ブキ",item.weapon);
  }
  if(feature==="eventRanking"){
   html+=label("シーズン",item.seasonName)+label("イベント",item.eventName)+label("ルール",item.ruleName)+label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("イベント説明",item.eventDescription);
@@ -488,7 +489,7 @@ export async function syncFeature(accountId,feature,authStatus,manual=false){
     items=items.map(item=>({...item,isArchived:false,savedAt:Date.now()}));
     await featureWriteRecords(accountId,"catalog",previous,false);
    }
-   const replace=items.length>0&&["weaponRecords","stageRecords","ownedGear","heroRecord","playerRecords","challengeJourney","savedOutfits","salmonEvents","xRanking","eventRanking"].includes(feature);
+   const replace=items.length>0&&["weaponRecords","stageRecords","ownedGear","heroRecord","playerRecords","savedOutfits"].includes(feature);
    await featureWriteRecords(accountId,feature,items,replace);
    let photoResult=null;
    if(feature==="albumPhotos")photoResult=await downloadAlbumPhotos(accountId,items);
