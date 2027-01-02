@@ -606,12 +606,12 @@ test("Big Run history mapper preserves API-provided record values and stable per
  assert.equal(mapped.highestJobScore,222);
  assert.equal(mapped.trophy,"GOLD");
 });
-test("Salmon Run pagination keeps partial records and reports incomplete pagination",async()=>{
+test("Salmon Run event history keeps available records and marks unknown pagination partial",async()=>{
  const fs=await import("node:fs/promises");
  const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
  const features=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
- assert.match(source,/Big Run record pagination stopped/);
- assert.match(source,/if\(hasMore\)partial=true/);
+ assert.match(source,/pageInfo\?\.hasNextPage===true/);
+ assert.match(source,/The persisted query's generated variable type is unknown/);
  assert.match(features,/result\.data\?\.partial===true/);
 });
 
