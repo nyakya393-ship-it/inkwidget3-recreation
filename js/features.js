@@ -350,7 +350,11 @@ function featureDetail(accountId,feature,item){
   for(const [code,name] of [["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]]){const v=max[code];if(v)html+=label(name+" 最高Xパワー",v.power)+label(name+" 最高順位",v.rank);}
   html+='<h3>よく使うブキ</h3>'+(item.frequentlyUsedWeapons||[]).map(w=>'<div class="iw-feature-stage iw-feature-weapon-history">'+(w.image?.url?'<img src="'+featureEsc(w.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(w.name)+'</span></div>').join("");
   html+='<h3>バッジ</h3><div class="iw-feature-badge-grid">'+(item.badges||[]).map(b=>'<div class="iw-feature-badge">'+(b.image?.url?'<img src="'+featureEsc(b.image.url)+'" alt="" loading="lazy">':"")+'<small>'+featureEsc(b.name||"バッジ")+'</small></div>').join("")+'</div>';
-  html+='<h3>ブキ使用履歴</h3>'+(item.weaponHistory||[]).map(w=>'<div class="iw-feature-stage iw-feature-weapon-history">'+(w.image?.url?'<img src="'+featureEsc(w.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(w.name)+' ・ '+featureEsc(w.seasonName)+' ・ 使用率 '+featurePercentText(w.utilRatio)+'%</span></div>').join("");
+  html+='<h3>ブキ使用履歴</h3>'+(item.weaponHistory||[]).map(w=>'<div class="iw-feature-stage iw-feature-weapon-history">'+(w.image?.url?'<img src="'+featureEsc(w.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(w.name)+' ・ '+featureEsc(w.seasonName)+' ・ '+featureDate(w.startTime)+' ～ '+featureDate(w.endTime)+' ・ 使用率 '+featurePercentText(w.utilRatio)+'%</span></div>').join("");
+  const currentRanks=item.xMatchRanks||{};
+  if(["ar","gl","lf","cl"].some(code=>currentRanks[code]!==null&&currentRanks[code]!==undefined&&currentRanks[code]!=="")){
+   html+='<h3>現在のXマッチ ウデマエ</h3>'+[["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]].map(([code,name])=>currentRanks[code]!==null&&currentRanks[code]!==undefined&&currentRanks[code]!==""?label(name,currentRanks[code]):"").join("");
+  }
   html+='<h3>Xマッチ シーズン履歴</h3><div class="iw-feature-season-history">'+(item.xMatchSeasonHistory||[]).map(s=>'<section><b>'+featureEsc(s.season||"シーズン不明")+'</b>'+[["ガチエリア",s.powerAr,s.rankAr],["ガチホコ",s.powerGl,s.rankGl],["ガチヤグラ",s.powerLf,s.rankLf],["ガチアサリ",s.powerCl,s.rankCl]].map(([name,power,rank])=>'<div><span>'+name+'</span><b>'+featureNumber(power)+'</b><small>'+(rank===null||rank===undefined?"順位 —":"順位 "+featureNumber(rank))+'</small></div>').join("")+'</section>').join("")+'</div>';
  }
  if(feature==="challengeJourney"){
