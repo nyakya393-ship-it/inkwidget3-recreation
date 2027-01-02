@@ -191,7 +191,7 @@ export async function fetchSplatnetFeature(ctx,feature){
  }
  if(feature==="savedOutfits"){
   const data=await run(Q.savedOutfits),connection=data?.myOutfits,items=nodes(connection);
-  return{items:items.map((outfit,index)=>({id:String(outfit.id||outfit.index||index),name:"コーディネート "+String(outfit.index??index+1),index:outfit.index??index+1,controlOptionConsole:outfit.controlOptionConsole||null,controlOptionHandheld:outfit.controlOptionHandheld||null,headGear:outfit.currentHeadGear||null,clothingGear:outfit.currentClothingGear||null,shoesGear:outfit.currentShoesGear||null,weapon:outfit.currentWeapon||null})),partial:connection?.pageInfo?.hasNextPage===true,pageInfo:connection?.pageInfo||null};
+  return{items:items.map((outfit,index)=>({id:String(outfit.id||outfit.index||index),name:"コーディネート "+String(outfit.index??index+1),index:outfit.index??index+1,controlOptionConsole:outfit.controlOptionConsole||null,controlOptionHandheld:outfit.controlOptionHandheld||null,headGear:outfit.headGear||outfit.currentHeadGear||null,clothingGear:outfit.clothingGear||outfit.currentClothingGear||null,shoesGear:outfit.shoesGear||outfit.currentShoesGear||null,weapon:outfit.weapon||outfit.currentWeapon||null})),partial:connection?.pageInfo?.hasNextPage===true,pageInfo:connection?.pageInfo||null};
  }
  if(feature==="salmonEvents"){
   const data=await run(Q.salmonEvents),record=data?.coopRecord||{},connection=record.bigRunRecord?.records;
