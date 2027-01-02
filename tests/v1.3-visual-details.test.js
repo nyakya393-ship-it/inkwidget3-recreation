@@ -75,3 +75,29 @@ test("event ranking tabs update the selected ranking category", async () => {
  assert.match(ui,/if\(action==="event-ranking-tab"\)/);
  assert.match(ui,/selectedEventRankingTab=button\.dataset\.eventRankingTab/);
 });
+
+test("X ranking rows omit nameplate art and align player identity on two lines", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ const css=await readFile(new URL("../css/features.css",import.meta.url),"utf8");
+ const start=ui.indexOf("function featureXRankingRow("),end=ui.indexOf("function featureEventRankingRow(",start);
+ const row=ui.slice(start,end);
+ assert.doesNotMatch(row,/iw-feature-xrank-plate|nameplate/);
+ assert.match(row,/iw-feature-xrank-player/);
+ assert.match(row,/item\.byname/);
+ assert.match(css,/\.iw-feature-xrank-row\{grid-template-columns:40px minmax\(0,1fr\) 42px 78px 16px/);
+});
+test("X ranking sort is deterministic by season, rule, numeric rank and power", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(ui,/seasonB\.localeCompare\(seasonA,"ja",\{numeric:true/);
+ assert.match(ui,/const rules=\["ar","gl","lf","cl"\]/);
+ assert.match(ui,/const rankA=Number\(a\.rank\),rankB=Number\(b\.rank\)/);
+ assert.match(ui,/Number\(b\.xPower\)-Number\(a\.xPower\)/);
+});
+test("event ranking groups start collapsed and unavailable stages/ranking types are omitted", async () => {
+ const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(ui,/eventRankingGroupOpen\[seasonGroupKey\]===true/);
+ assert.match(ui,/eventRankingGroupOpen\[eventKey\]===true/);
+ assert.match(ui,/filter\(stage=>stage\?\.name&&stage\?\.image\?\.url\)/);
+ assert.match(ui,/availableKinds=rankingTabs\.filter/);
+ assert.doesNotMatch(ui,/iw-feature-ranking-nameplate/);
+});

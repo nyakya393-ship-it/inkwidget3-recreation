@@ -266,8 +266,9 @@ function featureRow(feature,item){
  return '<button class="iw-feature-row '+(feature==="heroRecord"?"iw-feature-row--hero":"")+'" data-feature-action="select" data-id="'+id+'" data-feature="'+feature+'">'+(feature==="heroRecord"?copy+(image?imageMarkup:""):imageMarkup+copy)+rankingWeapon+powers+'<span class="material-symbols-rounded">chevron_right</span></button>';
 }
 function featureXRankingRow(item){
- const rank=Number(item.rank),podium=rank>=1&&rank<=3?" rank-"+rank:"",plate=item.nameplate?.background?.image?.url||"",weapon=item.weaponImage||"";
- return '<button class="iw-feature-row iw-feature-xrank-row'+podium+'" data-feature-action="select" data-id="'+featureEsc(item.id)+'" data-feature="xRanking"><strong class="iw-feature-xrank-position">'+featureEsc(item.rank??"—")+'<small>位</small></strong><span class="iw-feature-xrank-player">'+(plate?'<img class="iw-feature-xrank-plate" src="'+featureEsc(plate)+'" alt="" loading="lazy">':"")+'<b>'+featureEsc(item.name||"プレイヤー")+'</b><small>'+featureEsc(item.byname||"")+(item.nameId?" #"+featureEsc(item.nameId):"")+'</small></span>'+(weapon?'<img class="iw-feature-xrank-weapon" src="'+featureEsc(weapon)+'" alt="'+featureEsc(item.weapon||"ブキ")+'" loading="lazy">':"")+'<strong class="iw-feature-xrank-power">'+featureNumber(item.xPower)+'<small>XP</small></strong><span class="material-symbols-rounded">chevron_right</span></button>';
+ const rank=Number(item.rank),podium=rank>=1&&rank<=3?" rank-"+rank:"",weapon=item.weaponImage||"";
+ const playerName=item.name||"プレイヤー",byname=[item.byname,item.nameId?"#"+item.nameId:""].filter(Boolean).join(" ");
+ return '<button class="iw-feature-row iw-feature-xrank-row'+podium+'" data-feature-action="select" data-id="'+featureEsc(item.id)+'" data-feature="xRanking"><strong class="iw-feature-xrank-position">'+featureEsc(item.rank??"—")+'<small>位</small></strong><span class="iw-feature-xrank-player"><b>'+featureEsc(playerName)+'</b>'+(byname?'<small>'+featureEsc(byname)+'</small>':"")+'</span>'+(weapon?'<img class="iw-feature-xrank-weapon" src="'+featureEsc(weapon)+'" alt="'+featureEsc(item.weapon||"ブキ")+'" loading="lazy">':'<span class="iw-feature-xrank-weapon-placeholder"></span>')+'<strong class="iw-feature-xrank-power">'+featureNumber(item.xPower)+'<small>XP</small></strong><span class="material-symbols-rounded">chevron_right</span></button>';
 }
 function featureEventRankingRow(item){
  const stages=(item.stages||[]).slice(0,2),players=(item.teams||[]).reduce((sum,team)=>sum+(team.rankings||[]).reduce((n,entry)=>n+(entry.players||[]).length,0),0);
@@ -325,9 +326,17 @@ function featureList(feature,rows){
   else if(sort==="ability")filtered.sort((a,b)=>String(a.primaryGearPower?.name||"").localeCompare(String(b.primaryGearPower?.name||""),"ja"));
   else filtered.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"));
  }
- if(feature==="xRanking")filtered.sort((a,b)=>(Date.parse(b.snapshotAt||"")||0)-(Date.parse(a.snapshotAt||"")||0));
+ if(feature==="xRanking")filtered.sort((a,b)=>{
+  const seasonA=String(a.seasonId??a.seasonName??""),seasonB=String(b.seasonId??b.seasonName??"");
+  const season=seasonB.localeCompare(seasonA,"ja",{numeric:true,sensitivity:"base"});if(season)return season;
+  const rules=["ar","gl","lf","cl"],ruleA=rules.indexOf(a.ruleCode),ruleB=rules.indexOf(b.ruleCode);
+  const rule=(ruleA<0?99:ruleA)-(ruleB<0?99:ruleB);if(rule)return rule;
+  const rankA=Number(a.rank),rankB=Number(b.rank);
+  const rank=(Number.isFinite(rankA)?rankA:Infinity)-(Number.isFinite(rankB)?rankB:Infinity);if(rank)return rank;
+  const power=(Number(b.xPower)||0)-(Number(a.xPower)||0);if(power)return power;
+  return String(a.name||"").localeCompare(String(b.name||""),"ja",{numeric:true,sensitivity:"base"});
+ });
  if(feature==="eventRanking")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
- if(feature==="xRanking")filtered.sort((a,b)=>{const season=String(b.seasonId||"").localeCompare(String(a.seasonId||""));if(season)return season;const rules=["ar","gl","lf","cl"],rule=rules.indexOf(a.ruleCode)-rules.indexOf(b.ruleCode);return rule||Number(a.rank||Infinity)-Number(b.rank||Infinity);});
  if(feature==="salmonEvents")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
  if(feature==="savedOutfits")filtered.sort((a,b)=>Number(a.index||0)-Number(b.index||0));
  if(feature==="eventRanking")filtered.sort((a,b)=>(Date.parse(b.startTime||"")||0)-(Date.parse(a.startTime||"")||0));
@@ -456,11 +465,16 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="eventRanking"){
   html+=label("シーズン",item.seasonName)+label("イベント",item.eventName)+label("ルール",item.ruleName)+label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("イベント説明",item.eventDescription)+label("イベント規定",item.regulation);
-  if(item.stages?.length)html+='<h3>ステージ</h3><div class="iw-feature-event-stages">'+item.stages.map(stage=>'<div>'+(stage.image?.url?'<img src="'+featureEsc(stage.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(stage.name)+'</span></div>').join("")+'</div>';
+  const availableStages=(item.stages||[]).filter(stage=>stage?.name&&stage?.image?.url);if(availableStages.length)html+='<h3>ステージ</h3><div class="iw-feature-event-stages">'+availableStages.map(stage=>'<div><img src="'+featureEsc(stage.image.url)+'" alt="" loading="lazy"><span>'+featureEsc(stage.name)+'</span></div>').join("")+'</div>';
   const rankingTabs=[["SOLO","ソロ"],["PAIR","ペア"],["TEAM","チーム"]];
   const teamKind=team=>{const value=String(team.composition||"").toUpperCase();if(value.includes("SOLO"))return "SOLO";if(value.includes("PAIR"))return "PAIR";return "TEAM";};
+  const availableKinds=rankingTabs.filter(([key])=>(item.teams||[]).some(team=>teamKind(team)===key));
   const activeTeams=(item.teams||[]).filter(team=>teamKind(team)===selectedEventRankingTab);
-  html+='<h3>ランキング</h3><div class="iw-feature-event-ranking-tabs" role="tablist" aria-label="ランキング種別">'+rankingTabs.map(([key,name])=>'<button type="button" role="tab" aria-selected="'+(selectedEventRankingTab===key)+'" class="'+(selectedEventRankingTab===key?'is-active':'')+'" data-feature-action="event-ranking-tab" data-event-ranking-tab="'+key+'">'+name+'</button>').join("")+'</div><div class="iw-feature-team-rankings" role="tabpanel">'+(activeTeams.length?activeTeams.map(team=>'<section><b>'+featureEsc(team.composition??"チーム")+'</b>'+(team.rankings||[]).map(entry=>'<div class="iw-feature-team-rank iw-feature-team-rank--podium rank-'+(Number(entry.rank)>=1&&Number(entry.rank)<=3?Number(entry.rank):"other")+'"><strong>'+featureEsc(entry.rank??"順位不明")+'位</strong><b>'+featureNumber(entry.power)+'p</b></div>'+(entry.players||[]).map(p=>'<div class="iw-feature-ranking-player">'+(p.nameplate?.background?.image?.url?'<img class="iw-feature-ranking-nameplate" src="'+featureEsc(p.nameplate.background.image.url)+'" alt="" loading="lazy">':"")+(p.weaponImage?'<img class="iw-feature-ranking-player-weapon" src="'+featureEsc(p.weaponImage)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(p.name)+'<small>'+featureEsc(p.byname)+(p.nameId?" #"+featureEsc(p.nameId):"")+'</small>'+((p.nameplate?.badges||[]).length?'<span class="iw-feature-ranking-badges">'+p.nameplate.badges.map(badge=>badge.image?.url?'<img src="'+featureEsc(badge.image.url)+'" alt="" loading="lazy">':"").join("")+'</span>':"")+'</span><small>'+featureEsc(p.weapon)+((p.subWeapon?.name||p.specialWeapon?.name)?'<span class="iw-feature-ranking-sub-special">'+(p.subWeapon?.image?.url?'<img src="'+featureEsc(p.subWeapon.image.url)+'" alt="" title="'+featureEsc(p.subWeapon.name)+'">':"")+(p.specialWeapon?.image?.url?'<img src="'+featureEsc(p.specialWeapon.image.url)+'" alt="" title="'+featureEsc(p.specialWeapon.name)+'">':"")+'</span>':"")+'</small></div>').join("")).join("")).join(""):'<p class="iw-feature-empty-note">この種類のランキングデータはありません。</p>')+'</div>';
+  if(availableKinds.length){
+   if(!availableKinds.some(([key])=>key===selectedEventRankingTab))selectedEventRankingTab=availableKinds[0][0];
+   const visibleTeams=(item.teams||[]).filter(team=>teamKind(team)===selectedEventRankingTab);
+   html+='<h3>ランキング</h3><div class="iw-feature-event-ranking-tabs" role="tablist" aria-label="ランキング種別">'+availableKinds.map(([key,name])=>'<button type="button" role="tab" aria-selected="'+(selectedEventRankingTab===key)+'" class="'+(selectedEventRankingTab===key?'is-active':'')+'" data-feature-action="event-ranking-tab" data-event-ranking-tab="'+key+'">'+name+'</button>').join("")+'</div><div class="iw-feature-team-rankings" role="tabpanel">'+visibleTeams.map(team=>'<section><b>'+featureEsc(team.composition??"チーム")+'</b>'+(team.rankings||[]).map(entry=>'<div class="iw-feature-team-rank iw-feature-team-rank--podium rank-'+(Number(entry.rank)>=1&&Number(entry.rank)<=3?Number(entry.rank):"other")+'"><strong>'+featureEsc(entry.rank??"順位不明")+'位</strong><b>'+featureNumber(entry.power)+'p</b></div>'+(entry.players||[]).map(p=>'<div class="iw-feature-ranking-player">'+(p.weaponImage?'<img class="iw-feature-ranking-player-weapon" src="'+featureEsc(p.weaponImage)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(p.name)+'<small>'+featureEsc([p.byname,p.nameId?"#"+p.nameId:""].filter(Boolean).join(" "))+'</small></span><small>'+featureEsc(p.weapon)+'</small></div>').join("")).join("")).join("")+'</div>';
+  }
  }
  if(feature==="heroRecord"){
   html+=label("サイト番号",item.siteNumber)+label("進行状況",featurePercentText(item.progressRate)+"%")+label("進行コメント",item.progressComment);
@@ -548,10 +562,10 @@ export function renderFeaturePage(accountId){
      season.events.get(eventName).push(item);
     }
     body=[...seasons.entries()].sort((a,b)=>(Date.parse(b[1].startTime)||0)-(Date.parse(a[1].startTime)||0)).map(([seasonKey,season])=>{
-     const seasonGroupKey="season:"+seasonKey,seasonOpen=eventRankingGroupOpen[seasonGroupKey]!==false;
+     const seasonGroupKey="season:"+seasonKey,seasonOpen=eventRankingGroupOpen[seasonGroupKey]===true;
      const events=[...season.events.entries()].sort((a,b)=>a[0].localeCompare(b[0],"ja"));
      const eventMarkup=events.map(([eventName,eventRows])=>{
-      const eventKey=seasonGroupKey+":event:"+eventName,eventOpen=eventRankingGroupOpen[eventKey]!==false;
+      const eventKey=seasonGroupKey+":event:"+eventName,eventOpen=eventRankingGroupOpen[eventKey]===true;
       return '<section class="iw-feature-event-group"><button type="button" class="iw-feature-event-group-toggle" data-feature-action="toggle-event-group" data-group-key="'+featureEsc(eventKey)+'" aria-expanded="'+String(eventOpen)+'"><span>'+featureEsc(eventName)+'</span><b>'+featureNumber(eventRows.length)+'件</b><i class="material-symbols-rounded">'+(eventOpen?"expand_less":"expand_more")+'</i></button>'+(eventOpen?'<div class="iw-feature-event-group-rows">'+eventRows.map(featureEventRankingRow).join("")+'</div>':"")+'</section>';
      }).join("");
      return '<section class="iw-feature-event-season"><button type="button" class="iw-feature-event-season-toggle" data-feature-action="toggle-event-group" data-group-key="'+featureEsc(seasonGroupKey)+'" aria-expanded="'+String(seasonOpen)+'"><span>'+featureEsc(season.name)+'</span><b>'+featureNumber([...season.events.values()].reduce((n,items)=>n+items.length,0))+'件</b><i class="material-symbols-rounded">'+(seasonOpen?"expand_less":"expand_more")+'</i></button>'+(seasonOpen?'<div class="iw-feature-event-season-content">'+eventMarkup+'</div>':"")+'</section>';

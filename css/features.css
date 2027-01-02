@@ -614,3 +614,13 @@
 .iw-feature-event-ranking-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border-radius:11px;background:var(--secondary-bg,rgba(128,128,128,.08))}
 .iw-feature-event-ranking-tabs>button{min-width:0;min-height:40px;padding:8px 5px;border:0;border-radius:8px;background:transparent;color:var(--muted-color,#777);font:inherit;font-size:12px;font-weight:850}
 .iw-feature-event-ranking-tabs>button.is-active{background:var(--card-bg,var(--surface,#fff));color:var(--text-color,inherit);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+/* X Ranking list: clean two-line player identity without nameplate artwork */
+.iw-feature-xrank-row{grid-template-columns:40px minmax(0,1fr) 42px 78px 16px;gap:8px;min-height:66px;padding:8px 10px}
+.iw-feature-xrank-player{display:flex;min-width:0;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;line-height:1.2}
+.iw-feature-xrank-player>b{display:block;max-width:100%;font-size:13px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iw-feature-xrank-player>small{display:block;max-width:100%;font-size:10px;line-height:1.25;color:var(--muted,#777);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iw-feature-xrank-weapon{width:40px;height:40px;object-fit:contain}
+.iw-feature-xrank-weapon-placeholder{width:40px;height:40px}
+.iw-feature-xrank-power{white-space:nowrap}
+@media(max-width:360px){.iw-feature-xrank-row{grid-template-columns:34px minmax(0,1fr) 34px 66px 14px;gap:5px;padding:7px}.iw-feature-xrank-player>b{font-size:12px}.iw-feature-xrank-power{font-size:15px}}
