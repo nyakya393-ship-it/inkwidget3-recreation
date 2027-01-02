@@ -531,3 +531,17 @@
  .iw-feature-detail .iw-feature-event-stages img{height:96px}
  .iw-feature-detail .iw-feature-player-equipped-badges img{width:36px;height:36px}
 }
+
+/* Event Match filters mirror the compact expandable filter panel */
+.iw-feature-filter-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 13px;border:1px solid var(--border-color,rgba(128,128,128,.2));border-radius:11px;background:var(--card-bg,var(--surface,#fff));color:inherit;font-size:13px;font-weight:850;text-align:left}
+.iw-feature-filter-toggle>b{font-size:12px;color:var(--muted-color,#777)}
+.iw-feature-event-filter-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;padding:11px;border:1px solid var(--border-color,rgba(128,128,128,.16));border-radius:11px;background:var(--secondary-bg,rgba(128,128,128,.04))}
+.iw-feature-event-filter-fields>label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.iw-feature-event-filter-fields>label>span{font-size:11px;font-weight:800;color:var(--muted-color,#777)}
+.iw-feature-event-filter-fields .filter-select{width:100%;min-width:0}
+.iw-feature-outfit-gear-name{max-width:100%;font-size:11px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.iw-feature-outfit-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:28px;padding:3px 5px;border-radius:7px;background:var(--secondary-bg,rgba(128,128,128,.06));text-align:center}
+.iw-feature-outfit-brand img{width:20px;height:20px;object-fit:contain}
+.iw-feature-outfit-brand small{font-size:9px;line-height:1.2;color:var(--muted-color,#777)}
+.iw-feature-outfit-piece{gap:5px}
+@media(max-width:360px){.iw-feature-event-filter-fields{grid-template-columns:1fr}}

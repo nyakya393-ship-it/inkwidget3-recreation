@@ -235,7 +235,7 @@ if(feature==="xRanking"){
      }
      if(hasMore)partial=true;
     }catch(error){partial=true;console.warn("[splatnet] X ranking rule page unavailable",code,season.name||season.id,String(error?.message||"x_ranking_page_failed"));}
-    if(fetched===0&&String(season.id)===String(currentSeason.id)){
+    if(String(season.id)===String(currentSeason.id)){
      for(const holder of nodes(season[key])){
       const holderId=String(holder.id||holder.rank||items.length),holderKey=String(holder.rank??holderId);
       if(seenHolders.has(holderKey))continue;seenHolders.add(holderKey);
