@@ -8,7 +8,7 @@ test("v1.3 detail pages render data-backed metric cards and donut charts", async
   assert.match(source, /function featureMetricCards\(items\)/);
   assert.match(source, /function featureDonutMarkup\(title,segments\)/);
   assert.match(source, /featureDonutMarkup\("チャレンジ対応状況"/);
-  assert.match(source, /featureDonutMarkup\("獲得トロフィー"/);
+  assert.match(source, /featureDonutMarkup\("獲得トロフィーの割合"/);
   assert.match(source, /label:"Xパワー"/);
   assert.match(styles, /\.iw-feature-metrics/);
   assert.match(styles, /\.iw-feature-donut/);
