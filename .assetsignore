@@ -1,0 +1,9 @@
+.git/
+.github/
+src/*
+!src/splatnet.js
+!src/sync-utils.js
+!src/horagai-import.js
+!src/local-db.js
+wrangler.jsonc
+.assetsignore

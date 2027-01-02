@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <filter id="tileShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dy="3"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="tile"><rect x="8" y="8" width="496" height="496" rx="82"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#fff"/>
+    <g filter="url(#tileShadow)">
+      <!-- Black lower ink silhouette and its rounded drips -->
+      <path fill="#171719" d="M112 244
+        C112 194 143 145 190 121
+        C225 103 267 101 303 116
+        C345 133 376 165 390 204
+        C401 235 390 263 377 286
+        C365 307 368 329 369 352
+        C370 375 358 393 340 394
+        C320 395 311 377 309 357
+        C307 341 300 335 291 339
+        C278 345 282 375 271 394
+        C260 414 237 414 226 395
+        C216 378 224 348 211 340
+        C200 333 190 346 188 365
+        C186 387 174 400 157 396
+        C139 392 135 375 141 354
+        C147 332 146 312 133 293
+        C120 276 112 261 112 244Z"/>
+      <!-- Yellow left/top portion, with characteristic ink drips -->
+      <path fill="#ffe500" d="M112 244
+        C112 195 142 147 188 122
+        C220 105 257 101 290 111
+        C282 128 274 145 267 163
+        C259 184 259 206 247 222
+        C238 235 223 228 219 213
+        C216 201 218 187 209 186
+        C199 185 198 203 194 217
+        C190 232 180 239 170 232
+        C160 225 165 206 156 204
+        C146 202 143 219 140 235
+        C137 251 128 263 117 260
+        C113 255 112 249 112 244Z"/>
+      <!-- Blue right/top portion -->
+      <path fill="#0879e8" d="M289 111
+        C330 126 365 158 384 199
+        C397 228 390 254 376 281
+        C367 296 354 306 342 298
+        C330 290 337 273 330 266
+        C322 257 312 274 302 282
+        C291 291 277 289 273 277
+        C268 262 284 245 279 234
+        C275 224 262 230 253 238
+        C242 248 228 246 223 234
+        C218 221 231 204 242 190
+        C258 170 271 141 289 111Z"/>
+      <!-- Small yellow drips along the lower edge -->
+      <path fill="#ffe500" d="M118 247c-2 16 2 28 12 32 9 3 16-6 18-18l3-20c-8 6-14 8-21 5-5-2-8-6-12-11Z"/>
+    </g>
+  </g>
+  <rect x="8" y="8" width="496" height="496" rx="82" fill="none" stroke="#e7e7e7" stroke-width="3"/>
+</svg>
