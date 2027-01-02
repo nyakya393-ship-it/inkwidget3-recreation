@@ -545,3 +545,15 @@
 .iw-feature-outfit-brand small{font-size:9px;line-height:1.2;color:var(--muted-color,#777)}
 .iw-feature-outfit-piece{gap:5px}
 @media(max-width:360px){.iw-feature-event-filter-fields{grid-template-columns:1fr}}
+
+/* Event Match ranking: collapsible groups by season and event type (not filters) */
+.iw-feature-event-season{margin:0 0 12px;overflow:hidden;border:1px solid var(--border-color,rgba(128,128,128,.18));border-radius:12px;background:var(--card-bg,var(--surface,#fff))}
+.iw-feature-event-season-toggle,.iw-feature-event-group-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:10px 12px;border:0;color:inherit;text-align:left;font:inherit}
+.iw-feature-event-season-toggle{background:var(--secondary-bg,rgba(128,128,128,.08));font-weight:900}
+.iw-feature-event-group-toggle{min-height:41px;padding:8px 10px;border-radius:9px;background:var(--secondary-bg,rgba(128,128,128,.045));font-size:12px;font-weight:850}
+.iw-feature-event-season-toggle>span,.iw-feature-event-group-toggle>span{flex:1;min-width:0}
+.iw-feature-event-season-toggle>b,.iw-feature-event-group-toggle>b{font-size:10px;color:var(--muted-color,#777);white-space:nowrap}
+.iw-feature-event-season-toggle>i,.iw-feature-event-group-toggle>i{font-size:19px;color:var(--muted-color,#777)}
+.iw-feature-event-season-content{display:grid;gap:9px;padding:9px}
+.iw-feature-event-group{display:grid;gap:6px}
+.iw-feature-event-group-rows{display:grid;gap:7px;padding:0 2px 4px}

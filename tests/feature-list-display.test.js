@@ -18,14 +18,16 @@ test("player records open directly as their single detailed summary", async () =
  assert.match(ui,/const selected=feature==="playerRecords"\?\(rows\[0\]\|\|null\)/);
  assert.match(ui,/activeFeature!=="playerRecords"/);
 });
-test("event ranking filters collapse and filter by season and event type", async () => {
+test("event ranking list groups records into collapsible season and event-type sections", async () => {
  const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
  const css=await readFile(new URL("../css/features.css",import.meta.url),"utf8");
- assert.match(ui,/toggle-event-filters/);
- assert.match(ui,/data-feature-filter="season"/);
- assert.match(ui,/data-feature-filter="eventType"/);
- assert.match(ui,/item\.eventName\|\|""\)\!==String\(featureFilter\[feature\+":eventType"\]\)/);
- assert.match(css,/\.iw-feature-event-filter-fields/);
+ assert.match(ui,/toggle-event-group/);
+ assert.match(ui,/iw-feature-event-season-toggle/);
+ assert.match(ui,/iw-feature-event-group-toggle/);
+ assert.match(ui,/eventRankingGroupOpen\[eventKey\]!==false/);
+ assert.doesNotMatch(ui,/toggle-event-filters|data-feature-filter="eventType"/);
+ assert.match(css,/\.iw-feature-event-season-toggle/);
+ assert.match(css,/\.iw-feature-event-group-toggle/);
 });
 test("saved outfit brand appears below its own gear image", async () => {
  const ui=await readFile(new URL("../js/features.js",import.meta.url),"utf8");
