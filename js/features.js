@@ -30,6 +30,10 @@ let featureFilter = Object.create(null);
 let featureListScrollTop = 0;
 let featureAuthStatus = null;
 const featureEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function featureJourneyTitle(value){
+ const source=String(value??"").replace(/^\\s*#{1,6}\\s*/,"").trim();
+ return source.split(/<br\\s*\\/?\\s*>/i).map(part=>featureEsc(part.trim())).join("<br>");
+}
 const featureDate = value => { if(!value)return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ja-JP"); };
 const featureNumber = value => value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("ja-JP");
 const featureXStatText = stat => {
@@ -233,7 +237,7 @@ export function renderOtherPage(accountId){
  }).join("")+'</div><p class="iw-feature-note">同期設定は設定画面で機能ごとに変更できます。</p></div>';
 }
 function featureRow(feature,item){
- const id=featureEsc(item.id),name=featureEsc(item.name||item.title||item.seasonName||item.eventName||item.type||item.rule||"名称不明");
+ const id=featureEsc(item.id),name=feature==="challengeJourney"?featureJourneyTitle(item.name||item.title||"名称不明"):featureEsc(item.name||item.title||item.seasonName||item.eventName||item.type||item.rule||"名称不明");
  const fontKeys={weaponRecords:["weaponRecordName","weaponRecordStats"],stageRecords:["stageRecordName","stageRecordStats"],ownedGear:["ownedGearName","ownedGearInfo"],catalog:["catalogName","catalogProgress"],festRecords:["festName","festInfo"],albumPhotos:["albumInfo","albumInfo"],heroRecord:["heroSiteName","heroStageInfo"],playerRecords:["playerRecordName","playerRecordStats"],challengeJourney:["challengeName","challengeInfo"],savedOutfits:["outfitName","outfitInfo"],salmonEvents:["salmonEventName","salmonEventInfo"],xRanking:["xRankingName","xRankingInfo"],eventRanking:["eventRankingName","eventRankingInfo"]};
  const font=fontKeys[feature]||["commonHeading","commonControls"];
  let detail="";
@@ -379,7 +383,7 @@ function featureDetail(accountId,feature,item){
   const subImage=(typeof sub==="object"&&sub.image)||wikiWeaponImage(subName,"sub"),specialImage=(typeof special==="object"&&special.image)||wikiWeaponImage(specialName,"special");
   html+='<div class="iw-feature-weapon-art"><img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">'+((subImage||specialImage)?'<span class="iw-feature-weapon-extras">'+(subImage?'<img src="'+featureEsc(subImage)+'" alt="'+featureEsc(subName)+'" title="'+featureEsc(subName)+'">':"")+(specialImage?'<img src="'+featureEsc(specialImage)+'" alt="'+featureEsc(specialName)+'" title="'+featureEsc(specialName)+'">':"")+'</span>':"")+'</div>';
  }else if(image)html='<img class="iw-feature-detail-image" src="'+featureEsc(image)+'" alt="">';
- html+='<h2 style="font-family:var(--iw3-component-font-'+font[0]+',var(--iw3-font-family))">'+featureEsc(item.name||item.title||item.seasonName||item.siteName||"詳細")+'</h2>';
+ html+='<h2 style="font-family:var(--iw3-component-font-'+font[0]+',var(--iw3-font-family))">'+(feature==="challengeJourney"?featureJourneyTitle(item.name||item.title||"詳細"):featureEsc(item.name||item.title||item.seasonName||item.siteName||"詳細"))+'</h2>';
  if(feature==="weaponRecords")html+=label("勝利数",featureNumber(item.stats?.win))+label("塗りポイント",featureNumber(item.stats?.paint))+label("熟練度",featureNumber(item.stats?.level))+label("次の熟練度まで",featureNumber(item.stats?.expToLevelUp))+label("vibes（API値）",item.stats?.vibes)+label("最終使用日時",featureDate(item.stats?.lastUsedTime));
  if(feature==="stageRecords"){
   html+=label("最終プレイ日時",featureDate(item.stats?.lastPlayedTime));
