@@ -538,3 +538,13 @@ test("X ranking snapshots are sorted newest first",async()=>{
  const source=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
  assert.ok(source.includes('if(feature==="xRanking")filtered.sort((a,b)=>(Date.parse(b.snapshotAt||"")||0)-(Date.parse(a.snapshotAt||"")||0));'));
 });
+
+test("saved outfit detail renders head, clothing, and shoes gear images",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ const styles=await fs.readFile(new URL("../css/features.css",import.meta.url),"utf8");
+ assert.ok(source.includes('class="iw-feature-outfit-grid"'));
+ assert.ok(source.includes('g?.image?.url'));
+ assert.ok(styles.includes(".iw-feature-outfit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"));
+ assert.ok(styles.includes(".iw-feature-outfit-placeholder"));
+});

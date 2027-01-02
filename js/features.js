@@ -348,6 +348,7 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="savedOutfits"){
   const gear=[["頭",item.headGear],["服",item.clothingGear],["靴",item.shoesGear]];
+  html+='<div class="iw-feature-outfit-grid">'+gear.map(([part,g])=>'<div class="iw-feature-outfit-piece">'+(g?.image?.url?'<img src="'+featureEsc(g.image.url)+'" alt="'+featureEsc(g.name||part)+'" loading="lazy">':'<div class="iw-feature-outfit-placeholder">画像なし</div>')+'<small>'+featureEsc(part)+'</small></div>').join("")+'</div>';
   html+=label("コーディネート番号",item.index)+label("ブキ",item.weapon?.name);
   for(const [name,g] of gear){html+=label(name,g?.name);if(g)html+='<div class="iw-feature-stage">'+featureEsc(g.primaryGearPower?.name||"メインなし")+' ・ '+(Array.isArray(g.additionalGearPowers)?g.additionalGearPowers:[]).map(x=>featureEsc(x.name)).join(" / ")+'</div>';}
   html+=label("ジャイロ操作",item.controlOptionConsole?.isEnableGyro===true?"ON":item.controlOptionConsole?.isEnableGyro===false?"OFF":"—")+label("スティック感度",item.controlOptionConsole?.cameraSpeedStick);
