@@ -9,7 +9,10 @@ test("v1.3 detail pages use visual cards and data-backed charts", async () => {
   assert.match(ui, /function featureDonutMarkup/);
   assert.match(ui, /function featureBarMarkup/);
   assert.match(ui, /function featureXRuleMarkup/);
-  assert.match(ui, /獲得トロフィー（オープン・イベント）/);
+  assert.match(ui, /バンカラマッチ（オープン）/);
+  assert.match(ui, /if\(!\["playerRecords","savedOutfits","eventRanking"\]\.includes\(feature\)\)/);
+  assert.match(ui, /function featureJourneyTitle/);
+  assert.match(ui, /replace\(\/\^\\s\*#\{1,6\}\\s\*\//);
   assert.match(ui, /チームランキングのパワー/);
   assert.match(ui, /featureOutfitControlCard\(mode,option\)/);
   assert.match(css, /\.iw-feature-rule-grid/);
