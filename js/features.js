@@ -346,7 +346,10 @@ function featureDetail(accountId,feature,item){
 
  if(feature==="playerRecords"){
   const p=item.playHistory||{},max=item.xMatchMax||{};
-  html+=label("プレイヤー名",item.currentPlayer?.name||item.name)+label("称号",item.currentPlayer?.byname)+label("累計勝利数",featureNumber(p.winCountTotal))+label("累計塗りポイント",featureNumber(p.paintPointTotal))+label("ランク",p.rank)+label("ウデマエ",p.udemae)+label("最高ウデマエ",p.udemaeMax)+label("プレイ開始",featureDate(p.gameStartTime))+label("最終プレイ",featureDate(p.currentTime));
+  html+=label("プレイヤー名",item.currentPlayer?.name||item.name)+label("称号",item.currentPlayer?.byname)+label("累計バトル数",featureNumber(p.battleNumTotal))+label("累計勝利数",featureNumber(p.winCountTotal))+label("累計塗りポイント",featureNumber(p.paintPointTotal))+label("ランク",p.rank)+label("ウデマエ",p.udemae)+label("最高ウデマエ",p.udemaeMax)+label("プレイ開始",featureDate(p.gameStartTime))+label("最終プレイ",featureDate(p.currentTime));
+  const bankara=p.bankaraMatchOpenPlayHistory||{},event=p.leagueMatchPlayHistory||{};
+  if(Object.values(bankara).some(value=>value!==null&&value!==undefined))html+='<h3>バンカラマッチ（オープン）</h3>'+label("参加回数",bankara.attend)+label("銅トロフィー",bankara.bronze)+label("銀トロフィー",bankara.silver)+label("金トロフィー",bankara.gold);
+  if(Object.values(event).some(value=>value!==null&&value!==undefined))html+='<h3>イベントマッチ</h3>'+label("参加回数",event.attend)+label("銅トロフィー",event.bronze)+label("銀トロフィー",event.silver)+label("金トロフィー",event.gold);
   for(const [code,name] of [["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]]){const v=max[code];if(v)html+=label(name+" 最高Xパワー",v.power)+label(name+" 最高順位",v.rank);}
   html+='<h3>よく使うブキ</h3>'+(item.frequentlyUsedWeapons||[]).map(w=>'<div class="iw-feature-stage iw-feature-weapon-history">'+(w.image?.url?'<img src="'+featureEsc(w.image.url)+'" alt="" loading="lazy">':"")+'<span>'+featureEsc(w.name)+'</span></div>').join("");
   html+='<h3>バッジ</h3><div class="iw-feature-badge-grid">'+(item.badges||[]).map(b=>'<div class="iw-feature-badge">'+(b.image?.url?'<img src="'+featureEsc(b.image.url)+'" alt="" loading="lazy">':"")+'<small>'+featureEsc(b.name||"バッジ")+'</small></div>').join("")+'</div>';
