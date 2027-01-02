@@ -412,10 +412,8 @@ function featureDetail(accountId,feature,item){
  }
 
  if(feature==="playerRecords"){
-  const p=item.playHistory||{},max=item.xMatchMax||{},weaponHistory=Array.isArray(item.weaponHistory)?item.weaponHistory:[],seasonHistory=Array.isArray(item.xMatchSeasonHistory)?item.xMatchSeasonHistory:[];
-  const tab=(id,label,count)=>'<button type="button" class="iw-feature-player-tab '+(selectedPlayerRecordTab===id?"is-active":"")+'" role="tab" aria-selected="'+(selectedPlayerRecordTab===id?"true":"false")+'" data-feature-action="player-tab" data-player-record-tab="'+id+'">'+label+(count!==null?' <small>'+count+'</small>':"")+'</button>';
-  const weaponMarkup=weaponHistory.length?weaponHistory.map(w=>'<div class="iw-feature-stage iw-feature-weapon-history">'+(w.image?.url?'<img src="'+featureEsc(w.image.url)+'" alt="" loading="lazy">':"")+'<span><b>'+featureEsc(w.name||"ブキ名不明")+'</b><small>'+(w.isMonthly?"月間":"シーズン")+' ・ '+featureEsc(w.seasonName||"期間不明")+' ・ '+featureEsc(w.categoryName||"カテゴリ不明")+' ・ ブキ使用率 '+featurePercentText(w.utilRatio)+'%'+(w.categoryUtilRatio!==null&&w.categoryUtilRatio!==undefined?" ・ カテゴリ使用率 "+featurePercentText(w.categoryUtilRatio)+"%":"")+' ・ '+featureDate(w.startTime)+' ～ '+featureDate(w.endTime)+'</small></span></div>').join(""):'<p class="iw-feature-empty-note">ブキ使用履歴は取得データに含まれていません。最新データを同期して確認してください。</p>';
-  const seasonMarkup=seasonHistory.length?seasonHistory.map(s=>'<section><b>'+featureEsc(s.season||"シーズン不明")+'</b>'+[["ガチエリア",s.powerAr,s.rankAr],["ガチホコ",s.powerGl,s.rankGl],["ガチヤグラ",s.powerLf,s.rankLf],["ガチアサリ",s.powerCl,s.rankCl]].map(([name,power,rank])=>'<div><span>'+name+'</span><b>'+featureNumber(power)+'</b><small>'+(rank===null||rank===undefined?"順位 —":"順位 "+featureNumber(rank))+'</small></div>').join("")+'</section>').join(""):'<p class="iw-feature-empty-note">Xマッチのシーズン履歴は取得データに含まれていません。最新データを同期して確認してください。</p>';
+  const p=item.playHistory||{},max=item.xMatchMax||{};
+
   {
    html+=featureMetricCards([{label:"累計バトル",value:p.battleNumTotal===null||p.battleNumTotal===undefined?null:featureNumber(p.battleNumTotal)+"回"},{label:"累計勝利",value:p.winCountTotal===null||p.winCountTotal===undefined?null:featureNumber(p.winCountTotal)+"回"},{label:"累計塗りポイント",value:p.paintPointTotal===null||p.paintPointTotal===undefined?null:featureNumber(p.paintPointTotal)+"p"}]);
    if(item.currentPlayer?.nameplate?.background?.image?.url)html+='<div class="iw-feature-player-nameplate"><img src="'+featureEsc(item.currentPlayer.nameplate.background.image.url)+'" alt="" loading="lazy"><span><b>'+featureEsc(item.currentPlayer.name||item.name||"")+"</b><small>"+featureEsc(item.currentPlayer.byname||"")+"</small></span></div>";
@@ -431,13 +429,9 @@ function featureDetail(accountId,feature,item){
    html+='<h3>バッジ</h3><div class="iw-feature-badge-grid">'+(item.badges||[]).map(b=>'<div class="iw-feature-badge">'+(b.image?.url?'<img src="'+featureEsc(b.image.url)+'" alt="" loading="lazy">':"")+'<small>'+featureEsc(b.name||"バッジ")+'</small></div>').join("")+'</div>';
   }
   {
-   html+='<h3>ブキ使用履歴</h3>'+weaponMarkup;
-  }
-  {
    const currentRanks=item.xMatchRanks||{};
    if(["ar","gl","lf","cl"].some(code=>currentRanks[code]!==null&&currentRanks[code]!==undefined&&currentRanks[code]!==""))html+='<h3>現在のXマッチ</h3>'+featureXRuleMarkup(currentRanks);
    for(const [code,name] of [["ar","ガチエリア"],["gl","ガチホコバトル"],["lf","ガチヤグラ"],["cl","ガチアサリ"]]){const v=max[code];if(v)html+=label(name+" 最高Xパワー",v.power)+label(name+" 最高順位",v.rank)+label(name+" 最高記録シーズン",v.rankUpdateSeasonName)+label(name+" 更新日時",featureDate(v.powerUpdateTime));}
-   html+='<h3>Xマッチ シーズン履歴</h3><div class="iw-feature-season-history">'+seasonMarkup+'</div>';
   }
  }
  if(feature==="challengeJourney"){
