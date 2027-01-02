@@ -574,8 +574,9 @@ test("X ranking uses known season and per-rule cursor queries",async()=>{
   ["xRankingLfRefetch","ca55206629f2c9fab38d74e49dda3c5452a83dd02a5a7612a2520a1fc77ae228"]
  ])assert.ok(source.includes(key+':"'+id+'"'));
  assert.match(source,/nodes\(seasonData\.pastSeasons\)/);
- assert.match(source,/Q\[queryKey\],\{cursor,first:100,id:String\(season\.id\)\}/);
- assert.match(source,/while\(pages<10\)/);
+ assert.match(source,/Q\[queryKey\],\{cursor,count:100,first:100,id:String\(season\.id\)\}/);
+ assert.match(source,/while\(pages<5\)/);
+ assert.match(source,/const seenHolders=new Set\(\)/);
  assert.match(source,/seasonId:String\(season\.id\)/);
 });
 test("X ranking partial retrieval preserves available records and marks the feature partial",async()=>{
