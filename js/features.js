@@ -31,6 +31,14 @@ let featureAuthStatus = null;
 const featureEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const featureDate = value => { if(!value)return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ja-JP"); };
 const featureNumber = value => value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("ja-JP");
+const featureXStatText = stat => {
+ if(stat===null||stat===undefined||stat==="")return "";
+ if(typeof stat!=="object")return "Xパワー "+featureNumber(stat);
+ const power=stat.xPower??stat.power??stat.currentPower??stat.value??null;
+ const rank=stat.rank??stat.position??null;
+ return [power!==null&&power!==undefined?"Xパワー "+featureNumber(power):"",rank!==null&&rank!==undefined?"順位 "+featureNumber(rank):""].filter(Boolean).join(" ・ ");
+};
+
 const featurePercent = value => { if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) return null; const number = Number(value); return number >= 0 && number <= 1 ? number * 100 : number; };
 const featurePercentText = value => { const percent = featurePercent(value); return percent === null ? "—" : percent.toFixed(1); };
 const featureTruncateOneDecimal = value => { if(value===null||value===undefined||value===""||!Number.isFinite(Number(value)))return "—";return (Math.trunc(Number(value)*10)/10).toFixed(1); };
@@ -232,7 +240,7 @@ function featureRow(feature,item){
  if(feature==="festRecords")detail=featureDate(item.startTime)+" ・ "+(item.myTeam?.teamName||"参加陣営情報なし");
  if(feature==="albumPhotos")detail=featureDate(item.uploadedTime);
  if(feature==="heroRecord")detail="進行状況 "+featurePercentText(item.progressRate)+"%";
- if(feature==="xRanking")detail=(item.isSummary?"シーズン "+(item.seasonName||"—"):"シーズン "+(item.seasonName||"—")+" ・ "+item.rule+" ・ 順位 "+featureNumber(item.rank)+"位 ・ Xパワー "+featureNumber(item.xPower))+" ・ 取得 "+featureDate(item.snapshotAt);
+ if(feature==="xRanking")detail=(item.isSummary?"シーズン "+(item.seasonName||"—")+" ・ "+[["エリア",item.stats?.ar],["ホコ",item.stats?.gl],["ヤグラ",item.stats?.lf],["アサリ",item.stats?.cl]].map(([name,stat])=>{const value=featureXStatText(stat);return value?name+" "+value:"";}).filter(Boolean).join(" / "):"シーズン "+(item.seasonName||"—")+" ・ "+item.rule+" ・ 順位 "+featureNumber(item.rank)+"位 ・ Xパワー "+featureNumber(item.xPower))+" ・ 取得 "+featureDate(item.snapshotAt);
  if(feature==="eventRanking")detail=featureDate(item.startTime)+" ～ "+featureDate(item.endTime)+" ・ "+(item.ruleName||"ルール情報なし")+" ・ "+(item.teams?.length||0)+"チーム";
  const image=item.image?.url||item.imageUrl||item.photoObjectUrl||item.thumbnailUrl||item.headGear?.image?.url||item.clothingGear?.image?.url||item.shoesGear?.image?.url||"";
  const powers=feature==="ownedGear"?gearPowerMarkup(item):"";
@@ -352,7 +360,7 @@ function featureDetail(accountId,feature,item){
 
  if(feature==="playerRecords"){
   const p=item.playHistory||{},max=item.xMatchMax||{};
-  html+=label("プレイヤー名",item.currentPlayer?.name||item.name)+label("称号",item.currentPlayer?.byname)+label("累計バトル数",featureNumber(p.battleNumTotal))+label("累計勝利数",featureNumber(p.winCountTotal))+label("累計塗りポイント",featureNumber(p.paintPointTotal))+label("ランク",p.rank)+label("ウデマエ",p.udemae)+label("最高ウデマエ",p.udemaeMax)+label("プレイ開始",featureDate(p.gameStartTime))+label("最終プレイ",featureDate(p.currentTime));
+  html+=label("プレイヤー名",item.currentPlayer?.name||item.name)+label("プレイヤー番号",item.currentPlayer?.nameId)+label("称号",item.currentPlayer?.byname)+label("使用中のブキ",item.currentPlayer?.weapon)+label("累計バトル数",featureNumber(p.battleNumTotal))+label("累計勝利数",featureNumber(p.winCountTotal))+label("累計塗りポイント",featureNumber(p.paintPointTotal))+label("ランク",p.rank)+label("ウデマエ",p.udemae)+label("最高ウデマエ",p.udemaeMax)+label("プレイ開始",featureDate(p.gameStartTime))+label("最終プレイ",featureDate(p.currentTime));
   const bankara=p.bankaraMatchOpenPlayHistory||{},event=p.leagueMatchPlayHistory||{};
   if(Object.values(bankara).some(value=>value!==null&&value!==undefined))html+='<h3>バンカラマッチ（オープン）</h3>'+label("参加回数",bankara.attend)+label("銅トロフィー",bankara.bronze)+label("銀トロフィー",bankara.silver)+label("金トロフィー",bankara.gold);
   if(Object.values(event).some(value=>value!==null&&value!==undefined))html+='<h3>イベントマッチ</h3>'+label("参加回数",event.attend)+label("銅トロフィー",event.bronze)+label("銀トロフィー",event.silver)+label("金トロフィー",event.gold);
@@ -386,7 +394,7 @@ function featureDetail(accountId,feature,item){
   else html+=label("参加回数",item.attend)+label("銅トロフィー",item.bronze)+label("銀トロフィー",item.silver)+label("金トロフィー",item.gold);
  }
  if(feature==="xRanking"){
-  if(item.isSummary){html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("地域",item.region)+label("取得日時",featureDate(item.snapshotAt));}
+  if(item.isSummary){html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("地域",item.region)+label("最終更新",featureDate(item.lastUpdateTime))+label("取得日時",featureDate(item.snapshotAt));const ownStats=[["ガチエリア",item.stats?.ar],["ガチホコバトル",item.stats?.gl],["ガチヤグラ",item.stats?.lf],["ガチアサリ",item.stats?.cl]].map(([name,stat])=>[name,featureXStatText(stat)]).filter(([,value])=>value);if(ownStats.length)html+='<h3>自分のシーズン成績</h3>'+ownStats.map(([name,value])=>label(name,value)).join("");}
   else html+=label("シーズン",item.seasonName)+label("開催期間",featureDate(item.seasonStart)+" ～ "+featureDate(item.seasonEnd))+label("取得日時",featureDate(item.snapshotAt))+label("地域",item.region)+label("ルール",item.rule)+label("順位",item.rank)+label("順位変動",item.rankDiff)+label("プレイヤー",item.name)+label("プレイヤー番号",item.nameId)+label("称号",item.byname)+label("Xパワー",item.xPower)+label("ブキ",item.weapon)+(item.weaponTop!==null&&item.weaponTop!==undefined?label("ブキ使用順位",item.weaponTop):"")+(item.weaponImage?'<div class="iw-feature-ranking-weapon"><img src="'+featureEsc(item.weaponImage)+'" alt="'+featureEsc(item.weapon||"ブキ")+'"><span>'+featureEsc(item.weapon||"")+'</span></div>':"");
  }
  if(feature==="eventRanking"){
