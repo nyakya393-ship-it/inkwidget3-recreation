@@ -10,18 +10,18 @@ export const SPLATNET_QUERY_IDS={
  xmatch:"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb",
  event:"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac",
  private:"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7",
- battleDetail:"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d1c9d8161c5dd",
+ battleDetail:"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46",
  battlePager:"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d",
- coop:"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df",
- coopDetail:"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8",
+ coop:"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f",
+ coopDetail:"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602",
  coopPager:"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446",
- weaponRecords:"a329d22727dbec795dcfa1fa93804756a62542dc0a96dfb94c0f710068a2eb38",
+ weaponRecords:"974fad8a1275b415c3386aa212b07eddc3f6582686e4fef286ec4043cdf17135",
  stageRecords:"c8b31c491355b4d889306a22bd9003ac68f8ce31b2d5345017cdd30a2c8056f3",
  ownedGear:"45a4c343d973864f7bb9e9efac404182be1d48cf2181619505e9b7cd3b56a6e8",
  catalog:"40b62e4734f22a6009f1951fc1d03366b14a70833cb96a9a46c0e9b7043c67ef",
- festRecords:"2e2faf16315ace9e4bc83cf11d5a2598292d36c9192a7ab1bf758d2f8fee2870",
- festDetail:"a9ed80479a684972bf491ae328ea7f2f50c7064bdbe2f5b8255f3ae116f476d2",
- albumPhotos:"903bd1344473a7221867315d0d897ac36604f52064b62a9510a394f2e62fa9c8",
+ festRecords:"c8660a636e73dcbf55c12932bc301b1c9db2aa9a78939ff61bf77a0ea8ff0a88",
+ festDetail:"02946c9d6dec617425ed41ee9a9bf467ea2ddfb85e0a36b09e4c3ea2e0b9ac5b",
+ albumPhotos:"62383a0595fab69bf49a2a6877bc47acc081bfa065cb2eae28aa881980bb30b2",
  heroRecord:"71019ce4389463d9e2a71632e111eb453ca528f4f794aefd861dff23d9c18147",
  historyRecord:"0a62c0152f27c4218cf6c87523377521c2cff76a4ef0373f2da3300079bf0388",
  challengeJourney:"65252c7bbca148daf34de9a884e651bf9a5c1880a23f3d1e175a33f146b9f6dc",
@@ -106,7 +106,7 @@ async function query(id,variables,ctx,languageOverride=null){
   const trimmed=raw.trimStart();
   const bodyClass=!raw.trim()?"EMPTY":/^</.test(trimmed)&&/<html[\s>]/i.test(trimmed.slice(0,300))?"HTML":d?"JSON_OTHER":/^[\[{]/.test(trimmed)?"JSON_INVALID":"TEXT_OR_BINARY";
   const detail=typeof apiCode==="string"&&/^[A-Z0-9_]{1,40}$/.test(apiCode)?apiCode:typeof apiMessage==="string"&&/^[A-Za-z0-9 _.-]{1,60}$/.test(apiMessage)?apiMessage.trim().replace(/[ .-]+/g,"_").toUpperCase():bodyClass;
-  console.error("[splatnet] GraphQL request rejected",{httpStatus:r.status,queryId:id,webViewVersion:ctx.version||"missing",requestBodyLength:JSON.stringify(body).length,requestVariableKeys:Object.keys(variables||{}).sort(),contentType:r.headers.get("Content-Type")||"unknown",bodyLength:raw.length,bodyClass,server:r.headers.get("Server")||"unknown",cfRayPresent:!!r.headers.get("CF-Ray"),responseHeaderNames:Array.from(r.headers.keys()).sort()});
+  const diagnosticHeaders=["x-bullettoken-remaining","x-be-version","x-request-id","x-amz-cf-pop","x-cache","via","date"]; const responseHeaderValues=Object.fromEntries(diagnosticHeaders.map(name=>[name,r.headers.get(name)]).filter(([,value])=>value!==null)); console.error("[splatnet] GraphQL request rejected",{httpStatus:r.status,queryId:id,webViewVersion:ctx.version||"missing",requestBodyLength:JSON.stringify(body).length,requestVariableKeys:Object.keys(variables||{}).sort(),contentType:r.headers.get("Content-Type")||"unknown",bodyLength:raw.length,bodyClass,server:r.headers.get("Server")||"unknown",cfRayPresent:!!r.headers.get("CF-Ray"),responseHeaderNames:Array.from(r.headers.keys()).sort(),responseHeaderValues});
   throw Error("splatnet_query_http_"+r.status+"_"+detail);
  }
  if(!d||!d.data){
