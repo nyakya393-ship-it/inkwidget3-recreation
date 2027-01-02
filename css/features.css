@@ -500,3 +500,34 @@
  .iw-feature-outfit-powers{grid-template-columns:repeat(4,minmax(0,1fr))}
  .iw-feature-player-detail-avatar{width:54px;height:54px}
 }
+
+
+/* Cleaner custom-hero details and stronger mobile hierarchy */
+.iw-feature-detail>.iw-feature-player-detail-hero+h3{margin-top:15px}
+.iw-feature-detail>.iw-feature-outfit-detail-heading{margin-bottom:2px}
+.iw-feature-detail>.iw-feature-outfit-grid{margin-top:0}
+.iw-feature-detail>.iw-feature-event-detail-hero{margin-bottom:2px}
+.iw-feature-detail .iw-feature-player-equipped-badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-radius:10px;background:var(--secondary-bg,rgba(128,128,128,.06))}
+.iw-feature-detail .iw-feature-player-equipped-badges>span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.iw-feature-detail .iw-feature-player-equipped-badges img{width:42px;height:42px;object-fit:contain}
+.iw-feature-detail .iw-feature-player-equipped-badges small{font-size:9px;color:var(--muted-color,#777)}
+.iw-feature-detail .iw-feature-xrank-hero{margin-bottom:2px}
+.iw-feature-detail .iw-feature-xrank-hero>div>strong{font-size:clamp(42px,12vw,58px);font-variant-numeric:tabular-nums}
+.iw-feature-detail .iw-feature-ranking-weapon{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--secondary-bg,rgba(128,128,128,.06))}
+.iw-feature-detail .iw-feature-ranking-weapon img{width:64px;height:54px;object-fit:contain}
+.iw-feature-detail .iw-feature-ranking-weapon span{font-size:12px;font-weight:850}
+.iw-feature-detail .iw-feature-event-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.iw-feature-detail .iw-feature-event-stages>div{min-width:0;overflow:hidden;border-radius:9px;background:var(--secondary-bg,rgba(128,128,128,.06))}
+.iw-feature-detail .iw-feature-event-stages img{width:100%;height:86px;object-fit:cover}
+.iw-feature-detail .iw-feature-event-stages span{display:block;padding:7px;font-size:11px;font-weight:800}
+.iw-feature-detail .iw-feature-challenge{align-items:center;gap:10px}
+.iw-feature-detail .iw-feature-challenge>img{width:58px;height:58px;object-fit:contain;flex:none}
+.iw-feature-detail .iw-feature-challenge-reward-image{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-left:4px}
+.iw-feature-detail .iw-feature-outfit-brand{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:var(--secondary-bg,rgba(128,128,128,.06))}
+.iw-feature-detail .iw-feature-outfit-brand img{width:24px;height:24px;object-fit:contain}
+.iw-feature-detail .iw-feature-outfit-brand span{font-size:11px;font-weight:800}
+@media(max-width:380px){
+ .iw-feature-detail .iw-feature-event-stages{grid-template-columns:1fr}
+ .iw-feature-detail .iw-feature-event-stages img{height:96px}
+ .iw-feature-detail .iw-feature-player-equipped-badges img{width:36px;height:36px}
+}
