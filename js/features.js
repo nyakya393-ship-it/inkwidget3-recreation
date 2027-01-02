@@ -392,7 +392,10 @@ function featureDetail(accountId,feature,item){
  }
  if(feature==="festRecords"){
   html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("参加陣営",item.myTeam?.teamName)+label("称号",item.playerResult?.grade)+label("ホラガイ",item.playerResult?.horagai)+label("オープン貢献度",item.playerResult?.regularContributionTotal)+label("チャレンジ貢献度",item.playerResult?.challengeContributionTotal)+label("トリカラ貢献度",item.playerResult?.tricolorContributionTotal)+label("最高フェスパワー",featureTruncateOneDecimal(item.playerResult?.maxFestPower));
-  html+='<h3>フェス全体の結果</h3>'+(item.teams||[]).map(team=>'<div class="iw-feature-team" style="font-family:var(--iw3-component-font-festInfo,var(--iw3-font-family))">'+featureEsc(team.teamName||"陣営")+' ・ '+(team.result?.isWinner?"勝利":team.result?"結果あり":"結果なし")+(team.result?.voteRatio!==undefined?" ・ 得票率 "+featurePercentText(team.result.voteRatio)+"%":"")+(team.result?.regularContributionRatio!==undefined?" ・ オープン "+featurePercentText(team.result.regularContributionRatio)+"%":"")+(team.result?.challengeContributionRatio!==undefined?" ・ チャレンジ "+featurePercentText(team.result.challengeContributionRatio)+"%":"")+(team.result?.tricolorContributionRatio!==undefined?" ・ トリカラ "+featurePercentText(team.result.tricolorContributionRatio)+"%":"")+'</div>').join("");
+  const festTeams=item.teams||[];
+  const festRatio=(key,title)=>{const values=festTeams.filter(team=>team.result?.[key]!==null&&team.result?.[key]!==undefined).map(team=>({label:team.teamName||"陣営",value:featurePercent(team.result[key])}));return values.length>1?featureDonutMarkup(title,values):"";};
+  html+='<h3>フェス全体の結果</h3><div class="iw-feature-fest-team-grid">'+festTeams.map(team=>'<section class="iw-feature-fest-team '+(team.result?.isWinner?"is-winner":"")+'"><b>'+featureEsc(team.teamName||"陣営")+'</b><strong>'+(team.result?.isWinner?"WINNER":team.result?"RESULT":"—")+'</strong><div>'+["voteRatio","regularContributionRatio","challengeContributionRatio","tricolorContributionRatio"].map((key,index)=>{const value=team.result?.[key];return value===null||value===undefined?"":'<span><small>'+["得票率","オープン","チャレンジ","トリカラ"][index]+'</small><b>'+featurePercentText(value)+'%</b></span>';}).join("")+'</div></section>').join("")+'</div>';
+  html+=festRatio("voteRatio","得票率の内訳")+festRatio("regularContributionRatio","オープン貢献度")+festRatio("challengeContributionRatio","チャレンジ貢献度")+festRatio("tricolorContributionRatio","トリカラ貢献度");
  }
  if(feature==="albumPhotos"){
   html+=label("アップロード日時",featureDate(item.uploadedTime))+label("端末保存",item.photoSaved?"保存済み":item.locallyDeleted?"端末から削除済み":"未保存");
@@ -439,8 +442,11 @@ function featureDetail(accountId,feature,item){
   html+='</div>';
  }
  if(feature==="salmonEvents"){
-  if(item.type==="ビッグラン")html+=featureMetricCards([{label:"最高納品数",value:item.highestJobScore===null||item.highestJobScore===undefined?null:featureNumber(item.highestJobScore)+"個"},{label:"最高評価",value:item.highestGrade},{label:"評価ポイント",value:item.highestGradePoint===null||item.highestGradePoint===undefined?null:featureNumber(item.highestGradePoint)+"p"}]);
-  else {const medals=[{label:"金",value:item.gold},{label:"銀",value:item.silver},{label:"銅",value:item.bronze}];html+=featureMetricCards([{label:"参加回数",value:item.attend===null||item.attend===undefined?null:featureNumber(item.attend)+"回"}])+featureDonutMarkup("獲得トロフィー",medals);}
+  if(item.type==="ビッグラン"){
+   html+='<div class="iw-feature-bigrun-hero">'+(image?'<img src="'+featureEsc(image)+'" alt="" loading="lazy">':"")+'<div><small>BIG RUN RECORD</small><strong>'+featureNumber(item.highestJobScore)+'</strong><b>最高納品数</b><span>個</span></div></div>';
+   html+=featureMetricCards([{label:"最高評価",value:item.highestGrade},{label:"評価ポイント",value:item.highestGradePoint===null||item.highestGradePoint===undefined?null:featureNumber(item.highestGradePoint)+"p"},{label:"トロフィー",value:item.trophy}]);
+  }
+  else {const medals=[{label:"金",value:item.gold},{label:"銀",value:item.silver},{label:"銅",value:item.bronze}];html+='<div class="iw-feature-btc-heading"><small>EGGSTRA WORK / BIG RUN TEAM CONTEST</small><strong>'+featureNumber(item.attend)+'<span>回参加</span></strong></div>'+featureMetricCards([{label:"金トロフィー",value:item.gold},{label:"銀トロフィー",value:item.silver},{label:"銅トロフィー",value:item.bronze}])+featureDonutMarkup("獲得トロフィーの割合",medals);}
   html+=label("イベント種別",item.type||"サーモンランイベント");
   if(item.type==="ビッグラン")html+=label("開催期間",featureDate(item.startTime)+" ～ "+featureDate(item.endTime))+label("ステージ",item.name)+label("最高評価",item.highestGrade)+label("最高評価ポイント",item.highestGradePoint)+label("最高納品数",item.highestJobScore)+label("トロフィー",item.trophy);
   else html+=label("参加回数",item.attend)+label("銅トロフィー",item.bronze)+label("銀トロフィー",item.silver)+label("金トロフィー",item.gold);

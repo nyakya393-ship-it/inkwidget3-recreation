@@ -163,3 +163,26 @@
 .iw-feature-control-card b{font-size:12px;overflow-wrap:anywhere}
 .iw-feature-detail>h3{margin-top:14px;padding-bottom:5px;border-bottom:1px solid var(--line,rgba(128,128,128,.14))}
 @media(max-width:380px){.iw-feature-rule-grid{gap:6px}.iw-feature-rule-grid>section{padding:9px}.iw-feature-rule-grid strong{font-size:18px}.iw-feature-control-grid{grid-template-columns:1fr}.iw-feature-bar-row{grid-template-columns:minmax(60px,.9fr) minmax(50px,1fr) auto;gap:6px}}
+
+/* Fest result cards and Salmon Run event hero panels */
+.iw-feature-fest-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.iw-feature-fest-team{min-width:0;padding:11px 9px;border-radius:13px;background:var(--soft,rgba(128,128,128,.07));border:1px solid var(--line,rgba(128,128,128,.15));display:flex;flex-direction:column;gap:7px}
+.iw-feature-fest-team.is-winner{border:2px solid #e8b83e;background:color-mix(in srgb,#e8b83e 12%,var(--soft,transparent))}
+.iw-feature-fest-team>b{font-size:13px;overflow-wrap:anywhere}
+.iw-feature-fest-team>strong{font-size:10px;letter-spacing:.08em;color:var(--muted,#777)}
+.iw-feature-fest-team>div{display:flex;flex-direction:column;gap:6px}
+.iw-feature-fest-team>div>span{display:flex;justify-content:space-between;gap:3px;align-items:baseline}
+.iw-feature-fest-team small{font-size:9px;color:var(--muted,#777)}
+.iw-feature-fest-team>div b{font-size:12px;font-weight:900}
+.iw-feature-bigrun-hero{position:relative;display:flex;align-items:center;min-height:150px;margin:10px 0 14px;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#243e3b,#6b7f43);color:#fff}
+.iw-feature-bigrun-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
+.iw-feature-bigrun-hero>div{position:relative;display:flex;flex-direction:column;padding:18px 22px;text-shadow:0 1px 4px #0008}
+.iw-feature-bigrun-hero small{font-size:10px;font-weight:900;letter-spacing:.14em}
+.iw-feature-bigrun-hero strong{font-size:clamp(44px,13vw,66px);line-height:1;font-weight:1000}
+.iw-feature-bigrun-hero b{font-size:13px}
+.iw-feature-bigrun-hero span{font-size:11px}
+.iw-feature-btc-heading{display:flex;align-items:baseline;justify-content:space-between;padding:13px 15px;margin:8px 0;border-radius:12px;background:var(--soft,rgba(128,128,128,.07))}
+.iw-feature-btc-heading small{font-size:9px;letter-spacing:.08em;color:var(--muted,#777)}
+.iw-feature-btc-heading strong{font-size:26px;font-weight:900}
+.iw-feature-btc-heading strong span{font-size:11px;margin-left:5px}
+@media(max-width:380px){.iw-feature-fest-team-grid{gap:5px}.iw-feature-fest-team{padding:8px 6px}.iw-feature-fest-team>b{font-size:11px}.iw-feature-fest-team>div b{font-size:10px}.iw-feature-bigrun-hero{min-height:125px}}

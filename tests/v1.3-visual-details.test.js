@@ -11,7 +11,7 @@ test("v1.3 detail pages use visual cards and data-backed charts", async () => {
   assert.match(ui, /function featureXRuleMarkup/);
   assert.match(ui, /獲得トロフィー（オープン・イベント）/);
   assert.match(ui, /チームランキングのパワー/);
-  assert.match(ui, /featureOutfitControlCard\("TVモード"/);
+  assert.match(ui, /featureOutfitControlCard\(mode,option\)/);
   assert.match(css, /\.iw-feature-rule-grid/);
   assert.match(css, /\.iw-feature-control-card/);
   assert.match(css, /\.iw-feature-bar-row/);
