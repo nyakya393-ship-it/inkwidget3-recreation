@@ -325,9 +325,9 @@ function featureMetricCards(items){
  return '<div class="iw-feature-metrics">'+cards.map(item=>'<div class="iw-feature-metric"><small>'+featureEsc(item.label)+'</small><b>'+featureEsc(item.value)+'</b>'+(item.note?'<span>'+featureEsc(item.note)+'</span>':"")+'</div>').join("")+'</div>';
 }
 function featureDonutMarkup(title,segments){
- const valid=(segments||[]).filter(item=>Number.isFinite(Number(item.value))&&Number(item.value)>0);
+ const valid=(segments||[]).filter(item=>item&&Number.isFinite(Number(item.value))&&Number(item.value)>=0);
  const total=valid.reduce((sum,item)=>sum+Number(item.value),0);
- if(valid.length<2||!total)return "";
+ if(valid.length<2||total<=0)return "";
  const palette=["#e8b83e","#4aa9a1","#e56d58","#8b78c8","#65a66f"];
  let angle=0;
  const stops=valid.map((item,index)=>{const start=angle;angle+=Number(item.value)/total*360;return palette[index%palette.length]+" "+start.toFixed(2)+"deg "+angle.toFixed(2)+"deg";}).join(",");
