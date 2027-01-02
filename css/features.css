@@ -202,3 +202,29 @@
 .iw-feature-team-rank--podium.rank-1{background:color-mix(in srgb,#e8b83e 20%,var(--soft,transparent));border:1px solid #d7a52f}
 .iw-feature-team-rank--podium.rank-2{background:color-mix(in srgb,#9baab4 19%,var(--soft,transparent));border:1px solid #9baab4}
 .iw-feature-team-rank--podium.rank-3{background:color-mix(in srgb,#b77a4d 17%,var(--soft,transparent));border:1px solid #b77a4d}
+
+/* Player, journey and saved outfit detail presentation */
+.iw-feature-player-equipped-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:9px;margin:10px 0 16px}
+.iw-feature-player-equipped-badges>span{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-width:0;padding:9px 5px;border-radius:12px;background:var(--soft,rgba(128,128,128,.07));border:1px solid var(--line,rgba(128,128,128,.14))}
+.iw-feature-player-equipped-badges img{width:42px;height:42px;object-fit:contain}
+.iw-feature-player-equipped-badges small{font-size:9px;color:var(--muted,#777)}
+.iw-feature-challenge-list{display:grid;gap:8px;margin:10px 0}
+.iw-feature-challenge{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid var(--line,rgba(128,128,128,.14));border-radius:12px;background:var(--soft,rgba(128,128,128,.05))}
+.iw-feature-challenge>img{width:58px;height:58px;flex:0 0 58px;object-fit:contain;border-radius:9px}
+.iw-feature-challenge>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.iw-feature-challenge>div>b{font-size:13px;line-height:1.35}
+.iw-feature-challenge>div>small{font-size:10px;line-height:1.5;color:var(--muted,#777)}
+.iw-feature-challenge-reward-image{display:block;width:36px;height:36px;object-fit:contain;margin-top:5px}
+.iw-feature-journey-reward{display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0;border-radius:14px;background:var(--soft,rgba(128,128,128,.07));border:1px solid var(--line,rgba(128,128,128,.14))}
+.iw-feature-journey-reward>img{width:68px;height:68px;object-fit:contain}
+.iw-feature-journey-reward>div{display:flex;flex-direction:column;gap:4px}
+.iw-feature-journey-reward small{font-size:10px;color:var(--muted,#777)}
+.iw-feature-journey-reward b{font-size:15px}
+.iw-feature-outfit-grid{gap:10px}
+.iw-feature-outfit-piece{position:relative;min-height:126px;padding:10px 8px;border:1px solid var(--line,rgba(128,128,128,.15));border-radius:14px;background:var(--soft,rgba(128,128,128,.06));display:flex;align-items:center;justify-content:center;flex-direction:column}
+.iw-feature-outfit-piece img{width:100%;height:105px;object-fit:contain}
+.iw-feature-outfit-piece>small{align-self:flex-start;margin-top:5px;font-size:11px;font-weight:900;color:var(--muted,#777)}
+.iw-feature-outfit-weapon{display:flex;align-items:center;gap:10px;padding:10px 13px;margin:10px 0;border-radius:12px;background:var(--soft,rgba(128,128,128,.06))}
+.iw-feature-outfit-weapon img{width:54px;height:54px;object-fit:contain}
+.iw-feature-outfit-weapon span{font-size:13px;font-weight:800}
+@media(max-width:380px){.iw-feature-outfit-piece{min-height:105px;padding:7px 5px}.iw-feature-outfit-piece img{height:82px}.iw-feature-challenge>img{width:48px;height:48px;flex-basis:48px}}
