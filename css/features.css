@@ -92,3 +92,5 @@
 .iw-feature-outfit-placeholder{font-size:11px;color:var(--muted,#777)}
 .iw-feature-outfit-piece>small{font-size:11px;color:var(--muted,#777)}
 @media(max-width:360px){.iw-feature-outfit-grid{gap:6px}.iw-feature-outfit-piece>img,.iw-feature-outfit-placeholder{border-radius:7px}}
+
+.iw-feature-controls>.filter-clear{flex:0 0 auto;min-width:0;padding:9px 12px;border:1px solid var(--line,rgba(128,128,128,.22));border-radius:10px;background:var(--soft,rgba(128,128,128,.08));color:var(--ink,inherit);font-size:12px;font-weight:700}

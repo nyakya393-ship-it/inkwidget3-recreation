@@ -274,7 +274,7 @@ if(feature==="xRanking"){
    if(pageInfo?.hasNextPage)partial=true;
    for(const edge of groups){
     const group=edge?.node||edge,setting=group?.leagueMatchSetting||{};
-    for(const period of nodes(group?.timePeriods))periods.push({id:String(period.id||""),seasonName:season.seasonName||"",eventName:setting.leagueMatchEvent?.name||"",ruleName:setting.vsRule?.name||"",startTime:period.startTime||"",endTime:period.endTime||""});
+    for(const period of nodes(group?.timePeriods))periods.push({id:String(period.id||""),seasonId:String(season.id||""),seasonName:season.seasonName||season.name||"",eventName:setting.leagueMatchEvent?.name||"",ruleName:setting.vsRule?.name||"",startTime:period.startTime||"",endTime:period.endTime||""});
    }
   }
   const uniquePeriods=[...new Map(periods.filter(period=>period.id).map(period=>[period.id,period])).values()];
