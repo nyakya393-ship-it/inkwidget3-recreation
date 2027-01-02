@@ -587,3 +587,39 @@ test("X ranking partial retrieval preserves available records and marks the feat
  assert.match(features,/result\.data\?\.partial===true\|\|photoResult/);
  assert.match(features,/data-feature-filter="season"/);
 });
+
+test("Salmon Run Big Run history uses the documented cursor pagination query",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ assert.ok(source.includes('salmonEventsPagination:"4e357d607d98fa3b0f919f3aa0061af717c55c16017e31040647159bdb14601b"'));
+ assert.ok(source.includes('Q.salmonEventsPagination,{cursor:nextCursor,first:10}'));
+ assert.ok(source.includes('page?.coopRecord?.bigRunRecord?.records'));
+ assert.ok(source.includes('while(hasMore&&pageInfo?.endCursor&&pages<20)'));
+ assert.ok(source.includes('if(!seen.has(item.id)){bigRuns.push(item);seen.add(item.id);}'));
+ assert.ok(source.includes('return{items:bigRuns,partial,pageInfo}'));
+});
+test("Big Run history mapper preserves API-provided record values and stable period identity",async()=>{
+ const {mapSalmonBigRunRecord}=await import("../src/splatnet.js");
+ const mapped=mapSalmonBigRunRecord({startTime:"2024-01-01T00:00:00Z",endTime:"2024-01-02T00:00:00Z",coopStage:{name:"テストステージ",image:{url:"https://example.com/stage.png"}},highestGrade:{name:"でんせつ"},highestGradePoint:999,highestJobScore:222,trophy:"GOLD"});
+ assert.equal(mapped.id,"bigrun:2024-01-01T00:00:00Z");
+ assert.equal(mapped.name,"テストステージ");
+ assert.equal(mapped.highestGrade,"でんせつ");
+ assert.equal(mapped.highestGradePoint,999);
+ assert.equal(mapped.highestJobScore,222);
+ assert.equal(mapped.trophy,"GOLD");
+});
+test("Salmon Run pagination keeps partial records and reports incomplete pagination",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ const features=await fs.readFile(new URL("../js/features.js",import.meta.url),"utf8");
+ assert.match(source,/Big Run record pagination stopped/);
+ assert.match(source,/if\(hasMore\)partial=true/);
+ assert.match(features,/result\.data\?\.partial===true/);
+});
+
+test("Saved outfit sync reports a partial result when its query exposes more pages",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ assert.match(source,/partial:connection\?\.pageInfo\?\.hasNextPage===true/);
+ assert.match(source,/pageInfo:connection\?\.pageInfo\|\|null/);
+});

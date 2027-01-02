@@ -28,6 +28,7 @@ export const SPLATNET_QUERY_IDS={
  journeyDetail:"ed634e52cd478ebc9d77d84831665aabfac14ac74bb343aa73c310539894169a",
  savedOutfits:"5b32bb88c47222522d2bc3643b92759644f890a70189a0884ea2d456a8989342",
  salmonEvents:"56f989a59643642e0799c90d3f6d0457f5f5f72d4444dfae87043c4a23d13043",
+ salmonEventsPagination:"4e357d607d98fa3b0f919f3aa0061af717c55c16017e31040647159bdb14601b",
  xRanking:"b5b2b330269dc29181fc55e297cd759a36fc02270c879fab6362c3084fff78b2",
  xRankingRefetch:"5a469004feb402a1d44a10820b647def2d4eb320436f6add4431194a34d0b497",
  xRankingArRefetch:"0dc7b908c6d7ad925157a7fa60915523dab4613e6902f8b3359ae96be1ba175f",
@@ -42,6 +43,10 @@ const Q=SPLATNET_QUERY_IDS;
 const nodes=v=>Array.isArray(v)?v:Array.isArray(v?.nodes)?v.nodes:Array.isArray(v?.edges)?v.edges.map(x=>x?.node||x).filter(Boolean):[];
 export function mapJourneyDetailResponse(data){return data?.journey||data?.node||null;}
 export function mapEventRankingPeriodResponse(data){return data?.rankingPeriod||data?.node||null;}
+export function mapSalmonBigRunRecord(item){
+ const startTime=item?.startTime||"",endTime=item?.endTime||"";
+ return{id:"bigrun:"+String(item?.id||startTime||endTime||""),type:"ビッグラン",name:item?.coopStage?.name||"ビッグラン",image:{url:item?.coopStage?.image?.url||""},startTime,endTime,highestGrade:item?.highestGrade?.name||"",highestGradePoint:item?.highestGradePoint??null,highestJobScore:item?.highestJobScore??null,trophy:item?.trophy??null};
+}
 const date=(...values)=>{for(const v of values){if(v===undefined||v===null||v==="")continue;let d;if(typeof v==="number"||/^\d{10,13}$/.test(String(v))){let n=Number(v);if(n<1e12)n*=1000;d=new Date(n);}else d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString();}return "";};
 const color=v=>{if(!v||![v.r,v.g,v.b].every(n=>Number.isFinite(Number(n))))return "";const raw=[v.r,v.g,v.b].map(Number),normalized=raw.every(n=>n>=0&&n<=1),channels=raw.map(n=>Math.round(Math.max(0,Math.min(normalized?1:255,n))*(normalized?255:1))),alpha=v.a===undefined||v.a===null?1:Math.max(0,Math.min(1,Number(v.a)));return alpha<1?"rgba("+channels.join(",")+","+alpha+")":"rgb("+channels.join(",")+")";};
 const isKnockout=v=>!!v&&String(v).toUpperCase()!=="NEITHER"&&String(v).toUpperCase()!=="NONE"&&v!==false;
@@ -182,18 +187,37 @@ export async function fetchSplatnetFeature(ctx,feature){
   return{items:items.filter(item=>item.id)};
  }
  if(feature==="savedOutfits"){
-  const data=await run(Q.savedOutfits),items=nodes(data?.myOutfits);
-  return{items:items.map((outfit,index)=>({id:String(outfit.id||outfit.index||index),name:"コーディネート "+String(outfit.index??index+1),index:outfit.index??index+1,controlOptionConsole:outfit.controlOptionConsole||null,controlOptionHandheld:outfit.controlOptionHandheld||null,headGear:outfit.currentHeadGear||null,clothingGear:outfit.currentClothingGear||null,shoesGear:outfit.currentShoesGear||null,weapon:outfit.currentWeapon||null}))};
+  const data=await run(Q.savedOutfits),connection=data?.myOutfits,items=nodes(connection);
+  return{items:items.map((outfit,index)=>({id:String(outfit.id||outfit.index||index),name:"コーディネート "+String(outfit.index??index+1),index:outfit.index??index+1,controlOptionConsole:outfit.controlOptionConsole||null,controlOptionHandheld:outfit.controlOptionHandheld||null,headGear:outfit.currentHeadGear||null,clothingGear:outfit.currentClothingGear||null,shoesGear:outfit.currentShoesGear||null,weapon:outfit.currentWeapon||null})),partial:connection?.pageInfo?.hasNextPage===true,pageInfo:connection?.pageInfo||null};
  }
  if(feature==="salmonEvents"){
-  const data=await run(Q.salmonEvents),record=data?.coopRecord||{};
-  const bigRuns=nodes(record.bigRunRecord?.records).map(item=>({id:"bigrun:"+String(item.id||item.startTime||item.endTime||""),type:"ビッグラン",name:item.coopStage?.name||"ビッグラン",image:{url:item.coopStage?.image?.url||""},startTime:item.startTime||"",endTime:item.endTime||"",highestGrade:item.highestGrade?.name||"",highestGradePoint:item.highestGradePoint??null,highestJobScore:item.highestJobScore??null,trophy:item.trophy??null}));
+  const data=await run(Q.salmonEvents),record=data?.coopRecord||{},connection=record.bigRunRecord?.records;
+  const bigRuns=nodes(connection).map(mapSalmonBigRunRecord),seen=new Set(bigRuns.map(item=>item.id));
+  let pageInfo=connection?.pageInfo||null,cursor=null,pages=0,partial=false,hasMore=!!pageInfo?.hasNextPage;
+  while(hasMore&&pageInfo?.endCursor&&pages<20){
+   const nextCursor=pageInfo.endCursor;
+   if(nextCursor===cursor){partial=true;break;}
+   try{
+    const page=await run(Q.salmonEventsPagination,{cursor:nextCursor,first:10}),nextConnection=page?.coopRecord?.bigRunRecord?.records;
+    if(!nextConnection){partial=true;break;}
+    for(const raw of nodes(nextConnection)){
+     const item=mapSalmonBigRunRecord(raw);
+     if(!seen.has(item.id)){bigRuns.push(item);seen.add(item.id);}
+    }
+    cursor=nextCursor;pageInfo=nextConnection.pageInfo||null;hasMore=!!pageInfo?.hasNextPage;pages++;
+   }catch(error){
+    partial=true;
+    console.warn("[splatnet] Big Run record pagination stopped",String(error?.message||"salmon_event_pagination_failed"));
+    break;
+   }
+  }
+  if(hasMore)partial=true;
   const contest=record.teamContestRecord||{};
   const hasContest=["attend","bronze","silver","gold"].some(key=>contest[key]!==null&&contest[key]!==undefined);
   if(hasContest)bigRuns.push({id:"team-contest:summary",type:"バイトチームコンテスト",name:"バイトチームコンテスト",attend:contest.attend??null,bronze:contest.bronze??null,silver:contest.silver??null,gold:contest.gold??null});
-  return{items:bigRuns,pageInfo:record.bigRunRecord?.records?.pageInfo||null};
+  return{items:bigRuns,partial,pageInfo};
  }
- if(feature==="xRanking"){
+if(feature==="xRanking"){
   const data=await run(Q.xRanking),ranking=data?.xRanking||{};
   let seasonData=ranking,partial=false;
   try{const refetched=await run(Q.xRankingRefetch);if(refetched?.xRanking)seasonData=refetched.xRanking;}
