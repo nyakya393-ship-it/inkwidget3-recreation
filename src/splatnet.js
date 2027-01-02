@@ -30,6 +30,7 @@ export const SPLATNET_QUERY_IDS={
  salmonEvents:"56f989a59643642e0799c90d3f6d0457f5f5f72d4444dfae87043c4a23d13043",
  xRanking:"b5b2b330269dc29181fc55e297cd759a36fc02270c879fab6362c3084fff78b2",
  eventRanking:"bf5cefda9fb6a7511fe4620a0be0c7492ca56ae10f41790cf490bbe8904fefea",
+ eventRankingSeasonRefetch:"5b563e5fb86ff7e537cc1ed86485049a41a710ca79af9c38113d41dda1d54643",
  eventRankingPeriod:"ad4097d5fb900b01f12dffcb02228ef6c20ddbfba41f0158bb91e845335c708e"
 };
 const Q=SPLATNET_QUERY_IDS;
@@ -198,11 +199,31 @@ export async function fetchSplatnetFeature(ctx,feature){
  }
  if(feature==="eventRanking"){
   const data=await run(Q.eventRanking),seasons=nodes(data?.leagueMatchRankingSeasons),periods=[];
-  for(const season of seasons)for(const edge of nodes(season.leagueMatchRankingTimePeriodGroups)){
-   const group=edge?.node||edge,setting=group?.leagueMatchSetting||{};
-   for(const period of nodes(group?.timePeriods))periods.push({id:String(period.id||""),seasonName:season.seasonName||"",eventName:setting.leagueMatchEvent?.name||"",ruleName:setting.vsRule?.name||"",startTime:period.startTime||"",endTime:period.endTime||""});
+  for(const season of seasons){
+   const groups=nodes(season.leagueMatchRankingTimePeriodGroups),seenGroups=new Set(groups.map(group=>String((group?.node||group)?.id||"")).filter(Boolean));
+   let pageInfo=season.leagueMatchRankingTimePeriodGroups?.pageInfo||null,pages=0;
+   while(pageInfo?.hasNextPage&&pageInfo.endCursor&&season.id&&pages<20){
+    try{
+     const page=await run(Q.eventRankingSeasonRefetch,{cursor:pageInfo.endCursor,first:5,id:String(season.id)}),refetched=page?.node||null;
+     if(!refetched)break;
+     for(const group of nodes(refetched.leagueMatchRankingTimePeriodGroups)){
+      const node=group?.node||group,key=String(node?.id||"");
+      if(!key||!seenGroups.has(key)){groups.push(group);if(key)seenGroups.add(key);}
+     }
+     pageInfo=refetched.leagueMatchRankingTimePeriodGroups?.pageInfo||null;
+     pages++;
+    }catch(error){
+     console.warn("[splatnet] event ranking group pagination stopped",String(error?.message||"event_ranking_pagination_failed"));
+     break;
+    }
+   }
+   for(const edge of groups){
+    const group=edge?.node||edge,setting=group?.leagueMatchSetting||{};
+    for(const period of nodes(group?.timePeriods))periods.push({id:String(period.id||""),seasonName:season.seasonName||"",eventName:setting.leagueMatchEvent?.name||"",ruleName:setting.vsRule?.name||"",startTime:period.startTime||"",endTime:period.endTime||""});
+   }
   }
-  const detailed=await mapLimit(periods,2,async period=>{
+  const uniquePeriods=[...new Map(periods.filter(period=>period.id).map(period=>[period.id,period])).values()];
+  const detailed=await mapLimit(uniquePeriods,2,async period=>{
    try{
     const result=await run(Q.eventRankingPeriod,{eventMatchRankingPeriodId:period.id}),node=mapEventRankingPeriodResponse(result)||{};
     return{...period,eventDescription:node.leagueMatchSetting?.leagueMatchEvent?.desc||"",stages:nodes(node.leagueMatchSetting?.vsStages).map(stage=>({name:stage.name||"",image:{url:stage.image?.url||""}})),teams:nodes(node.teams).map(team=>({id:String(team.id||""),composition:team.teamComposition??null,rankings:nodes(team.details).map(entry=>({rank:entry.rank??null,power:entry.power??null,players:nodes(entry.players).map(player=>({name:player.name||"",byname:player.byname||"",weapon:player.weapon?.name||"",weaponImage:player.weapon?.image?.url||""}))}))}))};

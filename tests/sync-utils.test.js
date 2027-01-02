@@ -548,3 +548,17 @@ test("saved outfit detail renders head, clothing, and shoes gear images",async()
  assert.ok(styles.includes(".iw-feature-outfit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))"));
  assert.ok(styles.includes(".iw-feature-outfit-placeholder"));
 });
+
+test("event ranking pagination uses the documented season refetch query and cursor variables",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ assert.ok(source.includes('eventRankingSeasonRefetch:"5b563e5fb86ff7e537cc1ed86485049a41a710ca79af9c38113d41dda1d54643"'));
+ assert.ok(source.includes('Q.eventRankingSeasonRefetch,{cursor:pageInfo.endCursor,first:5,id:String(season.id)}'));
+ assert.ok(source.includes('const uniquePeriods=[...new Map(periods.filter(period=>period.id).map(period=>[period.id,period])).values()]'));
+});
+test("event ranking pagination stops safely after a bounded number of pages",async()=>{
+ const fs=await import("node:fs/promises");
+ const source=await fs.readFile(new URL("../src/splatnet.js",import.meta.url),"utf8");
+ assert.ok(source.includes('pageInfo?.hasNextPage&&pageInfo.endCursor&&season.id&&pages<20'));
+ assert.ok(source.includes('event ranking group pagination stopped'));
+});
