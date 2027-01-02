@@ -63,11 +63,15 @@ test("SplatNet persisted query IDs match the current SplatNet type definitions",
  assert.equal(SPLATNET_QUERY_IDS.xmatch,"eb5996a12705c2e94813a62e05c0dc419aad2811b8d49d53e5732290105559cb");
  assert.equal(SPLATNET_QUERY_IDS.event,"e47f9aac5599f75c842335ef0ab8f4c640e8bf2afe588a3b1d4b480ee79198ac");
  assert.equal(SPLATNET_QUERY_IDS.private,"fef94f39b9eeac6b2fac4de43bc0442c16a9f2df95f4d367dd8a79d7c5ed5ce7");
- assert.equal(SPLATNET_QUERY_IDS.battleDetail,"94faa2ff992222d11ced55e0f349920a82ac50f414ae33c83d1d1c9d8161c5dd");
+ assert.equal(SPLATNET_QUERY_IDS.battleDetail,"f893e1ddcfb8a4fd645fd75ced173f18b2750e5cfba41d2669b9814f6ceaec46");
  assert.equal(SPLATNET_QUERY_IDS.battlePager,"973ca7012d8e94da97506cd39dfbb2a45eaae6e382607b650533d4f5077d840d");
- assert.equal(SPLATNET_QUERY_IDS.coop,"e11a8cf2c3de7348495dea5cdcaa25e0c153541c4ed63f044b6c174bc5b703df");
- assert.equal(SPLATNET_QUERY_IDS.coopDetail,"f2d55873a9281213ae27edc171e2b19131b3021a2ae263757543cdd3bf015cc8");
+ assert.equal(SPLATNET_QUERY_IDS.coop,"0f8c33970a425683bb1bdecca50a0ca4fb3c3641c0b2a1237aedfde9c0cb2b8f");
+ assert.equal(SPLATNET_QUERY_IDS.coopDetail,"824a1e22c4ad4eece7ad94a9a0343ecd76784be4f77d8f6f563c165afc8cf602");
  assert.equal(SPLATNET_QUERY_IDS.coopPager,"4bf516ccfd9a3f4efc32b215c59ae42c2a06dd2d8f73de95c2676dea6db74446");
+ assert.equal(SPLATNET_QUERY_IDS.weaponRecords,"974fad8a1275b415c3386aa212b07eddc3f6582686e4fef286ec4043cdf17135");
+ assert.equal(SPLATNET_QUERY_IDS.festRecords,"c8660a636e73dcbf55c12932bc301b1c9db2aa9a78939ff61bf77a0ea8ff0a88");
+ assert.equal(SPLATNET_QUERY_IDS.festDetail,"02946c9d6dec617425ed41ee9a9bf467ea2ddfb85e0a36b09e4c3ea2e0b9ac5b");
+ assert.equal(SPLATNET_QUERY_IDS.albumPhotos,"62383a0595fab69bf49a2a6877bc47acc081bfa065cb2eae28aa881980bb30b2");
  for(const id of [SPLATNET_QUERY_IDS.battleDetail,SPLATNET_QUERY_IDS.coop,SPLATNET_QUERY_IDS.coopDetail])assert.equal(id.length,64);
 });
 test("battle detail mapper preserves stage art, team ink, players and weapon icons",()=>{
